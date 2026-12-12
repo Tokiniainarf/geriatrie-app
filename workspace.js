@@ -16,7 +16,7 @@ const WorkspaceUI = (() => {
 
   function refreshPractice() {
     const stats=readObject('evc.garde30.1');
-    const days=[["p1", "quiet"], ["floor", "stand"], ["weight", "plate"], ["heat", "loss"], ["p4", "haldrop"], ["heel", "sacrum"], ["sodium", "potassium"], ["agitation", "stool"], ["fear", "trauma"], ["bmi", "home"], ["kidney", "p5"], ["p3", "p10"], ["lung", "sepsis"], ["memory", "frail"], ["low", "murmur"], ["fluid", "pe"], ["p11", "bottle"], ["fracture", "knee"], ["stroke", "swallow"], ["p2", "p6"], ["will", "comfort"], ["p0", "p7"], ["p12", "p13"], ["p8", "p9"], ["anti", "patch"], ["withdraw", "mood"], ["sip", "stand"], ["weight", "agitation"], ["pe", "floor"], ["p1", "heat"]];
+    const days=[["p1", "quiet"], ["floor", "stand"], ["weight", "plate"], ["heat", "loss"], ["p4", "haldrop"], ["heel", "sacrum"], ["sodium", "potassium"], ["agitation", "stool"], ["fear", "trauma"], ["bmi", "home"], ["kidney", "p5"], ["p3", "p10"], ["lung", "sepsis"], ["memory", "frail"], ["low", "murmur"], ["fluid", "pe"], ["p11", "bottle"], ["fracture", "knee"], ["stroke", "swallow"], ["p2", "p6"], ["will", "comfort"], ["p0", "p7"], ["p12", "p13"], ["p8", "p9"], ["anti", "patch"], ["withdraw", "mood"], ["sip", "strength"], ["adjust", "resist"], ["wardfall", "dressing"], ["mixed", "pump"]];
     const date=new Date(), now=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/864e5);
     const j=Math.min(29,Math.max(0,stats.exam?30-(stats.exam-now):now-(stats.start??now)));
     const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
@@ -28,7 +28,9 @@ const WorkspaceUI = (() => {
     const left=days[j].filter(id=>!stats.sessions?.[j+'-'+id]).length;
     set('ng-lead','Jour '+(j+1)+' sur 30 · '+(left===2?'Deux cas à travailler':left?'Un cas restant':'Séance terminée'));
     set('ng-start',ongoing?'Reprendre le cas':first?'Jouer le cas du jour':'Voir mon plan');
-    set('ng-result',Object.keys(stats.done||{}).length+' / 53 cas validés');
+    const paired=Object.values(stats.pairs||{}).filter(row=>row?.seen&&!row.retry).length;
+    set('ng-pairs',paired?paired+' / 49 sans erreur':'Marque, DCI et indication');
+    set('ng-result',Object.keys(stats.done||{}).length+' / 60 cas validés');
     set('ng-review',errorsDue?errorsDue+' à revoir':'Mon bilan');
     set('ng-errors',errorsDue?'Cas 3D · '+errorsDue+' à revoir':'Revoir les décisions des cas 3D');
     let errors=[];

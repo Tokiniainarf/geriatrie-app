@@ -1,3 +1,5 @@
+import {equipment,protocol} from './instruments.js';
+import {arrows} from './arrows.js';
 import {course} from './suite.js';
 import {I} from './icons.js';
 import {book,sources} from './data.js';
@@ -6,7 +8,7 @@ import {references} from './indexation.js';
 import {external,links} from './sources.js';
 import {topics,q,pour} from './circuit.js';
 import {all,ids,groups,byGroup,read,key,today,schedule,days,dayIndex,incomplete} from './programme.js';
-import {start,setState,tray,cameraAction,markers} from './ward.js';
+import {start,setState,tray,cameraAction,bedside,replay} from './ward.js';
 import {mixer} from './measure.js';
 const $=s=>document.querySelector(s),head=$('#head'),panel=$('#panel'),modal=$('#modal'),stage=$('#stage');
 const hub=document.createElement('main');hub.id='eHub';stage.after(hub);
@@ -23,6 +25,8 @@ const observer=typeof ResizeObserver==='function'?new ResizeObserver(fitScene):n
 observer?.observe(panel);observer?.observe(stage);
 const db=read(),now=today(),params=new URLSearchParams(location.search);
 db.start??=now;
+let seen=[],labOrder=[];
+let examStage=0,unmasked=false;
 let saved=true,started=false,route='',search='',family=-1,filterType='',state,caseData,s,idx,reply,order=[],mix=0,modeDay,trial=0,master;
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(db))}catch{saved=false}};
 save();
@@ -57,13 +61,73 @@ function source(k,topic){
  return `<a class="eSrc" href="${ehome}?sujet=${k}&theme=${topic}">${name} · Manuel</a>`
 }
 const studyLink=(k,title)=>links[k]?externalLink(links[k],title||new URL(links[k]).hostname.replace('www.','')):'';
+const refTitles={fallsGuide:'HAS · Bilan après chute',tug:'HAS 2024 · Mobilité et chute',depression:'HAS · Épisode dépressif',experts:'Avis d’experts adultes · AFPBN et FondaMental',pse:'HAS · Sédation en soins palliatifs',midRcp:'RCP · Midazolam',guidePse:'HAS · Guide de fin de vie',tnc:'HAS · Bilan cognitif',diagNut:'HAS 2021 · Critères de dénutrition',priseNut:'HAS 2007 · Prise en charge nutritionnelle',refeed:'NICE · Risque de renutrition',braden:'HUG · Échelle de Braden',dress:'Assurance Maladie · Pansements',heelCare:'VA/DoD · Lésion de pression du talon',seps:'HAS 2025 · Sepsis',smal:'Collège de psychiatrie · Syndrome malin'};
+const speaker=(r,c=caseData)=>r==='patient'?c.patient.split(' ·')[0]:r==='proche'?'Proche':r==='équipe'?'Équipe':'Examen';
+function collect(){
+ const last=s.entries?.[seen.at(-1)];
+ if(s.entries){
+  const interview=s.kind==='interview';
+  return `<div class="eStep eCollect">${seen.length?'':situation()}<h1>${s.ask}</h1>
+   ${last?`<div role="status" class="finding"><b>${interview?speaker(last[0]):last[1]}</b> ${last[2]}</div>`:''}
+   <div class="eOpts">${s.entries.map(([role,label],i)=>B('observe:'+i,`<i>${seen.includes(i)?'✓':i+1}</i><span>${interview?'<small>'+speaker(role)+'</small>':''}${label}</span>`,'eChoice examChoice '+(seen.includes(i)?'marked':''),'aria-pressed="'+seen.includes(i)+'"')).join('')}</div>
+   ${seen.length===s.entries.length?mainBtn('collected','Faire la synthèse','check'):`<div class="orderCount">${seen.length} / ${s.entries.length} · ${interview?'Pose les questions dans l’ordre de ton choix':'Touche les repères ou les lignes'}</div>`}</div>`
+ }
+ return `<div class="eStep eCollect">${situation()}<h1>${s.ask}</h1>
+ <div class="orderCount" aria-live="polite">Bon d’examens · ${seen.length} / ${s.count} groupes sélectionnés</div>
+ <div class="eOpts">${labOrder.map(i=>B('lab:'+i,`<i>${seen.includes(i)?'✓':''}</i><span>${s.items[i]}</span>`,'eChoice labChoice '+(seen.includes(i)?'marked':''),'aria-pressed="'+seen.includes(i)+'"')).join('')}</div>
+ ${B('sendLabs',glyph('check',18)+' Valider le bilan','ePrimary',seen.length===s.count?'':'disabled')}</div>`
+}
+function exploreAction(cmd,i){
+ if(reply||!(s.items||s.entries))return;
+ if(cmd==='sendLabs'&&s.items&&seen.length===s.count){
+  const bad=seen.filter(k=>k>=s.count);
+  return record(!bad.length,seen.map(k=>s.items[k]).join(' · '),bad.length?'À reconsidérer en première intention dans ce contexte · '+bad.map(k=>s.items[k]).join(', ')+'. '+s.hint:s.why);
+ }
+ if(cmd==='collected'&&s.entries&&seen.length===s.entries.length)return record(true,s.kind==='interview'?'Entretien terminé':'Examen terminé',s.why);
+ const pos=document.getElementById('drawer').scrollTop,inside=panel.scrollTop;
+ if(cmd==='lab'&&s.items?.[i]){
+   if(seen.includes(i))seen=seen.filter(x=>x!==i);
+   else if(seen.length>=s.count)return note('Retire un examen avant d’en choisir un autre.');
+   else seen.push(i);
+   panel.innerHTML=badge()+question();fitScene();
+ }else if(cmd==='observe'&&s.entries?.[i]){
+   seen=seen.filter(x=>x!==i);seen.push(i);
+   if(s.kind==='inspect'){
+    document.querySelectorAll?.('#pins .sitePin').forEach((el,k)=>el.classList.toggle('done',seen.includes(k)));
+    panel.innerHTML=badge()+question();fitScene();
+   }else render();
+   if(s.kind==='interview'&&s.entries[i][0]==='patient')cameraAction('chat');
+ }else return;
+ state.collection={step:idx,seen:[...seen]};save();
+ document.getElementById('drawer').scrollTop=pos;panel.scrollTop=inside;
+ if(cmd==='observe')panel.querySelector('.finding')?.scrollIntoView({block:'nearest'});
+}
+function findings(c,completed){
+ let parts=[];
+ for(let [j,x] of c.steps.entries()){
+  if(j>idx)break;
+  const done=completed.includes(x);
+  if(x.entries)for(let [n,e] of x.entries.entries()){
+    if(done||(j===idx&&seen.includes(n)))parts.push('<b>'+(x.kind==='interview'?speaker(e[0]):e[1])+'</b> '+e[2]);
+  }
+  if(x.event&&done)parts.push((x.items?'<b>Résultats</b> ':'')+x.event);
+ }
+ return parts.map(x=>'<div class="eMath">'+x+'</div>').join('');
+}
+function device(){
+ if(s.pump)return '<div class="pumpRead"><span>PSE · IV<br><small>SIMULATION</small></span><b>― , ― mL/h</b><i></i></div>';
+ if(!s.wound)return '';
+ const [fill,bg,n]=({pink:['#c74955','#fcc4b2',3],flat:['#f28a88','#ffdbbc',1],wet:['#ae4345','#efb78e',8],dry:['#c99943','#f1be9e',0]})[s.wound];
+ return `<svg class="skinRead" viewBox="0 0 284 76" role="img" aria-label="Schéma de plaie, humidité et fond simulés"><rect width="284" height="76" rx="14" fill="${bg}"/><path d="M56 19Q86 3 114 23T139 51Q129 69 92 61T53 52Q37 33 56 19" fill="${fill}" stroke="#fff4" stroke-width="8"/>${Array.from({length:n},(_,i)=>`<path fill="#fff9" d="M${59+i*10} ${i%2?27:35}q-8 12 0 12t0 -12"/>`).join('')}<text x="177" y="41" fill="#613328" font-weight="700" font-size="12">Schéma</text></svg>`;
+}
+
 function resources(c){
- return `<details class="eFold"><summary>Annales et références</summary><p>Scénario original. Les sujets ci-dessous traitent de thèmes proches. Les corrections sont pédagogiques.</p>${c.exams.map(k=>source(k,c.group)).join('')}${studyLink(c.source)}${c.drug?externalLink(med[c.drug].url,'Notice et RCP · '+med[c.drug].brand):''}</details>`
+ return `<details class="eFold"><summary>Annales et références</summary><p>Scénario original. Les sujets ci-dessous traitent de thèmes proches. Les corrections sont pédagogiques.</p>${c.exams.map(k=>source(k,c.group)).join('')}${studyLink(c.source,refTitles[c.source])}${(c.refs||[]).map(k=>studyLink(k,refTitles[k])).join("")}${(c.drugs||[]).map(k=>externalLink(med[k].url,"RCP · "+med[k].brand)).join("")}${['strength','fear','frail','bmi'].includes(c.id)?studyLink('consensus','Consensus européen · EWGSOP2')+studyLink('correction','Correction du seuil chez la femme'):''}${['fracture','floor'].includes(c.id)?studyLink('hip','Imagerie de hanche · NICE')+studyLink('orthoHas','Orthogériatrie · HAS'):''}${c.drug?externalLink(med[c.drug].url,'Notice et RCP · '+med[c.drug].brand):''}</details>`
 }
 const courseLink=(c,d,force=false)=>'play:'+c.id+(Number.isInteger(d)?':'+d:'')+(force?':new':'');
 function caseRow(c,d){
  let v=db.done[c.id],run=db.runs[c.id],isDay=Number.isInteger(d),done=isDay?db.sessions[d+'-'+c.id]:v;
- return B(courseLink(c,d),`<span class="eDisc ${done?'ok':''}">${glyph(done?'check':run?'time':'play',19)}</span><span class="eName"><b>${c.title}</b><small>${c.patient} · ${c.steps.length} décisions</small>${run?progress(run.i,c.steps.length):''}</span><small class="eBadge">${run?'Reprendre':done?'Fait':c.group==='psy'&&c.drug?med[c.drug].brand:c.exams.length?examName(c.exams[0]):'Jouer'}</small>`,'eRow')
+ return B(courseLink(c,d),`<span class="eDisc ${done?'ok':''}">${glyph(done?'check':run?'time':'play',19)}</span><span class="eName"><b>${c.title}</b><small>${c.patient} · ${c.steps.length} étapes</small>${run?progress(run.i,c.steps.length):''}</span><small class="eBadge">${run?'Reprendre':done?'Fait':c.exams.length?examName(c.exams[0]):'Jouer'}</small>`,'eRow')
 }
 function themeTile(k){
  let [name,icon]=topics[k],rows=byGroup(k),passed=rows.filter(c=>db.done[c.id]).length;
@@ -79,7 +143,7 @@ function home(){
  ${B(launch,glyph('play',18)+(resume?'Reprendre':next?'Jouer le cas':'Mon programme'),'eGo')}</div>
  <div class="eSection"><h2>Choisis un thème</h2>${B('plan','Plan 30 jours','linkish')}</div>
  <div class="eGrid">${groups.slice(0,6).map(themeTile).join('')}</div>
- ${B('topic:psy',`<i>${glyph('pill',28)}</i><span><b>Psychotropes</b><small>Cas, médicaments et doses</small></span>${glyph('play',21)}`,'psyBar')}
+ ${B('topic:psy',`<i>${glyph('pill',28)}</i><span><b>Psychotropes</b><small>Cas, jeu des flèches et doses</small></span>${glyph('play',21)}`,'psyBar')}
  <div class="eSection"><h2>Autres thèmes</h2></div><div class="eGrid altGrid">${groups.slice(6).map(themeTile).join('')}</div>
  <div class="eSection"><h2>Mes révisions</h2></div><div class="eDouble">${secondary('bilan','Mes erreurs · '+eCount(),'target')}${secondary('archive','Annales par année','book')}</div>
  <p class="eInfo">${number()} / ${all.length} cas terminés · Patients fictifs · Formation EVC</p>
@@ -89,17 +153,17 @@ function topicPage(k){
  let [title,ic,intro]=topics[k],P=k==='psy',rows=byGroup(k);
  let years=new Set(Object.keys(references).filter(id=>references[id].includes(k)&&!id.includes('non-date')).map(id=>id.split('-')[1]));
  const cards=list=>`<div class="eRows">${list.map(c=>caseRow(c)).join('')}</div>`;
- let list=P?`<div class="eDouble">${secondary('shelf','Fiches médicaments','pill')}${secondary('doses','Préparer une dose','rx')}</div>${secondary('recall','Défi · marque et substance','target')}
- ${[['Confusion et agitation',['haldrop','p0','p7','p12','p13']],['Anxiété, sommeil et chutes',['p4','bottle','p3','p10','p11','withdraw']],['Dépression et humeur',['mood','p2','p6','p8','p5','p9']],['Ordonnance et vigilance',['anti','patch']]].map(([label,seq])=>`<h2 class="eSub">${label}</h2>${cards(seq.map(x=>ids[x]))}`).join('')}`:cards(rows);
+ let list=P?`${B('match',glyph('target',25)+'<span><b>Le jeu des flèches</b><small>Marque, DCI, classe et indication</small></span>'+glyph('play',18),'psyBar arrowTile')}<div class="eDouble">${secondary('shelf','Fiches médicaments','pill')}${secondary('doses','Préparer une dose','rx')}</div>
+ ${[['Ajustement, associations et PSE',['adjust','resist','pump']],['Confusion et agitation',['haldrop','p0','p7','p12','p13']],['Anxiété, sommeil et chutes',['p4','bottle','p3','p10','p11','withdraw']],['Dépression et humeur',['mood','p2','p6','p8','p5','p9']],['Ordonnance et vigilance',['anti','patch']]].map(([label,seq])=>`<h2 class="eSub">${label}</h2>${cards(seq.map(x=>ids[x]))}`).join('')}`:cards(rows);
  let nearby=Object.keys(references).filter(id=>references[id].includes(k)).sort((a,b)=>b.slice(5,9).localeCompare(a.slice(5,9)));
- page('Thèmes',`<div class="eTitle">${tag(rows.length+' cas · '+rows.filter(c=>db.done[c.id]).length+' terminés')}<h1>${title}</h1><p>${intro}</p></div><details class="eFold eLesson"><summary>${glyph('book',19)} Leçon en 1 minute</summary>${course[k].map((t,i)=>'<p><b>'+['Reconnaître','Agir','Éviter le piège'][i]+'</b><br>'+t+'</p>').join('')}</details>${list}
+ page('Thèmes',`<div class="eTitle">${tag(rows.length+' cas · '+rows.filter(c=>db.done[c.id]).length+' terminés')}<h1>${title}</h1><p>${intro}</p></div><details class="eFold eLesson"><summary>${glyph('book',19)} Leçon en 1 minute</summary>${course[k].map((t,i)=>'<p><b>'+['Reconnaître','Agir','Éviter le piège'][i]+'</b><br>'+t+'</p>').join('')}</details><div class="blindLine"><span>Réfléchir avant les choix</span>${B('blind',db.blind?'Activé':'Désactivé','toggleBlind','aria-pressed="'+!!db.blind+'"')}</div>${list}
  <details class="eFold"><summary>Retrouver les sujets du manuel</summary><p>Ce thème apparaît dans les textes de ${years.size} année${years.size>1?'s':''} du recueil. Une mention peut être secondaire.</p>${nearby.map(id=>source(id,k)).join('')}</details>
  ${P?'<details class="eFold"><summary>Approfondir si besoin</summary><p>Le parcours détaillé utilise le vocabulaire des récepteurs.</p><a class="eSrc" href="?mode=theorie">Cours de pharmacologie avancée</a><a class="eSrc" href="?mode=labo">Laboratoire 3D détaillé</a></details>':''}`,'home',B('bilan',glyph('target',19)+' Bilan','linkish'))
 }
 function plan(){
  let j=clock(),exam=db.exam?new Date(db.exam*864e5).toISOString().slice(0,10):'';
  page('Thèmes',`<div class="eTitle">${tag('2 cas par jour · '+Object.keys(db.sessions).length+' / 60 passages')}<h1>Mon mois EVC</h1>
- <p>Joue deux cas, écris trois lignes, puis reprends tes erreurs. Les derniers jours reprennent des pièges déjà vus.</p>${progress(Object.keys(db.sessions).length,60)}</div>
+ <p>Joue deux cas, écris trois lignes, puis reprends tes erreurs. Les six derniers cas associent plusieurs décisions de garde.</p>${progress(Object.keys(db.sessions).length,60)}</div>
  <details class="eFold"><summary>${exam?'Échéance personnelle · '+exam.split('-').reverse().join('/'):'Ajuster à ma date d’examen'}</summary><p>Sans date, le programme commence à la première ouverture. La date personnelle place le jour 30 la veille de ton examen. Tous les cas restent accessibles.</p><label>Date de mon épreuve <input type="date" id="exam" value="${exam}"></label>${B('date','Enregistrer','eSecond')+B('noDate','Revenir au calendrier initial','linkish')}</details>
  ${eCount()?secondary('bilan','Revoir mes erreurs · '+eCount(),'target'):''}
  ${days.map(([title],i)=>`<details class="eDay" ${j===i?'open':''}><summary><small>J${i+1}</small>${title}<span>${schedule(db,i).filter(c=>db.sessions[i+'-'+c.id]).length}/2</span></summary>${schedule(db,i).map(c=>caseRow(c,i)).join('')}</details>`).join('')}`)
@@ -121,7 +185,7 @@ function method(){
  show('Comment réviser ?',`<p>1. Choisis un thème, puis un patient.</p><p>2. Essaie une décision. Lis le résultat et avance à ton rythme. Le rappel ne bloque pas la suite.</p><p>3. Écris ta réponse en trois lignes. Le bilan conserve les points à retravailler sur cet appareil.</p>
  <h3>Pourquoi ces thèmes ?</h3><p>Sur 16 sessions analysées par PrepEVC, la confusion revient 8 fois, la dénutrition et les chutes 7 fois chacune, les escarres et les troubles ioniques 6 fois chacun. Ces fréquences passées ne prédisent pas le prochain sujet.</p>${studyLink('prep','Lire l’analyse PrepEVC')}
  <p>Le repérage local des 26 sujets du manuel est distinct. Il cherche des mots, même dans un antécédent. Certains textes retranscrits sont incomplets.</p>
- <h3>Cadre pédagogique</h3><p>Les 53 cas sont fictifs. L’animation montre une évolution possible. Ce jeu ne prédit aucun effet individuel. Les calculs ne valent pas prescription. Vérifier la présentation, l’indication, le terrain et le résumé des caractéristiques du produit (RCP) en vigueur.</p>${sources.map(([t,u])=>externalLink(u,t)).join('')}`)
+ <h3>Cadre pédagogique</h3><p>Les 60 cas sont fictifs. L’animation montre une évolution possible. Ce jeu ne prédit aucun effet individuel. Les calculs ne valent pas prescription. Vérifier la présentation, l’indication, le terrain et le résumé des caractéristiques du produit (RCP) en vigueur.</p>${sources.map(([t,u])=>externalLink(u,t)).join('')}`)
 }
 
 function shelf(dose=false){
@@ -141,7 +205,7 @@ function catalog(dose){
  }).join('')||'<p>Aucun résultat. Essaie une autre orthographe ou change de filtre.</p>'
 }
 function drug(id){
- const m=med[id];let related=all.filter(c=>c.drug===id&&c.group==='psy');
+ const m=med[id];let related=all.filter(c=>(c.drug===id||c.drugs?.includes(id))&&c.group==='psy');
  page('Médicaments',`<div class="eTitle">${tag(labels[m.f])}<h1>${m.brand} · ${m.dci}</h1><p>${m.ind}</p></div>
  <section class="eBlock"><h3>Effet à retenir</h3><p>${m.effect}</p><div class="eWarning"><b>À surveiller</b><br>${m.risk}</div>
  <h3>${m.form}</h3>${m.dose?'<b>'+m.dose+'</b>':''}<p>${m.detail}</p>${m.warn?'<p>'+m.warn+'</p>':''}${shortForm(m)!==m.form?'<div class="eMath">'+shortForm(m)+'</div>':''}
@@ -176,55 +240,74 @@ function onScene(key){
 }
 function currentVitals(){
  let c=caseData,frame=s.frame;
- let v=frame?frame[2]:c.v;
+ let v=frame?frame[2]:c.steps.slice(0,idx).reverse().find(x=>x.frame)?.frame[2]||c.v;
  if(!frame)for(const step of c.steps.slice(0,idx+(reply?.ok?1:0)))if(step.repeat)v=step.repeat;
- if(!frame&&c.id==='p1'&&(idx>3||idx===3&&reply?.ok))v=[92,144,79,98,37.1];
+
  return v
 }
+const actions={
+ head:'Observer la réponse',talk:'Mener l’entretien',mouth:'Observer la bouche',skin:'Vérifier la peau',breath:'Évaluer la respiration',
+ ecg:'Examiner le cœur',belly:'Examiner le ventre',balance:'Observer le mouvement',hip:'Observer sans forcer',knee:'Examiner le genou',
+ foot:'Vérifier la rougeur',pulse:'Effectuer les contrôles',sugar:'Lire le lecteur',rx:'Comparer les documents',water:'Observer le geste',meal:'Vérifier les apports'
+};
 function dossier(what){
  const c=caseData,v=currentVitals();
- if(started)cameraAction(what==='all'?'home':what);
- const previous=c.steps.slice(0,idx+(reply?.ok?1:0)).map((x,i)=>x.opts?'<li>'+x.opts[0]+'</li>':x.kind==='dose'?'<li>'+fmt(x.value)+' '+x.unit+'</li>':'<li>'+x.why+'</li>').join('');
- const facts=c.notes?.map((t,j)=>`<h3>${['Entretien','Examen','Ordonnance'][j]}</h3><p>${t}</p>`);
- let which=['chat','obs','rx'].indexOf(what);
+ if(started&&what==='all')cameraAction('home');
+ const completed=c.steps.slice(0,idx+(reply?.ok?1:0));
+ const previous=completed.map(x=>'<li>'+(x.opts?x.opts[0]:x.items?x.items.slice(0,x.count).join(', '):x.kind==='dose'?fmt(x.value)+' '+x.unit:x.why)+'</li>').join('');
+ const facts=findings(c,completed);
  show(c.patient,`<p>${c.brief}</p><div class="eVitals">Pouls ${v[0]}/min · Tension ${v[1]}/${v[2]}<br>Oxygène ${v[3]} % · ${fmt(v[4])} °C</div>
- ${facts?which>=0?facts[which]:facts.join(''):''}
+ <h3>Au fil des soins</h3>${facts||'<p>Les résultats apparaîtront ici au fur et à mesure.</p>'}
  ${s.before?`<h3>${s.before[0]}</h3><p>${s.before[3]}</p>`:''}
- ${s.frame?`<h3>${s.frame[0]}</h3><p>${s.frame[3]}</p>`:''}
- ${s.event&&reply?.ok?'<h3>Évolution</h3><p>'+s.event+'</p>':''}
+ ${c.steps.slice(0,idx+1).filter(x=>x.frame).map(x=>`<h3>${x.frame[0]}</h3><p>${x.frame[3]}</p>`).join('')}
  ${previous?'<h3>Décisions validées</h3><ol>'+previous+'</ol>':''}`,'Retour au patient')
 }
 function step(n,resuming=false){
- idx=n;s=caseData.steps[n];reply=resuming?state.answer||null:null;order=mixup([0,1,2]);mix=0;trial=0;
+ idx=n;s=caseData.steps[n];seen=resuming&&state.collection?.step===idx?[...state.collection.seen]:[];labOrder=s.items?mixup(s.items.map((_,j)=>j)):[];reply=resuming?state.answer||null:null;order=mixup([0,1,2]);mix=0;trial=0;examStage=0;unmasked=false;
  if(!master&&state){state.i=n;save()}
- render()
+ render();
+ if(!master&&state.revised){delete state.revised;save();note('Cas enrichi. Reprends depuis l’examen. Tes autres résultats sont conservés.')}
 }
 function badge(){
  let c=caseData,total=c.steps.length,n=reply?.ok?idx+1:idx;
- return `<div class="ePhase"><b>${master?'Révision':(idx+1)+' / '+total+' · '+({act:s.frame?'Surveiller':idx===0?'Évaluer':'Décider',pick:'Choisir la boîte',dose:'Vérifier la dose',pour:'Préparer',name:'Retenir'}[s.kind])}</b>${!reply?B('clue',glyph('help',17)+' Rappel','eHint'):''}</div>${progress(n,total)}`
+ const label={interview:'Interroger',inspect:'Examiner',order:'Bilan',act:s.frame?'Surveiller':s.extension?'Réévaluer':idx===0?'Évaluer':'Décider',exam:examStage?'Au lit du patient':'Examiner',decide:'Indication',select:'Choisir la molécule',regimen:'Prescrire',pick:'Trouver la boîte',dose:s.custom?'Calculer':'Écrire la dose',pour:'Préparer',name:'Retenir'}[s.kind];
+ return `<div class="ePhase"><b>${master?'Révision · '+label:(idx+1)+' / '+total+' · '+label}</b>${!reply&&!examStage?B('clue',glyph('help',17)+' Rappel','eHint'):''}</div>${progress(n,total)}`
 }
-const safeNames={p1:'André n’urine plus. Sa vessie est distendue et douloureuse. André a une maladie de Parkinson. L’équipe demande de l’Haldol.',p4:'Temesta tous les jours depuis 9 mois. Somnolence et chute.',p5:'Lithium, anti-inflammatoire récent et déshydratation. Créatinine en hausse.',p12:'Haldol récemment introduit. Sueurs, pouls rapide et enzymes musculaires élevées.',p13:'Escitalopram en cours, QT corrigé de 516 ms et potassium à 3,0 mmol/L.'};
 function situation(){
- let c=caseData;
+ const c=caseData;
  if(s.frame)return `<p class="eBrief"><b>${s.frame[0]}.</b> ${s.frame[3]}</p>`;
- if(s.kind==='dose')return `<p class="eBrief">${med[s.drug].brand} · ${med[s.drug].form}</p>`;
+ if(s.kind==='dose'&&!s.custom)return `<p class="eBrief">${med[s.drug].brand} · ${med[s.drug].dci} · Voie orale</p>`;
  if(s.kind==='pour')return `<p class="eTaskNote">${s.label}</p>`;
- if(s.kind==='pick')return '<p class="eTaskNote">Prescription fictive · Choisis la boîte.</p>';
  if(s.kind==='name')return '';
- let txt=idx===0?c.brief:'';
- if(idx===0&&c.id==='p1')txt+=' Son attention fluctue.';
- if(idx===0&&c.id==='p4')txt+=' '+safeNames.p4;
- if(idx===0&&c.id==='p5')txt+=' '+safeNames.p5;
- if(idx===0&&c.id==='p13')txt+=' '+safeNames.p13;
- if(idx===0&&c.id==='p6')txt+=' Diurétique en cours.';
- if(idx===0&&c.id==='p7')txt+=' Introduction spécialisée de clozapine.';
- if(idx===0&&c.id==='p9')txt+=' La lamotrigine est envisagée.';
- if(idx===1&&safeNames[c.id])txt=safeNames[c.id];
- let prev=c.steps[idx-1]?.event;
- if(prev&&s.kind==='act')txt=prev;
- if(master&&idx>0)txt=c.brief+(txt&&txt!==c.brief?' '+txt:'');
+ const prev=c.steps[idx-1];
+ let txt=s.context||prev?.event||(idx===0?c.brief:'');
+ if(!txt&&prev?.entries)txt='Tes observations sont dans le dossier.';
+ if(master&&idx>0){
+  const facts=c.steps.slice(0,idx).flatMap(x=>x.entries?x.entries.map(e=>e[2]):x.event?[x.event]:[]);
+  txt=[...new Set([c.brief,...facts,txt])].filter(Boolean).join(' ')
+ }
  return txt?`<p class="eBrief">${txt}</p>`:''
 }
+function perform(){
+ if(reply||s.kind!=='exam'||!examStage)return;
+ if(examStage<(protocol(caseData,s)?.length||1)){examStage++;return render()}
+ record(true,s.opts[0],s.why)
+}
+function examPanel(){
+ const kit=equipment(caseData,s,examStage);
+ if(kit)return `<div class="eStep eExam">${tag('Examen · '+examStage+' sur '+kit.count)}${kit.image}<p aria-live="polite">${kit.detail}</p>${mainBtn('perform',kit.action,'target')}<small>Touche le repère sur le patient ou le bouton ci-dessus.</small></div>`;
+ let id=caseData.id,action=actions[s.focus],detail='Touche le repère sur la scène ou utilise le bouton ci-dessous.';
+ if(id==='stand'){
+  action=examStage===1?'Mesurer après repos couché':'Mesurer debout avec aide';
+  if(examStage===2)detail='Au repos couché · 148/82 mmHg, 76/min. Le patient peut se lever accompagné.';
+ }
+ if(id==='heel')action='Appuyer doucement puis relâcher';
+ if(id==='p1')action='Palper puis lire le volume vésical';
+ if(id==='floor')action='Inspecter sans relever';
+ if(id==='low')action='Mesurer au doigt';
+ return `<div class="eStep eExam">${tag('Geste simulé')}<h1>${s.opts[0]}</h1><p>${detail}</p>${mainBtn('perform',action,'target')}</div>`
+}
+
 function render(){
  let c=caseData;
  if(modal.open)modal.close();hub.hidden=true;stage.hidden=false;
@@ -232,36 +315,46 @@ function render(){
  document.body.classList.toggle('mixing',s.kind==='pour'&&!reply);
  header(master?'Bilan':c.training?(c.id==='recall'?'Psychotropes':'Préparations'):topics[c.group][0],master?'bilan':c.training?(c.id==='recall'?'topic:psy':'doses'):'topic:'+c.group,c.training?homeBtn():B('file',glyph('rx',17)+' Dossier','eTop'));
  if(!c.training){
- let mood=s.frame?.[1]||c.steps.slice(0,idx).reverse().find(x=>x.mood)?.mood||c.mood;
+ let prior=c.steps.slice(0,idx).reverse().find(x=>x.mood||x.frame);
+ let mood=s.frame?.[1]||prior?.mood||prior?.frame?.[1]||c.mood;
  if(reply?.ok&&s.mood)mood=s.mood;
- if(reply?.ok&&c.id==='p1'&&idx>=3)mood='calm';
+
  if(reply?.ok&&idx===c.steps.length-1&&['plate','fear','comfort','heel','agitation'].includes(c.id))mood='well';
  let v=currentVitals();
  setState(c.avatar,mood,v);
  tray(s.kind==='pick'&&!reply?order.map(i=>med[s.boxes[i]]):null);
- markers('');
- $('#room').innerHTML=`<div class="roomtag">${glyph('bed',18)} ${c.patient}</div>`;
+ const falling=c.id==='floor'&&idx<8||c.id==='fracture'&&idx<6;
+ $('#view').classList.toggle('examActive',!!(examStage||s.entries)&&!reply);
+ const action=s.kind==='inspect'&&!reply?s.entries.map(([spot,name],i)=>B('observe:'+i,i+1,'pin sitePin '+(seen.includes(i)?'done':''),'data-spot="'+spot+'" aria-label="Examiner · '+name+'"')).join(''):examStage&&!reply?B('perform',glyph('target',22),'pin obs probePin','aria-label="Réaliser le geste dans la scène"'):'';
+ bedside(c.id,idx,s.kind==='exam'?(reply?.ok?'done':examStage?'armed':''):'',s.focus,action,examStage);
+ $('#view').classList.toggle('atNight',['p3','p10'].includes(c.id)&&!s.frame?.[0]?.includes('matin'));
+ $('#room').innerHTML=`<div class="roomtag">${glyph('bed',18)} ${c.patient}</div>${falling?B('replay',glyph('play',14)+' Voir les jambes','replayBtn','aria-label="Comparer les membres sans mobiliser le patient"'):''}`;
  $('#tools').innerHTML=['out','home','in'].map((h,j)=>B('cam:'+h,glyph(['out','cam','in'][j],18),'ico','aria-label="'+['Dézoomer','Recentrer','Zoomer'][j]+'"')).join('');
  $('#hud').innerHTML=`<div class="eVitals">${glyph('heart',15)} ${v[0]} <span>${v[1]}/${v[2]}</span> O₂ ${v[3]} % <span>${fmt(v[4])} °C</span></div>`;
- $('#feedback').innerHTML=reply?`<div class="eFloat ${reply.ok?'yay':'stop'}">${glyph(reply.ok?'check':'alert',19)} ${reply.ok?'Validé':'À revoir'}</div>`:'';
+ let quote=s.kind==='interview'&&s.entries[seen.at(-1)];
+ $('#feedback').innerHTML=quote&&!reply?`<div class="speech3"><b>${speaker(quote[0])}</b> « ${quote[2]} »</div>`:reply?`<div class="eFloat ${reply.ok?'yay':'stop'}">${glyph(reply.ok?'check':'alert',19)} ${reply.ok?'Validé':'À revoir'}</div>`:'';
  }
  panel.innerHTML=badge()+(reply?result():question());
  fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;
  if(reply)$('#verdict')?.focus({preventScroll:true});
 }
 function question(){
+ if(s.entries||s.items)return collect();
+ if(examStage)return examPanel();
+ if(s.opts&&db.blind&&!unmasked&&!caseData.training&&s.kind!=='pick')return `<div class="eStep">${situation()}<h1>${s.ask}</h1><p>Formule ta réponse à voix haute avant de comparer.</p>${secondary('unmask','Afficher les choix','list')}</div>`;
  let title=s.kind==='pour'?'Prépare '+s.ask:s.ask;
  const opts=s.opts?`<div class="eOpts">${order.map((n,j)=>B('pick:'+j,`<i>${'ABC'[j]}</i><span>${s.opts[n]}</span>`,'eChoice')).join('')}</div>`:
- s.kind==='dose'?`<form id="eDose"><label><input id="doseInput" maxlength="7" type="text" inputmode="decimal" placeholder="Quantité" autocomplete="off" aria-label="Dose en ${s.unit}"><b>${s.unit}</b></label><p role="alert" id="eErr"></p>${mainBtn('submit','Vérifier ma dose','check')}</form>`:
+ s.kind==='dose'?`<form id="eDose"><label><input id="doseInput" maxlength="7" type="text" inputmode="decimal" placeholder="Valeur" autocomplete="off" aria-label="Réponse en ${s.unit}"><b>${s.unit}</b></label><p role="alert" id="eErr"></p>${mainBtn('submit',s.custom?'Vérifier mon calcul':'Vérifier ma dose','check')}</form>`:
  `<div id="eMix">${mixer(med[s.drug],mix,B)}</div>${mainBtn('submit','Vérifier la préparation','check')}`;
- return `<div class="eStep">${situation()}<h1>${title}</h1>${opts}</div>`
+ return `<div class="eStep">${situation()}${device()}<h1>${title}</h1>${opts}</div>`
 }
+const trapCard=t=>'<div class="trap"><b>Piège EVC</b> '+t+'</div>';
 function result(){
  let a=reply,c=caseData,last=idx===c.steps.length-1;
  return `<section class="eVerdict ${a.ok?'yay':'stop'}" role="status" id="verdict" tabindex="-1">
- <div class="eVHead"><i>${glyph(a.ok?'check':'alert',25)}</i><b>${a.ok?'Bonne réponse':'À corriger'}</b></div>
+ <div class="eVHead"><i>${glyph(a.ok?'check':'alert',25)}</i><b>${a.ok?s.entries?'Observations consignées':'Bonne réponse':'À corriger'}</b></div>
  <b class="eGiven">${a.ok?'Ta réponse':'Ton choix'} · ${a.choice}</b>
- <p>${a.explain}</p>${a.ok&&s.event?`<div class="eMath">${s.event}</div>`:''}</section>
+ ${a.ok&&s.kind==='exam'?'':'<p>'+a.explain+'</p>'}${a.ok&&s.event?`<div class="eMath readout"><small>${s.items?'Résultats du bilan':s.kind==='exam'?'Résultat de l’examen':s.kind==='pour'&&c.rx?'Ordonnance simulée':'Évolution'}</small>${s.event}</div>`:''}${a.ok&&s.trap?trapCard(s.trap):''}</section>
  ${mainBtn(a.ok?'continue':'retry',a.ok?(master?'Retour au bilan':last?'Voir mon résultat':'Étape suivante'):'Réessayer',a.ok?'check':'scope')}
  ${!a.ok?B('clue','Voir la correction','linkish wideBtn'):''}`
 }
@@ -279,9 +372,10 @@ function record(ok,choice,explain){
  save();cameraAction('home');render()
 }
 function choose(j){
- if(!s.opts||reply)return;
+ if(!s.opts||reply||examStage)return;
  const n=order[j];
  if(n===undefined)return;
+ if(n===0&&s.kind==='exam'){examStage=1;return render()}
  const explanation=n===0?s.why:(s.feedback?.[n]||'')+(s.feedback?.[n]?' ':'')+(s.kind==='pick'||s.kind==='name'||s.feedback?'':s.why);
  record(n===0,s.opts[n],explanation)
 }
@@ -289,7 +383,7 @@ function submit(){
  if(reply)return;
  if(s.kind==='dose'){
   const value=$('#doseInput').value.trim().replace(',','.');
-  if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(value)||+value<=0){$('#eErr').textContent='Saisis un nombre positif. Exemple 0,5.';return}
+  if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(value)||+value<=0){$('#eErr').textContent='Saisis un nombre positif. Virgule ou point accepté.';return}
   const ok=+value===s.value;
   record(ok,fmt(+value)+' '+s.unit,(ok?'':+value>s.value?'Trop élevé pour la question. ':'Trop faible pour la question. ')+s.why)
  }else if(s.kind==='pour'){
@@ -302,12 +396,13 @@ function clue(){
  if(!reply){state.helped=true;save()}
  let html=`<p>${full?s.why:s.hint}</p>`;
  if(s.opts&&full)html=`<div class="eMath">${s.opts[0]}</div>`+html;
- if(s.kind==='dose'||s.kind==='pour'){
+ if(s.items&&full)html='<div class="eMath">'+s.items.slice(0,s.count).join(' · ')+'</div>'+html;
+ if(!s.custom&&(s.kind==='dose'||s.kind==='pour')){
   const m=med[s.drug];
   html+=`<div class="eMath">${m.brand} · ${m.form}</div>`+(s.kind==='pour'&&!full?`<details class="eFold"><summary>Calcul expliqué</summary>${s.why}</details>`:'')+externalLink(m.url,'Vérifier la présentation')
  }
- const c=caseData;
- if(!c.training&&c.intro&&c.intro!==s.hint&&s.kind!=='pour'&&s.kind!=='dose')html+='<h3>La leçon en bref</h3><p>'+c.intro+'</p>';
+ if(full&&s.kind==='exam')html='<p>'+s.opts[0]+'</p><p>Effectue le geste pour découvrir le résultat.</p>';
+ if(!full&&s.kind==='dose'&&!s.custom)html+='<details class="eFold"><summary>Afficher le repère de dose</summary><p>'+s.why+'</p></details>';
  show(full?'Correction':'Rappel',html,full?'Retour au résultat':'Retour à la question')
 }
 
@@ -335,17 +430,17 @@ function advance(){
 function finish(c,d){
  let score=db.done[c.id],next=Number.isInteger(d)?incomplete(db,d):byGroup(c.group).find(other=>!db.done[other.id]);
  let more=next?secondary(courseLink(next,d),'Cas suivant · '+next.title,'play'):secondary(Number.isInteger(d)?'plan':'home',Number.isInteger(d)?'Jour validé · Voir le plan':'Autres thèmes','list');
- let missed=score.missed.map(i=>c.steps[i]).filter(Boolean);
+ let missed=(score.missed||[]).map(i=>c.steps[i]).filter(Boolean);
  page(topics[c.group][0],`<div class="eFinish">${glyph('cup',43)}<h1>Cas validé</h1><p>${score.n} / ${score.total} réussies sans aide au premier essai</p>${progress(score.n,score.total)}</div>
  <div class="eBlock">${tag('À retenir · '+c.title)}<ol class="eKeys">${c.memo.map(p=>'<li>'+p+'</li>').join('')}</ol>
- ${c.drug?`<div class="eMath">${med[c.drug].brand} · ${med[c.drug].dci}<p>${med[c.drug].effect}</p></div>`:''}
+ ${trapCard(c.trap)}${c.rx?`<div class="eMath"><b>Ordonnance simulée · ${med[c.drug].brand} · ${med[c.drug].dci}</b><p>${c.rx}</p><p>${med[c.drug].effect}</p></div>`:''}
  ${missed.length?`<details class="eFold"><summary>Mes points à revoir · ${missed.length}</summary>${missed.map(x=>`<p><b>${x.ask}</b><br>${x.why}</p>`).join('')}</details>`:''}</div>
  ${mainBtn('copy:'+c.id+(Number.isInteger(d)?':'+d:''),'Répondre en 3 lignes','book')}${more}
  ${resources(c)}${B(courseLink(c,d,true),'Rejouer le cas','linkish wideBtn')}`,'topic:'+c.group)
 }
 function copy(c,d){
- const entry=db.copies[c.id]||{},frame=c.steps.at(-1).frame;
- page('Retour',`<div class="eTitle">${tag('Écrit type EVC · '+c.title)}<h1>À toi de répondre</h1><p>${c.patient}. ${c.brief} ${c.notes?.join(' ')||''} ${frame?frame[3]:''}</p></div><div class="eBlock">
+ const entry=db.copies[c.id]||{},frame=c.steps.find(x=>x.frame)?.frame;
+ page('Retour',`<div class="eTitle">${tag('Écrit type EVC · '+c.title)}<h1>À toi de répondre</h1><p>${c.patient}. ${c.brief} ${c.steps.flatMap(x=>x.entries?x.entries.map(e=>e[2]):x.event?[x.event]:[]).join(' ')} ${frame?frame[3]:''}</p></div><div class="eBlock">
  <label for="eTxt"><b>${c.question}</b></label><textarea id="eTxt" maxlength="1600" rows="5" placeholder="1. Problème et arguments&#10;2. Décision&#10;3. Surveillance"></textarea>
  <small>Cas fictif. N’inscris aucune donnée réelle. Brouillon conservé sur cet appareil.</small>${mainBtn('correct','Comparer au corrigé','check')}<div id="copyResult"></div></div>${resources(c)}`,db.done[c.id]?'finish:'+c.id+(Number.isInteger(d)?':'+d:''):'bilan');
  $('#eTxt').value=entry.answer||'';
@@ -388,6 +483,7 @@ function go(next,replace=false,skip=false){
   case 'doses':case 'shelf':return shelf(cmd==='doses');
   case 'drug':if(Object.hasOwn(med,id))return drug(id);break;
   case 'calc':if(Object.hasOwn(med,id))return play(startReview(id));break;
+  case 'match':return arrows({db,save,B,glyph,mixup,page,all,tag,mainBtn,secondary});
   case 'recall':return play(nameQuiz());
   case 'review':if(Object.hasOwn(db.miss,id))return review(id);return bilan()
  }
@@ -402,12 +498,17 @@ function handle(action){
    let t=Date.parse(date+'T00:00:00Z')/864e5;if(!(t>today()))return note('Choisis une date à venir.');
    db.exam=t;save();return plan()}
   case 'noDate':delete db.exam;save();return plan();
+  case 'observe':case 'lab':case 'sendLabs':case 'collected':return exploreAction(a,+v);
   case 'file':return dossier('all');
+  case 'perform':return perform();
+  case 'replay':return replay();
+  case 'unmask':unmasked=true;return render();
+  case 'blind':db.blind=!db.blind;save();return topicPage(id);
   case 'cam':return cameraAction(v);
   case 'pick':return choose(+v);
   case 'clue':return clue();
   case 'submit':return submit();
-  case 'retry':if(!reply||reply.ok)return;reply=null;state.answer=null;mix=0;save();return render();
+  case 'retry':if(!reply||reply.ok)return;reply=null;state.answer=null;seen=[];delete state.collection;mix=0;save();return render();
   case 'continue':if(!reply?.ok)return;return advance();
   case 'more':case 'less':case 'big':case 'empty':{
    let m=med[s.drug],cap=m.type==='patch'?2:m.type==='pip'?20:m.type==='gt'?40:m.type==='ser'?50:m.type==='ml'?2:8;
@@ -422,7 +523,7 @@ function handle(action){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-cmd]');if(!b||b.disabled)return;
- if(e.detail>1&&['pick','continue','retry','submit'].includes(b.dataset.cmd.split(':')[0]))return;
+ if(e.detail>1&&['pick','sendLabs','collected','continue','retry','submit','perform','unmask'].includes(b.dataset.cmd.split(':')[0]))return;
  handle(b.dataset.cmd)
 });
 document.addEventListener('input',e=>{if(e.target.id==='searchDrug'){search=e.target.value;catalog(route==='doses')}});

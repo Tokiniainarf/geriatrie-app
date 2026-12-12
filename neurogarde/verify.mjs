@@ -98,8 +98,8 @@ import {references} from './src/indexation.js';
 import {external,links} from './src/sources.js';
 check();
 assert.equal(days.length,30);
-assert.equal(journeys.length,53);
-assert.equal(journeys.filter(c=>c.group==='psy').length,19);
+assert.equal(journeys.length,60);
+assert.equal(journeys.filter(c=>c.group==='psy').length,22);
 assert.equal(cabinet.length,55);
 assert.equal(Object.keys(references).length,26);
 const records={...references,...external};
@@ -111,7 +111,40 @@ for(const c of journeys){
  assert.equal(c.memo.length,3,c.id);
  assert.ok(Object.hasOwn(links,c.source),c.id);
  assert(c.exams.every(k=>Object.hasOwn(records,k)),c.id);
- assert(c.steps.length>=3&&c.steps.every(s=>s.opts||s.n>0||s.value>0),c.id)
+ assert(c.steps.length>=3&&c.steps.every(s=>s.entries||s.items||s.opts||s.n>0||s.value>0),c.id)
 }
 for(const k of Object.keys(records))assert(journeys.some(c=>c.exams.includes(k)),k);
-console.log(journeys.reduce((n,c)=>n+c.steps.length,0),'decisions, 53 cases, 55 medicines, 30 days and all archive links verified.');
+console.log(journeys.reduce((n,c)=>n+c.steps.length,0),'decisions, 60 cases, 55 medicines, 30 days and all archive links verified.');
+import {deck,pool,targetOf,familyOf} from './src/arrows.js';
+const memory={};
+for(let i=0;i<80;i++){
+ const row=deck(memory,a=>a.slice());
+ assert.equal(row.length,4);
+ for(const fn of [familyOf,targetOf,m=>m.brand,m=>m.dci]){
+   assert(row.every(fn));assert.equal(new Set(row.map(fn)).size,4);
+ }
+ for(const m of row)memory[m.id]={seen:1+(memory[m.id]?.seen||0)};
+}
+assert.equal(Object.keys(memory).length,pool.length);
+for(const c of journeys){
+ assert(c.steps.length>=6,c.id);
+ for(const k of c.refs||[])assert.ok(links[k]?.startsWith('https:'),k);
+ for(const s of c.steps){
+  if(s.items){
+   assert(s.count>1&&s.items.length>s.count&&s.event,c.id);
+   assert.equal(new Set(s.items).size,s.items.length);
+  }
+  if(s.entries)assert(s.entries.length>=3&&s.entries.every(e=>e.length===3&&e.every(Boolean)));
+  if(s.kind==='dose'&&!s.custom)assert(cabinet.some(m=>m.id===s.drug));
+  if(['p10','p11','haldrop'].includes(c.id))assert(!['dose','pour','pick'].includes(s.kind));
+ }
+ if(c.rx){
+  const pick=c.steps.findIndex(s=>s.kind==='pick'),select=c.steps.findIndex(s=>s.kind==='select');
+  const decision=c.steps.findIndex(s=>s.kind==='decide');
+  assert(decision>=0&&decision<select&&select<pick,c.id);
+  const m=cabinet.find(m=>m.id===c.drug);
+  const visible=[c.title,c.brief,...c.steps.slice(0,select).flatMap(s=>[s.context,s.ask,s.event])].join(' ').toLowerCase();
+  assert(!visible.includes(m.dci.toLowerCase())&&!visible.includes(m.brand.toLowerCase()),c.id);
+ }
+}
+console.log(pool.length,'arrow cards and',journeys.filter(c=>c.steps.some(s=>s.items)).length,'cases with lab orders verified.');
