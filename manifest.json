@@ -1,7 +1,7 @@
 {
   "name": "Gériatrie — Manuel Interactif",
   "short_name": "Gériatrie",
-  "description": "Manuel de gériatrie interactif — 20 chapitres (CNEG 5e éd.), fiches synthèse, flashcards, feed de révision et entraînement EVC.",
+  "description": "Manuel de gériatrie interactif — 20 chapitres (CNEG 5e éd.), fiches synthèse, flashcards, cas cliniques 3D et atelier de psychotropes et entraînement EVC.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F6F7F3",

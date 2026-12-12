@@ -10,8 +10,86 @@ const WorkspaceUI = (() => {
     try { const value=JSON.parse(localStorage.getItem(key)); return value && typeof value==='object' && !Array.isArray(value) ? value : {}; } catch { return {}; }
   };
   const icon = (path) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
-  const arrow = icon('<path d="M5 12h14m-5-5 5 5-5 5"/>');
+
   const bookmark = icon('<path d="M6 3h12v18l-6-4-6 4Z"/>');
+
+
+  function refreshPractice() {
+    const stats=readObject('evc.garde30.1');
+    const days=[["p1", "quiet"], ["floor", "stand"], ["weight", "plate"], ["heat", "loss"], ["p4", "haldrop"], ["heel", "sacrum"], ["sodium", "potassium"], ["agitation", "stool"], ["fear", "trauma"], ["bmi", "home"], ["kidney", "p5"], ["p3", "p10"], ["lung", "sepsis"], ["memory", "frail"], ["low", "murmur"], ["fluid", "pe"], ["p11", "bottle"], ["fracture", "knee"], ["stroke", "swallow"], ["p2", "p6"], ["will", "comfort"], ["p0", "p7"], ["p12", "p13"], ["p8", "p9"], ["anti", "patch"], ["withdraw", "mood"], ["sip", "stand"], ["weight", "agitation"], ["pe", "floor"], ["p1", "heat"]];
+    const date=new Date(), now=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/864e5);
+    const j=Math.min(29,Math.max(0,stats.exam?30-(stats.exam-now):now-(stats.start??now)));
+    const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+    const today=document.getElementById('ng-today'),errorsDue=Object.keys(stats.miss||{}).length;
+    const ongoing=stats.runs?.[stats.last]&&days.flat().includes(stats.last);
+    const first=days[j].find(id=>!stats.sessions?.[j+'-'+id]);
+    const d=ongoing?stats.runs[stats.last].day:j;
+    if(today)today.href='neurogarde/index.html'+(ongoing||first?'#play:'+(ongoing?stats.last:first)+(Number.isInteger(d)?':'+d:''):'?mode=plan');
+    const left=days[j].filter(id=>!stats.sessions?.[j+'-'+id]).length;
+    set('ng-lead','Jour '+(j+1)+' sur 30 · '+(left===2?'Deux cas à travailler':left?'Un cas restant':'Séance terminée'));
+    set('ng-start',ongoing?'Reprendre le cas':first?'Jouer le cas du jour':'Voir mon plan');
+    set('ng-result',Object.keys(stats.done||{}).length+' / 53 cas validés');
+    set('ng-review',errorsDue?errorsDue+' à revoir':'Mon bilan');
+    set('ng-errors',errorsDue?'Cas 3D · '+errorsDue+' à revoir':'Revoir les décisions des cas 3D');
+    let errors=[];
+    try{errors=JSON.parse(localStorage.getItem('evc_errors_journal')||'[]');}catch{}
+    const n=Array.isArray(errors)?errors.filter(e=>e&&!e.mastered&&e.nextReviewAt<=Date.now()).length:0;
+    set('ws-error-label',n?`Mes erreurs (${n})`:'Mes erreurs');
+  }
+
+  function openCaseChapter(chapters) {
+    const url=new URL(location.href);
+    const session=url.searchParams.get('sujet');
+    if(session&&typeof ANNALES_TEXTE!=='undefined'){
+      const code=session.slice(0,4).toUpperCase(),theme=url.searchParams.get('theme');
+      if(['EVCF','EVCP'].includes(code)&&ANNALES_TEXTE.collections[code]?.sessions.some(s=>s.id===session)){
+        const patterns={"conf": "confus|agitation|delirium", "fall": "chut|retrouve.{0,30}sol|tombe", "nut": "denutri|malnutr|nutrition|amaigrissement", "dry": "deshydrat|rehydrat|hydratation|hypernatrem", "skin": "escarr|plaie de pression", "ions": "natrem|kaliem|hyponat|hypernat|hypokali|hyperkali", "cog": "cognit|alzheimer|memoire|dementiel|demence", "heart": "cardia|orthostati|dyspn|fibrillation|malaise|aortique", "infect": "pneum|infect|fievre|febril|antibio", "renal": "renale|creatinin|urinaire|retention|globe vesical", "auto": "fragilit|autonomie|dependance|maintien a domicile", "pain": "douleur|douloure|osteoporos|fractur|arthrose", "eth": "palliat|consentement|directiv|confiance|fin de vie", "diab": "diabet|glycem|insulin", "brain": "avc|vasculaire cerebral|aphasie|deglutition|fausse route", "psy": "psychotrope|neurolept|haldol|hypnotiq|benzodiaz|antidepre|anxiolyti|antipsycho|zolpidem"};
+        url.searchParams.delete('sujet');url.searchParams.delete('theme');
+        history.replaceState(history.state,'',url);
+        setTimeout(()=>{
+          sw('annales');
+          window._annalesTextState={code,session,query:''};
+          switchAnnalesMode('authentiques');
+          const root=document.getElementById('annalesTextExplorer');
+          if(!root)return;
+          const re=Object.hasOwn(patterns,theme)?new RegExp(patterns[theme]):null;
+          const found=re&&[...root.querySelectorAll('.annal-question,.annal-case,.annal-stem')].find(el=>re.test(normalize(el.textContent)));
+          if(found)found.classList.add('ng-evcp');
+          (found||root).scrollIntoView({block:'start'});
+        },0);
+        return;
+      }
+    }
+    const exams={'2016':'evcp-2016-16','2021':'evcp-2021-32','2024':'evcp-2024-39'};
+    const year=url.searchParams.get('evcp');
+    if(Object.hasOwn(exams,year)){
+      url.searchParams.delete('evcp');
+      history.replaceState(history.state,'',url);
+      setTimeout(()=>{
+        sw('annales');
+        window._annalesTextState={code:'EVCP',session:exams[year],query:''};
+        switchAnnalesMode('authentiques');
+        const root=document.getElementById('annalesTextExplorer');
+        if(!root)return;
+        const target=[...root.querySelectorAll('.annal-question,.annal-case,.annal-stem')].find(el=>
+          (year==='2024'?/haldol/i:year==='2021'?/alprazolam/i:/zolpidem/i).test(el.textContent));
+        if(target)target.classList.add('ng-evcp');
+        (target||root).scrollIntoView({block:'start'});
+      },0);
+      return;
+    }
+    const id=url.searchParams.get('chapitre');
+    if(!id||!chapters.some(ch=>ch.id===id)) return;
+    url.searchParams.delete('chapitre');
+    history.replaceState(history.state,'',url);
+    setTimeout(()=>showCh(id),0);
+  }
+
+  window.addEventListener('pageshow',refreshPractice);
+  window.addEventListener('storage',e=>{
+    if(!e.key||['neurogarde.v1','evc.garde30.1','evc_errors_journal'].includes(e.key))refreshPractice();
+  });
+
 
   function renderHome() {
     if(typeof APP_DATA==='undefined') return;
@@ -20,6 +98,8 @@ const WorkspaceUI = (() => {
     const today=new Date();
     const todayDone=(stats.dailyDate||stats.lastDay)===today.toDateString() ? Math.max(0,Number(stats.dailyDone)||0) : 0;
     document.getElementById('workspaceDate').textContent=today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    document.getElementById('ws-today-score').textContent=todayDone+' / 20';
+    document.querySelector('.ws-today').setAttribute('aria-label','Réviser les cartes du jour, '+todayDone+' sur 20');
     document.getElementById('dailyCount').innerHTML=`${todayDone}<span>/ 20</span>`;
     document.getElementById('dailyRing').style.setProperty('--daily-progress',`${Math.min(100,todayDone/20*100)}%`);
     const streak=Number(stats.streak)||0;
@@ -36,7 +116,9 @@ const WorkspaceUI = (() => {
     let last=''; try{last=localStorage.getItem('g_last_chapter');}catch{}
     const resume=chapters.find(ch=>ch.id===last);
     const button=document.getElementById('resumeStudy');
-    button.innerHTML=(resume?'Reprendre ma lecture':'Ouvrir le manuel')+arrow;
+    button.innerHTML=icon('<path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2ZM12 6v15"/>')+'<span>'+(resume?'Reprendre · Ch. '+escape(resume.id.slice(2)):'Ouvrir le manuel')+'</span>';
+    refreshPractice();
+    if(typeof location!=='undefined' && location.search) openCaseChapter(chapters);
     button.onclick=()=>resume?showCh(resume.id):showCh(chapters[0].id);
     button.title=resume?resume.t:'Commencer le premier chapitre';
     const input=document.getElementById('librarySearch');

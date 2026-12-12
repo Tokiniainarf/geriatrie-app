@@ -327,3 +327,167 @@ button {cursor:pointer}
  #vFeed.active {inset:0!important;bottom:0!important;max-height:100dvh!important}
  #vFeed:not(.bf-session-reels) #bfSubFilterBar {justify-content:center!important;width:100%!important;max-width:none!important}
 }
+
+/* Espace de révision et intégration de la garde */
+@font-face{font-family:Outfit;src:url('neurogarde/outfit.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:NunitoSans;src:url('neurogarde/nunito.woff2') format('woff2');font-weight:200 1000;font-display:swap}
+body,[data-theme="dark"] body{font-family:Figtree,NunitoSans,system-ui,sans-serif}
+.ws-brand,.ws-welcome h1,.ws-panel-heading{font-family:Outfit,Figtree,sans-serif}
+.ws-welcome{margin-bottom:20px;align-items:center}
+.ws-welcome h1{margin:0;line-height:1.16;font-weight:650;letter-spacing:-.04em}
+.ws-welcome .ws-date{font-size:13px;margin:0;align-self:center}
+.workspace-sidebar nav button.ng-link{color:var(--accent);font-weight:750}
+.ws-brand{padding-bottom:14px}
+.ws-panel-heading{font-size:16px;letter-spacing:-.3px}
+.ws-streak,.ws-goal-ring small{font-size:11px}
+.ws-daily,.ws-progress-panel,.ws-clinical{border-radius:20px}
+.ws-daily>.ws-primary{font-size:14px}
+#appPreloader .pl-title{background:none;color:#154e43;-webkit-text-fill-color:#154e43;font-family:Outfit,sans-serif}
+#appPreloader .pl-fill{background:linear-gradient(90deg,#155b49,#48bbb0,#73d58c)}
+.ng{overflow:hidden;background:var(--bg-base);box-shadow:0 6px 24px #0e463314,0 0 0 1px var(--glass-border);border-radius:22px}
+.ng-scene{position:relative;isolation:isolate;display:flex;align-items:center;background:linear-gradient(115deg,#113e38,#155e58);overflow:hidden}
+.ng-scene img{position:absolute;inset:0 0 0 auto;width:59%;height:100%;object-fit:cover;object-position:55% 41%;z-index:-2;transition:transform 450ms}
+.ng-scene:has(.ng-play:hover) img{transform:scale(1.04)}
+.ng-scene::before{content:"";position:absolute;inset:0;background:linear-gradient(92deg,#113e38 0%,#104942 34%,#114b43f5 41%,#0d554b96 50%,transparent 66%);z-index:-1}
+.ng-copy{padding:30px clamp(22px,2.4vw,38px);color:white;width:57%;line-height:1.35}
+.ng-tag{color:#b0fbe0;display:inline-flex;align-items:center;gap:7px;text-transform:uppercase;font:650 12px/1 Outfit,sans-serif;letter-spacing:1.6px}
+.ng svg,.ws-paths svg,.ng-bridge svg{width:20px;height:20px;flex-shrink:0}
+.ng-copy h2{color:#fff;font:750 clamp(36px,3.55vw,56px)/1.07 Outfit,system-ui;letter-spacing:-.045em;margin:8px 0}
+.ng-copy h2 span{color:#97f4d0}
+.ng-copy p{color:#effff9;font-size:clamp(14px,1.14vw,17px);max-width:305px;line-height:1.42;margin:0 0 20px}
+.ng a,.ng-bridge{text-decoration:none;transition:transform .2s,background .2s}
+.ng-play{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 21px;border-radius:14px;background:#adf7bf;color:#103c32;box-shadow:0 4px 0 #53af87;font:700 16px/1.15 Outfit,sans-serif}
+.ng-play:hover{background:#d7ffcf;transform:translateY(-2px)}
+.ng-play:active{transform:translateY(3px);box-shadow:none}
+.ng-play:focus-visible{outline-color:white}
+.ng-play svg{width:17px}
+#ng-result{font-size:13px;color:#d9f9ee;font-weight:600;margin-top:16px}
+.ng-tools,.ws-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ng-tools{padding:7px}
+.ng-tools a,.ws-paths button,.ng-bridge{display:flex;align-items:center;justify-content:center;min-height:50px;text-align:center;padding:8px;gap:8px;line-height:1.2;color:var(--text);font-size:14px;font-weight:700;border-radius:12px}
+.ng-tools a{position:relative}
+.ng-tools a:not(:last-child)::after{position:absolute;right:0;width:1px;height:24px;background:var(--glass-border);content:''}
+.ng-tools svg,.ws-paths button svg{color:var(--accent)}
+.ws-paths{gap:12px;margin:20px 0 12px}
+.ws-paths button,.ng-bridge{background:var(--accent-soft);color:var(--accent)}
+.ws-paths button:nth-child(2){background:#e8eafb;color:#4b4b92}
+.ws-paths button:nth-child(3){background:#faeadc;color:#8f4b24}
+.ws-paths button svg{color:inherit}
+[data-theme="dark"] .ws-paths button:nth-child(2){color:#dedfff;background:#3e3a58}
+[data-theme="dark"] .ws-paths button:nth-child(3){color:#fedbb3;background:#533d31}
+.ws-paths button:hover,.ng-bridge:hover{box-shadow:inset 0 0 0 1px currentColor}
+.ng-tools a:hover{background:var(--accent-soft)}
+.ng-bridge{margin:12px 0;justify-content:flex-start;padding:12px 16px}
+.ng-bridge svg:last-child{margin-left:auto}
+.ws-shortcuts{margin-top:0;margin-bottom:32px}
+.ws-shortcuts>button{border-radius:14px}
+.ws-shortcuts small{font-size:11px;white-space:normal}
+.ws-library-search input,.ws-filters button{font-size:13px}
+.ws-chapter-copy .ch-row-title{font-size:15px;line-height:1.32}
+@media(min-width:1051px) and (max-width:1230px), (min-width:761px) and (max-width:870px), (max-width:650px){
+ .ng-copy{padding:25px 20px}
+ .ng-tools a,.ws-paths button{font-size:13px}
+ .ws-paths,.ws-shortcuts{gap:8px}
+ .ng-copy h2{font-size:34px}
+}
+@media(max-width:550px){
+ .ws-welcome{margin-bottom:14px}
+ .ws-welcome h1{font-size:27px}
+ .ws-welcome .ws-date{display:none}
+ .ng{border-radius:19px}
+ .ng-scene img{width:54%;object-position:55% 45%}
+ .ng-scene::before{background:linear-gradient(90deg,#103e38,#164f45 46%,#155247e8 55%,transparent 68%)}
+ .ng-copy{padding:22px 0 20px 17px;width:56%}
+ .ng-tag{font-size:10px;letter-spacing:1px;gap:5px}
+ .ng-tag svg{width:16px;height:16px}
+ .ng-copy h2{font-size:clamp(24px,7vw,35px);margin:7px 0}
+ .ng-copy p{margin-bottom:15px;font-size:13px;line-height:1.33}
+ .ng-play{gap:6px;min-height:43px;padding:10px 12px;font-size:14px;border-radius:12px}
+ .ng-play svg{width:14px}
+ #ng-result{font-size:11px;margin-top:14px}
+ .ng-tools{padding:5px 0}
+ .ng-tools a,.ws-paths button{flex-direction:column;gap:5px;font-size:12px;padding:6px 3px}
+ .ng-tools b{font-weight:inherit}
+ .ng-tools a{min-height:62px}
+ .ws-paths{margin:14px 0 8px}
+ .ws-paths button{min-height:70px}
+ .ws-shortcuts{margin-bottom:24px}
+ .ws-shortcuts>button{padding:8px 3px;flex-direction:column;align-items:center;justify-content:center;min-height:76px;gap:5px;text-align:center}
+ .ws-shortcuts strong{font-size:12px}
+ .ws-shortcuts small,.ws-shortcuts>button>svg{display:none}
+ .ws-filters button{font-size:12px}
+ .ws-section-heading h2{font-size:22px}
+ .ws-library-search input{font-size:16px}
+ .ws-home-secondary .ws-daily>.ws-primary{font-size:12px}
+}
+@media(max-width:380px){
+ .ng-copy{padding:18px 0 16px 13px;width:56%}
+ .ng-play{font-size:13px;padding:10px 9px}
+ .ng-copy p{font-size:12px}
+ #ng-result{font-size:10px}
+ .ws-paths button,.ng-tools a,.ws-shortcuts strong{font-size:11.5px}
+}
+
+
+.ws-today{display:none}
+[data-theme="dark"] #appPreloader .pl-title{color:var(--text);-webkit-text-fill-color:var(--text)}
+@media(max-width:1050px){
+ .ws-welcome .ws-date{display:none}
+ .ws-today{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:var(--accent-soft);color:var(--accent);border-radius:16px;font-weight:750;font-size:14px;padding:8px 13px;white-space:nowrap}
+ .ws-today svg{width:20px;height:20px}
+}
+@media(max-width:380px){
+ .ws-welcome h1{font-size:23px}
+ .ws-today{font-size:12px;padding:7px 10px;gap:4px}
+}
+
+.ng-zero{display:block;color:#ceffea;font-weight:750;padding-top:16px;line-height:1.25;font-size:15px;width:fit-content}
+.ng-zero:hover{text-decoration:underline}
+.ng-copy #ng-result{margin-top:8px}
+.ng-lessons{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px 12px 0}
+.ng-lessons a{display:flex;gap:10px;align-items:center;justify-content:center;border-radius:12px;background:var(--accent-soft);color:var(--accent);padding:12px 7px}
+.ng-lessons a:last-child{background:#132f52;color:#98fce1}
+.ng-lessons b,.ng-lessons small{display:block}
+.ng-lessons b{font-size:15px}
+.ng-lessons small{font-size:12px;margin-top:2px}
+.ng-lessons a:hover{transform:translateY(-2px)}
+@media(max-width:550px){
+ .ng-lessons{padding:7px 7px 0;gap:5px}
+ .ng-lessons a{gap:6px;padding:9px 4px}
+ .ng-lessons b,.ng-zero{font-size:13px}
+ .ng-lessons small{font-size:10px}
+ .ng-lessons svg{width:16px}
+ .ng-copy p{font-size:12px}
+}
+@media(max-width:365px){.ng-lessons svg{display:none}.ng-zero{font-size:12px}}
+
+#annalesTextExplorer .ng-evcp{scroll-margin-top:104px;box-shadow:inset 4px 0 #06886f;padding-left:14px}
+
+/* Navigation clinique, identique sur le téléphone et dans le manuel */
+.ng .motifs{padding:10px 18px 4px;color:var(--text);font-size:15px;line-height:1.28}
+.ng .motifs svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex-shrink:0}
+.ng .nMenu,.ng .nFoot{display:flex;align-items:center;justify-content:space-between}
+.ng .nMenu b{font-size:18px}
+.ng .nMenu a,.ng .nFoot a{display:flex;align-items:center;min-height:44px;font-weight:780;color:var(--accent);font-size:14px}
+.ng .nTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ng .nTiles a,.ng .nPsy{background:var(--accent-soft);display:flex;align-items:center;gap:10px;border-radius:13px;font-weight:750;color:var(--text);min-height:50px;padding:8px 13px}
+.ng .nTiles svg{color:var(--accent)}
+.ng .nPsy{background:#eeeafd;color:#5031a1;margin-top:10px;padding-block:12px}
+.ng .nPsy svg{width:26px;height:26px}
+.ng .nPsy b,.ng .nPsy small{display:block}
+.ng .nPsy b{font-size:17px}
+.ng .nPsy small{font-weight:600;font-size:13px;margin-top:1px}
+.ng .nPsy:after{content:'›';font-size:24px;margin-left:auto}
+.ng .nTiles a:hover,.ng .nPsy:hover{box-shadow:0 0 0 1.5px currentColor inset}
+.ng .nFoot{gap:4px;margin-top:4px}
+.ng .nFoot a:hover,.ng .nMenu a:hover{text-decoration:underline}
+@media(max-width:680px){
+ .ng .motifs{padding:3px 11px 1px}
+ .ng .nTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .ng .nTiles a{gap:6px;font-size:clamp(12.5px,3.55vw,15px);padding:6px 7px;min-height:44px}
+ .ng .nTiles svg{width:18px;height:20px}
+ .ng .nPsy{gap:9px;padding:9px;margin-top:8px}
+ .ng .nPsy small{font-size:12px}
+ .ng .nFoot a,.ng .nMenu a{font-size:13px}
+}
+@media(max-width:365px){.ng .nTiles svg{width:15px}.ng .nTiles a{padding:5px;gap:3px;font-size:12px}.ng .nFoot a{font-size:12px}}

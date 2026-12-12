@@ -1,0 +1,8 @@
+{
+  "name":"neurogarde",
+  "private":true,
+  "type":"module",
+  "scripts":{"build":"esbuild src/boot.js --format=iife --bundle --minify --outfile=game.js"},
+  "dependencies":{"three":"0.168.0"},
+  "devDependencies":{"esbuild":"0.25.0"}
+}

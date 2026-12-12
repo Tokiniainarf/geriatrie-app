@@ -1,7 +1,16 @@
 // A release is installed only when its complete shell is available.
-const CACHE_NAME = 'geriatrie-v291';
+const CACHE_NAME = 'geriatrie-v298';
 const CORE = [
   './','./index.html','./style.css','./workspace.css','./pulse.css','./workspace.js','./manifest.json',
+  './neurogarde/index.html',
+  './neurogarde/game.js',
+  './neurogarde/style.css',
+  './neurogarde/cover.webp',
+  './neurogarde/outfit.woff2',
+  './neurogarde/nunito.woff2',
+  './neurogarde/outfit-LICENSE.txt',
+  './neurogarde/nunito-LICENSE.txt',
+  './neurogarde/three-LICENSE.txt',
   './data-bundle.js','./practice-data.js','./annales-authentiques.js','./annales-texte.js',
   './annales-corrections.js','./protocoles-has-officiels.js','./clinical-pathways.js',
   './notebook-decks-data.js','./podcasts-data.js','./podcasts-app.js','./podcasts.css',
@@ -23,19 +32,42 @@ self.addEventListener('activate', event => {
 self.addEventListener('message', event => {
   if(event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
+// A host may serve /neurogarde/index.html as /neurogarde/.
+// Both paths load the game, including when a user opens a bookmarked case offline.
+const scope=self.registration.scope;
+const docs=new Map();
+for(const prefix of ['', 'neurogarde/']){
+  const file=new URL(prefix+'index.html',scope).href;
+  for(const name of ['','index','index.html']) docs.set(new URL(prefix+name,scope).href,file);
+}
+function keyFor(input){
+  const u=new URL(input);
+  u.search='';u.hash='';
+  return docs.get(u.href)||u.href;
+}
+async function fromCache(key){
+  const cache=await caches.open(CACHE_NAME);
+  const cached=await cache.match(key);
+  if(!cached?.redirected) return cached;
+  // Never replay a login, an external redirect, or the wrong app shell.
+  if(!cached.url||keyFor(cached.url)!==key||!cached.ok)return null;
+  // A navigation with redirect mode "manual" rejects a response that has
+  // already followed a redirect. Keep the content without the redirect history.
+  return new Response(cached.body,{status:cached.status,statusText:cached.statusText,headers:cached.headers});
+}
 self.addEventListener('fetch', event => {
-  if(event.request.method !== 'GET') return;
-  const url=new URL(event.request.url);
-  if(url.origin!==self.location.origin) return;
-  // Version queries and unversioned precache paths share one key.
-  url.search='';
-  const isCore=coreURLs.has(url.href);
-  if(!isCore && event.request.mode!=='navigate') return;
+  const request=event.request;
+  if(request.method!=='GET')return;
+  const url=new URL(request.url);
+  if(url.origin!==self.location.origin)return;
+  const key=keyFor(url);
+  if(!coreURLs.has(key))return;
   event.respondWith((async()=>{
-    const cache=await caches.open(CACHE_NAME);
-    const cached=await cache.match(isCore?url.href:new URL('index.html',self.registration.scope).href);
-    if(cached) return cached;
-    try { return await fetch(event.request); }
-    catch { return new Response('Contenu indisponible hors ligne. Reconnectez-vous pour terminer le téléchargement.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}}); }
+    try {
+      const cached=await fromCache(key);
+      if(cached)return cached;
+    } catch { /* Browser storage can be disabled or deleted during an update. */ }
+    try {return await fetch(request);}
+    catch {return new Response('Contenu indisponible hors ligne. Reconnectez-vous pour terminer le téléchargement.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}
   })());
 });

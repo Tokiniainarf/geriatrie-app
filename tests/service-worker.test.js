@@ -5,12 +5,13 @@ const path=require('node:path');
 const vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
 const currentCache=source.match(/const CACHE_NAME = '([^']+)'/)[1];
-function setup({failInstall=false}={}){
+async function asyncOffline(){throw Error('offline');}
+function setup({failInstall=false,lookup,online,scope='https://example.test/geriatrie/'}={}){
   const handlers={},deleted=[];let skipped=0;const requested=[];
-  const cache={addAll:async()=>{if(failInstall)throw Error('offline');},match:async key=>{requested.push(key);return new Response('cached');}};
+  const cache={addAll:async()=>{if(failInstall)throw Error('offline');},match:async key=>{requested.push(key);return lookup?lookup(key):new Response('cached');}};
   const context={URL,Request,Response,Set,caches:{open:async()=>cache,keys:async()=>['geriatrie-v280',currentCache,'other-app-v1'],delete:async key=>deleted.push(key)},
-    self:{registration:{scope:'https://example.test/geriatrie/'},location:{origin:'https://example.test'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:()=>{skipped++;},clients:{claim:async()=>{}}},
-    fetch:async()=>{throw Error('offline');}};
+    self:{registration:{scope},location:{origin:'https://example.test'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:()=>{skipped++;},clients:{claim:async()=>{}}},
+    fetch:online||asyncOffline};
   context.Request=class extends Request{constructor(url,options){super(new URL(url,context.self.registration.scope),options);}};
   vm.runInNewContext(source,context);
   return {handlers,deleted,requested,get skipped(){return skipped;}};
@@ -42,4 +43,69 @@ test('all dynamically loaded scripts are present in the production output',()=>{
   const scripts=[...html.matchAll(/src: '([^']+)'/g)].map(m=>m[1].split('?')[0]);
   assert.ok(scripts.length>=20);
   for(const file of [...scripts,'sw.js','workspace.css']) assert.ok(fs.existsSync(path.join(root,'dist',file)),file);
+});
+
+test('NeuroGarde opens its own document for each offline entry point', async()=>{
+  const env=setup();
+  for (const mode of ['suite','fiches','doses','bilan','cours','debut','labo','plan','annales']){
+    let response;
+    const href='https://example.test/geriatrie/neurogarde/index.html';
+    env.handlers.fetch({request:{url:href+'?mode='+mode,mode:'navigate',method:'GET'},respondWith:p=>response=p});
+    assert.equal(await (await response).text(),'cached');
+    assert.equal(env.requested.at(-1),href);
+  }
+});
+test('NeuroGarde runtime is fully included in the shell and static build',()=>{
+  const core=vm.runInNewContext(source.slice(0,source.indexOf('const coreURLs'))+';CORE');
+  const root=path.join(__dirname,'..','dist');
+  const home=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  for(const name of ['index.html','game.js','style.css','outfit.woff2','nunito.woff2','cover.webp']){
+    const relative='./neurogarde/'+name;
+    assert.ok(core.includes(relative),relative);
+    assert.ok(fs.statSync(path.join(root,relative)).size>100,relative);
+  }
+  for(const mode of ['suite','bilan','cours','debut','plan','annales'])assert.ok(home.includes('neurogarde/index.html?mode='+mode));
+  for (const k of ['conf','fall','dry','nut','skin','ions'])assert.ok(home.includes('neurogarde/index.html#topic:'+k));
+  for (const mode of ['fiches','doses','labo'])assert.ok(fs.readFileSync(path.join(root,'neurogarde/game.js'),'utf8').includes(mode));
+});
+test('Each NeuroGarde scenario, diagram and dosage drill is complete',async()=>{
+  await import('../neurogarde/verify.mjs');
+});
+
+function navigate(env,url){
+  let pending;
+  env.handlers.fetch({request:{url,method:'GET',mode:'navigate',redirect:'manual'},respondWith:p=>pending=p});
+  return pending;
+}
+function afterRedirect(url){
+  const r=new Response('Game',{headers:{'Content-Type':'text/html','Content-Security-Policy':"object-src 'none'"}});
+  return Object.defineProperties(r,{redirected:{value:true},url:{value:url}});
+}
+test('Chute works after a cached redirect, for both the manual and a GitHub Pages subpath',async()=>{
+  for(const base of ['geriatrie','geriatrie-app']){
+    const scope='https://example.test/'+base+'/';
+    const target=scope+'neurogarde/';
+    const env=setup({scope,lookup:()=>afterRedirect(target)});
+    for(const part of ['index.html#topic:fall','#topic:fall','index.html?mode=cours','index?mode=annales']){
+      const response=await navigate(env,target+part);
+      assert.equal(env.requested.at(-1),target+'index.html');
+      assert.equal(response.redirected,false);
+      assert.equal(response.headers.get('Content-Type'),'text/html');
+      assert.equal(response.headers.get('Content-Security-Policy'),"object-src 'none'");
+      assert.equal(await response.text(),'Game');
+    }
+    const manual=setup({scope,lookup:()=>afterRedirect(scope)});
+    const annal=await navigate(manual,scope+'index.html?sujet=evcp-2024-39');
+    assert.equal(annal.redirected,false);
+    assert.equal(manual.requested.at(-1),scope+'index.html');
+  }
+});
+test('storage failures, unrelated redirects and authentication redirects use the network',async()=>{
+  const game='https://example.test/geriatrie/neurogarde/index.html#topic:fall';
+  for(const lookup of [()=>{throw Error('unavailable cache')},()=>afterRedirect('https://example.test/login'),()=>afterRedirect('https://example.test/geriatrie/'),()=>afterRedirect('https://other.test/geriatrie/neurogarde/')]){
+    const env=setup({lookup,online:async req=>new Response(req.url)});
+    assert.equal(await (await navigate(env,game)).text(),game);
+    assert.equal(navigate(env,'https://example.test/geriatrie/callback'),undefined);
+  }
+  assert.equal((await navigate(setup({lookup:()=>undefined}),game)).status,503);
 });

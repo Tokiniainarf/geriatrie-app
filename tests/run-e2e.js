@@ -9,6 +9,7 @@ class MockElement {
     this.tagName = tag.toUpperCase();
     this.children = [];
     this.attributes = {};
+    this.dataset = {};
     this.style = {};
     this.classList = {
       _list: new Set(),
@@ -198,6 +199,8 @@ class MockElement {
   }
   
   scrollIntoView() {}
+  addEventListener() {}
+  removeEventListener() {}
 }
 
 const elementsById = new Map();
@@ -258,7 +261,8 @@ const localStorageMock = {
 
 const navigatorMock = {
   serviceWorker: {
-    register() { return Promise.resolve({ catch() {} }); }
+    addEventListener() {},
+    register() { return Promise.resolve({ update() {}, addEventListener() {} }); }
   }
 };
 

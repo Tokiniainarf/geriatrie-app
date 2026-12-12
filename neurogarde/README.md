@@ -1,0 +1,36 @@
+# Objectif EVC pour Gériatrie App
+
+Le jeu propose 53 cas fictifs, dont 19 sont dans l’espace Psychotropes. L’accueil montre six motifs prioritaires puis les autres thèmes. Le calendrier propose deux passages par jour avec des rappels en fin de mois. Les décisions manquées ou aidées sont conservées sur l’appareil, comme les copies autoévaluées. Les 26 sujets du manuel et les ressources complémentaires sont reliés à des situations proches. Les scénarios et les corrigés sont originaux.
+
+Le menu s’ouvre avec `neurogarde/index.html`. Les thèmes utilisent un fragment comme `#topic:conf` ou `#topic:psy`. Les raccourcis sont `?mode=cours` pour les psychotropes, `?mode=fiches`, `?mode=doses`, `?mode=bilan`, `?mode=annales` et `?mode=plan`. Le parcours avancé reste disponible via `?mode=theorie` et `?mode=labo`. Le manuel reprend le sujet sélectionné via le paramètre `sujet`.
+
+Les valeurs du moniteur, réactions et délais illustrent une évolution possible. Elles ne prédisent aucune réponse individuelle. Les calculs de quantité isolent une présentation et ne valent pas prescription. Vérifier le résumé des caractéristiques du produit en vigueur, le terrain, l’indication et la forme avant tout usage clinique.
+
+## Développement
+
+Le fichier compilé et les ressources sont inclus. La compilation normale de l’app ne nécessite aucune installation supplémentaire. Pour modifier la scène ou le contenu, travailler dans le sous-dossier `neurogarde`.
+
+- `src/boot.js` ouvre le programme de 30 jours dans `src/sprint.js`. Les situations sont dans `src/circuit.js` et `src/annals.js`, les événements dans `src/suite.js` et les présentations dans `src/armoire.js`.
+- `src/ward.js` dessine la chambre et le patient avec Three.js ou le moteur logiciel de secours.
+- `src/main.js` gère les choix, la progression, les fiches et les quiz.
+- `src/data.js` référence les formes, indications, doses, précautions, exercices et liens RCP.
+- `src/targets.js` contient les schémas animés et les explications.
+- `src/cases.js` contient les patients, les constantes, les étapes et les décisions.
+- `src/practical.js` contient les appels, les indices et les corrigés. Les liens `?evcp=2016`, `?evcp=2021` et `?evcp=2024` ouvrent les sujets du manuel.
+- `src/academy.js`, `src/lessons.js` et `src/synapse.js` proposent les approfondissements.
+- `src/icons.js` fournit les icônes.
+
+Depuis la racine du dépôt, après toute modification des sources du jeu, reconstruire le fichier livré puis tester l’ensemble.
+
+```sh
+cd neurogarde
+npm install
+npm run build
+cd ..
+npm run build
+npm test
+```
+
+Le shell du service worker contient le jeu et les polices. Incrémenter sa version à chaque changement distribué. Les vidéos et podcasts restent hors du cache initial. La progression du jeu est enregistrée dans ce navigateur sous `evc.garde30.1` (et `neurogarde.v1` pour le parcours avancé). Le jeu conserve les scores, les erreurs, les réponses aux écrits, les préférences et le dernier cas choisi. Ne jamais saisir de données réelles de patient. Le jeu reprend le dernier cas à la décision en cours et conserve le dernier résultat affiché. Le journal de l’app reste indépendant.
+
+Three.js, Outfit et Nunito Sans sont accompagnés de leurs licences.
