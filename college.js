@@ -21,19 +21,23 @@
   }
   function blocks(n){
     const out=[],lines=(rawPages.get(n)||'').split('\n').map(clean).filter(Boolean);
+    if(initial.has(n)&&lines[0]==='CHAPITRE'){
+      while(lines.length&&/^(?:CHAPITRE|Connaissances|Gériatrie|\d+)$/.test(lines[0]))lines.shift();
+    }
     let lastSize=0;
     for(let i=0;i<lines.length;i++){
       let t=lines[i];
       if(!i&&!initial.has(n)&&(running.get(t)>1||t==='Connaissances'))continue;
       if(/^(?:[▲▼►]|stnioP|Connaissances|CHAPITRE)$/.test(t))continue;
       if(t==='clés')t='Points clés';
+      if(/^(?:[IVX]+|[A-Z]|\d+)\.$/.test(t)&&lines[i+1])t+=' '+lines[++i];
       const prev=out.at(-1),first=initial.has(n)&&!out.length;
-      let kind=first?'h':/^(?:[IVX]+\. |[A-Z]\. [A-ZÀ-Ü]|ITEM |Points clés|Situations de départ|Items, objectifs|Rang Rubrique|Pour en savoir plus|Références|En pratique$)/.test(t)?'s':
+      let kind=first?'h':/^(?:[IVX]+\. |[A-Z]\. [A-ZÀ-Ü]|ITEM |Points clés|Généralités$|Situations de départ|Items, objectifs|Rang Rubrique|Pour en savoir plus|Références|En pratique$)/.test(t)?'s':
         /^(?:•|▪|■|– |[0-9]{1,3}[.)] |[0-9]{2,3} [A-ZÀ-Ü])/.test(t)?'b':
         /^(?:Encadré|Tableau|Fig\.|Figure) \d/.test(t)?'f':
         /^[ABC] [A-ZÀ-Ü]/.test(t)?'t':'p';
       if(prev&&kind==='p'){
-        const moreTitle=prev[0]==='h'&&out.length===1&&i<4;
+        const moreTitle=prev[0]==='h'&&out.length===1&&i<4&&(!/^[A-ZÀ-Ü]/.test(t)||!/[a-zà-ÿ]$/.test(prev[1]));
         const carry=prev[0]!=='s'&&prev[0]!=='h'&&!/[.!?…:;]$/.test(prev[1])&&
           (lastSize>=58||/^[a-zà-ÿ(,]/.test(t)||prev[1].endsWith('-'));
         if(moreTitle||carry){

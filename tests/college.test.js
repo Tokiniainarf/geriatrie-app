@@ -17,6 +17,8 @@ test('College layout covers all non-blank book pages in order',()=>{
  assert.equal(byChapter.ch11[0],191);
  assert.equal(byChapter.ch11.at(-1),206);
  assert.match(blocks(191)[0][1],/confusionnel/);
+ assert.match(blocks(317)[0][1],/soins palliatifs/);
+ assert.equal(blocks(317)[1][0],'s');
 });
 test('Each answer uses the corresponding structured entry',()=>{
  const {practice}=ctx.window.collegeReader;
