@@ -138,7 +138,7 @@ function patient(idx){
  let root=group(room,0,1.24,.375), body=group(root,0,0,0), head=group(body,0,.958,-.045);
  const hair2=new T.Color(hair).multiplyScalar(.86).getHex(),cloth=new T.Color(gown).multiplyScalar(.6).getHex();
  const rim=0x3c3343;
- let arms=[],eyelids=[],brows=[],lips=[],irises=[],spots=[];
+ let arms=[],eyelids=[],brows=[],lips=[],irises=[],spots=[],pupils=[],lights=[],sweat=[];
  ball(body,gown,0,.371,.008,.506,.638,.35,32);cyl(body,skin,0,.901,0,.206,.344);
  ball(body,cloth,0,.851,-.008,.285,.094,.253);
  for(let i of [-1,1]){
@@ -181,7 +181,8 @@ function patient(idx){
  let eye=group(face,x,-.013,.456);eye.rotation.y=i*.344;
  ball(eye,white,0,0,0,.091,.111,.046);
  let iris=group(eye,0,0,.036);
- ball(iris,0x543a32,0,0,0,.066,.088,.023);ball(iris,0x201c2b,0,0,.013,.055,.076,.022);
+ ball(iris,0x543a32,0,0,0,.066,.088,.023);pupils.push(ball(iris,0x130f20,0,0,.018,.052,.065,.022));
+ lights.push(ball(eye,0xfff4b0,-i*.05,.03,.067,.024,.044,.008));
  ball(iris,white,-.016,.031,.034,.018);ball(iris,white,.031,-.018,.034,.008);irises.push(iris);
  pipe(eye,rim,[[-.093,.035,.01],[-.046,.102,.016],[.012,.108,.015],[.09,.053,.01]],.012);
  eyelids.push(eye);let b=group(face,i*.215,.223,.417);b.rotation.y=i*.396;
@@ -211,13 +212,24 @@ function patient(idx){
  ball(grip,navy,.052,.23,.076,.022);
  const red=group(legs[1].knee,0,-.55,.305);ball(red,0xe65d5e,0,0,0,.086,.063,.021);
  grip.visible=red.visible=false;
- return {root,body,head,legs,patches,grip,needle,jaw,red,arms,eyelids,brows,lips,openLip,irises,spots}
+ for(let j=0;j<6;j++){
+  const side=j%2?1:-1;
+  const drop=group(face,side*(.35+.042*(j>>1)),.32,.36);
+  ball(drop,0x62c8df,0,0,0,.018,.031,.019);
+  ball(drop,white,-.007,.009,.014,.006,.009,.006);sweat.push(drop)
+ }
+ const fever=group(head,.64,.19,.28);
+ cyl(fever,ivory,0,0,0,.039,.41);ball(fever,0xe5443e,0,-.17,.022,.064);
+ const column=cyl(fever,0xf3494e,0,0,.033,.021,.34);
+ const lesion=group(legs[0].knee,0,-.525,.311);
+ ball(lesion,0xf18569,0,0,0,.079,.065,.012);ball(lesion,0x9b3440,0,0,.008,.044,.037,.008);
+ return {root,body,head,legs,pupils,lights,sweat,fever,column,lesion,patches,grip,needle,jaw,red,arms,eyelids,brows,lips,openLip,irises,spots}
 }
 // Each episode has a floor or chair pose, a bedside action and an exam target.
 let compareView=false,examPart=0;
-const seatedCases=['wardfall','strength','fear','stand','frail','home','heel','knee'];
+const seatedCases=['fluid','pe','footDM','sugar','fragileDM','wardfall','strength','fear','stand','frail','home','heel','knee'];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let cane,bedSet,props,chair,mat,plate,water,papers,contact,instruments,story='',sceneStart=0,examStart=0,procedure='',examMode='',lastScene='',storyStep=0;
+let salon,cane,bedSet,props,chair,mat,plate,water,papers,contact,instruments,story='',sceneStart=0,examStart=0,procedure='',examMode='',lastScene='',storyStep=0;
 const clamp1=x=>clamp(x,0,1),smooth=x=>{x=clamp1(x);return x*x*(3-2*x)};
 function limbs(root,gown){
  const pair=[];
@@ -230,12 +242,27 @@ function limbs(root,gown){
   box(knee,gown,0,-.526,.055,.294,.209,.48,.096);
   box(knee,teal,0,-.602,.072,.296,.073,.504,.035);
   box(knee,ivory,0,-.461,.193,.231,.046,.078,.018);
-  pair.push({thigh,knee,side})
+  const ankle=group(knee,0,-.31,0);
+  ball(ankle,0xb6c2dd,0,0,0,.196,.163,.208);
+  const mark=ball(ankle,0x7087aa,0,0,.19,.058,.044,.023);
+  const swelling=ball(knee,0xc17b72,0,.002,.078,.199,.204,.155);swelling.visible=false;
+  pair.push({thigh,knee,side,ankle,mark,swelling})
  }
  return pair
 }
 function decor(){
  props=group(room,0,0,0);contact=shade(props,0,.018,1.08,2,1.57,.65);
+ salon=group(props,0,0,-1.23);
+ // Salon domestique, assises, coussins et lampadaire.
+ box(salon,0xc17b4c,0,.27,0,3.8,.37,1.4,.15);
+ box(salon,0xe3aa6a,0,.84,-.51,3.86,1.21,.4,.16);
+ for(const side of [-1,1]){
+  box(salon,0xf1bc80,side*.88,.55,.09,1.72,.34,1.04,.15);
+  box(salon,0xeaa563,side*1.82,.68,0,.35,.87,1.44,.14);
+  box(salon,side===1?0x359a98:0xfdebca,side*1.15,1,-.12,.63,.64,.24,.1).rotation.z=side*.19;
+ }
+ cyl(salon,wood,-2.36,1.02,0,.039,2);cyl(salon,ivory,-2.36,2.1,0,.29,.43,.46);
+ cyl(salon,navy,-2.36,.06,0,.32,.1);
  mat=group(props,0,.016,1.13);
  box(mat,0x679ea8,0,0,.03,4.2,.018,2.1,.008);
  box(mat,0xb7e2e0,0,.01,.03,4.05,.012,1.95,.005);
@@ -285,15 +312,16 @@ export function replay(){
  compareView=!compareView;
  aim=compareView?.005:.25;aimY=compareView?1.32:.79;zoom=compareView?1.21:1;focus=0
 }
-const onFloor=()=>story==='floor'&&storyStep<8||story==='fracture'&&storyStep<6;
+const onFloor=()=>story==='floor'&&storyStep<3||story==='fracture'&&storyStep<2;
 const supine=()=>story==='stand'&&storyStep===0&&examPart<3;
-export function bedside(id,step,mode,focus,button,n=0){
+export function bedside(id,step,mode,focus,button,n=0,atHome=false){
+ salon.visible=atHome;
  const begin=id!==story||step===0&&storyStep>0;
  if(begin){sceneStart=performance.now();compareView=false;story=id;cameraAction('home')}
  story=id;storyStep=step;procedure=focus;examMode=mode;examPart=n;
- if([id,step,mode,n].join('/')!==lastScene){examStart=performance.now();lastScene=[id,step,mode,n].join('/')}
+ if([id,step,mode,n,focus].join('/')!==lastScene){examStart=performance.now();lastScene=[id,step,mode,n,focus].join('/')}
  const lying=onFloor();cane.visible=lying;
- const seat=seatedCases.includes(id),ambulating=(id==='strength'&&step>=5||id==='frail'&&step===0)&&mode!=='';
+ const seat=seatedCases.includes(id)||atHome&&!lying,ambulating=(id==='strength'&&step>=5||id==='frail'&&step===0)&&mode!=='';
  const upright=id==='stand'&&n>=3&&step===0;
  const reclining=supine();
  bedSet.visible=!(lying||seat);mat.visible=lying||ambulating;chair.visible=seat&&!ambulating&&!reclining&&!upright;contact.visible=seat||lying;
@@ -308,7 +336,11 @@ export function bedside(id,step,mode,focus,button,n=0){
  instruments.visible=!!mode&&['pulse','sugar','ecg','breath','belly'].includes(focus);
  instruments.children.forEach((g,i)=>g.visible=i===(focus==='belly'?1:focus==='pulse'||focus==='sugar'?2:0));
  if(lying){
-  compareView=n>1;aim=n>1?.005:.23;aimY=n>1?1.32:.82;zoom=n>1?1.16:1
+  compareView=focus==='foot'||focus==='hip';aim=compareView?.005:.23;aimY=compareView?1.32:.82;zoom=compareView?1.16:1
+ }else if(mode==='observed'){
+   aim=.035;aimY=focus==='edema'||focus==='foot'?.41:.1;
+   zoom=focus==='pupils'?2.35:focus==='edema'||focus==='foot'||focus==='knee'?1.81:focus==='arms'?1.31:1.28;
+   if(focus==='talk')actUntil=performance.now()+2400;
  }else if(reclining){aim=.45;aimY=.72;zoom=1.04}else if(mode==='armed'||mode==='done'){
    aim=ambulating?.06:focus==='foot'?.58:.26;aimY=ambulating?.25:seat?.285:.24;zoom=ambulating?.92:seat?1.08:1.21;
    if(focus==='talk')actUntil=performance.now()+3200
@@ -322,6 +354,9 @@ function zone(spot){
   breath:[.17,.617,.355],ecg:[-.19,.636,.33],belly:[0,.16,.381],balance:[.49,.21,.23],
   hip:[-.32,-.035,.162],knee:[.2,-.02,.5],foot:[.205,-.5,.715],pulse:[.485,.387,.374],sugar:[.295,.48,.66]
  };
+ if(active==='pupils')return pt.eyelids[1].localToWorld(vec(.09,.04,.05));
+ if(active==='arms')return pt.arms[0].localToWorld(vec(.04,0,.48));
+ if(active==='edema')return pt.legs[1].ankle.localToWorld(vec(0,0,.17));
  if(active==='grip')return pt.grip.localToWorld(vec(.12,.05,.083));
  if(active==='walk')return pt.root.localToWorld(vec(-.51,.21,0));
  if(onFloor()&&examPart>=2)return pt.legs[0].knee.localToWorld(vec(0,-.55,.27));
@@ -334,7 +369,7 @@ function zone(spot){
 function motion(t,ms){
  const elapsed=reduced.matches?100:(ms-examStart)/1000;
  const {root,body,head,arms,legs,openLip}=pt,exam=!!examMode,settle=smooth(elapsed*2.4);
- const lying=onFloor(),seat=seatedCases.includes(story)&&!bedSet.visible;
+ const lying=onFloor(),seat=(seatedCases.includes(story)||salon.visible)&&!bedSet.visible;
  root.rotation.set(0,0,0);root.position.set(0,1.24,.375);
  contact.position.set(0,.054,1.08);contact.scale.set(1,1,1);
  if(lying){
@@ -412,6 +447,69 @@ function motion(t,ms){
 
 
 let angle=.503,tilt=.321,scale=1,aim=.503,aimY=.321,zoom=1,look=0,pdown=null,dragged=false,actUntil=0,listen=null,focus=0,rxVisible=false,zoomNow=1;
+function clinicalMotion(t,ms){
+ const elapsed=(ms-examStart)/1000,slow=reduced.matches;
+ const observed=examMode==='observed',light=observed&&procedure==='pupils';
+ const danger=story==='trauma'&&storyStep>=4;
+ const temp=Number(vitals[4])||37;
+ const sweating=(story==='sugar'&&storyStep<6&&mood!=='well')||story==='low'&&storyStep<4||story==='p12'||story==='resist'&&storyStep===7;
+ pt.sweat.forEach((g,j)=>{
+  g.visible=sweating;if(!sweating)return;
+  const f=slow?.42:((elapsed*.55+j*.27)%1);
+  g.position.y=.23-.46*f;g.position.z=.342-(j>>1)*.056-.04*(f-.5)**2;
+  g.scale.setScalar(slow?1.2:.26+1.26*sin(pi*f));
+ });
+ pt.fever.visible=temp>=38.3&&(!observed||procedure!=='pupils');
+ pt.column.scale.y=slow?1:.76+.2*smooth(elapsed);
+ pt.column.position.y=-(1-pt.column.scale.y)*.17;
+ pt.lesion.visible=story==='footDM'&&storyStep<5;
+ for(let j=0;j<2;j++){
+  const sweep=slow?1:(.5-.5*cos(elapsed*3));
+  const poor=danger&&j===0;
+  let p=light?(poor?1.12-.06*sweep:.92-.52*sweep):1;
+  pt.pupils[j].scale.set(.052*p,.065*p,.022);
+  pt.lights[j].visible=light&&(slow||sweep>.3);
+  if(light){
+   pt.eyelids[j].scale.y=1;pt.irises[j].position.x=0;pt.head.rotation.set(0,0,0)
+  }
+  if(story==='trauma'&&observed&&procedure==='arms'){
+   pt.arms[j].rotation.x=-.23+(danger&&j===1?.99*(slow?1:smooth((elapsed-.36)/1.32)):0);
+   pt.eyelids[j].scale.y=.86;
+  }
+  if(story==='trauma'&&procedure==='head'&&observed)pt.eyelids[j].scale.y=danger?(slow?.42:.08+.69*Math.max(0,sin(elapsed*2))):1;
+  const leg=pt.legs[j];
+  leg.swelling.visible=story==='knee'&&j===1;
+  if(observed&&['sodium','heat','sepsis','mixed','quiet'].includes(story)&&['head','talk'].includes(procedure)){
+   const alert=slow?.42:Math.exp(-elapsed*.88);
+   pt.eyelids[j].scale.y=.14+.85*alert;
+   pt.head.rotation.x=.21-.2*alert;
+  }
+  if(observed&&['comfort','agitation','anti','stool','knee'].includes(story)){
+    const guard=slow?.7:smooth(elapsed*2);
+    pt.brows[j].rotation.z=(j?-1:1)*.39*guard;
+    pt.head.rotation.x=.18*guard;
+    pt.eyelids[j].scale.y=1-.48*guard;
+    pt.arms[0].rotation.x=-.2+.65*guard;
+    pt.arms[0].rotation.y=.88*guard;
+  }
+  if(observed&&procedure==='pulse'&&['loss','sepsis'].includes(story)){
+    pt.arms[1].rotation.x=-.6;
+  }
+  leg.ankle.visible=story==='fluid'||story==='pe'&&j===1;
+  leg.mark.visible=story==='fluid'&&procedure==='edema';
+  if(leg.mark.visible){const pressure=slow?.7:smooth(elapsed*2.7)*(1-.68*smooth((elapsed-1.6)/2));leg.mark.position.z=.214-.02*pressure;leg.mark.scale.x=.032+.034*pressure}
+ }
+ if(['fluid','pe','lung','sepsis'].includes(story)&&mood!=='well'){
+  const r=story==='lung'?32:24,h=slow?.65:sin(t*r*pi/30);
+  pt.body.scale.z=1.09+.13*h;pt.body.rotation.x=.066+.049*h;
+  pt.openLip.visible=true;pt.openLip.scale.y=.043+.024*h;
+  pt.arms[0].rotation.x=-.41+.09*h;
+ }
+ if(story==='stroke'&&salon.visible){
+  if(examPart>=2||storyStep>=2)pt.lips.forEach((l,j)=>l.position.y+=.101*(j/8)**2-.036);
+  if(examPart>=3||storyStep>=2){pt.arms[0].rotation.x=-.58+1.49*smooth(elapsed/1.82);pt.arms[1].rotation.x=-.58}
+ }
+}
 function animatePatient(t){
  const {head,arms,eyelids,brows,lips,openLip,body,irises,spots}=pt;
  let agitated=mood==='agit'||mood==='panic',sleep=mood==='sleep',trem=mood==='tremor',dizzy=mood==='dizzy'||mood==='sick',low=mood==='sad',bad=dizzy||trem||agitated||low||mood==='rash',happy=mood==='well',talk=performance.now()<actUntil&&(!sleep||story==='quiet');
@@ -450,16 +548,28 @@ function tick(tms){
  let target=vec(-.02-look*.57,1.94+.28*(scale-1)+(innerWidth<=850?.13:0),.57);
  if(onFloor())target.set(0,.53,compareView?1.48:.96);
  else if(supine())target.set(0,1.66,1.28);else if(!bedSet.visible)target.set(0,1.49,.96);
+ if(examMode==='observed'&&!onFloor()){
+   const seated=!bedSet.visible;
+   const nearLeg=['edema','foot','knee'].includes(procedure);
+   target.set(0,nearLeg?(procedure==='knee'?.96:.34):procedure==='pupils'?(seated?2.08:2.61):procedure==='arms'||procedure==='breath'?(seated?1.41:1.95):(seated?1.58:2.15),nearLeg?1.38:seated?.87:.55)
+ }
  let d=7.42/scale;
  camera.position.set(target.x+d*sin(angle)*cos(tilt),target.y+d*sin(tilt),target.z+d*cos(angle)*cos(tilt));camera.lookAt(target);camera.updateMatrixWorld();
- animatePatient(reduced.matches?0:t);motion(reduced.matches?0:t,tms);monitorUpdate(t);
+ animatePatient(reduced.matches?0:t);motion(reduced.matches?0:t,tms);clinicalMotion(t,tms);monitorUpdate(t);
  if(drug&&drug.visible){drug.position.y=(innerWidth<=850?2.026:1.88)+.018*sin(2*t);drug.rotation.y=angle+.035*sin(t*1.43);drug.position.x=.17+sin(angle)*.92}
  engine.render(room,camera);
  if(overlay.firstElementChild?.dataset.spot){
   const w=canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth:0);
+  const placed=[];
   for(const [j,el] of [...overlay.children].entries()){
    const [x,y]=point(...zone(el.dataset.spot).toArray());
-   const dx=(j%2?1:-1)*Math.min(56,w*.16),a=clamp(x+dx,22,w-22),b=clamp(y,51,canvas.clientHeight-24);
+   const dx=(j%2?1:-1)*Math.min(56,w*.16);
+   let a=clamp(x+dx,25,w-25),b=clamp(y,54,canvas.clientHeight-25);
+   for(const [ox,oy] of [[dx,0],[dx,47],[dx,-47],[-dx,0],[-dx,47],[-dx,-47],[dx,94],[dx,-94]]){
+     const u=clamp(x+ox,25,w-25),v=clamp(y+oy,54,canvas.clientHeight-25);
+     if(placed.every(([px,py])=>Math.hypot(u-px,v-py)>44)){a=u;b=v;break}
+   }
+   placed.push([a,b]);
    el.style.transform='translate3d('+Math.round(a)+'px,'+Math.round(b)+'px,0) translate(-50%,-50%)';
    el.style.setProperty('--leader',Math.hypot(x-a,y-b)+'px');el.style.setProperty('--theta',Math.atan2(y-b,x-a)+'rad');
   }

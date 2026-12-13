@@ -1,4 +1,8 @@
 export const links={
+ "tcnice":"https://www.nice.org.uk/guidance/ng232/chapter/recommendations",
+ "avkUrgent":"https://www.has-sante.fr/jcms/c_687296/fr/",
+ "metformin":"https://base-donnees-publique.medicaments.gouv.fr/medicament/67335269/extrait",
+ "dmGuide":"https://www.has-sante.fr/upload/docs/application/pdf/2025-07/parcours_de_soins_du_patient_adulte_vivant_avec_un_diabete_de_type_2_-_guide_2025-07-15_16-42-8_797.pdf",
  "depression": "https://www.has-sante.fr/jcms/c_2800526/fr/depression-adulte-recommandations#page=16",
  "experts": "https://www.cercle-d-excellence-psy.org/fileadmin/cep_files/Troubles_depressifs_resistants-recommandations_francaises_2017.pdf#page=16",
  "pse": "https://www.has-sante.fr/jcms/p_3527471",

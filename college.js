@@ -20,6 +20,13 @@
     }
   }
   function blocks(n){
+    const raw=clean((rawPages.get(n)||'').normalize('NFC'));
+    const [length,recipe]=window.COLLEGE_LAYOUT?.pages?.[n]||[];
+    if(raw.length===length&&recipe)return recipe.map(([kind,...bits])=>[kind,bits.map(a=>{
+      if(typeof a==='string')return a;
+      const at=Math.floor(a/10000);
+      return raw.slice(at,at+a%10000)
+    }).join('')]);
     const out=[],lines=(rawPages.get(n)||'').split('\n').map(clean).filter(Boolean);
     if(initial.has(n)&&lines[0]==='CHAPITRE'){
       while(lines.length&&/^(?:CHAPITRE|Connaissances|Gériatrie|\d+)$/.test(lines[0]))lines.shift();
@@ -111,9 +118,10 @@
     const holder=$('vCh');
     holder?.classList.toggle('is-college',reading);
     cc.classList.toggle('college-flow',reading);
+    window.Pocket?.resetReader();
     if(!reading)return false;
     cc.classList.remove('study-reader','practice-reader','dense-mode');
-    if(questions){exercises(ch,questions,cc);return true}
+    if(questions){exercises(ch,questions,cc);window.Pocket?.reader(cc,ch,questions);return true}
     const ref=sources[ch];
     const source=ref?`<aside class="col-practice"><details><summary>Repère clinique · ${ref[0]}</summary><p>${ref[2]}</p><a href="${ref[1]}" target="_blank" rel="noopener noreferrer">Consulter la source ↗</a></details><a class="col-play" href="neurogarde/index.html#${ref[3]}">M’entraîner en 3D →</a></aside>`:'';
     const options=ns.map((n,j)=>{
@@ -127,6 +135,7 @@
     updateReaderStatus(cc,false);
     const label=$('readerStatus')?.querySelector('strong');
     if(label)label.textContent='Collège · p. '+(ns[0]-26)+' à '+(ns.at(-1)-26);
+    window.Pocket?.reader(cc,ch,null,ref);
     return true;
   }
   // Install after the main reader has loaded. Keep its rendering for the activity tab.

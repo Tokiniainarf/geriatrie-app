@@ -1,3 +1,5 @@
+import {followUp} from './paliers.js';
+import {roundChecks} from './round-checks.js';
 import {timeline} from './suite.js';
 import {annals} from './annals.js';
 import {clinical,topics} from './circuit.js';
@@ -6,7 +8,8 @@ import {revise} from './paths.js';
 import {deepen} from './evolution.js';
 import {strength} from './strength.js';
 import {consult,extras} from './consult.js';
-export const all=[...[...clinical,...annals.map(timeline)].map(revise).map(deepen),strength,...extras].map(consult);
+import {additions,bedsideCase} from './bedside-cases.js';
+export const all=[...[...clinical,...annals.map(timeline)].map(revise).map(deepen),strength,...extras].map(consult).map(bedsideCase).concat(additions).map(roundChecks).map(followUp);
 export const ids=Object.fromEntries(all.map(c=>[c.id,c]));
 export const byGroup=k=>all.filter(c=>c.group===k);
 export const groups=Object.keys(topics).filter(k=>k!=='psy');
@@ -25,7 +28,7 @@ export function read(){
   for(const [i,t] of Object.entries(prior.written||{}))if(t?.answer)db.copies['p'+i]=t;
   db.past=Object.keys(prior.stars||{}).length;db.imported=true
  }
- if(db.pathVersion!==3){
+ if(!db.pathVersion||db.pathVersion<3){
   // Remap past work. An old answer may reveal the drug, so restart only active cases.
   const migrate=(id,i)=>ids[id].steps.findIndex(s=>s.old===i);
   const old=db.miss;db.miss={};
@@ -40,6 +43,37 @@ export function read(){
   db.sessions=Object.fromEntries(Object.entries(db.sessions).filter(([k])=>{const [j,id]=k.split('-');return days[j]?.slice(1).includes(id)}));
   db.pathVersion=3;
  }
+ if(db.pathVersion===3){
+  // Identifiants de décisions déplacés lors de la reprise du dossier de Joseph.
+  const map=[0,2,3,4,5,8,10];
+  for(const [k,r] of Object.entries(db.miss))if(r.id==='trauma'){
+    const i=map[r.i]??0;delete db.miss[k];db.miss['revised_'+k]={...r,i,txt:ids.trauma.steps[i].ask}
+  }
+  if(db.done.trauma)db.done.trauma.missed=(db.done.trauma.missed||[]).map(i=>map[i]??0);
+  for(const [id,run] of Object.entries(db.runs)){
+   if(id==='trauma'){run.i=0;run.correct=0;run.revised=true;run.missed=[];run.picked=[]}
+   if(['trauma','floor','fracture','fluid','pe','p12','lung'].includes(id)){delete run.collection;delete run.answer}
+  }
+  for(const [k,r] of Object.entries(db.miss))if(r.id==='p6'){
+   const i=r.i+1;delete db.miss[k];db.miss['revised_'+k]={...r,i,txt:ids.p6.steps[i]?.ask||r.txt};
+  }
+  if(db.done.p6)db.done.p6.missed=(db.done.p6.missed||[]).map(i=>i+1);
+  for(const [id,run] of Object.entries(db.runs)){
+   if(id==='p6'){run.i=0;run.correct=0;run.revised=true;run.missed=[];run.picked=[]}
+   if(id==='p6'||ids[id]?.steps[run.i]?.entries){delete run.answer;delete run.collection}
+  }
+  db.pathVersion=4;
+ }
+ if(db.pathVersion===4){
+  const starts={p0:9,p6:8,p7:8,p9:8};
+  for(const [id,first] of Object.entries(starts)){
+   const run=db.runs[id];
+   if(run?.i>=first){run.i=first;run.seen=[];delete run.collection;delete run.answer;run.helped=false;run.missed=(run.missed||[]).filter(n=>n<first)}
+   for(const [k,r] of Object.entries(db.miss))if(r.id===id&&r.i>=first){delete db.miss[k];r.i++;db.miss[id+'_'+r.i]=r}
+   if(db.done[id])db.done[id].missed=(db.done[id].missed||[]).map(n=>n>=first?n+1:n);
+  }
+  db.pathVersion=5;
+ }
  return db;
 }
 export function today(d=new Date()){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
@@ -47,7 +81,7 @@ export function dayIndex(db){return Math.max(0,Math.min(29,db.exam?30-(db.exam-t
 export function schedule(db,j=dayIndex(db)){return days[j].slice(1).map(id=>ids[id])}
 export function incomplete(db,j){return schedule(db,j).find(c=>!db.sessions[j+'-'+c.id])}
 export function check(){
- if(new Set(days.flatMap(d=>d.slice(1))).size!==all.length||days.length!==30||Object.keys(ids).length!==all.length)throw Error('programme');
+ if(new Set(days.flatMap(d=>d.slice(1))).size!==60||days.length!==30||Object.keys(ids).length!==all.length)throw Error('programme');
  for(let d of days)if(d.slice(1).some(id=>!ids[id]))throw Error(d[0]);
  for(let c of all){
   if(!topics[c.group]||!c.patient||!c.steps.length)throw Error(c.id);

@@ -36,9 +36,14 @@ for(const c of ctl.all){
       for(let j=0;j<s.count;j++)action('lab:'+j);
       action('sendLabs');assert(ctl.panel.innerHTML.includes(s.event));
     }else if(s.opts){
+      action('pick:'+ctl.order.indexOf(1));
+      assert.equal(ctl.reply?.ok,false,c.id);
+      action('retry');
       action('pick:'+ctl.order.indexOf(0));
       for(let n=0;!ctl.reply&&ctl.examStage&&n<10;n++)action('perform');
     }else if(s.kind==='dose'){
+      get('#doseInput').value=String(s.value+1);action('submit');
+      assert.equal(ctl.reply?.ok,false);action('retry');
       get('#doseInput').value=String(s.value).replace('.',',');action('submit');
     }else if(s.kind==='pour'){
       for(let j=0;j<90&&!ctl.reply;j++){
@@ -53,3 +58,33 @@ for(const c of ctl.all){
   assert(ctl.db.done[c.id]);clean(ctl.hub.innerHTML);
 }
 console.log(count,'steps completed, including recovery after incorrect laboratory orders.');
+const {dosage,palierSteps,limitCard}=await import('./src/paliers.js');
+assert.equal(Object.keys(dosage).length,55);
+for(const [id,m] of Object.entries(med)){
+ assert.ok(dosage[id]?.length===5&&dosage[id].every(Boolean));
+ assert.ok(limitCard(m).includes('Quand augmenter'));
+ ctl.go('drug:'+id);clean(ctl.hub.innerHTML);
+}
+const answerLevel=()=>{
+ const s=ctl.s;
+ assert.ok(!ctl.panel.innerHTML.includes('doseGuide'));
+ if(s.opts)action('pick:'+ctl.order.indexOf(0));
+ else {get('#doseInput').value=String(s.value).replace('.',',');action('submit')}
+ assert.equal(ctl.reply?.ok,true,s.ask);
+ assert.ok(ctl.panel.innerHTML.includes('doseGuide'));action('continue')
+};
+for(let i=0;i<4;i++){
+ ctl.go('paliers');
+ for(let n=0;n<6;n++)answerLevel();
+ clean(ctl.hub.innerHTML)
+}
+assert.equal(Object.keys(ctl.db.paliers).length,palierSteps.length);
+ctl.go('paliers');
+const level=ctl.s.level;
+if(ctl.s.opts)action('pick:'+ctl.order.indexOf(2));
+else {get('#doseInput').value='9999';action('submit')}
+assert.equal(ctl.reply.ok,false);action('retry');answerLevel();
+assert.ok(ctl.db.miss['pal-'+level]);
+ctl.go('review:pal-'+level);assert.equal(ctl.s.level,level);answerLevel();
+assert.ok(!ctl.db.miss['pal-'+level]);
+console.log(Object.keys(dosage).length,'medication cards,',palierSteps.length,'titration decisions and retry routing checked.');

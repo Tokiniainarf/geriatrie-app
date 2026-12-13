@@ -133,7 +133,7 @@ const AppSearch = (() => {
 
   const typeLabels = {
     chapter: { badge: '📖 Chapitre', view: 'Lecture' },
-    flashcard: { badge: '🎴 Flash', view: 'Brain Feed' },
+    flashcard: { badge: 'Carte', view: 'Flashcards' },
     synthesis: { badge: '📋 Synthèse', view: 'Fiches synthèse' },
     annale: { badge: '🏥 Annale', view: 'Annales EVC' },
     mega: { badge: '🏥 Cas clinique', view: 'Annales EVC' },
@@ -207,7 +207,7 @@ const AppSearch = (() => {
     if (typeof MEGA_FLASHCARDS_10 !== 'undefined') allFlash.push(...MEGA_FLASHCARDS_10);
     if (typeof EVC_FLASHCARDS !== 'undefined') allFlash.push(...EVC_FLASHCARDS);
     allFlash.forEach(fc => {
-      allContent.push({ type: 'flashcard', id: 'fc-' + fc.id, title: fc.question, text: fc.question + ' ' + fc.answer, view: 'feed', link: () => navView('feed') });
+      allContent.push({ type: 'flashcard', id: 'fc-' + fc.id, title: fc.question, text: fc.question + ' ' + fc.answer, view: 'flash', link: () => { closeSearch(); openStudyCard(fc) } });
     });
 
     // Synthesis

@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="podcasts.css?v=291">
 <link rel="stylesheet" href="workspace.css?v=300">
 <link rel="stylesheet" href="pulse.css?v=286">
+<link rel="stylesheet" href="mobile.css?v=304">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Aller au contenu</a>
@@ -95,10 +96,10 @@
       <img src="neurogarde/cover.webp" alt="" fetchpriority="high" width="1244" height="888">
       <div class="ng-copy">
         <span class="ng-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg> Cas cliniques en 3D</span>
-        <h2 id="ng-title">Objectif <span>EVC</span></h2>
+        <h2 id="ng-title">La garde <span>du jour</span></h2>
         <p id="ng-lead">Deux cas par jour pendant 30 jours.</p>
         <a class="ng-play" href="neurogarde/index.html?mode=debut" id="ng-today"><svg viewBox="0 0 24 24" fill="currentColor" width="17" height="17"><path d="M6 4l13 8-13 8z"/></svg> <span id="ng-start">Jouer le cas du jour</span></a>
-        <div id="ng-result">60 cas à travailler</div>
+        <div id="ng-result">Cas cliniques interactifs</div>
       </div>
     </div>
     <div class="motifs">
@@ -106,6 +107,7 @@
       <div class="nTiles"><a href="neurogarde/index.html#topic:conf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a3 3 0 0 0-6-1 4 4 0 0 0-2 6 4 4 0 0 0 1 7 3.6 3.6 0 0 0 7 0V6a3 3 0 0 1 6-1 4 4 0 0 1 2 6 4 4 0 0 1-1 7 3.6 3.6 0 0 1-7 0M6 5q0 3 2 3m10-3q0 3-2 3m-4 6q-2-3-5-1m5 1q2-3 5-1"/></svg>Confusion</a><a href="neurogarde/index.html#topic:fall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M3 5l7 3 4 1 6-2m-7 2-4 5-6 2m6-2 5 1 3 4M3 22h18"/></svg>Chute</a><a href="neurogarde/index.html#topic:nut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 2-5 5-5 10h5m0-10v18"/></svg>Dénutrition</a><a href="neurogarde/index.html#topic:dry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10 6 4.5 10 4.5 14.3A7.5 7.5 0 0 0 19.5 14C19.5 10 14 6 12 2zM8 14a4 4 0 0 0 4 4"/></svg>Déshydratation</a><a href="neurogarde/index.html#topic:skin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v15m18 0v-6a4 4 0 0 0-4-4h-6v6M3 16h18M8.8 11a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 1 1 3.6 0Z"/></svg>Escarres</a><a href="neurogarde/index.html#topic:ions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Troubles ioniques</a></div>
       <div class="nPsyRow"><a class="nPsy" href="neurogarde/index.html?mode=cours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20a5.6 5.6 0 0 1 0-8l8-8a5.6 5.6 0 1 1 8 8l-8 8a5.6 5.6 0 0 1-8 0ZM8 8l8 8"/></svg><span><b>Psychotropes</b><small>22 cas · Fiches · Doses</small></span></a>
       <a class="nPsy nArrows" href="neurogarde/index.html#match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M3 5h3c6 0 6 14 12 14h3m-4-4 4 4-4 4M3 19h3c5 0 6-14 12-14h3m-4-4 4 4-4 4"/></svg><span><b>Jeu des flèches</b><small id="ng-pairs">Marque, DCI et indication</small></span></a></div>
+      <a class="nDose" href="neurogarde/index.html#paliers"><b>Augmenter ou attendre ?</b><span>Doses et paliers →</span></a>
       <div class="nFoot"><a href="neurogarde/index.html?mode=plan">Plan 30 jours</a><a href="neurogarde/index.html?mode=annales">Annales 3D</a><a id="ng-review" href="neurogarde/index.html?mode=bilan">Mon bilan</a></div>
     </div>
   </section>
@@ -159,8 +161,8 @@
   <!-- SYNTHESIS + ITEMs (même écran, 2 onglets — plus de doublon Accueil) -->
   <div class="view" id="vSynth">
     <div class="page-hd">
-      <h1>Synthèses &amp; Notebooks</h1>
-      <p>Fiches synthèse · présentations PDF NotebookLM plein écran · codes ITEM EDN</p>
+      <h1>Fiches de révision</h1>
+      <p>Choisis une notion, repère le piège et teste ta décision.</p>
     </div>
     <div class="sub-tab-switch">
       <button type="button" id="btnSubSynth" class="active" onclick="switchStudyMode('synth')">Fiches synthèse</button>
@@ -225,7 +227,7 @@
       </div>
     </div>
     <div class="flash-container">
-      <div class="flash-card" id="flashCard" role="button" tabindex="0" aria-label="Afficher la réponse" aria-describedby="flashQ" onclick="this.classList.toggle('flipped')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+      <div class="flash-card" id="flashCard" role="button" tabindex="0" aria-label="Afficher la réponse" aria-describedby="flashQ" onclick="this.classList.toggle('flipped')" onkeydown="if(event.target===this &amp;&amp; (event.key==='Enter'||event.key===' ')){event.preventDefault();this.click()}">
         <div class="flash-front">
           <div class="flash-ch" id="flashCh"></div>
           <div class="flash-rang" id="flashRang"></div>
@@ -284,29 +286,6 @@
     <div class="quiz-header">
       <h1>Mode examen</h1>
       <div class="quiz-config" id="quizConfig">
-        <p class="quiz-desc">Choisissez une série de questions et un temps de réponse.</p>
-        <div class="quiz-options">
-          <button class="quiz-opt-btn" onclick="QuizMode.startQuiz('mixed',20,30)">Mixte — 20 Q (30s/Q)</button>
-          <button class="quiz-opt-btn" onclick="QuizMode.startQuiz('mixed',40,30)">Mixte — 40 Q (30s/Q)</button>
-          <button class="quiz-opt-btn" onclick="QuizMode.startQuiz('flash',30,20)">Flashcards (30s/Q)</button>
-          <button class="quiz-opt-btn" onclick="QuizMode.startQuiz('annale',10,60)">Annales / cas (60s/Q)</button>
-          <button class="quiz-opt-btn" onclick="QuizMode.startQuiz('scores',15,30)">Échelles & scores</button>
-          <button class="quiz-opt-btn" onclick="QuizMode.startQuiz('pharmaco',15,30)">Pharmacologie</button>
-          <button class="quiz-opt-btn" onclick="QuizMode.startQuiz('urgence',20,30)">Urgences + scores garde</button>
-          <button class="quiz-opt-btn" onclick="QuizMode.startQuiz('mega',5,0)">Cas mega EVC (sans limite)</button>
-        </div>
-        <div class="quiz-options quiz-options-timer">
-          <span class="quiz-timer-label">Temps par question</span>
-          <button class="quiz-opt-btn quiz-opt-sm" onclick="QuizMode.startQuiz('mixed',20,10)">10s</button>
-          <button class="quiz-opt-btn quiz-opt-sm active" onclick="QuizMode.startQuiz('mixed',20,30)">30s</button>
-          <button class="quiz-opt-btn quiz-opt-sm" onclick="QuizMode.startQuiz('mixed',20,60)">60s</button>
-          <button class="quiz-opt-btn quiz-opt-sm" onclick="QuizMode.startQuiz('mixed',20,0)">Sans limite</button>
-        </div>
-        <div class="quiz-options quiz-options-prep">
-          <p class="quiz-desc quiz-desc-prep">Méthode PrEP EVC — fichier erreurs & révision J+7</p>
-          <button class="quiz-opt-btn quiz-opt-prep" onclick="sw('erreurs')">Mon fichier erreurs</button>
-          <button class="quiz-opt-btn quiz-opt-prep" onclick="ErrorJournal.startDeferredQuiz()">Révision différée J+7</button>
-        </div>
       </div>
       <div class="quiz-timer-bar"><span class="quiz-timer" id="quizTimer"></span></div>
     </div>
@@ -318,7 +297,7 @@
     <div class="page-hd">
       <span class="eyebrow">Au lit du patient</span>
       <h1>Scores &amp; calculateurs</h1>
-      <p>56 outils gériatriques — saisissez, obtenez le score, l’interprétation et le lien vers le chapitre du manuel.</p>
+      <p><span id="nbTools"></span> outils gériatriques — saisissez, obtenez le score, l’interprétation et le lien vers le chapitre du manuel.</p>
     </div>
     
     <div id="calc-list-container">
@@ -439,9 +418,9 @@
     <div class="src-note"><strong>Repère :</strong> 2009-2024 = ancien format EVCF/EVCP. À partir de 2025 : voie interne = QCM ; voie externe = EVCF + EVCP. La provenance et le niveau de complétude sont affichés sur chaque ressource.</div>
     
     <div class="sub-tab-switch">
-      <button id="btnSubAnnales" class="active" onclick="switchAnnalesMode('annales')">Cas corrigés</button>
+      <button id="btnSubAnnales" class="active" onclick="switchAnnalesMode('annales')">Cas courts</button>
       <button id="btnSubAuthentiques" onclick="switchAnnalesMode('authentiques')">Sujets officiels</button>
-      <button id="btnSubSujets" onclick="switchAnnalesMode('sujets')">Examens corrigés</button>
+      <button id="btnSubSujets" onclick="switchAnnalesMode('sujets')">Cas pas à pas</button>
     </div>
 
     <div id="subTabAuthentiques" class="sub-tab-content" style="display:none">
@@ -719,28 +698,32 @@
 <script>
 (function(){
   var steps = [
-    { src: 'workspace.js?v=300', label: 'Votre espace…', pct: 8 },
+    { src: 'workspace.js?v=304', label: 'Votre espace…', pct: 8 },
     { src: 'data-bundle.js?v=279', label: 'Contenu des chapitres…', pct: 34 },
-    { src: 'college.js?v=300', label: 'Ordre de lecture…', pct: 38 },
+    { src: 'college-layout.js?v=304', label: 'Mise en page…', pct: 36 },
+    { src: 'college.js?v=304', label: 'Ordre de lecture…', pct: 38 },
     { src: 'practice-data.js?v=279', label: 'Entraînements structurés…', pct: 40 },
     { src: 'annales-authentiques.js?v=279', label: 'Sources des annales…', pct: 45 },
     { src: 'annales-texte.js?v=279', label: 'Sujets EVC recherchables…', pct: 50 },
-    { src: 'annales-corrections.js?v=279', label: 'Corrigés pédagogiques…', pct: 53 },
+    { src: 'annales-corrections.js?v=304', label: 'Corrigés pédagogiques…', pct: 53 },
     { src: 'protocoles-has-officiels.js?v=279', label: 'Conduites HAS…', pct: 57 },
     { src: 'clinical-pathways.js?v=279', label: 'Référentiel clinique…', pct: 59 },
     { src: 'notebook-decks-data.js?v=279', label: 'Decks NotebookLM…', pct: 60 },
     { src: 'podcasts-data.js?v=279', label: 'Podcasts audio…', pct: 62 },
     { src: 'podcasts-app.js?v=279', label: 'Lecteur audio…', pct: 64 },
     { src: 'notebook-interactive.js?v=279', label: 'Lecteur présentation…', pct: 65 },
-    { src: 'calculateurs.js?v=279', label: 'Scores & calculateurs…', pct: 70 },
+    { src: 'calculateurs.js?v=304', label: 'Scores & calculateurs…', pct: 70 },
     { src: 'clinical-assistant.js?v=279', label: 'Consultation guidée…', pct: 73 },
-    { src: 'quiz.js?v=279', label: 'Mode examen…', pct: 75 },
+    { src: 'pocket.js?v=304', label: 'Lecture…', pct: 71 },
+    { src: 'editorial.js?v=304', label: 'Révision des séries…', pct: 72 },
+    { src: 'training.js?v=304', label: 'Cas cliniques…', pct: 72 },
+    { src: 'quiz.js?v=304', label: 'Mode examen…', pct: 75 },
     { src: 'dashboard.js?v=279', label: 'Tableau de bord…', pct: 80 },
-    { src: 'appsearch.js?v=279', label: 'Recherche…', pct: 85 },
-    { src: 'erreurs-journal.js?v=279', label: 'Fichier erreurs…', pct: 89 },
+    { src: 'appsearch.js?v=304', label: 'Recherche…', pct: 85 },
+    { src: 'erreurs-journal.js?v=304', label: 'Fichier erreurs…', pct: 89 },
     { src: 'graph.js?v=279', label: 'Parcours liés…', pct: 93 },
     { src: 'brainfeed.js?v=291', label: 'BrainFeed…', pct: 97 },
-    { src: 'app.js?v=291', label: 'Interface…', pct: 100 }
+    { src: 'app.js?v=304', label: 'Interface…', pct: 100 }
   ];
   steps.forEach(function(step){ var link=document.createElement('link'); link.rel='preload'; link.as='script'; link.href=step.src; document.head.appendChild(link); });
   var i = 0;
@@ -780,7 +763,7 @@
       setProg(step.pct, step.label);
       if ((step.src.indexOf('app.js') === 0 || step.src.indexOf('app.js?') === 0) && typeof window.bootApp === 'function') {
         if (window.collegeReader) window.collegeReader.attach();
-        try { window.bootApp(); } catch (e) { console.error(e); }
+        try { window.bootApp(); window.Pocket.mount(); } catch (e) { console.error(e); }
       }
       next();
     };

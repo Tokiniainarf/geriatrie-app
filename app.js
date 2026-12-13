@@ -367,10 +367,11 @@ function sw(view, opts){
     if(targetView==='annales') {
       safe(()=>{
         if (view === 'sujets') switchAnnalesMode('sujets');
-        else switchAnnalesMode('annales');
+        else switchAnnalesMode('authentiques');
       }, 'annales');
     }
     if(targetView==='proto') safe(()=>switchProtoMode('cliniques'), 'proto');
+    if(targetView==='quiz'&&typeof QuizMode!=='undefined')QuizMode.setup();
     if(targetView!=='quiz'&&typeof QuizMode!=='undefined'&&QuizMode.destroy) safe(()=>QuizMode.destroy(), 'quiz-destroy');
     if(targetView==='set'){
       const pd=document.getElementById('pd');
@@ -473,8 +474,8 @@ function renderAuthenticAnnales(){
     const correction=qcmCorrections[i];
     const answerId=`official-qcm-answer-${i}`;
     const options=q.options||[];
-    const answerHtml=correction?`<div class="official-qcm-answer-head">Réponse pédagogique proposée</div><ul>${(correction.answer||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>${correction.note?`<p>${esc(correction.note)}</p>`:''}`:'<p>Réponse pédagogique non encore validée.</p>';
-    return`<details class="official-qcm"><summary><span>Q${i+1}</span>${esc(q.q)}</summary><ol type="A">${options.map((o,oi)=>`<li class="${correction?.correct?.includes(oi)?'official-option-correct':''}">${esc(o)}</li>`).join('')}</ol><button type="button" class="ann-reveal-btn official-answer-toggle" aria-expanded="false" aria-controls="${answerId}" onclick="toggleAnnAnswer('${answerId}',this)">Afficher la réponse</button><div class="official-correction ann-a-hidden" id="${answerId}" style="display:none">${answerHtml}<small>Corrigé pédagogique non officiel.</small></div></details>`;
+    const answerHtml=correction?`<div class="official-qcm-answer-head">Réponse proposée · ${correction.correct.map(j=>String.fromCharCode(65+j)).join(", ")}</div><ul>${(correction.answer||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>${correction.note?`<p>${esc(correction.note)}</p>`:''}`:'<p>Réponse pédagogique non encore validée.</p>';
+    return`<details class="official-qcm"><summary><span>Q${i+1}</span>${esc(q.q)}</summary><ol type="A">${options.map((o,oi)=>`<li >${esc(o)}</li>`).join('')}</ol><button type="button" class="ann-reveal-btn official-answer-toggle" aria-expanded="false" aria-controls="${answerId}" onclick="toggleAnnAnswer('${answerId}',this)">Afficher la réponse</button><div class="official-correction ann-a-hidden" id="${answerId}" style="display:none">${answerHtml}<small>Corrigé pédagogique non officiel.</small></div></details>`;
   }).join('');
   const external=s25.external||{};
   el.innerHTML=`<div class="ann-correction-cta"><div><strong>Réponds, puis vérifie juste dessous</strong><span>Les sessions 2023-2024 et l’extrait 2025 disposent maintenant de corrigés pédagogiques question par question. Ils sont distingués des énoncés nationaux et ne sont pas présentés comme un barème officiel.</span></div><button type="button" onclick="switchAnnalesMode('annales')">Ouvrir les cas corrigés</button></div><section class="official-annals-block"><div class="official-annals-title"><span>Archives intégrées</span><h2>Vrais sujets 2009-2024</h2><p>Choisissez EVCF ou EVCP et une session. Formulez votre réponse, puis utilisez « Afficher la réponse » sous chaque question.</p></div><div id="annalesTextExplorer"></div><details class="annal-facsimiles"><summary>Contrôler le fac-similé original (${archives.reduce((n,a)=>n+(a.pages||0),0)} pages, hors ligne)</summary><div class="official-annals-grid">${archiveHtml}</div></details></section>
@@ -489,37 +490,12 @@ function formatOfficialCorrection(correction){
   return`<ul>${items.filter(Boolean).map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`;
 }
 
-function legacyOfficialCorrection(question){
-  const q=String(question||'').toLowerCase();
-  const rules=[
-    [/hypotension orthostatique/,['Mesurer la pression après repos couché puis debout à 1 et 3 minutes, avec la fréquence cardiaque et les symptômes.','Retenir une baisse de PAS ≥ 20 mmHg ou de PAD ≥ 10 mmHg dans les 3 minutes ; rechercher médicaments, hypovolémie et dysautonomie.']],
-    [/syndrome confusionnel|confusion/,['Confirmer le début aigu et fluctuant avec inattention ou vigilance modifiée.','Rechercher et corriger infection, hypoxie, douleur, globe, fécalome, médicament et trouble métabolique ; privilégier les mesures non médicamenteuses.']],
-    [/chute/,['Évaluer d’abord gravité, traumatisme et temps au sol.','Rechercher hypotension orthostatique, iatrogénie, trouble de marche, vision, cognition, cause aiguë et environnement, puis proposer prévention multifactorielle.']],
-    [/dénutri|nutritionnel|amaigrissement/,['Associer au moins un critère phénotypique à un critère étiologique ; un IMC élevé n’exclut pas une dénutrition.','Documenter perte de poids, IMC, ingesta, force/masse musculaire, dysphagie et inflammation, puis individualiser enrichissement, protéines et suivi.']],
-    [/alzheimer|démence|trouble neurocognitif/,['Documenter déclin cognitif, évolution et retentissement sur l’autonomie avec l’aidant.','Rechercher delirium, dépression, médicaments, déficits sensoriels et causes métaboliques ; compléter par évaluation cognitive, biologie et imagerie selon le contexte.']],
-    [/corps de lewy/,['Rechercher fluctuations cognitives, hallucinations visuelles, syndrome parkinsonien et trouble comportemental en sommeil paradoxal.','Évaluer dysautonomie et chutes ; prudence majeure avec les neuroleptiques.']],
-    [/insuffisance cardiaque/,['Rechercher congestion et bas débit, facteur déclenchant, ECG, radiographie thoracique, biologie rénale/ionogramme et peptide natriurétique selon le contexte.','Traiter le facteur déclenchant, oxygéner si besoin, utiliser les diurétiques avec surveillance du poids, de la fonction rénale et du potassium.']],
-    [/pneumoni|infection respiratoire/,['Évaluer gravité : fréquence respiratoire, saturation, pression, vigilance, fonction rénale et capacité à s’alimenter.','Imagerie thoracique, antibiothérapie probabiliste adaptée au lieu de vie et à la gravité, oxygène si nécessaire, hydratation prudente et prévention de la perte fonctionnelle.']],
-    [/ostéopor|fracture/,['Rechercher fracture de fragilité et facteurs de risque, mesurer la DMO à la hanche et au rachis si indiqué et rechercher les causes secondaires.','Associer activité/équilibre, calcium alimentaire, vitamine D selon besoin et traitement anti-ostéoporotique selon risque fracturaire.']],
-    [/escarre/,['Stadifier la lésion et rechercher douleur, infection, perfusion et facteurs nutritionnels.','Décharger, repositionner de façon individualisée, utiliser un support adapté, mobiliser, protéger la peau et corriger dénutrition/humidité.']],
-    [/douleur/,['Privilégier l’auto-évaluation si possible ; sinon utiliser une échelle comportementale validée comme ALGOPLUS, ECPA ou DOLOPLUS-2 selon le contexte.','Traiter puis réévaluer efficacité, vigilance, transit, fonction rénale et risque de chute.']],
-    [/anémie|hémogramme|macrocyt/,['Caractériser par VGM, réticulocytes et contexte inflammatoire, puis rechercher carence martiale, B12/folates, saignement, insuffisance rénale, hémolyse ou syndrome médullaire.','La transfusion dépend de la tolérance et des comorbidités, pas de l’âge seul.']],
-    [/hyponatr|natrémie/,['Confirmer osmolarité et glycémie, évaluer volume extracellulaire, urines et médicaments.','Traiter la cause ; si symptômes neurologiques sévères, correction contrôlée en milieu surveillé sans dépasser habituellement 8 à 10 mmol/L sur 24 heures.']],
-    [/avc|accident vasculaire/,['Préciser heure de début, déficit NIHSS, glycémie, constantes et traitements anticoagulants.','Imagerie cérébrale urgente, bilan vasculaire/cardiaque et discussion de reperfusion selon délai, autonomie antérieure, contre-indications et filière neurovasculaire.']],
-    [/iatrog|médicament|ordonnance|prescription/,['Revoir indication, bénéfice actuel, dose rénale, interactions, durée, observance et effets indésirables de chaque médicament.','Prioriser simplification et déprescription progressive avec surveillance et décision partagée.']],
-    [/dépress|suicid/,['Rechercher humeur, anhédonie, ralentissement, sommeil, appétit, culpabilité et idées suicidaires avec scénario et moyens disponibles.','Évaluer urgence, isolement, traitements et causes somatiques ; organiser protection et suivi rapproché.']],
-    [/fragilit|fried/,['Critères de Fried : perte de poids, épuisement, faiblesse, lenteur et faible activité.','Un ou deux critères indiquent une pré-fragilité ; trois ou plus une fragilité, à compléter par une évaluation gériatrique globale.']]
-  ];
-  const match=rules.find(([pattern])=>pattern.test(q));
-  return match?match[1]:null;
-}
-
 function officialCorrectionFor(sessionId,index,question){
   if(typeof ANNALES_CORRECTIONS!=='undefined'){
     const exact=ANNALES_CORRECTIONS.sessions?.[sessionId]?.[index];
     if(exact)return exact;
   }
-  return legacyOfficialCorrection(question);
+  return null;
 }
 
 function initAnnalesTextExplorer(){
@@ -569,20 +545,20 @@ function renderAnnalesTextExplorer(){
           const currentIndex=questionIndex++;
           const correction=officialCorrectionFor(s.id,currentIndex,questionText);
           const answerId=`official-answer-${String(s.id).replace(/[^a-z0-9_-]/gi,'-')}-${currentIndex}`;
-          const correctionLabel=correction?'Corrigé pédagogique':'Réponse en cours de validation';
+          const correctionLabel=correction?'Corrigé pédagogique':'Sans corrigé validé';
           const disclaimer=typeof ANNALES_CORRECTIONS!=='undefined'?(ANNALES_CORRECTIONS.meta?.disclaimer||'Corrigé pédagogique non officiel.'):'Corrigé pédagogique non officiel.';
           return`<article class="annal-question-card"><div class="annal-question"><span>${esc(q[1].replace(/\s*:$/,''))}</span><p>${esc(questionText)}</p></div><button type="button" class="ann-reveal-btn official-answer-toggle" aria-expanded="false" aria-controls="${answerId}" onclick="toggleAnnAnswer('${answerId}',this)">Afficher la réponse</button><div class="official-correction ann-a-hidden" id="${answerId}" style="display:none"><div class="official-correction-label">${correctionLabel}</div>${formatOfficialCorrection(correction)}<small>${esc(disclaimer)}</small></div></article>`;
         }
         if(/^Sujet\b/i.test(block))return`<div class="annal-case"><strong>Cas clinique</strong><p>${esc(block.replace(/^Sujet\s*:?[ \t]*/i,''))}</p></div>`;
         return`<p class="annal-stem">${esc(block)}</p>`;
       }).join('');
-    const pages=s.pages.filter(p=>!query||String(p.text||'').toLowerCase().includes(query));
+    const pages=s.pages.map(p=>({p,html:renderText(p.text)})).filter(({p})=>!query||String(p.text||'').toLowerCase().includes(query));
     const coverage=typeof ANNALES_CORRECTIONS!=='undefined'&&ANNALES_CORRECTIONS.sessions?.[s.id]
       ? '<span class="annal-coverage complete">Corrigé détaillé intégré</span>'
-      : '<span class="annal-coverage partial">Trames thématiques quand disponibles</span>';
+      : '<span class="annal-coverage partial">Sujet sans corrigé validé</span>';
     return`<article class="annal-session-card">
       <header><div><span>${state.code}</span><h3>${esc(s.label)}</h3>${coverage}</div><small>Pages source ${s.pageStart}${s.pageEnd!==s.pageStart?'–'+s.pageEnd:''}</small></header>
-      ${pages.map(p=>`<section class="annal-page-text">${renderText(p.text)}</section>`).join('')}
+      ${pages.map(({html})=>`<section class="annal-page-text">${html}</section>`).join('')}
       <aside class="annal-method"><strong>Conseil de méthode</strong><span>Répondez d’abord en mots-clés, puis affichez la trame. Les réponses sont pédagogiques et non un barème officiel du CNG.</span></aside>
     </article>`;
   }).join('');
@@ -3690,7 +3666,7 @@ function synthSearchBlob(card,chId){
 function renderSynthPoint(text){
   const badges=synthPointBadges(text);
   const clean=text.replace(/^💎\s*Perle\s*:\s*/i,'').replace(/^🎯\s*EVC\s*:\s*/i,'');
-  return `<li class="synth-point-item"><span class="synth-point-check" aria-hidden="true"></span><div class="synth-point-body">${badges?`<div class="synth-point-badges">${badges}</div>`:''}<span class="synth-point-text">${esc(clean)}</span></div></li>`;
+  return `<li class="synth-point-item"><span class="synth-point-check" aria-hidden="true"></span><div class="synth-point-body">${badges?`<div class="synth-point-badges">${badges}</div>`:''}<span class="synth-point-text">${window.Pocket?.gloss(clean)||esc(clean)}</span></div></li>`;
 }
 function renderSynthExpandedSections(card){
   return (card.sections||[]).map((s,si)=>`
@@ -3746,6 +3722,7 @@ function renderSynthChapterCard(card,idx){
         </div>
       </div>
       <div class="synth-card-body">
+        ${window.Pocket?.lens(chId)||''}
         ${renderSynthExpandedSections(card)}
       </div>
     </article>`;
@@ -3848,13 +3825,13 @@ function renderSynthesis(){
 
   let html='';
   if(hasExpanded){
-    html+=`<div class="synth-group-hd"><h2>20 chapitres — synthèse complète</h2><p>Points clés, perles et repères EVC par section</p></div>`;
+    html+=`<div class="synth-group-hd"><h2>Les 20 chapitres</h2><p>Ouvre une fiche pour retrouver la démarche et les points clés.</p></div>`;
     html+=SYNTHESIS_EXPANDED.map((card,i)=>renderSynthChapterCard(card,i)).join('');
   }
   if(hasClassic){
     const expandedTitles=new Set((hasExpanded?SYNTHESIS_EXPANDED:[]).map(card=>(card.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()));
     const transverseCards=SYNTHESIS.filter(card=>!expandedTitles.has((card.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()));
-    html+=`<div class="synth-group-hd synth-group-theme"><h2>Fiches transversales</h2><p>Modèles et tableaux de référence (SYNTHESIS)</p></div>`;
+    html+=`<div class="synth-group-hd synth-group-theme"><h2>Fiches transversales</h2><p>Modèles et tableaux de référence</p></div>`;
     html+=transverseCards.map(card=>renderSynthThemeCard(card)).join('');
   }
   html+=`<div id="synthEmpty" class="synth-empty" style="display:none"><div class="empty-icon">🔍</div><div class="empty-text">Aucune fiche ne correspond à votre recherche</div></div>`;
@@ -3905,6 +3882,16 @@ function filterFlashChap(val) {
   loadFlashDeck();
 }
 
+function openStudyCard(c){
+ sw('flash');
+ flashFilter='all'; flashChapFilter=c.chapter||'all';
+ const sel=document.getElementById('flashChapFilter');
+ if(sel)sel.value=flashChapFilter;
+ document.querySelectorAll('.flash-filt').forEach((el,i)=>el.classList.toggle('active',i===0));
+ flashDeck=filterDeck();
+ flashIdx=Math.max(0,flashDeck.findIndex(e=>e.id===c.id||e.question===c.question&&e.answer===c.answer));
+ renderFlashcard();
+}
 function loadFlashDeck() {
   flashDeck = filterDeck();
   flashIdx = 0;
@@ -3969,7 +3956,7 @@ function filterDeck(){
     const matchRang = (flashFilter === 'all' || c.rang === flashFilter || (!c.rang && flashFilter === 'all'));
     const matchChap = (
       flashChapFilter === 'all' ||
-      (flashChapFilter === 'notebooklm' && (c.id >= 9500 || (Array.isArray(c.tags) && c.tags.includes('NotebookLM')))) ||
+      (flashChapFilter === 'notebooklm' && ((c.id >= 9500 && c.id < 10000) || (Array.isArray(c.tags) && c.tags.includes('NotebookLM')))) ||
       c.chapter === flashChapFilter
     );
     if(!matchRang || !matchChap)return false;
@@ -4101,8 +4088,8 @@ function renderFlashcard(){
     r.className='flash-rang '+(c.rang==='A'?'rang-a':'rang-b');
   }
   const fq=document.getElementById('flashQ');
-  if(fq) fq.textContent=c.question||'';
-  const flashA=document.getElementById('flashA'); if(flashA) flashA.textContent=c.answer||'';
+  if(fq) fq.innerHTML=window.Pocket?.gloss(c.question||'')||esc(c.question||'');
+  const flashA=document.getElementById('flashA'); if(flashA) flashA.innerHTML=window.Pocket?.gloss(c.answer||'')||esc(c.answer||'');
   const flashTags=document.getElementById('flashTags');
   if(flashTags) flashTags.innerHTML=(c.tags||[]).map(t=>'<span class="tag">'+t+'</span>').join('');
   const flashProg=document.getElementById('flashProg');
@@ -4171,88 +4158,11 @@ function renderSafeTrainingAnswer(value){
   const answer=String(value||'').trim();
   if(!answer)return'<div class="ann-answer-missing">Réponse pédagogique non renseignée.</div>';
   if(hasUnsafeGlycemiaMismatch(answer))return'<div class="ann-answer-warning"><strong>Réponse suspendue</strong><span>Une incohérence d’unité glycémique a été détectée dans ce corrigé reconstitué. Il n’est pas affiché tant qu’il n’a pas été validé.</span></div>';
-  return esc(answer).replace(/\n/g,'<br>');
+  return (window.Pocket?.gloss(answer)||esc(answer)).replace(/\n/g,'<br>');
 }
 
 /* ── SUJETS EVC COMPLETS ── */
-function mergeSujetsPools(){
-  const chunks=[];
-  const push=(arr)=>{if(Array.isArray(arr)&&arr.length)chunks.push(arr);};
-  push(typeof SUJETS_EVC_COMPLETS!=='undefined'?SUJETS_EVC_COMPLETS:null);
-  push(typeof SUJETS_EVC_2004_2006!=='undefined'?SUJETS_EVC_2004_2006:null);
-  push(typeof SUJETS_EVC_2007_2009!=='undefined'?SUJETS_EVC_2007_2009:null);
-  push(typeof SUJETS_EVC_2010_2012!=='undefined'?SUJETS_EVC_2010_2012:null);
-  push(typeof SUJETS_EVC_2013_2015!=='undefined'?SUJETS_EVC_2013_2015:null);
-  push(typeof SUJETS_EVC_2016_2018!=='undefined'?SUJETS_EVC_2016_2018:null);
-  push(typeof SUJETS_EVC_2019_2021!=='undefined'?SUJETS_EVC_2019_2021:null);
-  push(typeof SUJETS_EVC_CLASSIQUES!=='undefined'?SUJETS_EVC_CLASSIQUES:null);
-  push(typeof SUJETS_EVC_EXTRA!=='undefined'?SUJETS_EVC_EXTRA:null);
-  push(typeof SUJETS_EVC_DETAIlLES!=='undefined'?SUJETS_EVC_DETAIlLES:null);
-  push(typeof SUJETS_EVC_FIN!=='undefined'?SUJETS_EVC_FIN:null);
-  push(typeof SUJETS_EVC_ITEMS!=='undefined'?SUJETS_EVC_ITEMS:null);
-  push(typeof SUJETS_EVC_SUPP!=='undefined'?SUJETS_EVC_SUPP:null);
-  const seen=new Set();const out=[];
-  chunks.flat().forEach(s=>{
-    if(!s)return;
-    const k=s.id||`${s.annee||0}-${s.session||''}-${String(s.sujet||'').slice(0,48)}`;
-    if(seen.has(k))return;
-    seen.add(k);out.push(s);
-  });
-  return out.sort((a,b)=>(Number(b.annee)||0)-(Number(a.annee)||0));
-}
-function renderSujets(){
-  const el=document.getElementById('sujetsContent');
-  const filtEl=document.getElementById('sujetsFilters');
-  if(!el)return;
-  const all=mergeSujetsPools();
-  if(!all.length){
-    el.innerHTML='<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Aucun sujet disponible</div></div>';return;
-  }
-  const years=[...new Set(all.map(s=>s.annee).filter(Boolean))].sort((a,b)=>b-a);
-  if(filtEl){
-    filtEl.innerHTML=`<div class="ann-filter-bar">
-      <select id="sujYearFilter" onchange="filterSujets()"><option value="">Toutes les années</option>${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select>
-      <span class="ann-count" id="sujCount">${all.length} sujets</span>
-    </div>`;
-  }
-  window._sujets=all;
-  window.filterSujets=function(){
-    const yf=document.getElementById('sujYearFilter');
-    const y=yf?yf.value:'';
-    let list=window._sujets;
-    if(y)list=list.filter(s=>String(s.annee)===y);
-    const cnt=document.getElementById('sujCount');if(cnt)cnt.textContent=list.length+' sujets';
-    renderSujetsList(list);
-  };
-  renderSujetsList(all);
-}
-function renderSujetsList(list){
-  const el=document.getElementById('sujetsContent');if(!el)return;
-  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-text">Aucun sujet pour ce filtre</div></div>';return;}
-  el.innerHTML=`<div class="ann-session-notice"><strong>Corrigés pédagogiques :</strong> ces examens sont des entraînements reconstitués et non des corrigés officiels. Les réponses sont maintenant affichées question par question ; toute incohérence détectée est suspendue au lieu d’être présentée comme vraie.</div>`+list.map(s=>{
-    const safeId=String(s.id||'sujet').replace(/[^a-z0-9_-]/gi,'-');
-    const questionBlocks=Array.isArray(s.questions)&&s.questions.length?s.questions.map((q,i)=>{
-      const answerId=`sujet-answer-${safeId}-${i}`;
-      return`<article class="sujet-question"><div class="sujet-question-head"><span>Question ${i+1}</span><p>${esc(q.q||q.question||'')}</p></div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="${answerId}" onclick="toggleAnnAnswer('${answerId}',this)">Voir réponse</button><div class="sujet-corrige ann-a-hidden" id="${answerId}" style="display:none"><div class="sujet-corrige-title">Corrigé pédagogique</div><div class="sujet-corrige-text">${renderSafeTrainingAnswer(q.a||q.answer||'')}</div></div></article>`;
-    }).join(''):'';
-    const wholeCorrection=!questionBlocks&&(s.corrigé||s.corrige)?`<button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="sujet-corrige-${safeId}" onclick="toggleAnnAnswer('sujet-corrige-${safeId}',this)">Voir le corrigé</button><div class="sujet-corrige ann-a-hidden" id="sujet-corrige-${safeId}" style="display:none"><div class="sujet-corrige-title">Corrigé pédagogique</div><div class="sujet-corrige-text">${renderSafeTrainingAnswer(s.corrigé||s.corrige||'')}</div>${s.juryTips&&!hasUnsafeGlycemiaMismatch(s.juryTips)?`<div class="ann-jury-tip">💡 Jury: ${esc(s.juryTips)}</div>`:''}</div>`:'';
-    return`
-    <div class="sujet-card">
-      <span class="source-status training">Entraînement reconstitué · non officiel</span>
-      <div class="sujet-header">
-        <span class="sujet-annee">${s.annee} — ${s.session||''}</span>
-        <span class="sujet-duree">⏱ ${s.duree||'—'}</span>
-        <span class="sujet-bareme">📊 ${s.bareme||'—'}</span>
-      </div>
-      <div class="sujet-consigne"><strong>Consigne :</strong> ${esc(s.consigne||'')}</div>
-      <div class="sujet-body">
-        <div class="sujet-text" id="sujet-text-${s.id}">${esc(s.sujet||'').replace(/\n/g,'<br>')}</div>
-        ${questionBlocks?`<div class="sujet-question-list">${questionBlocks}</div>`:wholeCorrection||'<div class="ann-answer-missing">Corrigé pédagogique non renseigné.</div>'}
-        ${questionBlocks&&s.juryTips&&!hasUnsafeGlycemiaMismatch(s.juryTips)?`<div class="ann-jury-tip">💡 Jury: ${esc(s.juryTips)}</div>`:''}
-      </div>
-    </div>
-  `}).join('');
-}
+function renderSujets(){return window.EvcReview.dossiers()}
 
 /* ── ANNALES EVC PAR ANNÉE ── */
 function renderAnnales(){
@@ -4268,7 +4178,7 @@ function renderAnnales(){
   if(typeof ANNALES_V2!=='undefined')all.push(...ANNALES_V2.map(a=>({...a,_src:'v2'})));
   if(typeof CAS_INTERACTIFS!=='undefined')all.push(...CAS_INTERACTIFS.map(a=>({...a,_src:'cas'})));
   if(typeof SITUATIONS_EVC!=='undefined')all.push(...SITUATIONS_EVC.map(a=>({...a,_src:'situations'})));
-  if(typeof MEGA_CASES!=='undefined')all.push(...MEGA_CASES.map(a=>({...a,_src:'mega'})));
+  // Les cas générés sans correspondance clinique ne sont plus proposés.
   if(typeof CAS_EVC_2024!=='undefined')all.push(...CAS_EVC_2024.map(a=>({...a,year:a.year||2024,_src:'evc24'})));
   if(typeof CAS_EVC_2023!=='undefined')all.push(...CAS_EVC_2023.map(a=>({...a,year:a.year||2023,_src:'evc23'})));
   if(typeof CAS_EVC_2020_2022!=='undefined')all.push(...CAS_EVC_2020_2022.map(a=>({...a,year:a.year||(a.id.includes('20')?2020:(a.id.includes('21')?2021:2022)),_src:'evc20_22'})));
@@ -4289,6 +4199,7 @@ function renderAnnales(){
     questionGroups.get(key).push(a);
   });
   questionGroups.forEach(group=>group.forEach((a,i)=>{a._templateVariant=i;a._templateCount=group.length;}));
+  for(let i=all.length-1;i>=0;i--)if(all[i]._templateCount>1 || !all[i].questions?.length || all[i].questions.some(q=>!(q.q||q.question)||!(q.a||q.answer)))all.splice(i,1);
   // Years available
   const years=[...new Set(all.map(a=>a.year).filter(Boolean))].sort((a,b)=>b-a);
   const chapters=[...new Set(all.map(a=>a.chapter).filter(Boolean))];
@@ -4299,7 +4210,7 @@ function renderAnnales(){
       <select id="annYearFilter" aria-label="Filtrer par style d’année" onchange="filterAnnales()"><option value="">Tous les styles</option>${years.map(y=>`<option value="${y}">Style ${y}</option>`).join('')}</select>
       <select id="annChapFilter" onchange="filterAnnales()"><option value="">Tous les chapitres</option>${chapters.map(c=>{const ch=APP_DATA.chapters.find(x=>x.id===c);return`<option value="${c}">${c.replace('ch','')} — ${ch?ch.t:c}</option>`}).join('')}</select>
       <span class="ann-count" id="annCount">${all.length} cas</span>
-      <label class="ann-variants-toggle"><input type="checkbox" id="annShowVariants" onchange="filterAnnales()"> Afficher aussi les variantes à questions identiques</label>
+      <label class="ann-variants-toggle" hidden><input type="checkbox" id="annShowVariants" onchange="filterAnnales()"> Variantes</label>
     </div>`;
   }
   window._annales=all;
@@ -4343,15 +4254,15 @@ function renderAnnalesList(){
       <div class="ann-year-body">${cases.map(a=>{
         const chName=APP_DATA.chapters.find(c=>c.id===a.chapter);
         const diffBadge=a.difficulty?`<span class="rang-badge rang-${a.difficulty.toLowerCase()}">Rang ${a.difficulty}</span>`:'';
-        const questions=a.questions?a.questions.map((q,i)=>`<div class="ann-q"><div class="ann-q-text"><strong>Q${i+1}:</strong> ${esc(q.q||q.question||'')}</div><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}-${i}">${renderSafeTrainingAnswer(q.a||q.answer||'')}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}-${i}" onclick="toggleAnnAnswer('ans-${a.id}-${i}',this)">Voir réponse</button></div>`).join(''):(a.correction||a.reponse?`<div class="ann-q"><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}">${renderSafeTrainingAnswer(a.correction||a.reponse)}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}" onclick="toggleAnnAnswer('ans-${a.id}',this)">Voir réponse</button></div>`:'');
+        const questions=a.questions?a.questions.map((q,i)=>`<div class="ann-q"><div class="ann-q-text"><strong>Q${i+1}:</strong> ${window.Pocket?.gloss(q.q||q.question||'')||esc(q.q||q.question||'')}</div><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}-${i}">${renderSafeTrainingAnswer(q.a||q.answer||'')}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}-${i}" onclick="toggleAnnAnswer('ans-${a.id}-${i}',this)">Voir réponse</button></div>`).join(''):(a.correction||a.reponse?`<div class="ann-q"><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}">${renderSafeTrainingAnswer(a.correction||a.reponse)}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}" onclick="toggleAnnAnswer('ans-${a.id}',this)">Voir réponse</button></div>`:'');
          return`<details class="ann-card resource-detail">
           <summary>
            <span class="source-status ${a._official?'official':'training'}">${esc(a._sourceLabel)}</span>
           <div class="ann-card-head">${diffBadge}<span class="ann-card-ch">${chName?chName.t:a.chapter||''}</span></div>
-          <div class="ann-card-title">${esc(a.title||a.titre||'')}</div>
+          <div class="ann-card-title">${esc(a._official?a.title||a.titre||'Sujet officiel':String(a.situation||a.cas||a.case||a.patient||'Cas clinique').split(/[.\n] /)[0].slice(0,92))}</div>
           ${a._templateCount>1?`<span class="resource-open-label">Questions communes à ${a._templateCount} variantes de situation</span>`:''}
           <span class="resource-open-label">Ouvrir le cas et ses questions</span></summary><div class="resource-detail-body">
-          <div class="ann-card-situation">${esc(a.situation||a.cas||a.case||a.patient||'')}</div>
+          <div class="ann-card-situation">${window.Pocket?.gloss(a.situation||a.cas||a.case||a.patient||'')||esc(a.situation||a.cas||a.case||a.patient||'')}</div>
           ${[['Contexte',a.context],['Examen',a.examen],['Biologie',a.biologie],['Imagerie',a.imagerie]].filter(([,value])=>value).map(([label,value])=>`<p><strong>${label} :</strong> ${esc(value)}</p>`).join('')}
           ${questions}
           ${a.juryTips&&!hasUnsafeGlycemiaMismatch(a.juryTips)?`<div class="ann-jury-tip">💡 Jury: ${esc(a.juryTips)}</div>`:''}
@@ -4431,6 +4342,7 @@ function renderProto(){
   const addProto=(arr,cat)=>{
     if(!Array.isArray(arr))return;
     arr.forEach(p=>{
+      if(!p.essential && window.EvcReview?.isolatedDose(JSON.stringify(p)))return;
       rawAll.push({...p, fallbackCategory: cat});
     });
   };
@@ -4686,13 +4598,14 @@ function renderProtoList(list){
           <span class="resource-open-label">Consulter la conduite et les repères</span></summary><div class="resource-detail-body">
           ${p.indication?`<div class="proto-indication">${esc(p.indication)}</div>`:''}
           ${meta.map(m=>`<div class="proto-meta"><strong>${esc(m.label)} :</strong> ${esc(m.text)}</div>`).join('')}
-          ${steps.length?`<ol class="proto-steps">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+          ${steps.length?`<ol class="proto-steps">${steps.map(s=>`<li>${window.Pocket?.gloss(s)||esc(s)}</li>`).join('')}</ol>`:''}
           ${!hasBody?`<div class="proto-alert">⚠️ Contenu manquant pour ce protocole</div>`:''}
           ${p.alerte||p.alert?`<div class="proto-alert">⚠️ ${esc(p.alerte||p.alert)}</div>`:''}
           ${p.surveillance?`<div class="proto-surveillance">📊 ${esc(p.surveillance)}</div>`:''}
           ${p.effetsSecondaires?`<div class="proto-surveillance">⚡ EI: ${esc(p.effetsSecondaires)}</div>`:''}
           ${p.contreIndications?`<div class="proto-ci">🚫 CI: ${esc(p.contreIndications)}</div>`:''}
-          ${p.sourceUrl?`<span class="proto-source-link proto-source-integrated" title="La référence officielle est conservée dans les données de l’app">Source HAS intégrée · référence vérifiée</span>`:''}
+          ${p.game?`<a class="roundPlay" href="./neurogarde/index.html#play:${esc(p.game)}">S’entraîner en 3D ↗</a>`:''}
+          ${p.sourceUrl?.startsWith('https://')?`<a class="proto-source-link" target="_blank" rel="noopener noreferrer" href="${esc(p.sourceUrl)}">Consulter la référence ↗</a>`:''}
         </div></details>`;
       }).join('')}</div>
     </div>`).join('');
@@ -4943,7 +4856,7 @@ function renderMeds() {
             </div>
             ${badgeHtml}
             <div class="med-details" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-              ${med.dose_adaptee_sujet_age ? `<div><strong>Posologie gériatrique :</strong> <span class="fs-sm">${esc(med.dose_adaptee_sujet_age)}</span></div>` : ''}
+          <a class="roundPlay" href="./neurogarde/index.html#shelf">Doses et paliers des psychotropes</a> <a href="https://base-donnees-publique.medicaments.gouv.fr/" target="_blank" rel="noopener">Vérifier le produit et l’indication ↗</a>
               ${med.voie ? `<div><strong>Voie :</strong> <span class="fs-sm">${esc(med.voie)}</span></div>` : ''}
               ${med.effets_secondaires ? `<div><strong>Effets Secondaires :</strong> <span class="fs-sm">${esc(med.effets_secondaires)}</span></div>` : ''}
               ${med.interactions ? `<div><strong>Interactions :</strong> <span class="fs-sm">${esc(med.interactions)}</span></div>` : ''}
@@ -5026,10 +4939,8 @@ function renderUrgence() {
         </div>
         <div class="med-details" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
           ${item.indication ? `<div><strong>Indication :</strong> <span class="fs-sm">${esc(item.indication)}</span></div>` : ''}
-          ${item.dose_adulte ? `<div><strong>Dose adulte indicative :</strong> <span class="fs-sm">${esc(item.dose_adulte)}</span></div>` : ''}
-          ${item.dose_sujet_age ? `<div><strong>Adaptation proposée dans la fiche :</strong> <span class="fs-sm">${esc(item.dose_sujet_age)}</span></div>` : ''}
+          <a class="roundPlay" href="./neurogarde/index.html#shelf">Doses et paliers des psychotropes</a> <a href="https://base-donnees-publique.medicaments.gouv.fr/" target="_blank" rel="noopener">Vérifier le produit et l’indication ↗</a>
           ${item.posologie ? `<div><strong>Posologie / Protocole d'administration :</strong> <span class="fs-sm">${esc(item.posologie)}</span></div>` : ''}
-          ${item.dilution ? `<div><strong>Dilution / Préparation :</strong> <span class="fs-sm">${esc(item.dilution)}</span></div>` : ''}
           ${item.surveillance ? `<div><strong>Surveillance critique :</strong> <span class="fs-sm">${esc(item.surveillance)}</span></div>` : ''}
         </div>
       </div>

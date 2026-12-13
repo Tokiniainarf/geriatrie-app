@@ -36,6 +36,7 @@ const tests={
  swallow:[['Observer la respiration','Le repas est interrompu, aucune nouvelle gorgée.'],['Écouter la voix','Elle respire, peut parler et tousse efficacement.'],['Transmettre l’observation','Sa voix reste humide, comme gargouillante.']]
 };
 tests.withdraw=tests.withdrawal;
+tests.potassium=[['Monitorage cardiaque et tracé','L’équipe d’urgence est présente.'],['Vérifier la kaliémie et le prélèvement','Le tracé ne montre pas de modification évidente. La surveillance reste en place.']];
 export function protocol(c,s){return tests[s.focus]||tests[c.id]}
 function picture(c,s,step){
  const id=c.id,a=step-1;

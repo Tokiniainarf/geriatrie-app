@@ -3,7 +3,7 @@ const WorkspaceUI = (() => {
   let filter = 'all';
   let query = '';
   let menuReturnFocus = null;
-  const labels = {home:'Votre espace de révision',ch:'Le manuel',synth:'Fiches de synthèse',podcasts:'Podcasts',flash:'Flashcards',annales:'Annales EVC',dash:'Ma progression',scores:'Scores & calculateurs',proto:'Protocoles',dict:'Dictionnaire',set:'Réglages',fav:'Vos favoris',feed:'Pulse · Votre feed de révision',clinique:'Accueil patient · Consultation guidée',graph:'Parcours liés',quiz:'Entraînement',erreurs:'Journal des erreurs'};
+  const labels = {home:'Gériatrie · EVC',ch:'Le manuel',synth:'Fiches de synthèse',podcasts:'Podcasts',flash:'Flashcards',annales:'Annales EVC',dash:'Ma progression',scores:'Scores & calculateurs',proto:'Protocoles',dict:'Dictionnaire',set:'Réglages',fav:'Vos favoris',feed:'Pulse · Votre feed de révision',clinique:'Accueil patient · Consultation guidée',graph:'Parcours liés',quiz:'Entraînement',erreurs:'Journal des erreurs'};
   const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const readObject = key => {
@@ -21,7 +21,7 @@ const WorkspaceUI = (() => {
     const j=Math.min(29,Math.max(0,stats.exam?30-(stats.exam-now):now-(stats.start??now)));
     const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
     const today=document.getElementById('ng-today'),errorsDue=Object.keys(stats.miss||{}).length;
-    const ongoing=stats.runs?.[stats.last]&&days.flat().includes(stats.last);
+    const ongoing=stats.runs?.[stats.last]&&[...days.flat(),'sugar','fragileDM','footDM','metformin'].includes(stats.last);
     const first=days[j].find(id=>!stats.sessions?.[j+'-'+id]);
     const d=ongoing?stats.runs[stats.last].day:j;
     if(today)today.href='neurogarde/index.html'+(ongoing||first?'#play:'+(ongoing?stats.last:first)+(Number.isInteger(d)?':'+d:''):'?mode=plan');
@@ -30,17 +30,22 @@ const WorkspaceUI = (() => {
     set('ng-start',ongoing?'Reprendre le cas':first?'Jouer le cas du jour':'Voir mon plan');
     const paired=Object.values(stats.pairs||{}).filter(row=>row?.seen&&!row.retry).length;
     set('ng-pairs',paired?paired+' / 49 sans erreur':'Marque, DCI et indication');
-    set('ng-result',Object.keys(stats.done||{}).length+' / 60 cas validés');
+    set('ng-result',Object.keys(stats.done||{}).length+' / 64 cas validés');
     set('ng-review',errorsDue?errorsDue+' à revoir':'Mon bilan');
     set('ng-errors',errorsDue?'Cas 3D · '+errorsDue+' à revoir':'Revoir les décisions des cas 3D');
     let errors=[];
     try{errors=JSON.parse(localStorage.getItem('evc_errors_journal')||'[]');}catch{}
-    const n=Array.isArray(errors)?errors.filter(e=>e&&!e.mastered&&e.nextReviewAt<=Date.now()).length:0;
+    const n=Array.isArray(errors)?errors.filter(e=>e?.source==='qcm-304'&&!e.mastered&&e.nextReviewAt<=Date.now()).length:0;
     set('ws-error-label',n?`Mes erreurs (${n})`:'Mes erreurs');
   }
 
   function openCaseChapter(chapters) {
     const url=new URL(location.href);
+    const mode=url.searchParams.get('mode');
+    if(['quiz','synth','scores','annales','sujets','flash','proto','erreurs'].includes(mode)){
+      url.searchParams.delete('mode');history.replaceState(history.state,'',url);
+      setTimeout(()=>sw(mode),0);return;
+    }
     const session=url.searchParams.get('sujet');
     if(session&&typeof ANNALES_TEXTE!=='undefined'){
       const code=session.slice(0,4).toUpperCase(),theme=url.searchParams.get('theme');

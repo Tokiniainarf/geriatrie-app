@@ -63,11 +63,11 @@ const ErrorJournal = (() => {
   }
 
   function addEntry(data) {
-    const entries = load();
+    const entries = load().filter(e=>!data.qid||e.source!==data.source||e.qid!==data.qid);
     const now = Date.now();
     const entry = {
       id: uid(),
-      source: data.source || 'quiz',
+      source: data.source || 'quiz', qid:data.qid,
       questionHash: hashQ(data.question),
       question: data.question || '',
       userAnswer: data.userAnswer || '',
@@ -92,12 +92,12 @@ const ErrorJournal = (() => {
 
   function getDueDeferred() {
     const now = Date.now();
-    return load().filter(e => !e.mastered && e.nextReviewAt <= now);
+    return load().filter(e => e.source==='qcm-304' && !e.mastered && e.nextReviewAt <= now);
   }
 
   function getWeeklyEntries() {
     const cutoff = Date.now() - 7 * DAY_MS;
-    return load().filter(e => e.createdAt >= cutoff);
+    return load().filter(e => e.source==='qcm-304' && e.createdAt >= cutoff);
   }
 
   function buildPatternStats(entries) {
@@ -210,6 +210,7 @@ const ErrorJournal = (() => {
     if (success) {
       e.mastered = true;
     } else {
+      e.mastered = false;
       e.deferredFails++;
       e.nextReviewAt = Date.now() + DEFER_DAYS * DAY_MS;
       if (e.reasonId !== 'lacune') e.reasonId = 'lacune';
@@ -226,7 +227,7 @@ const ErrorJournal = (() => {
       question: e.question,
       answer: e.correctAnswer,
       tags: ['fichier-erreurs', e.id],
-      errorJournalId: e.id
+      errorJournalId: e.id, qid:e.qid
     }));
   }
 
@@ -256,7 +257,7 @@ const ErrorJournal = (() => {
     const el = document.getElementById('errJournalContent');
     if (!el) return;
 
-    const all = load();
+    const all = load().filter(e=>e.source==='qcm-304');
     const weekly = getWeeklyEntries();
     const due = getDueDeferred();
     const patterns = buildPatternStats(weekly);
@@ -265,11 +266,11 @@ const ErrorJournal = (() => {
       ? new Date(meta.lastWeeklyReview).toLocaleDateString('fr')
       : 'Jamais';
 
-    const reasonRows = Object.entries(patterns.byReason)
+    const reasonRows = Object.entries(weekly.reduce((out,e)=>{const label=e.category||"Exercice";out[label]=(out[label]||0)+1;return out},{}))
       .sort((a, b) => b[1] - a[1])
       .map(([id, n]) => {
         const pct = weekly.length ? Math.round((n / weekly.length) * 100) : 0;
-        return `<div class="err-j-stat-row"><span>${esc(reasonLabel(id))}</span><span>${n} (${pct}%)</span></div>`;
+        return `<div class="err-j-stat-row"><span>${esc(id)}</span><span>${n} (${pct}%)</span></div>`;
       }).join('') || '<p class="err-j-empty">Aucune erreur cette semaine — continue les annales.</p>';
 
     const chRows = Object.entries(patterns.byChapter)
@@ -279,7 +280,7 @@ const ErrorJournal = (() => {
         `<div class="err-j-stat-row"><span>${esc(getChapterName(ch))}</span><span>${n}</span></div>`
       ).join('');
 
-    const listItems = all.slice(0, 40).map(e => {
+    const listItems = all.slice(0, 40).map((e,index) => {
       const d = new Date(e.createdAt).toLocaleDateString('fr');
       const dueLabel = e.mastered ? 'Maîtrisée' : (e.nextReviewAt <= Date.now() ? 'À refaire (J+7)' : 'J+7 le ' + new Date(e.nextReviewAt).toLocaleDateString('fr'));
       return `
@@ -288,19 +289,22 @@ const ErrorJournal = (() => {
             <span class="err-j-date">${d}</span>
             <span class="err-j-badge">${esc(dueLabel)}</span>
           </div>
-          <div class="err-j-card-q">${esc(e.question.slice(0, 160))}${e.question.length > 160 ? '…' : ''}</div>
-          <div class="err-j-card-meta">${esc(reasonLabel(e.reasonId))}${e.reasonNote ? ' · ' + esc(e.reasonNote) : ''}</div>
+          <div class="err-j-card-q">${window.Pocket?.gloss(e.question)||esc(e.question)}</div>
+          <details class="roundCheck"><summary>Comparer avec le corrigé</summary>
+          <p>Ton choix · ${esc(e.userAnswer)}</p><p><strong>Attendu</strong> · ${esc(e.correctAnswer)}</p>
+          ${e.reasonNote?'<p>'+(window.Pocket?.gloss(e.reasonNote)||esc(e.reasonNote))+'</p>':''}</details>
+          <button type="button" class="roundPlay" data-retry="${index}">Refaire la question</button>
           ${e.chapter ? `<button type="button" class="err-j-link" onclick="showCh('${e.chapter}')">Retour cours</button>` : ''}
         </article>`;
     }).join('');
 
     el.innerHTML = `
       <div class="err-j-intro">
-        <h2>Méthode PrEP EVC en 3 étapes</h2>
+        <h2>Reprendre mes erreurs</h2>
         <ol class="err-j-steps">
           <li><strong>Fichier erreurs</strong> — chaque raté au quiz avec ta réponse, la bonne réponse et <em>pourquoi</em>.</li>
-          <li><strong>Relecture hebdo</strong> — une fois par semaine, analyse les schémas (pas juste relire).</li>
-          <li><strong>Révision J+7</strong> — refais les questions ; si tu rates encore → lacune → retour au cours.</li>
+          <li><strong>Relecture hebdo</strong> — repère les thèmes qui reviennent.</li>
+          <li><strong>Révision J+7</strong> — reprends les questions et retourne au cours si nécessaire.</li>
         </ol>
       </div>
       <div class="err-j-actions-bar">
@@ -310,16 +314,21 @@ const ErrorJournal = (() => {
       </div>
       <div class="err-j-grid">
         <section class="err-j-panel">
-          <h3>Étape 2 — Schémas (7 derniers jours)</h3>
+          <h3>Les sept derniers jours</h3>
           <p class="err-j-sub">${weekly.length} erreur(s) enregistrée(s)</p>
           <div class="err-j-stats">${reasonRows}</div>
           ${chRows ? `<h4>Chapitres les plus touchés</h4><div class="err-j-stats">${chRows}</div>` : ''}
         </section>
         <section class="err-j-panel">
-          <h3>Étape 1 — Ton fichier (${all.length})</h3>
-          <div class="err-j-list">${listItems || '<p class="err-j-empty">Fais un quiz et coche « Je ne savais pas » pour alimenter le fichier.</p>'}</div>
+          <h3>Questions à reprendre (${all.length})</h3>
+          <div class="err-j-list">${listItems || '<p class="err-j-empty">Tes erreurs du mode examen apparaîtront ici.</p>'}</div>
         </section>
       </div>`;
+    el.querySelectorAll('[data-retry]').forEach(button=>button.onclick=()=>{
+      const entry=all[Number(button.dataset.retry)];
+      if(!entry)return;
+      sw('quiz');QuizMode.startCustomQuiz(deferredToQuizQuestions([entry]));
+    });
   }
 
   function countDue() {
@@ -327,6 +336,7 @@ const ErrorJournal = (() => {
   }
 
   return {
+    addEntry,
     promptAfterWrong,
     confirmLog,
     skipLog,

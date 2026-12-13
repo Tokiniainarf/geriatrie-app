@@ -39,10 +39,10 @@ const CALCULATEURS = [
               <label class="check-container"><input type="checkbox" id="egs_iadl_4"><span class="checkmark"></span>Budget (gère ses finances seul)</label>
             </div>
             <div class="calc-glass-box" style="margin-top:12px;">
-              <div class="calc-group-title">Grille AGGIR (GIR Estimé)</div>
-              <label>Estimation clinique directe du GIR :
+              <div class="calc-group-title">Grille AGGIR (GIR connu)</div>
+              <label>Reporter le GIR établi :
                 <select id="egs_gir" style="width:100%; margin-top:6px; background:var(--bg-elevated); color:var(--text1); border:1px solid var(--glass-border); border-radius:4px; padding:6px;">
-                  <option value="6">GIR 6 (Autonomie complète)</option>
+                  <option value="">Non évalué</option><option value="6">GIR 6 (Autonomie complète)</option>
                   <option value="5">GIR 5 (Dépendance légère, repas/ménage)</option>
                   <option value="4">GIR 4 (Aide transferts/toilette ou surveillance cognitive)</option>
                   <option value="3">GIR 3 (Dépendance corporelle forte, mental sain)</option>
@@ -57,16 +57,16 @@ const CALCULATEURS = [
           <div id="egs-step-2" class="egs-step-panel" style="display:none">
             <div class="calc-glass-box">
               <div class="calc-group-title">Cognition (Score MMS)</div>
-              <label>Saisir ou estimer le score MMS (sur 30) :
-                <input type="number" id="egs_mms" min="0" max="30" value="28" style="width:70px; margin-left:12px; background:var(--bg-elevated); color:var(--text1); border:1px solid var(--glass-border); border-radius:4px; padding:4px 8px;">
+              <label>Saisir le score MMS (sur 30) :
+                <input type="number" id="egs_mms" min="0" max="30" placeholder="—" style="width:70px; margin-left:12px; background:var(--bg-elevated); color:var(--text1); border:1px solid var(--glass-border); border-radius:4px; padding:4px 8px;">
               </label>
-              <p class="fs-sm" style="margin-top:6px; color:var(--text3);">Normale ≥ 24 · Démence légère 18-23 · Modérée 10-17 · Sévère < 10.</p>
+              <p class="fs-sm" style="margin-top:6px; color:var(--text3);">Interpréter selon langue, scolarité, audition et autonomie.< 10.</p>
             </div>
             <div class="calc-glass-box" style="margin-top:12px;">
-              <div class="calc-group-title">Dépistage de la dépression (GDS-15 abrégé)</div>
+              <div class="calc-group-title">Dépistage de la dépression (4 signes à rechercher, hors score)</div>
               <p class="fs-sm" style="margin-bottom:8px; color:var(--text2);">Cocher si le patient présente ces signes d\'alerte :</p>
               <label class="check-container"><input type="checkbox" id="egs_gds_1"><span class="checkmark"></span>Sentiment de vide / Désintérêt pour ses activités</label>
-              <label class="check-container"><input type="checkbox" id="egs_gds_2"><span class="checkmark"></span>Précompte/Préférence rester seul chez soi plutôt que de sortir</label>
+              <label class="check-container"><input type="checkbox" id="egs_gds_2"><span class="checkmark"></span>Préférence rester seul chez soi plutôt que de sortir</label>
               <label class="check-container"><input type="checkbox" id="egs_gds_3"><span class="checkmark"></span>Sentiment d\'inutilité ou d\'impuissance</label>
               <label class="check-container"><input type="checkbox" id="egs_gds_4"><span class="checkmark"></span>Pense que sa situation est désespérée</label>
             </div>
@@ -77,9 +77,9 @@ const CALCULATEURS = [
             <div class="calc-glass-box">
               <div class="calc-group-title">Équilibre (Score Tinetti POMA)</div>
               <label>Saisir le score d\'équilibre de Tinetti (sur 16) :
-                <input type="number" id="egs_tinetti" min="0" max="16" value="15" style="width:70px; margin-left:12px; background:var(--bg-elevated); color:var(--text1); border:1px solid var(--glass-border); border-radius:4px; padding:4px 8px;">
+                <input type="number" id="egs_tinetti" min="0" max="16" placeholder="—" style="width:70px; margin-left:12px; background:var(--bg-elevated); color:var(--text1); border:1px solid var(--glass-border); border-radius:4px; padding:4px 8px;">
               </label>
-              <p class="fs-sm" style="margin-top:6px; color:var(--text3);">Normal ≥ 15 · Risque modéré 11-14 · Risque élevé < 11.</p>
+              <p class="fs-sm" style="margin-top:6px; color:var(--text3);">Le volet équilibre seul ne résume pas le risque de chute.< 11.</p>
             </div>
             <div class="calc-glass-box" style="margin-top:12px;">
               <div class="calc-group-title">Critères de fragilité de Fried</div>
@@ -113,9 +113,9 @@ const CALCULATEURS = [
             <div class="calc-glass-box">
               <div class="calc-group-title">Statut Nutritionnel (MNA-SF)</div>
               <label>Saisir le score MNA-SF (sur 14) :
-                <input type="number" id="egs_mna" min="0" max="14" value="12" style="width:70px; margin-left:12px; background:var(--bg-elevated); color:var(--text1); border:1px solid var(--glass-border); border-radius:4px; padding:4px 8px;">
+                <input type="number" id="egs_mna" min="0" max="14" placeholder="—" style="width:70px; margin-left:12px; background:var(--bg-elevated); color:var(--text1); border:1px solid var(--glass-border); border-radius:4px; padding:4px 8px;">
               </label>
-              <p class="fs-sm" style="margin-top:6px; color:var(--text3);">Normal ≥ 12 · Risque dénutrition 8-11 · Dénutrition sévère ≤ 7.</p>
+              <p class="fs-sm" style="margin-top:6px; color:var(--text3);">Normal ≥ 12 · Risque dénutrition 8-11 · Dépistage positif ≤ 7, gravité à évaluer séparément.</p>
             </div>
             <div class="calc-glass-box" style="margin-top:12px;">
               <div class="calc-group-title">Déficits Sensoriels & Dentition</div>
@@ -177,6 +177,10 @@ const CALCULATEURS = [
       });
 
       document.getElementById('egs-btn-generate').addEventListener('click', () => {
+        const readTest=(id,max)=>{
+          const val=document.getElementById(id).value;
+          return val!==''&&Number.isInteger(+val)&&+val>=0&&+val<=max ? +val : null;
+        };
         let adl = 0;
         for (let i = 1; i <= 6; i++) {
           if (document.getElementById(`egs_adl_${i}`).checked) adl++;
@@ -186,42 +190,33 @@ const CALCULATEURS = [
           if (document.getElementById(`egs_iadl_${i}`).checked) iadl++;
         }
         const gir = document.getElementById('egs_gir').value;
-        const mms = parseInt(document.getElementById('egs_mms').value || 0);
+        const mms = readTest('egs_mms',30);
         let gds = 0;
         for (let i = 1; i <= 4; i++) {
           if (document.getElementById(`egs_gds_${i}`).checked) gds++;
         }
-        const tinetti = parseInt(document.getElementById('egs_tinetti').value || 0);
+        const tinetti = readTest('egs_tinetti',16);
         let fried = 0;
         for (let i = 1; i <= 5; i++) {
           if (document.getElementById(`egs_fried_${i}`).checked) fried++;
         }
         const cfs = parseInt(document.getElementById('egs_cfs').value);
-        const mna = parseInt(document.getElementById('egs_mna').value || 0);
+        const mna = readTest('egs_mna',14);
         const sens = [];
         if (document.getElementById('egs_sens_1').checked) sens.push('Visuel');
         if (document.getElementById('egs_sens_2').checked) sens.push('Auditif');
         if (document.getElementById('egs_sens_3').checked) sens.push('Bucco-dentaire');
 
-        let mmsDesc = 'Normal';
-        if (mms < 10) mmsDesc = 'Déficit cognitif sévère';
-        else if (mms < 18) mmsDesc = 'Déficit cognitif modéré';
-        else if (mms < 24) mmsDesc = 'Trouble cognitif léger';
-
-        let gdsDesc = 'Absence d\'alerte dépressive';
-        if (gds >= 3) gdsDesc = 'Syndrome dépressif fortement suspecté';
-        else if (gds >= 1) gdsDesc = 'Symptomatologie dépressive légère';
-
-        let tinettiDesc = 'Équilibre préservé';
-        if (tinetti < 11) tinettiDesc = 'Risque de chute TRÈS ÉLEVÉ';
-        else if (tinetti <= 14) tinettiDesc = 'Risque de chute modéré';
+        const mmsDesc='à interpréter avec le contexte et l’autonomie';
+        const gdsDesc='entretien clinique et évaluation du risque suicidaire selon la situation';
+        const tinettiDesc='équilibre seul, compléter par l’analyse de la marche';
 
         let friedDesc = 'Robuste (Fried 0)';
         if (fried >= 3) friedDesc = 'Patient FRAGILE (Fried ≥ 3)';
         else if (fried >= 1) friedDesc = 'Pré-fragile (Fried 1-2)';
 
         let mnaDesc = 'Statut nutritionnel normal';
-        if (mna <= 7) mnaDesc = 'DÉNUTRITION AVÉRÉE';
+        if (mna <= 7) mnaDesc = 'Dépistage positif, vérifier critères HAS et gravité';
         else if (mna <= 11) mnaDesc = 'Risque de dénutrition';
 
         const rDiv = document.getElementById('calc-result');
@@ -232,20 +227,20 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
 1. AUTONOMIE :
    - ADL (Katz) : ${adl}/6 (Autonomie physique)
    - IADL (Lawton 4 var) : ${iadl}/4 (Autonomie instrumentale)
-   - GIR estimé : GIR ${gir}
+   - GIR renseigné · ${gir||'non évalué'}
 
 2. COGNITION & HUMEUR :
-   - MMS : ${mms}/30 (${mmsDesc})
-   - Dépistage Dépression (GDS court) : ${gds}/4 alertes (${gdsDesc})
+   - MMS : ${mms==null?'non renseigné ou hors limites':`${mms}/30 (${mmsDesc})`}
+   - Signes rapportés, hors échelle validée : ${gds}/4 alertes (${gdsDesc})
 
 3. MOBILITÉ & STATUT FONCTIONNEL :
-   - Équilibre (Tinetti) : ${tinetti}/16 (Interprétation : ${tinettiDesc})
+   - Équilibre (Tinetti) : ${tinetti==null?'non renseigné ou hors limites':`${tinetti}/16 (Interprétation : ${tinettiDesc})`}
    - Phénotype de Fried : ${fried}/5 critères (${friedDesc})
    - Clinical Frailty Scale (CFS) : Niveau ${cfs}/9
 
 4. NUTRITION & SENSORIEL :
-   - MNA-SF : ${mna}/14 (Statut : ${mnaDesc})
-   - Déficits sensoriels : ${sens.length > 0 ? sens.join(', ') : 'Aucun déficit majeur détecté'}
+   - MNA-SF : ${mna==null?'non renseigné ou hors limites':`${mna}/14 (Statut : ${mnaDesc})`}
+   - Déficits sensoriels : ${sens.length > 0 ? sens.join(', ') : 'Aucun déficit signalé'}
 
 5. PRECONISATIONS CLINIQUES :
    ${cfs >= 5 || fried >= 3 ? '- Patient classé comme FRAGILE. Indication d\'une prise en charge pluridisciplinaire coordonnée (évaluation sociale, adaptation logement, kinésithérapie).' : '- Patient robuste ou pré-fragile.'}
@@ -312,14 +307,8 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
       { text: 'Langage : Écrire une phrase complète (1 pt)', points: 1 },
       { text: 'Praxie : Copie de 2 pentagones croisés (1 pt)', points: 1 }
     ],
-    calculer: (total) => {
-      let cat = 'danger';
-      let desc = 'Déficit cognitif sévère.';
-      if (total >= 24) { cat = 'normal'; desc = 'Fonction cognitive normale (à ajuster selon la scolarité).'; }
-      else if (total >= 18) { cat = 'warning'; desc = 'Trouble cognitif léger à modéré.'; }
-      else if (total >= 10) { cat = 'danger'; desc = 'Déficit cognitif modéré.'; }
-      return { total, cat, desc, max: 30 };
-    }
+    calculer: total => ({total, max:30,cat:total<24?'warning':'normal',
+      desc:'Repérage cognitif à interpréter selon la scolarité, la langue, les difficultés sensorielles et le contexte aigu. Un résultat isolé ne classe pas une démence.'})
   },
   {
     id: 'moca',
@@ -363,8 +352,8 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
       total = Math.min(30, total);
       let cat = 'danger';
       let desc = 'Altération cognitive marquée.';
-      if (total >= 26) { cat = 'normal'; desc = 'Normal.'; }
-      else if (total >= 18) { cat = 'warning'; desc = 'Trouble cognitif léger (MCI) probable.'; }
+      if (total >= 26) { cat = 'normal'; desc = 'Résultat à contextualiser selon la plainte et l’autonomie.'; }
+      else if (total >= 18) { cat = 'warning'; desc = 'Difficultés possibles. Interpréter avec le bilan fonctionnel et clinique.'; }
       return { total, cat, desc, max: 30 };
     }
   },
@@ -391,14 +380,9 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
       { text: 'Pensez-vous que votre situation est désespérée ?', type: 'yesno', pointsOnYes: 1, pointsOnNo: 0 },
       { text: 'Pensez-vous que la plupart des gens ont une vie meilleure que la vôtre ?', type: 'yesno', pointsOnYes: 1, pointsOnNo: 0 }
     ],
-    calculer: (total) => {
-      let cat = 'normal';
-      let desc = 'Absence de dépression.';
-      if (total >= 12) { cat = 'danger'; desc = 'Dépression sévère.'; }
-      else if (total >= 9) { cat = 'danger'; desc = 'Dépression modérée.'; }
-      else if (total >= 5) { cat = 'warning'; desc = 'Dépression légère possible.'; }
-      return { total, cat, desc, max: 15 };
-    }
+    calculer: total => ({total,max:15,cat:total>=5?'warning':'normal',
+      desc:(total>=5?'Signes dépressifs à explorer. ':'Peu de signes rapportés. ')+
+      'Un entretien clinique reste nécessaire. Évaluer le risque suicidaire directement, quel que soit le total.'})
   },
   {
     id: 'gds30',
@@ -438,13 +422,9 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
       { text: 'Est-il facile pour vous de prendre des décisions ?', type: 'yesno', pointsOnYes: 0, pointsOnNo: 1 },
       { text: 'Avez-vous l\'esprit aussi clair qu\'autrefois ?', type: 'yesno', pointsOnYes: 0, pointsOnNo: 1 }
     ],
-    calculer: (total) => {
-      let cat = 'normal';
-      let desc = 'Normal (pas de dépression).';
-      if (total >= 20) { cat = 'danger'; desc = 'Dépression sévère.'; }
-      else if (total >= 10) { cat = 'warning'; desc = 'Dépression légère à modérée.'; }
-      return { total, cat, desc, max: 30 };
-    }
+    calculer: total => ({total,max:30,cat:total>=10?'warning':'normal',
+      desc:(total>=10?'Signes dépressifs à explorer. ':'Peu de signes rapportés. ')+
+      'Un entretien clinique reste nécessaire. Évaluer le risque suicidaire directement, quel que soit le total.'})
   },
   {
     id: 'cam',
@@ -458,7 +438,7 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
           <label class="check-container">
             <input type="checkbox" id="cam_1" class="calc-input">
             <span class="checkmark"></span>
-            <strong>(1) Début aigu et fluctuation des symptômes</strong><br>
+            <strong>(1) Début aigu ou fluctuations des symptômes</strong><br>
             <span class="fs-sm">Changement aigu par rapport à l\'état de base ou fluctuation.</span>
           </label>
           <label class="check-container">
@@ -492,11 +472,11 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
           if (rDiv) {
             rDiv.innerHTML = `
               <div class="calc-res-box ${diag ? 'danger' : 'normal'}">
-                <div class="calc-res-title">Diagnostic : ${diag ? 'CAM POSITIF' : 'CAM NÉGATIF'}</div>
+                <div class="calc-res-title">Repérage · ${diag ? 'CAM POSITIF' : 'CAM NÉGATIF'}</div>
                 <div class="calc-res-desc">
                   ${diag 
                     ? '<strong>Syndrome confusionnel probable.</strong> Rechercher en urgence un facteur somatique (Douleur, Rétention urinaire, Fécalome, Infection, Iatrogénie).' 
-                    : 'Absence de critères suffisants pour un syndrome confusionnel (Nécessite 1 ET 2, accompagnés de 3 OU 4).'
+                    : 'Critères insuffisants à cet instant. Si un changement aigu est rapporté, rechercher la cause et répéter l’évaluation lors des symptômes. Critères 1 et 2, avec 3 ou 4.'
                   }
                 </div>
               </div>
@@ -645,136 +625,112 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
     id: 'aggir',
     nom: 'Grille AGGIR (Détermination du GIR)',
     domaine: 'Autonomie',
-    description: 'Classe le niveau de dépendance en 6 Groupes Iso-Ressources (GIR) pour l\'attribution de l\'APA.',
+    description: 'Exercice de calcul à partir de dix modalités déjà établies. La grille complète s’appuie sur les activités effectuées seul, spontanément, habituellement, totalement et correctement.',
     type: 'radio_group',
     groups: [
       {
         question: 'Cohérence (Converser et se comporter de façon logique)',
         options: [
-          { text: 'A : Fait seul, correctement et habituellement', value: 1 },
-          { text: 'B : Fait partiellement, incorrectement ou non habituellement', value: 2 },
+          { text: 'A · Seul, spontanément, totalement, habituellement et correctement', value: 1 },
+          { text: 'B · Fait seul mais un ou plusieurs critères manquent', value: 2 },
           { text: 'C : Ne fait jamais', value: 3 }
         ]
       },
       {
         question: 'Orientation (Se repérer dans le temps et l\'espace)',
         options: [
-          { text: 'A : Fait seul, correctement et habituellement', value: 1 },
-          { text: 'B : Fait partiellement, incorrectement ou non habituellement', value: 2 },
+          { text: 'A · Seul, spontanément, totalement, habituellement et correctement', value: 1 },
+          { text: 'B · Fait seul mais un ou plusieurs critères manquent', value: 2 },
           { text: 'C : Ne fait jamais', value: 3 }
         ]
       },
       {
         question: 'Toilette (Se laver le haut et le bas du corps)',
         options: [
-          { text: 'A : Fait seul, correctement et habituellement', value: 1 },
-          { text: 'B : Fait partiellement, incorrectement ou non habituellement', value: 2 },
+          { text: 'A · Seul, spontanément, totalement, habituellement et correctement', value: 1 },
+          { text: 'B · Fait seul mais un ou plusieurs critères manquent', value: 2 },
           { text: 'C : Ne fait jamais', value: 3 }
         ]
       },
       {
         question: 'Habillage (Mettre et enlever ses vêtements haut, milieu, bas)',
         options: [
-          { text: 'A : Fait seul, correctement et habituellement', value: 1 },
-          { text: 'B : Fait partiellement, incorrectement ou non habituellement', value: 2 },
+          { text: 'A · Seul, spontanément, totalement, habituellement et correctement', value: 1 },
+          { text: 'B · Fait seul mais un ou plusieurs critères manquent', value: 2 },
           { text: 'C : Ne fait jamais', value: 3 }
         ]
       },
       {
         question: 'Alimentation (Manger les aliments préparés)',
         options: [
-          { text: 'A : Fait seul, correctement et habituellement', value: 1 },
-          { text: 'B : Fait partiellement, incorrectement ou non habituellement', value: 2 },
+          { text: 'A · Seul, spontanément, totalement, habituellement et correctement', value: 1 },
+          { text: 'B · Fait seul mais un ou plusieurs critères manquent', value: 2 },
           { text: 'C : Ne fait jamais', value: 3 }
         ]
       },
       {
         question: 'Élimination (Assurer l\'hygiène de la miction et de la défécation)',
         options: [
-          { text: 'A : Fait seul, correctement et habituellement', value: 1 },
-          { text: 'B : Fait partiellement, incorrectement ou non habituellement', value: 2 },
+          { text: 'A · Seul, spontanément, totalement, habituellement et correctement', value: 1 },
+          { text: 'B · Fait seul mais un ou plusieurs critères manquent', value: 2 },
           { text: 'C : Ne fait jamais', value: 3 }
         ]
       },
       {
         question: 'Transferts (Se lever, se coucher, s\'asseoir)',
         options: [
-          { text: 'A : Fait seul, correctement et habituellement', value: 1 },
-          { text: 'B : Fait partiellement, incorrectement ou non habituellement', value: 2 },
+          { text: 'A · Seul, spontanément, totalement, habituellement et correctement', value: 1 },
+          { text: 'B · Fait seul mais un ou plusieurs critères manquent', value: 2 },
           { text: 'C : Ne fait jamais', value: 3 }
         ]
       },
       {
         question: 'Déplacements intérieurs (Marcher ou se propulser en fauteuil)',
         options: [
-          { text: 'A : Fait seul, correctement et habituellement', value: 1 },
-          { text: 'B : Fait partiellement, incorrectement ou non habituellement', value: 2 },
+          { text: 'A · Seul, spontanément, totalement, habituellement et correctement', value: 1 },
+          { text: 'B · Fait seul mais un ou plusieurs critères manquent', value: 2 },
           { text: 'C : Ne fait jamais', value: 3 }
         ]
       },
       {
         question: 'Déplacements extérieurs (Au-delà du domicile)',
         options: [
-          { text: 'A : Fait seul, correctement et habituellement', value: 1 },
-          { text: 'B : Fait partiellement, incorrectement ou non habituellement', value: 2 },
+          { text: 'A · Seul, spontanément, totalement, habituellement et correctement', value: 1 },
+          { text: 'B · Fait seul mais un ou plusieurs critères manquent', value: 2 },
           { text: 'C : Ne fait jamais', value: 3 }
         ]
       },
       {
         question: 'Communication (Utiliser les moyens de communication à distance)',
         options: [
-          { text: 'A : Fait seul, correctement et habituellement', value: 1 },
-          { text: 'B : Fait partiellement, incorrectement ou non habituellement', value: 2 },
+          { text: 'A · Seul, spontanément, totalement, habituellement et correctement', value: 1 },
+          { text: 'B · Fait seul mais un ou plusieurs critères manquent', value: 2 },
           { text: 'C : Ne fait jamais', value: 3 }
         ]
       }
     ],
-    calculer: (total, values) => {
-      const coh = values[0];
-      const ori = values[1];
-      const toi = values[2];
-      const hab = values[3];
-      const ali = values[4];
-      const eli = values[5];
-      const tra = values[6];
-      const depI = values[7];
-      
-      const discriminants = [coh, ori, toi, hab, ali, eli, tra, depI];
-      const countC = discriminants.filter(v => v === 3).length;
-      const countB = discriminants.filter(v => v === 2).length;
-      const countA = discriminants.filter(v => v === 1).length;
-
-      let gir = 6;
-      let cat = 'normal';
-      let desc = '';
-
-      if (coh === 3 && ori === 3 && countC >= 5) {
-        gir = 1;
-        cat = 'danger';
-        desc = 'GIR 1 : Grabataire ou confiné au fauteuil avec altération mentale majeure. Présence permanente d\'aidants requise.';
-      } else if ((coh === 3 && ori === 3 && countA >= 2) || (countC >= 5 && coh < 3)) {
-        gir = 2;
-        cat = 'danger';
-        desc = 'GIR 2 : Grabataires avec facultés mentales préservées OU déambulants avec démence sévère/troubles comportementaux majeurs.';
-      } else if (countC >= 3 && coh === 1) {
-        gir = 3;
-        cat = 'warning';
-        desc = 'GIR 3 : Autonomie mentale préservée, mais dépendance corporelle quotidienne (toilette, transferts plusieurs fois par jour).';
-      } else if (countC >= 2 || countB >= 4 || (coh === 3 && countA >= 4)) {
-        gir = 4;
-        cat = 'warning';
-        desc = 'GIR 4 : Aide indispensable pour se lever, s\'habiller, ou aide corporelle ponctuelle mais fréquente (ex. repas).';
-      } else if (countB >= 1 || countC === 1) {
-        gir = 5;
-        cat = 'normal';
-        desc = 'GIR 5 : Personne autonome pour les déplacements intérieurs, mais nécessitant une aide ponctuelle pour la toilette ou le repas.';
-      } else {
-        gir = 6;
-        cat = 'normal';
-        desc = 'GIR 6 : Autonomie complète dans les actes de la vie quotidienne.';
+    calculer: (_,values=[]) => {
+      // Annexe 2-2 du Code de l’action sociale et des familles. L’ordre des
+      // dix variables est celui du formulaire. A = 1, B = 2, C = 3.
+      if(values.length!==10||values.some(v=>![1,2,3].includes(v)))return {total:'Incomplet',max:null,cat:'warning',desc:'Coter les dix variables.'};
+      const tables=[
+        [[2000,1200,40,40,60,100,800,200],[0,0,16,16,20,16,120,32],[[4380,1],[4140,2],[3390,3]]],
+        [[1500,1200,40,40,60,100,800,-80],[320,120,16,16,0,16,120,-40],[[2016,4]]],
+        [[0,0,40,40,60,160,1000,400],[0,0,16,16,20,20,200,40],[[1700,5],[1432,6]]],
+        [[0,0,0,0,2000,400,2000,200],[0,0,0,0,200,200,200,0],[[2400,7]]],
+        [[400,400,400,400,400,800,800,200],[0,0,100,100,100,100,100,0],[[1200,8]]],
+        [[200,200,500,500,500,500,500,200],[100,100,100,100,100,100,100,0],[[800,9]]],
+        [[150,150,300,300,500,500,400,200],[0,0,200,200,200,200,200,100],[[650,10]]],
+        [[0,0,3000,3000,3000,3000,1000,1000],[0,0,2000,2000,2000,2000,2000,1000],[[4000,11],[2000,12],[0,13]]]
+      ];
+      for(const [c,b,limits] of tables){
+        const score=c.reduce((n,x,i)=>n+(values[i]===3?x:values[i]===2?b[i]:0),0);
+        const rank=limits.find(([min])=>score>=min)?.[1];
+        if(!rank)continue;
+        const gir=rank===1?1:rank<=7?2:rank<=9?3:rank<=11?4:rank===12?5:6;
+        return {total:'GIR '+gir,cat:gir<=2?'danger':gir<=4?'warning':'normal',max:null,rank,
+          desc:'Simulation, rang '+rank+' selon l’annexe 2-2. La cotation complète des sous-variables et l’évaluation professionnelle sont requises pour une décision administrative.'}
       }
-
-      return { total: 'GIR ' + gir, cat, desc, max: null };
     }
   },
 
@@ -839,7 +795,7 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
     calculer: (total) => {
       let cat = 'normal';
       let desc = 'Statut nutritionnel normal.';
-      if (total <= 7) { cat = 'danger'; desc = 'Dénutrition avérée. Bilan diététique et prise en charge médicale immédiats.'; }
+      if (total <= 7) { cat = 'danger'; desc = 'Dénutrition selon le test de dépistage. Rechercher un critère phénotypique et un critère étiologique. Ce score ne classe pas la gravité.'; }
       else if (total <= 11) { cat = 'warning'; desc = 'Risque de dénutrition. Compléter par le MNA complet.'; }
       return { total, cat, desc, max: 14 };
     }
@@ -989,14 +945,14 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
         question: 'R. Circonférence du mollet (CM en cm)',
         options: [
           { text: '0 : CM < 31 cm', value: 0 },
-          { text: '3 : CM ≥ 31 cm', value: 3 }
+          { text: '1 : CM ≥ 31 cm', value: 1 }
         ]
       }
     ],
     calculer: (total) => {
       let cat = 'normal';
       let desc = 'Statut nutritionnel satisfaisant.';
-      if (total < 17) { cat = 'danger'; desc = 'Mauvais état nutritionnel (dénutrition).'; }
+      if (total < 17) { cat = 'danger'; desc = 'Dénutrition selon le MNA. À partir de 70 ans, vérifier les critères HAS avant de classer la sévérité.'; }
       else if (total <= 23.5) { cat = 'warning'; desc = 'Risque de dénutrition.'; }
       return { total, cat, desc, max: 30 };
     }
@@ -1384,24 +1340,10 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
       { text: 'Âge compris entre 65 et 74 ans (+1 pt)', points: 1 },
       { text: 'Sexe féminin (+1 pt)', points: 1 }
     ],
-    calculer: (total, checkedFlags) => {
-      // checkedFlags[7] = sexe féminin (ordre des items ci-dessus)
-      const isFemale = Array.isArray(checkedFlags) ? !!checkedFlags[7] : false;
-      let cat = 'normal';
-      let desc = 'Pas d\'anticoagulation nécessaire en FA non valvulaire à bas risque (sauf indication particulière).';
-      const threshold = isFemale ? 3 : 2;
-      const borderline = isFemale ? 2 : 1;
-      if (total >= threshold) {
-        cat = 'danger';
-        desc = `Anticoagulation recommandée (AOD ou AVK) : CHA₂DS₂-VASc ≥ ${threshold} (${isFemale ? 'femme' : 'homme'}).`;
-      } else if (total === borderline) {
-        cat = 'warning';
-        desc = `Anticoagulation à discuter au cas par cas : score ${borderline} (${isFemale ? 'femme' : 'homme'}).`;
-      } else if (isFemale && total === 1) {
-        cat = 'normal';
-        desc = 'Risque bas chez la femme (score 1 = sexe seul) — anticoagulation généralement non indiquée.';
-      }
-      return { total, cat, desc, max: 9 };
+    calculer: (total,flags=[]) => {
+      if(flags[2]&&flags[6])return {total:'À rectifier',max:null,cat:'warning',desc:'Choisir une seule tranche d’âge.'};
+      return {total,max:9,cat:total>=2?'warning':'normal',
+        desc:'Score historique. Pour la fibrillation atriale, le score CHA₂DS₂-VA sans le point de sexe vaut ici '+(total-(flags[7]?1:0))+'/8. Vérifier indication, contre-indications et contexte selon les recommandations en vigueur.'};
     }
   },
   {
@@ -1430,119 +1372,11 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
   },
   {
     id: 'grace',
-    nom: 'Score de GRACE (SCA)',
+    nom: 'GRACE · Syndrome coronarien aigu',
     domaine: 'Cardiovasculaire',
-    description: 'Évalue le risque de mortalité à 6 mois post-Syndrome Coronarien Aigu (SCA).',
+    description: 'Préparer le calcul du risque après un syndrome coronarien aigu.',
     type: 'custom',
-    render: (div) => {
-      div.innerHTML = `
-        <div class="calc-form">
-          <div class="calc-glass-box">
-            <div class="calc-group-title">Saisir les paramètres cliniques</div>
-            <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
-              <label>Âge : <input type="number" id="grace_age" value="70" class="calc-input" style="width:70px; background:var(--bg-elevated); color:var(--text1); border:1px solid var(--glass-border); border-radius:4px; padding:2px 6px;"></label>
-              <label>Fréquence cardiaque (FC) : <input type="number" id="grace_fc" value="80" class="calc-input" style="width:70px; background:var(--bg-elevated); color:var(--text1); border:1px solid var(--glass-border); border-radius:4px; padding:2px 6px;"></label>
-              <label>PA Systolique (PAS) : <input type="number" id="grace_pas" value="130" class="calc-input" style="width:70px; background:var(--bg-elevated); color:var(--text1); border:1px solid var(--glass-border); border-radius:4px; padding:2px 6px;"></label>
-              <label>Créatininémie (µmol/L) : <input type="number" id="grace_creat" value="100" class="calc-input" style="width:70px; background:var(--bg-elevated); color:var(--text1); border:1px solid var(--glass-border); border-radius:4px; padding:2px 6px;"></label>
-            </div>
-          </div>
-          <div class="calc-glass-box">
-            <div class="calc-group-title">Autres facteurs</div>
-            <label class="check-container"><input type="checkbox" id="grace_st" class="calc-input"><span class="checkmark"></span>Déviation du segment ST</label>
-            <label class="check-container"><input type="checkbox" id="grace_trop" class="calc-input"><span class="checkmark"></span>Troponine / Biomarqueurs élevés</label>
-            <label class="check-container"><input type="checkbox" id="grace_arr" class="calc-input"><span class="checkmark"></span>Arrêt cardiaque à l\'admission</label>
-          </div>
-          <div class="calc-glass-box">
-            <div class="calc-group-title">Classification de Killip</div>
-            <label class="radio-container"><input type="radio" name="grace_k" value="1" class="calc-input"><span class="radiomark"></span>Classe I (Pas de râles)</label>
-            <label class="radio-container"><input type="radio" name="grace_k" value="2" class="calc-input"><span class="radiomark"></span>Classe II (Râles < 50% ou B3)</label>
-            <label class="radio-container"><input type="radio" name="grace_k" value="3" class="calc-input"><span class="radiomark"></span>Classe III (Râles > 50% ou OAP)</label>
-            <label class="radio-container"><input type="radio" name="grace_k" value="4" class="calc-input"><span class="radiomark"></span>Classe IV (Choc cardiogénique)</label>
-          </div>
-        </div>
-      `;
-
-      const calcGrace = () => {
-        const age = parseInt(document.getElementById('grace_age').value || 0);
-        const fc = parseInt(document.getElementById('grace_fc').value || 0);
-        const pas = parseInt(document.getElementById('grace_pas').value || 0);
-        const creat = parseInt(document.getElementById('grace_creat').value || 0);
-        const devST = document.getElementById('grace_st').checked;
-        const trop = document.getElementById('grace_trop').checked;
-        const arrest = document.getElementById('grace_arr').checked;
-        const killip = parseInt(document.querySelector('input[name="grace_k"]:checked').value);
-
-        let score = 0;
-        
-        // Age points (approximate)
-        if (age < 30) score += 0;
-        else if (age < 40) score += 8;
-        else if (age < 50) score += 25;
-        else if (age < 60) score += 41;
-        else if (age < 70) score += 58;
-        else if (age < 80) score += 75;
-        else if (age < 90) score += 91;
-        else score += 100;
-
-        // FC points
-        if (fc < 50) score += 0;
-        else if (fc < 70) score += 3;
-        else if (fc < 90) score += 9;
-        else if (fc < 110) score += 15;
-        else if (fc < 150) score += 24;
-        else if (fc < 200) score += 38;
-        else score += 46;
-
-        // PAS points
-        if (pas < 80) score += 58;
-        else if (pas < 100) score += 53;
-        else if (pas < 120) score += 43;
-        else if (pas < 140) score += 34;
-        else if (pas < 160) score += 24;
-        else if (pas < 200) score += 10;
-        else score += 0;
-
-        // Creatinine points
-        if (creat < 35) score += 1;
-        else if (creat < 71) score += 4;
-        else if (creat < 106) score += 7;
-        else if (creat < 141) score += 10;
-        else if (creat < 177) score += 13;
-        else if (creat < 354) score += 21;
-        else score += 28;
-
-        // Other elements
-        if (devST) score += 28;
-        if (trop) score += 15;
-        if (arrest) score += 39;
-        
-        // Killip class points
-        if (killip === 2) score += 20;
-        else if (killip === 3) score += 39;
-        else if (killip === 4) score += 59;
-
-        let cat = 'normal';
-        let desc = 'Risque de mortalité hospitalière FAIBLE (< 1%).';
-        if (score > 140) { cat = 'danger'; desc = 'Risque de mortalité hospitalière ÉLEVÉ (> 3%). Coronarographie invasive précoce recommandée.'; }
-        else if (score > 108) { cat = 'warning'; desc = 'Risque de mortalité hospitalière INTERMÉDIAIRE (1 à 3%).'; }
-        
-        const rDiv = document.getElementById('calc-result');
-        if (rDiv) {
-          rDiv.innerHTML = `
-            <div class="calc-res-box ${cat}">
-              <div class="calc-res-title">Score GRACE : ${score}</div>
-              <div class="calc-res-desc">${desc}</div>
-            </div>
-          `;
-        }
-      };
-
-      div.querySelectorAll('.calc-input').forEach(input => {
-        input.addEventListener('change', calcGrace);
-        if (input.type === 'number') input.addEventListener('input', calcGrace);
-      });
-      calcGrace();
-    }
+    render(div){div.innerHTML='<div class="calc-form"><p>Vérifier âge, fréquence cardiaque, pression systolique, créatinine avec unité, classe de Killip, arrêt cardiaque, modification du segment ST et biomarqueurs. Préciser le délai évalué. Ne jamais retarder une prise en charge urgente pour le calcul.</p><a target="_blank" rel="noopener noreferrer" href="https://www.mdcalc.com/calc/1099/grace-acs-risk-mortality-calculator">Accéder au calcul GRACE ↗</a></div>'}
   },
   {
     id: 'killip',
@@ -1767,10 +1601,10 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
     type: 'radio_group',
     groups: [
       {
-        question: 'Facteurs prédisposants',
+        question: 'Âge',
         options: [
           { text: 'Âge > 65 ans (+1 pt)', value: 1 },
-          { text: 'Pas d\'antécédent de TVP/EP ni chirurgie/cancer', value: 0 }
+          { text: 'Âge ≤ 65 ans', value: 0 }
         ]
       },
       {
@@ -1783,7 +1617,7 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
       {
         question: 'Chirurgie récente',
         options: [
-          { text: 'Chirurgie ou fracture membre inférieur < 1 mois (+2 pts)', value: 2 },
+          { text: 'Chirurgie ou fracture dans le dernier mois (+2 pts)', value: 2 },
           { text: 'Aucun', value: 0 }
         ]
       },
@@ -1795,9 +1629,9 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
         ]
       },
       {
-        question: 'Douleur thoracique',
+        question: 'Douleur d’une jambe',
         options: [
-          { text: 'Douleur thoracique unilatérale spontanée (+3 pts)', value: 3 },
+          { text: 'Douleur unilatérale d’un membre inférieur (+3 pts)', value: 3 },
           { text: 'Aucune', value: 0 }
         ]
       },
@@ -1817,20 +1651,15 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
         ]
       },
       {
-        question: 'Douleur ou œdème MI',
+        question: 'Palpation veineuse et œdème',
         options: [
-          { text: 'Douleur provoquée sur trajet veineux MI ou œdème unilatéral (+3 pts)', value: 3 },
+          { text: 'Douleur à la palpation veineuse profonde de la jambe ET œdème unilatéral (+4 pts)', value: 4 },
           { text: 'Aucun', value: 0 }
         ]
       }
     ],
-    calculer: (total) => {
-      let cat = 'normal';
-      let desc = 'Probabilité clinique FAIBLE (8% de prévalence). D-Dimères à faire.';
-      if (total >= 11) { cat = 'danger'; desc = 'Probabilité clinique ÉLEVÉE (65% de prévalence). Angioscanner thoracique direct.'; }
-      else if (total >= 4) { cat = 'warning'; desc = 'Probabilité clinique MODÉRÉE (28% de prévalence). D-Dimères.'; }
-      return { total, cat, desc, max: 22 };
-    }
+    calculer: total=>({total,max:22,cat:total>=11?'danger':total>=4?'warning':'normal',
+      desc:'Probabilité clinique '+(total>=11?'élevée':total>=4?'intermédiaire':'faible')+' selon la classification à trois niveaux. Suivre la filière diagnostique. Une instabilité impose une évaluation urgente, indépendamment du score.'})
   },
 
   // URGENCES & SOINS INTENSIFS
@@ -1930,9 +1759,9 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
   },
   {
     id: 'news2',
-    nom: 'NEWS2 (National Early Warning Score)',
+    nom: 'NEWS2 · Échelle 1 (adulte)',
     domaine: 'Urgences & Soins Intensifs',
-    description: 'Score de surveillance clinique pour la détection précoce des détériorations. Score maximal : 20.',
+    description: 'Adulte, échelle 1 standard uniquement. Hors indication de l’échelle 2 pour hypercapnie confirmée avec cible de saturation prescrite de 88 à 92 %.',
     type: 'radio_group',
     groups: [
       {
@@ -1951,15 +1780,6 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
           { text: '1 : 94 - 95%', value: 1 },
           { text: '2 : 92 - 93%', value: 2 },
           { text: '3 : ≤ 91%', value: 3 }
-        ]
-      },
-      {
-        question: 'Saturation en oxygène SpO2 - Échelle 2 (Insuffisance respi / BPCO)',
-        options: [
-          { text: '0 : 93-96% ou ≥ 97% sous air', value: 0 },
-          { text: '1 : 90-92% ou 97-98% sous O2', value: 1 },
-          { text: '2 : 88-89% ou 99-100% sous O2', value: 2 },
-          { text: '3 : ≤ 87% (toutes situations)', value: 3 }
         ]
       },
       {
@@ -1988,10 +1808,10 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
         ]
       },
       {
-        question: 'Niveau de conscience (AVPU)',
+        question: 'Niveau de conscience (ACVPU)',
         options: [
           { text: '0 : A (Alerte)', value: 0 },
-          { text: '3 : V, P ou U (Réagit à la voix, à la douleur, ou Inconscient)', value: 3 }
+          { text: '3 : Confusion nouvelle ou réaction seulement à la voix, à la douleur, ou aucune réaction', value: 3 }
         ]
       },
       {
@@ -2004,12 +1824,13 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
         ]
       }
     ],
-    calculer: (total) => {
-      let cat = 'normal';
-      let desc = 'Risque faible. Surveillance infirmière standard.';
-      if (total >= 7) { cat = 'danger'; desc = 'RISQUE ÉLEVÉ. Alerte médicale urgente, équipe mobile de réanimation requise.'; }
-      else if (total >= 5) { cat = 'warning'; desc = 'Risque modéré. Réévaluation rapprochée par le médecin responsable dans l\'heure.'; }
-      return { total, cat, desc, max: 20 };
+    calculer: (total,values=[]) => {
+      const isolated=values.includes(3);
+      const desc=total>=7?'Risque élevé. Alerte d’urgence et évaluation immédiate.':
+        total>=5?'Risque intermédiaire. Évaluation clinique urgente.':
+        isolated?'Un paramètre vaut 3. Alerter le médecin pour évaluation urgente même avec un total inférieur à 5.':
+        'Poursuivre la surveillance. Une aggravation clinique impose une réévaluation même avec un score bas.';
+      return {total,max:20,cat:total>=7?'danger':total>=5||isolated?'warning':'normal',desc};
     }
   },
   {
@@ -2463,63 +2284,28 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
     description: 'Outil de dépistage rapide du délirium validé en gériatrie. 4 items. Prend moins de 2 minutes. Ne remplace pas le CAM mais est plus rapide.',
     type: 'checklist',
     fields: [
-      { id: 'at4_alert', label: '1. Alertness (Niveau de vigilance)', type: 'select', options: ['0 — Normal (pleinement éveillé, alerte)', '4 — Légèrement somnolent mais éveillable (voix)', '4 — Difficile à éveiller'] },
-      { id: 'at4_amt', label: '2. AMT-4 (Questions orientées — âge, date naissance, lieu, année actuelle)', type: 'select', options: ['0 — Toutes correctes (4/4)', '1 — Une erreur (3/4)', '2 — Deux erreurs ou plus'] },
-      { id: 'at4_attn', label: '3. Attention (citer les mois à rebours : Décembre, Novembre...)', type: 'select', options: ['0 — 7-12 mois corrects', '1 — 1-6 mois corrects', '2 — Impossible à tester ou refus'] },
-      { id: 'at4_acut', label: '4. Changement Aigu ou Fluctuation (comportement, état mental)', type: 'select', options: ['0 — Non', '4 — Oui (différent d\'habitude, fluctuant)'] }
+      { id: 'at4_alert', label: '1. Alertness (Niveau de vigilance)', type: 'select', options: ['0 — Alerte tout au long du test, ou somnolence de moins de 10 s au réveil puis normalisation', '4 — Vigilance manifestement anormale, dont somnolence persistante ou agitation', '4 — Difficile à éveiller'] },
+      { id: 'at4_amt', label: '2. AMT-4 (Questions orientées — âge, date naissance, lieu, année actuelle)', type: 'select', options: ['0 — Toutes correctes (4/4)', '1 — Une erreur (3/4)', '2 — Deux erreurs ou plus, ou impossible à tester'] },
+      { id: 'at4_attn', label: '3. Attention (citer les mois à rebours : Décembre, Novembre...)', type: 'select', options: ['0 — 7-12 mois corrects', '1 — Moins de sept mois corrects ou refus', '2 — Impossible à tester'] },
+      { id: 'at4_acut', label: '4. Changement aigu ou fluctuation apparu depuis moins de deux semaines et encore manifeste dans les dernières 24 heures', type: 'select', options: ['0 — Non', '4 — Oui (différent d\'habitude, fluctuant)'] }
     ],
     calculate: (v) => {
       const score = (parseInt(v.at4_alert)||0) + (parseInt(v.at4_amt)||0) + (parseInt(v.at4_attn)||0) + (parseInt(v.at4_acut)||0);
       let interp = '', cls = '';
-      if (score === 0) { interp = 'Délirium improbable (ne pas exclure si clinique évocatrice)'; cls = 'good'; }
+      if (score === 0) { interp = 'Confusion moins probable (ne pas exclure si clinique évocatrice)'; cls = 'good'; }
       else if (score <= 3) { interp = 'Déficit cognitif possible — évaluer avec CAM complet, rechercher une cause sous-jacente'; cls = 'warn'; }
-      else { interp = 'Délirium probable — CAM complet + recherche étiologique immédiate'; cls = 'danger'; }
+      else { interp = 'Confusion possible — CAM complet + recherche étiologique immédiate'; cls = 'danger'; }
       return { score: score + '/12', interp, cls };
     },
-    seuils: '0 = Délirium improbable · 1-3 = Déficit cognitif possible · ≥4 = Délirium probable'
+    seuils: '0 = Confusion moins probable · 1-3 = Déficit cognitif possible · ≥4 = Confusion possible'
   },
   {
     id: 'frax',
-    nom: 'FRAX® (Fracture Risk Assessment Tool)',
+    nom: 'FRAX® · Orientation vers le calculateur',
     domaine: 'Évaluation Gériatrique Standardisée (EGS)',
-    description: 'Outil OMS de calcul du risque fracturaire à 10 ans. Prend en compte les facteurs cliniques de risque avec ou sans DXA. Cité dans Gériatrie 5e éd. ch. Ostéoporose.',
-    type: 'select_result',
-    fields: [
-      { id: 'frax_sex', label: 'Sexe', type: 'select', options: ['Femme', 'Homme'] },
-      { id: 'frax_age', label: 'Âge (ans)', type: 'number', min: 40, max: 100, placeholder: 'ex: 75' },
-      { id: 'frax_imc', label: 'IMC (kg/m²)', type: 'number', min: 10, max: 50, placeholder: 'ex: 22' },
-      { id: 'frax_fract', label: 'Antécédent de fracture après 40 ans', type: 'select', options: ['0 — Non', '1 — Oui'] },
-      { id: 'frax_hip', label: 'Fracture de hanche parentale', type: 'select', options: ['0 — Non', '1 — Oui'] },
-      { id: 'frax_tabac', label: 'Tabagisme actif', type: 'select', options: ['0 — Non', '1 — Oui'] },
-      { id: 'frax_glu', label: 'Corticothérapie ≥5mg prednisone/j ≥3 mois', type: 'select', options: ['0 — Non', '1 — Oui'] },
-      { id: 'frax_poly', label: 'Polyarthrite rhumatoïde', type: 'select', options: ['0 — Non', '1 — Oui'] },
-      { id: 'frax_sec', label: 'Ostéoporose secondaire (DT1, HBP, maladies inflam. chroniques)', type: 'select', options: ['0 — Non', '1 — Oui'] },
-      { id: 'frax_alc', label: 'Alcool ≥3 unités/jour', type: 'select', options: ['0 — Non', '1 — Oui'] },
-      { id: 'frax_tscore', label: 'T-score DXA col fémoral (si disponible)', type: 'number', min: -5, max: 2, placeholder: 'ex: -2.5 (ou laisser vide)' }
-    ],
-    calculate: (v) => {
-      const age = parseInt(v.frax_age) || 70;
-      const imc = parseFloat(v.frax_imc) || 22;
-      const facteurs = ['frax_fract','frax_hip','frax_tabac','frax_glu','frax_poly','frax_sec','frax_alc'].reduce((acc, k) => acc + (parseInt(v[k])||0), 0);
-      const tscore = parseFloat(v.frax_tscore);
-      const isF = (v.frax_sex === 'Femme');
-      const ageRisk = age > 70 ? 'élevé' : age > 60 ? 'modéré' : 'faible';
-      const imcRisk = imc < 20 ? 'aggravé (IMC<20)' : 'standard';
-      let risk = '';
-      if (facteurs >= 3 || (age > 75 && facteurs >= 2) || (!isNaN(tscore) && tscore <= -2.5)) {
-        risk = 'Risque fracturaire ÉLEVÉ — traitement anti-ostéoporotique fortement recommandé (bisphosphonate ou dénosumab + Ca + Vit D)';
-      } else if (facteurs >= 1 || age > 65) {
-        risk = 'Risque fracturaire MODÉRÉ — évaluation DXA recommandée si non faite. Vitamine D + Calcium systématiques.';
-      } else {
-        risk = 'Risque fracturaire faible — mesures préventives (Ca, Vit D, activité physique)';
-      }
-      return {
-        score: facteurs + ' facteur(s) · Age: ' + age + ' ans · IMC: ' + imc + ' kg/m²',
-        interp: risk + (ageRisk === 'élevé' ? ' · Âge: facteur majeur >70 ans' : '') + ' · IMC: ' + imcRisk,
-        cls: facteurs >= 3 ? 'danger' : facteurs >= 1 ? 'warn' : 'good'
-      };
-    },
-    seuils: 'T-score ≤-2.5 = ostéoporose · ≤-2.5+fracture = sévère · Seuil traitement = selon FRAX pays France + T-score'
+    description: 'Recueillir les facteurs de risque et utiliser le modèle du pays pour calculer la probabilité de fracture à 10 ans.',
+    type: 'custom',
+    render(div){div.innerHTML='<div class="calc-form"><p>Préparer âge, sexe, taille, poids, fractures personnelles et parentales de hanche, tabac, alcool, corticoïdes, polyarthrite rhumatoïde, causes secondaires et densité du col fémoral si disponible. Un simple décompte ne donne pas une probabilité.</p><a target="_blank" rel="noopener noreferrer" href="https://fraxplus.org/fr/calculation-tool/">Ouvrir le calculateur FRAX ↗</a></div>'}
   },
   {
     id: 'nrs2002',
@@ -2665,7 +2451,7 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
         if (total === 0) { msg = 'Aucune charge anticholinergique détectée'; cls = 'good'; }
         else if (total <= 2) { msg = 'Charge légère (ACB ' + total + ') — surveillance cognitive recommandée'; cls = 'warn'; }
         else if (total <= 4) { msg = 'Charge modérée à élevée (ACB ' + total + ') — RÉVISION MÉDICAMENTEUSE IMPÉRATIVE (STOPP v3)'; cls = 'danger'; }
-        else { msg = 'Charge très élevée (ACB ' + total + ') — doublement du risque de démence. Déprescription urgente.'; cls = 'danger'; }
+        else { msg = 'Charge très élevée (ACB ' + total + ') — vérifier les indications et organiser une revue des médicaments avec le prescripteur.'; cls = 'danger'; }
         const r = div.querySelector('#acb-result');
         if (r) r.innerHTML = '<div class="calc-res-box ' + cls + '"><div class="calc-res-title">Score ACB total = ' + total + '</div><div>' + msg + '</div></div>';
       };
@@ -2683,9 +2469,9 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
       { id: 'sarc_grip', label: '1. Force de préhension (grip strength)', type: 'select', options: ['0 — Normale (H ≥27 kg / F ≥16 kg)', '1 — Réduite (H <27 kg OU F <16 kg)'] },
       { id: 'sarc_chaise', label: '2. Test lever de chaise × 5 (alternative)', type: 'select', options: ['0 — Normal (≤15 secondes)', '1 — Réduit (>15 secondes ou impossible)'] },
       { id: 'sarc_masse', label: '3. Masse/qualité musculaire (DEXA ou BIA)', type: 'select', options: ['0 — Normale (H ≥7.0 kg/m² / F ≥5.5 kg/m²)', '1 — Réduite (H <7.0 kg/m² / F <5.5 kg/m²)'] },
-      { id: 'sarc_vit', label: '4. Vitesse de marche 4 mètres', type: 'select', options: ['0 — Normale (≥0.8 m/s)', '1 — Réduite (<0.8 m/s)'] },
-      { id: 'sarc_sppb', label: '5. SPPB (Short Physical Performance Battery)', type: 'select', options: ['0 — Normal (>8/12)', '1 — Réduit (≤8/12 — sarcopénie sévère)'] },
-      { id: 'sarc_tug', label: '6. TUG (Timed Up and Go)', type: 'select', options: ['0 — Normal (≤20 secondes)', '1 — Réduit (>20 secondes — sarcopénie sévère)'] }
+      { id: 'sarc_vit', label: '4. Vitesse de marche 4 mètres', type: 'select', options: ['0 — Normale (>0,8 m/s)', '1 — Réduite (≤0,8 m/s)'] },
+      { id: 'sarc_sppb', label: '5. SPPB (Short Physical Performance Battery)', type: 'select', options: ['0 — Normal (>8/12)', '1 — Réduit (≤8/12 — performance diminuée)'] },
+      { id: 'sarc_tug', label: '6. TUG (Timed Up and Go)', type: 'select', options: ['0 — Normal (<20 secondes)', '1 — Réduit (≥20 secondes — performance diminuée)'] }
     ],
     calculate: (v) => {
       const grip = parseInt(v.sarc_grip) || 0;
@@ -2700,7 +2486,7 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
       if (!forceReduite && masse === 0) { interp = 'Pas de sarcopénie'; cls = 'good'; }
       else if (!forceReduite && masse === 1) { interp = 'Pré-sarcopénie — renutrition, exercice résistance'; cls = 'warn'; }
       else if (forceReduite && masse === 0) { interp = 'Sarcopénie probable — compléter bilan (BIA/DEXA)'; cls = 'warn'; }
-      else if (forceReduite && masse === 1 && !performanceReduite) { interp = 'SARCOPÉNIE CONFIRMÉE — kinésithérapie, protéines 1.2-1.5 g/kg/j, Vitamine D'; cls = 'danger'; }
+      else if (forceReduite && masse === 1 && !performanceReduite) { interp = 'Sarcopénie confirmée. Adapter les apports et la rééducation au terrain.'; cls = 'danger'; }
       else if (forceReduite && masse === 1 && performanceReduite) { interp = 'SARCOPÉNIE SÉVÈRE — prise en charge multidisciplinaire urgente (diét. + kiné + médecin). Risque chute élevé.'; cls = 'danger'; }
       return { score: 'Force: ' + (forceReduite?'↓':'OK') + ' · Masse: ' + (masse?'↓':'OK') + ' · Perf: ' + (performanceReduite?'↓':'OK'), interp, cls };
     },
@@ -2877,15 +2663,15 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
 const SCORE_UTILITE = {
   lee_index: 'Estimer la mortalité à 4 ans chez la personne âgée à domicile pour guider les décisions de déprescription et la pertinence des dépistages.',
   egs: 'Bilan global du patient âgé fragile : autonomie, cognition, mobilité, nutrition et sensoriel — base de la prise en charge gériatrique.',
-  mms: 'Dépister et suivre un trouble cognitif global (orientation, mémoire, langage, praxies). Ne pose pas seul le diagnostic de démence.',
+  mms: 'Apprécier les fonctions cognitives en complément de l’entretien et de l’autonomie. Reporter le bilan de fond en cas de confusion aiguë.',
   moca: 'Dépister un trouble cognitif léger (MCI) plus sensible que le MMS, surtout fonctions exécutives et attention.',
-  gds15: 'Dépister une dépression chez la personne âgée en 15 questions oui/non. Outil de screening, pas un diagnostic psychiatrique.',
-  gds30: 'Version longue du dépistage de dépression gériatrique (30 items) quand un bilan thymique plus fin est utile.',
+  gds15: 'Aide au repérage de symptômes dépressifs. Ne détermine pas seule le diagnostic ou la gravité.',
+  gds30: 'Aide au repérage de symptômes dépressifs. Ne détermine pas seule le diagnostic ou la gravité.',
   cam: 'Aider au diagnostic clinique de syndrome confusionnel (delirium) au lit du patient.',
   adl: 'Mesurer l’autonomie pour les gestes de base (toilette, habillage, continence, transferts…) — dépendance quotidienne.',
   iadl: 'Mesurer l’autonomie instrumentale à domicile (téléphone, courses, budget, transport…) — capacité à vivre seul.',
   aggir: 'Classer la dépendance en GIR pour l’APA et l’orientation médico-sociale (pas un score « médical » pur).',
-  mna_sf: 'Dépister rapidement une dénutrition ou un risque nutritionnel chez le sujet âgé.',
+  mna_sf: 'Dépistage sur 14 points. Vérifier la trajectoire du poids et la cause de la baisse des apports même si le score est rassurant.',
   mna_complet: 'Affiner le statut nutritionnel après un MNA-SF pathologique (évaluation plus complète).',
   braden: 'Estimer le risque d’escarres pour adapter prévention (supports, réfection, nutrition, mobilisations).',
   norton: 'Alternative historique au Braden pour le risque d’escarres (même objectif de prévention).',
@@ -2895,9 +2681,9 @@ const SCORE_UTILITE = {
   doloplus: 'Évaluer une douleur chronique chez le sujet âgé non communicant.',
   ecpa: 'Évaluer la douleur comportementale chez le patient âgé dément (avant/après antalgie).',
   eva_en: 'Auto-évaluation simple de l’intensité douloureuse (0–10) quand le patient peut répondre.',
-  cha2ds2vasc: 'Estimer le risque d’AVC/thromboembolie en fibrillation atriale pour décider d’une anticoagulation.',
+  cha2ds2vasc: 'Risque embolique en fibrillation atriale. Distinguer la version historique de la version CHA₂DS₂-VA utilisée par les recommandations européennes 2024.',
   hasbled: 'Estimer le risque hémorragique sous anticoagulant et corriger les facteurs modifiables (pas un frein absolu).',
-  grace: 'Stratifier le risque de mortalité après un syndrome coronarien aigu (orientation et intensité de soins).',
+  grace: 'Préparer le calcul du risque après un syndrome coronarien aigu.',
   killip: 'Classer la gravité d’une insuffisance cardiaque aiguë post-infarctus au lit du patient.',
   nyha: 'Classer la sévérité fonctionnelle d’une insuffisance cardiaque chronique (dyspnée d’effort).',
   curb65: 'Stratifier la gravité d’une pneumonie communautaire (ambulatoire vs hospitalisation / réa).',
@@ -2907,7 +2693,7 @@ const SCORE_UTILITE = {
   geneva_ep: 'Alternative au Wells pour la probabilité clinique d’embolie pulmonaire.',
   qsofa: 'Alerte rapide de sepsis sévère au lit (tachypnée, hypotension, troubles de conscience).',
   sofa: 'Quantifier la dysfonction d’organes (sepsis / soins intensifs) et suivre l’évolution.',
-  news2: 'Détecter précocement une détérioration clinique (paramètres vitaux) et déclencher une escalade.',
+  news2: 'Alerte clinique chez l’adulte. Utiliser uniquement pour les patients relevant de l’échelle 1. Ne jamais additionner deux saturations.',
   glasgow: 'Évaluer la conscience / profondeur de coma (neurologie, traumatisme, urgence).',
   charlson: 'Estimer le fardeau de comorbidités et la survie approximative à 10 ans (pronostic global).',
   child_pugh: 'Classer la sévérité d’une cirrhose (pronostic, chirurgie, gestes invasifs).',
@@ -2920,8 +2706,8 @@ const SCORE_UTILITE = {
   npi: 'Inventorier les troubles psycho-comportementaux de la démence et leur retentissement aidant.',
   cdr: 'Stadier globalement une démence (très légère → sévère) à partir de l’entretien clinique.',
   phq9: 'Dépister et suivre une dépression (auto-questionnaire DSM) en soins primaires ou gériatrie.',
-  four_at: 'Dépister rapidement un delirium en urgence / gériatrie aiguë (outil court validé).',
-  frax: 'Estimer le risque fracturaire à 10 ans pour décider d’une densitométrie / traitement ostéoporose.',
+  four_at: 'Un score de 4 ou plus fait suspecter une confusion. Vérifier cliniquement et rechercher la cause sans attendre.',
+  frax: 'Recueillir les facteurs de risque et utiliser le modèle du pays pour calculer la probabilité de fracture à 10 ans.',
   nrs2002: 'Dépister le risque nutritionnel dès l’admission hospitalière (alerte dénutrition).',
   dn4: 'Repérer une composante neuropathique de la douleur pour adapter le traitement.',
   psqi: 'Évaluer la qualité du sommeil sur le dernier mois (insomnie, fragmentation, retentissement).',
@@ -2937,15 +2723,15 @@ const SCORE_UTILITE = {
 /** Références manuel CNEG + complément d’interprétation (liens cliquables vers chapitres) */
 const SCORE_REFS = {
   egs: { chapters: ['ch2', 'ch3'], detail: 'L’EGS structure le raisonnement gériatrique multi-domaine. Un domaine pathologique oriente vers l’échelle dédiée (ADL, MMS, MNA, Tinetti…).', source: 'CNEG 5e · raisonnement gériatrique & autonomie' },
-  mms: { chapters: ['ch9'], detail: 'Seuils usuels : ≥24–26 normal selon scolarité ; 18–23 trouble modéré ; <18 sévère. Toujours croiser avec le retentissement (IADL) et éliminer un delirium (CAM/4AT).', source: 'CNEG 5e · troubles neurocognitifs' },
+  mms: { chapters: ['ch9'], detail: 'Apprécier les fonctions cognitives en complément de l’entretien et de l’autonomie. Reporter le bilan de fond en cas de confusion aiguë.', source: 'CNEG 5e · troubles neurocognitifs' },
   moca: { chapters: ['ch9'], detail: 'Souvent plus sensible que le MMS pour le MCI. Seuil classique ≈26/30 (ajuster scolarité). Un MoCA bas justifie bilan étiologique, pas un diagnostic de démence isolé.', source: 'CNEG 5e · troubles neurocognitifs' },
-  gds15: { chapters: ['ch10'], detail: '0–4 : pas de dépression probable ; 5–9 : dépression légère possible ; ≥10 : dépression modérée/sévère à confirmer. Dépistage uniquement — vérifier iatrogénie, douleur, deuil, hypothyroïdie, confusion.', source: 'Yesavage · CNEG 5e · dépression' },
-  gds30: { chapters: ['ch10'], detail: 'Version longue (0–9 normal ; 10–19 légère ; ≥20 sévère selon usages). Même logique que le GDS-15 : orientation clinique, pas diagnostic formalisé.', source: 'Yesavage · CNEG 5e · dépression' },
+  gds15: { chapters: ['ch10'], detail: 'Aide au repérage de symptômes dépressifs. Ne détermine pas seule le diagnostic ou la gravité.', source: 'Yesavage · CNEG 5e · dépression' },
+  gds30: { chapters: ['ch10'], detail: 'Aide au repérage de symptômes dépressifs. Ne détermine pas seule le diagnostic ou la gravité.', source: 'Yesavage · CNEG 5e · dépression' },
   cam: { chapters: ['ch11'], detail: 'CAM positif si (début aigu + fluctuation) ET inattention ET (pensée désorganisée OU altération conscience). Urgence : chercher cause (infection, iatrogénie, rétention, douleur, sevrage).', source: 'CNEG 5e · syndrome confusionnel' },
   adl: { chapters: ['ch3'], detail: '6 items Katz. Score bas = dépendance pour les gestes de base → besoins en aides humaines / institution. Compléter par IADL pour le domicile.', source: 'CNEG 5e · évaluation de l’autonomie' },
   iadl: { chapters: ['ch3'], detail: 'Lawton : téléphone, transports, budget, médicaments… Décline souvent avant les ADL. Utile pour maintien à domicile et charge de l’aidant.', source: 'CNEG 5e · évaluation de l’autonomie' },
   aggir: { chapters: ['ch3', 'ch4'], detail: 'Détermine le GIR (APA, orientation). Ce n’est pas un score « médical » d’acuité : il décrit la dépendance pour l’aide sociale.', source: 'CNEG 5e · autonomie / protection' },
-  mna_sf: { chapters: ['ch14'], detail: '≥12 : statut normal ; 8–11 : risque de dénutrition ; ≤7 : dénutrition. Enchaîner MNA complet ou bilan albuminémie/IMC/perte de poids selon le contexte.', source: 'HAS / CNEG 5e · nutrition' },
+  mna_sf: { chapters: ['ch14'], detail: 'Dépistage sur 14 points. Vérifier la trajectoire du poids et la cause de la baisse des apports même si le score est rassurant.', source: 'HAS / CNEG 5e · nutrition' },
   mna_complet: { chapters: ['ch14'], detail: 'Affinage du statut nutritionnel. Oriente enrichissement, CNO, enquête étiologique (dépression, dentition, dépendances, pathologies).', source: 'CNEG 5e · nutrition' },
   braden: { chapters: ['ch13'], detail: 'Plus le score est bas, plus le risque d’escarre est élevé (souvent <18 = risque). Adapter supports, réfections, nutrition, mobilisation.', source: 'CNEG 5e · alitement / escarres' },
   norton: { chapters: ['ch13'], detail: 'Alternative au Braden. Score bas = risque. Même finalité : prévention cutanée active.', source: 'CNEG 5e · alitement / escarres' },
@@ -2955,9 +2741,9 @@ const SCORE_REFS = {
   doloplus: { chapters: ['ch8'], detail: 'Douleur chronique comportementale. Variation du score sous antalgie plus informative qu’une valeur isolée.', source: 'CNEG 5e · douleur' },
   ecpa: { chapters: ['ch8'], detail: 'Observation avant/après soins. Utile chez le patient dément pour guider l’antalgie.', source: 'CNEG 5e · douleur' },
   eva_en: { chapters: ['ch8'], detail: '0–10 si le patient comprend l’échelle. ≥4 souvent seuil d’intervention ; croiser avec retentissement et causes.', source: 'CNEG 5e · douleur' },
-  cha2ds2vasc: { chapters: ['ch16'], detail: 'FA non valvulaire : anticoagulation si score ≥2 (H) / ≥3 (F) en général. Toujours balancer avec HAS-BLED et risque de chute (décision partagée).', source: 'ESC / CNEG · iatrogénie & cardio du sujet âgé' },
+  cha2ds2vasc: { chapters: ['ch16'], detail: 'Risque embolique en fibrillation atriale. Distinguer la version historique de la version CHA₂DS₂-VA utilisée par les recommandations européennes 2024.', source: 'ESC / CNEG · iatrogénie & cardio du sujet âgé' },
   hasbled: { chapters: ['ch16'], detail: '≥3 = risque hémorragique élevé : corriger HTA, alcool, AINS, INR labile. Ne contre-indique pas automatiquement l’anticoagulation.', source: 'ESC / CNEG · prescription du sujet âgé' },
-  grace: { chapters: ['ch16'], detail: 'Risque post-SCA pour intensité de prise en charge. Interpréter avec âge, fragilité et objectifs de soins.', source: 'Cardiologie gériatrique / CNEG' },
+  grace: { chapters: ['ch16'], detail: 'Préparer le calcul du risque après un syndrome coronarien aigu.', source: 'Cardiologie gériatrique / CNEG' },
   killip: { chapters: ['ch16'], detail: 'Classe clinique d’OAP/IC post-IDM au lit. Classe élevée = gravité et monitoring rapproché.', source: 'Cardiologie / CNEG' },
   nyha: { chapters: ['ch16'], detail: 'Dyspnée d’effort en IC chronique. Oriente traitements, réadaptation et objectifs fonctionnels.', source: 'ESC HF / CNEG' },
   curb65: { chapters: ['ch16'], detail: '0–1 souvent ambulatoire ; 2 hospitalisation ; ≥3 risque élevé / réa selon état. Adapter à la fragilité du sujet âgé.', source: 'Infectiologie / CNEG' },
@@ -2967,7 +2753,7 @@ const SCORE_REFS = {
   geneva_ep: { chapters: ['ch16'], detail: 'Alternative au Wells pour l’EP. Même logique de pré-test avant imagerie.', source: 'Recommandations EP / CNEG' },
   qsofa: { chapters: ['ch11', 'ch16'], detail: '≥2 critères : alerte sepsis / gravité. Sensibilité limitée : ne pas rassurer à tort chez le sujet âgé.', source: 'Sepsis-3 / urgence gériatrique' },
   sofa: { chapters: ['ch16'], detail: 'Dysfonction d’organes (réa). Variation du SOFA plus utile que la valeur brute pour le suivi.', source: 'Sepsis-3' },
-  news2: { chapters: ['ch16'], detail: 'Alerte précoce sur constantes. Score élevé → escalade de surveillance (protocole local).', source: 'NEWS2 / urgence' },
+  news2: { chapters: ['ch16'], detail: 'Alerte clinique chez l’adulte. Utiliser uniquement pour les patients relevant de l’échelle 1. Ne jamais additionner deux saturations.', source: 'NEWS2 / urgence' },
   glasgow: { chapters: ['ch11', 'ch9'], detail: 'Conscience : 15 normal ; ≤8 intubation souvent discutée. Chez le sujet âgé, croiser avec status basal et causes réversibles.', source: 'Neurologie / CNEG' },
   charlson: { chapters: ['ch2', 'ch16'], detail: 'Charge de comorbidités et survie approximative. Utile en discussion pronostique, pas comme seul critère de non-traitement.', source: 'CNEG · raisonnement gériatrique' },
   child_pugh: { chapters: ['ch16'], detail: 'A/B/C : sévérité de cirrhose (chirurgie, gestes, pronostic).', source: 'Hépatologie' },
@@ -2980,8 +2766,8 @@ const SCORE_REFS = {
   npi: { chapters: ['ch9', 'ch10'], detail: 'SPC de la démence (agitation, idées délirantes, apathie…). Mesure aussi le fardeau aidant — cible de prise en charge non médicamenteuse d’abord.', source: 'CNEG 5e · TNC / humeur' },
   cdr: { chapters: ['ch9'], detail: 'Stadification globale de démence (0 à 3). Guide objectifs de soins, aidants et traitements symptomatiques.', source: 'CNEG 5e · troubles neurocognitifs' },
   phq9: { chapters: ['ch10'], detail: 'Auto-questionnaire dépression. ≥10 souvent seuil de dépression majeure possible — confirmer cliniquement (et suicidabilité).', source: 'CNEG 5e · dépression' },
-  four_at: { chapters: ['ch11'], detail: '≥4 : delirium probable ; 1–3 : possible déficit cognitif. Outil court validé en gériatrie aiguë.', source: 'CNEG 5e · syndrome confusionnel' },
-  frax: { chapters: ['ch6'], detail: 'Risque fracturaire à 10 ans. Oriente DXA / traitement anti-ostéoporotique selon seuils nationaux et chute.', source: 'CNEG 5e · ostéoporose et fractures' },
+  four_at: { chapters: ['ch11'], detail: 'Un score de 4 ou plus fait suspecter une confusion. Vérifier cliniquement et rechercher la cause sans attendre.', source: 'CNEG 5e · syndrome confusionnel' },
+  frax: { chapters: ['ch6'], detail: 'Recueillir les facteurs de risque et utiliser le modèle du pays pour calculer la probabilité de fracture à 10 ans.', source: 'CNEG 5e · ostéoporose et fractures' },
   nrs2002: { chapters: ['ch14'], detail: 'Dépistage nutritionnel d’admission. Score élevé → plan nutritionnel précoce.', source: 'CNEG 5e · nutrition' },
   dn4: { chapters: ['ch8'], detail: '≥4/10 : composante neuropathique probable → adapter (antidépresseurs IRSN/tricycliques bas dose, gabapentinoïdes selon terrain).', source: 'CNEG 5e · douleur' },
   psqi: { chapters: ['ch10', 'ch16'], detail: 'Qualité de sommeil. Score élevé → hygiène de sommeil, iatrogénie (benzodiazépines), dépression, SAOS.', source: 'CNEG · dépression / prescription' },
@@ -3756,6 +3542,9 @@ const Medicalcul = {
           });
           ready = true;
           status = `<strong>${checkedCount}</strong> critère${checkedCount > 1 ? 's' : ''} coché${checkedCount > 1 ? 's' : ''} sur ${totalItems} — appuyez pour calculer le score.`;
+          if(id==='cha2ds2vasc'&&checkedFlags[2]&&checkedFlags[6]){
+            return {ready:false,status:'Choisir une seule tranche d’âge.',result:null};
+          }
           if (typeof calc.calculer === 'function') {
             try { result = calc.calculer(total, checkedFlags); }
             catch (_) { result = calc.calculer(total); }

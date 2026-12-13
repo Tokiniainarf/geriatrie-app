@@ -1,9 +1,29 @@
 // A release is installed only when its complete shell is available.
-const CACHE_NAME = 'geriatrie-v300';
+const CACHE_NAME = 'geriatrie-v304';
 const CORE = [
-  './','./index.html','./style.css','./workspace.css','./pulse.css','./workspace.js','./manifest.json',
+  './','./index.html','./style.css','./workspace.css','./pulse.css','./mobile.css','./college-layout.js','./pocket.js','./editorial.js','./training.js','./workspace.js','./manifest.json',
   './neurogarde/index.html',
   './neurogarde/game.js',
+  './neurogarde/src/programme.js',
+  './neurogarde/src/paliers.js',
+  './neurogarde/src/round-checks.js',
+  './neurogarde/src/suite.js',
+  './neurogarde/src/annals.js',
+  './neurogarde/src/circuit.js',
+  './neurogarde/src/armoire.js',
+  './neurogarde/src/paths.js',
+  './neurogarde/src/evolution.js',
+  './neurogarde/src/strength.js',
+  './neurogarde/src/consult.js',
+  './neurogarde/src/bedside-cases.js',
+  './neurogarde/src/indexation.js',
+  './neurogarde/src/sources.js',
+  './neurogarde/src/cases.js',
+  './neurogarde/src/practical.js',
+  './neurogarde/src/data.js',
+  './neurogarde/src/rounds.js',
+  './neurogarde/src/icons.js',
+
   './neurogarde/style.css',
   './neurogarde/cover.webp',
   './neurogarde/outfit.woff2',
