@@ -168,7 +168,7 @@
     let size=0;
     for(const row of rows){
       const heading=row.k==='s'||row.k==='h';
-      if(!groups.length||heading&&(size>430||size>80&&/^(?:[IVX]+\. |[A-Z]\. |Mises? en situation|Points clés)/.test(row.t))||size>2400&&/^[pfb]$/.test(row.k)){
+      if(!groups.length||heading&&(size>430||size>80&&/^(?:[IVX]+\. |[A-Z]\. |Mises? en situation|Points clés)/.test(row.t))||size>1550&&/^[pfb]$/.test(row.k)){
         groups.push([]);size=0;
       }
       groups.at(-1).push(row);size+=row.t.length;
@@ -251,14 +251,15 @@
     }
     function focusPart(i,subIndex){
       const segment=items[i]?.querySelectorAll('.readSegment')[subIndex];
-      if(segment){segment.open=true;scrollToEl(segment)}
+      if(segment){segment.open=true;pk.save('segment.'+ch+'.'+i,subIndex);scrollToEl(segment)}
       else scrollToEl(items[i]);
     }
     function jump(i,subIndex){
       if(!items[i])return;
       items.forEach((el,j)=>el.open=i===j);
       const target=items[i], segment=target.querySelector('.readSegment');
-      if(segment&&!target.querySelector('.readSegment[open]'))segment.open=true;
+      if(subIndex!=null)target.querySelectorAll('.readSegment').forEach((el,k)=>el.open=k===subIndex);
+      else if(segment&&!target.querySelector('.readSegment[open]'))segment.open=true;
       refresh();focusPart(i,subIndex);
     }
     for(const [i,p] of items.entries()){
@@ -267,13 +268,41 @@
       if(i===part&&saved>0&&segs[saved]){
         segs[0].open=false;segs[saved].open=true;
       }
-      segs.forEach((s,j)=>s.ontoggle=()=>{if(s.open&&p.open)pk.save(posKey,j)});
+      function mark(j){
+        let completed;
+        try{completed=new Set(JSON.parse(pk.get('done.'+ch)||'[]'))}catch{completed=new Set()}
+        const uid=i+'.'+j;
+        if(!completed.has(uid)){
+          completed.add(uid);
+          pk.save('done.'+ch,JSON.stringify([...completed]));
+          pk.save('count.'+ch,completed.size);
+          globalThis.RevisionPath?.award('lecture-'+ch+'-'+uid,1);
+        }
+        segs[j]?.classList.add('readDone');
+      }
+      let prior=[];
+      try{prior=JSON.parse(pk.get('done.'+ch)||'[]')}catch{}
+      segs.forEach((segment,j)=>{
+        if(Array.isArray(prior)&&prior.includes(i+'.'+j))segment.classList.add('readDone');
+        segment.ontoggle=()=>{if(segment.open&&p.open)pk.save(posKey,j)};
+        if(j===segs.length-1)return;
+        const next=document.createElement('button');next.type='button';next.className='readAhead';
+        next.innerHTML=`<span>${j+1} / ${segs.length}</span> Lu · passage suivant →`;
+        next.onclick=()=>{
+          mark(j);segment.open=false;
+          focusPart(i,j+1);pk.save(posKey,j+1);
+          segs[j+1].querySelector('summary').focus({preventScroll:true});
+        };
+        segment.append(next);
+      });
+      const end=p.querySelector('.nextRead');
+      end?.addEventListener('click',()=>{if(!segs.length||segs.at(-1).open)mark(Math.max(0,segs.length-1))});
       p.ontoggle=refresh;
       p.firstElementChild.onclick=ev=>{ev.preventDefault();if(p.open){p.open=false;refresh()}else jump(i)};
     }
     cc.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jump(+b.dataset.jump));
     close.onclick=()=>{
-      if(!items.some(x=>x.open)){jump(part,Number(pk.get('segment.'+ch+'.'+part))||undefined);return}
+      if(!items.some(x=>x.open)){jump(part,Number(pk.get('segment.'+ch+'.'+part))||0);return}
       for(const x of cc.querySelectorAll('details:not(.readSegment)'))x.open=false;
       refresh();scrollToEl(cc);
     };

@@ -1,3 +1,4 @@
+import './parcours.js';
 import {followUp} from './paliers.js';
 import {roundChecks} from './round-checks.js';
 import {timeline} from './suite.js';
@@ -13,12 +14,7 @@ export const all=[...[...clinical,...annals.map(timeline)].map(revise).map(deepe
 export const ids=Object.fromEntries(all.map(c=>[c.id,c]));
 export const byGroup=k=>all.filter(c=>c.group===k);
 export const groups=Object.keys(topics).filter(k=>k!=='psy');
-export const days=[
- ['Confusion','p1','quiet'],['Chute','floor','stand'],['Dénutrition','weight','plate'],['Déshydratation','heat','loss'],['Psychotropes','p4','haldrop'],['Escarres','heel','sacrum'],['Troubles ioniques','sodium','potassium'],
- ['Confusion après chirurgie','agitation','stool'],['Après la chute','fear','trauma'],['Nutrition et autonomie','bmi','home'],['Rein et médicaments','kidney','p5'],['Psychotropes et sommeil','p3','p10'],['Urgences infectieuses','lung','sepsis'],['Mémoire et fragilité','memory','frail'],
- ['Malaise','low','murmur'],['Cœur et poumon','fluid','pe'],['Psychotropes et vigilance','p11','bottle'],['Douleur et os','fracture','knee'],['AVC et repas','stroke','swallow'],['Humeur et sodium','p2','p6'],['Souhaits et confort','will','comfort'],
- ['Neuroleptiques','p0','p7'],['Alertes vitales','p12','p13'],['Humeur et peau','p8','p9'],['Erreurs de traitement','anti','patch'],['Rupture de traitement','withdraw','mood'],['Prévention','sip','strength'],['Adapter le traitement','adjust','resist'],['Garde en service','wardfall','dressing'],['Vigilance et confort','mixed','pump']
-];
+export const days=globalThis.RevisionPath.days;
 export const key='evc.garde30.1';
 export function read(){
  let data={},prior={};

@@ -31,7 +31,8 @@ const Dashboard = (() => {
 
     const activityByDay = buildActivityByDay(bfStats, revStats);
     const activeDays = new Set(Object.keys(activityByDay).filter(k => activityByDay[k] > 0));
-    const currentStreak = currentStreakFor(bfStats);
+    const path = globalThis.RevisionPath?.stats();
+    const currentStreak = path?.streak ?? currentStreakFor(bfStats);
     const bestStreak = Math.max(
       bfStats.bestStreak || 0,
       currentStreak,
@@ -70,7 +71,7 @@ const Dashboard = (() => {
             <span class="dash-counter" data-count="${currentStreak}">0</span>
           </div>
           <div class="dash-card-label">Série actuelle</div>
-          <div class="dash-streak-best">Record : <strong><span class="dash-counter" data-count="${bestStreak}">0</span> j</strong></div>
+          <div class="dash-streak-best">Record de <strong><span class="dash-counter" data-count="${bestStreak}">0</span> j</strong></div>
         </div>
 
         <div class="dash-card dash-card-quiz">
@@ -87,8 +88,8 @@ const Dashboard = (() => {
 
         <div class="dash-card dash-card-points">
           <div class="dash-card-icon">⭐</div>
-          <div class="dash-card-value"><span class="dash-counter" data-count="${bfStats.points || 0}">0</span></div>
-          <div class="dash-card-label">Points BrainFeed</div>
+          <div class="dash-card-value"><span class="dash-counter" data-count="${path?.total ?? bfStats.points ?? 0}">0</span></div>
+          <div class="dash-card-label">XP de révision</div>
         </div>
       </div>
 
@@ -122,7 +123,7 @@ const Dashboard = (() => {
         <div class="dash-card dash-card-total">
           <div class="dash-card-icon">🎴</div>
           <div class="dash-card-value"><span class="dash-counter" data-count="${totalFlash}">0</span></div>
-          <div class="dash-card-label">Flashcards · <span class="dash-due-inline">${dueNow} à réviser</span></div>
+          <div class="dash-card-label">Cartes · <span class="dash-due-inline">${dueNow} à réviser</span></div>
         </div>
       </div>
 
@@ -198,6 +199,12 @@ const Dashboard = (() => {
 
   function buildActivityByDay(bfStats, revStats) {
     const map = { ...(bfStats.activityByDay || {}) };
+    const stats = globalThis.RevisionPath?.stats();
+    for(const n of stats?.active || []){
+      const utc=new Date(n*86400000);
+      const key=new Date(utc.getUTCFullYear(),utc.getUTCMonth(),utc.getUTCDate()).toDateString();
+      map[key] = Math.max(map[key] || 0, stats.counts[n] || 1);
+    }
     const today = new Date().toDateString();
     const dailyDone = dailyCountFor(bfStats);
     if (dailyDone) {

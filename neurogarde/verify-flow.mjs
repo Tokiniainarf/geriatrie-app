@@ -22,6 +22,11 @@ for(const c of ctl.all){
   ctl.go('play:'+c.id+':new');
   for(const [i,s] of c.steps.entries()){
     assert.equal(ctl.idx,i,c.id);
+    if(!i&&s.kind==='act'){
+      assert.ok(ctl.panel.innerHTML.includes('eHandover'));
+      action('intro:0');action('intro:1');action('begin');
+      assert.ok(!ctl.panel.innerHTML.includes('eHandover'));
+    }
     clean(ctl.panel.innerHTML);action('file');clean(ctl.modal.innerHTML);action('close');
     if(s.entries){
       for(const j of s.entries.keys()){
@@ -40,6 +45,7 @@ for(const c of ctl.all){
       assert.equal(ctl.reply?.ok,false,c.id);
       action('retry');
       action('pick:'+ctl.order.indexOf(0));
+      if(s.kind==='exam')assert.equal(ctl.examStage,1,c.id);
       for(let n=0;!ctl.reply&&ctl.examStage&&n<10;n++)action('perform');
     }else if(s.kind==='dose'){
       get('#doseInput').value=String(s.value+1);action('submit');
@@ -88,3 +94,25 @@ assert.ok(ctl.db.miss['pal-'+level]);
 ctl.go('review:pal-'+level);assert.equal(ctl.s.level,level);answerLevel();
 assert.ok(!ctl.db.miss['pal-'+level]);
 console.log(Object.keys(dosage).length,'medication cards,',palierSteps.length,'titration decisions and retry routing checked.');
+
+const path=globalThis.RevisionPath;
+assert.equal(path.days.length,30);
+assert.equal(path.chapters.length,path.days.length);
+assert.equal(new Set(path.days.flatMap(d=>d.slice(1))).size,60);
+assert(path.chapters.every(n=>n>=1&&n<=20));
+const before=path.stats().total;
+assert.equal(path.award('test-unique',3),3);
+assert.equal(path.award('test-unique',3),0);
+assert.equal(path.stats().total,before+3);
+assert.equal(path.rate(9,true).delay,1);
+assert.equal(path.rate(9,true).points,0);
+const previous=path.read();
+previous.notes[9].day--;previous.notes[9].due--;
+store.set(path.slot,JSON.stringify(previous));
+assert.deepEqual(path.due(),[9]);
+assert.equal(path.rate(9,true).delay,3);
+assert.deepEqual(path.due(),[]);
+assert.equal(path.rate(9,true).delay,3);
+assert.equal(path.rate(9,false).delay,1);
+ctl.go('plan');clean(ctl.hub.innerHTML);
+console.log('Study path, daily points, recall timing and review links verified.');

@@ -87,7 +87,7 @@ window.Pocket=(()=>{
   };
   copy(1,'library','Manuel','WorkspaceUI.openLibrary()');copy(2,'synth','Fiches',"sw('synth')");copy(3,'quiz','Exercices',"sw('quiz')");
   const bar=$('workspaceSidebar');const close=document.createElement('button');close.className='pDismiss';close.textContent='Fermer ×';close.onclick=()=>WorkspaceUI.toggleMenu(false);bar.prepend(close);
-  const hero=$('ng-title');if(hero)hero.innerHTML='Ta garde <span>du jour</span>';
+
  }
  // Un seul vocabulaire pour le texte, la recherche et le dictionnaire.
  const full={MCI:'Mild Cognitive Impairment',IADL:'Instrumental Activities of Daily Living',ADL:'Activities of Daily Living',DLB:'Dementia with Lewy bodies',GDS:'Geriatric Depression Scale',MNA:'Mini Nutritional Assessment',MMSE:'Mini-Mental State Examination',INR:'International Normalized Ratio'};

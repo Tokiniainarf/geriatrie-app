@@ -39,7 +39,7 @@
 <link rel="stylesheet" href="workspace.css?v=300">
 <link rel="stylesheet" href="pulse.css?v=286">
 <link rel="stylesheet" href="mobile.css?v=305">
-<link rel="stylesheet" href="revision.css?v=305">
+<link rel="stylesheet" href="revision.css?v=306">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Aller au contenu</a>
@@ -108,10 +108,11 @@
         <div id="ng-result">Cas cliniques interactifs</div>
       </div>
     </div>
+    <div id="dayTrack"><a href="neurogarde/index.html?mode=plan">Plan 30 jours</a></div>
     <div class="motifs">
       <div class="nMenu"><b>Par thème</b><a href="neurogarde/index.html?mode=suite">Tous les thèmes</a></div>
       <div class="nTiles"><a href="neurogarde/index.html#topic:conf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a3 3 0 0 0-6-1 4 4 0 0 0-2 6 4 4 0 0 0 1 7 3.6 3.6 0 0 0 7 0V6a3 3 0 0 1 6-1 4 4 0 0 1 2 6 4 4 0 0 1-1 7 3.6 3.6 0 0 1-7 0M6 5q0 3 2 3m10-3q0 3-2 3m-4 6q-2-3-5-1m5 1q2-3 5-1"/></svg>Confusion</a><a href="neurogarde/index.html#topic:fall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M3 5l7 3 4 1 6-2m-7 2-4 5-6 2m6-2 5 1 3 4M3 22h18"/></svg>Chute</a><a href="neurogarde/index.html#topic:nut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 2-5 5-5 10h5m0-10v18"/></svg>Dénutrition</a><a href="neurogarde/index.html#topic:dry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10 6 4.5 10 4.5 14.3A7.5 7.5 0 0 0 19.5 14C19.5 10 14 6 12 2zM8 14a4 4 0 0 0 4 4"/></svg>Déshydratation</a><a href="neurogarde/index.html#topic:skin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v15m18 0v-6a4 4 0 0 0-4-4h-6v6M3 16h18M8.8 11a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 1 1 3.6 0Z"/></svg>Escarres</a><a href="neurogarde/index.html#topic:ions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Troubles ioniques</a></div>
-      <div class="nFoot"><a href="neurogarde/index.html?mode=plan">Plan 30 jours</a><a href="?mode=meds" onclick="sw('meds');return false">Médicaments</a><a id="ng-review" href="neurogarde/index.html?mode=bilan">Mon bilan</a></div>
+      <div class="nFoot"><a href="?mode=meds" onclick="sw('meds');return false">Médicaments</a><a id="ng-review" href="neurogarde/index.html?mode=bilan">Mon bilan</a></div>
     </div>
   </section>
  </div><aside class="ws-home-secondary" aria-label="Votre révision du jour">
@@ -152,17 +153,18 @@
     </div>
   </div>
 
-  <!-- SYNTHESIS + ITEMs (même écran, 2 onglets — plus de doublon Accueil) -->
+  <!-- Fiches et ressources complémentaires -->
   <div class="view" id="vSynth">
     <div class="page-hd">
       <h1>Mes fiches</h1>
     </div>
+    <details id="otherStudy"><summary>Présentations, codes ITEM et podcasts</summary>
     <div class="sub-tab-switch">
       <button type="button" id="btnSubSynth" class="active" onclick="switchStudyMode('synth')">Fiches</button>
       <button type="button" id="btnSubNotebook" onclick="switchStudyMode('notebook')">Présentations</button>
       <button type="button" id="btnSubItems" onclick="switchStudyMode('items')">Codes ITEM</button>
       <button type="button" id="btnSubPodcasts" onclick="sw('podcasts')">Podcasts</button>
-    </div>
+    </div></details>
     <div id="subTabSynth" class="sub-tab-content">
       <div id="synthGrid" class="synth-grid"></div>
     </div>
@@ -629,10 +631,11 @@
 <script>
 (function(){
   var steps = [
-    { src: 'workspace.js?v=305', label: 'Votre espace…', pct: 8 },
+    { src: 'neurogarde/src/parcours.js?v=306', label: 'Parcours…', pct: 6 },
+    { src: 'workspace.js?v=306', label: 'Votre espace…', pct: 8 },
     { src: 'data-bundle.js?v=279', label: 'Contenu des chapitres…', pct: 34 },
     { src: 'college-layout.js?v=305', label: 'Mise en page…', pct: 36 },
-    { src: 'college.js?v=305', label: 'Ordre de lecture…', pct: 38 },
+    { src: 'college.js?v=306', label: 'Ordre de lecture…', pct: 38 },
     { src: 'practice-data.js?v=279', label: 'Entraînements structurés…', pct: 40 },
     { src: 'annales-authentiques.js?v=279', label: 'Sources des annales…', pct: 45 },
     { src: 'annales-texte.js?v=279', label: 'Sujets EVC recherchables…', pct: 50 },
@@ -645,18 +648,18 @@
     { src: 'notebook-interactive.js?v=279', label: 'Lecteur présentation…', pct: 65 },
     { src: 'calculateurs.js?v=305', label: 'Scores & calculateurs…', pct: 70 },
     { src: 'clinical-assistant.js?v=279', label: 'Consultation guidée…', pct: 73 },
-    { src: 'pocket.js?v=305', label: 'Lecture…', pct: 71 },
+    { src: 'pocket.js?v=306', label: 'Lecture…', pct: 71 },
     { src: 'editorial.js?v=305', label: 'Révision des séries…', pct: 72 },
-    { src: 'fiches.js?v=305', label: 'Fiches de révision…', pct: 72 },
+    { src: 'fiches.js?v=306', label: 'Fiches de révision…', pct: 72 },
     { src: 'medicaments.js?v=305', label: 'Médicaments…', pct: 72 },
     { src: 'training.js?v=305', label: 'Cas cliniques…', pct: 72 },
-    { src: 'quiz.js?v=305', label: 'Exercices…', pct: 75 },
-    { src: 'dashboard.js?v=279', label: 'Tableau de bord…', pct: 80 },
+    { src: 'quiz.js?v=306', label: 'Exercices…', pct: 75 },
+    { src: 'dashboard.js?v=306', label: 'Tableau de bord…', pct: 80 },
     { src: 'appsearch.js?v=305', label: 'Recherche…', pct: 85 },
     { src: 'erreurs-journal.js?v=305', label: 'Fichier erreurs…', pct: 89 },
     { src: 'graph.js?v=279', label: 'Parcours liés…', pct: 93 },
-    { src: 'brainfeed.js?v=291', label: 'BrainFeed…', pct: 97 },
-    { src: 'app.js?v=305', label: 'Interface…', pct: 100 }
+    { src: 'brainfeed.js?v=306', label: 'BrainFeed…', pct: 97 },
+    { src: 'app.js?v=306', label: 'Interface…', pct: 100 }
   ];
   steps.forEach(function(step){ var link=document.createElement('link'); link.rel='preload'; link.as='script'; link.href=step.src; document.head.appendChild(link); });
   var i = 0;

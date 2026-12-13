@@ -16,7 +16,9 @@ const WorkspaceUI = (() => {
 
   function refreshPractice() {
     const stats=readObject('evc.garde30.1');
-    const days=[["p1", "quiet"], ["floor", "stand"], ["weight", "plate"], ["heat", "loss"], ["p4", "haldrop"], ["heel", "sacrum"], ["sodium", "potassium"], ["agitation", "stool"], ["fear", "trauma"], ["bmi", "home"], ["kidney", "p5"], ["p3", "p10"], ["lung", "sepsis"], ["memory", "frail"], ["low", "murmur"], ["fluid", "pe"], ["p11", "bottle"], ["fracture", "knee"], ["stroke", "swallow"], ["p2", "p6"], ["will", "comfort"], ["p0", "p7"], ["p12", "p13"], ["p8", "p9"], ["anti", "patch"], ["withdraw", "mood"], ["sip", "strength"], ["adjust", "resist"], ["wardfall", "dressing"], ["mixed", "pump"]];
+    const path=globalThis.RevisionPath;
+    if(!path)return;
+    const days=path.days.map(d=>d.slice(1));
     const date=new Date(), now=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/864e5);
     const j=Math.min(29,Math.max(0,stats.exam?30-(stats.exam-now):now-(stats.start??now)));
     const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
@@ -26,11 +28,28 @@ const WorkspaceUI = (() => {
     const d=ongoing?stats.runs[stats.last].day:j;
     if(today)today.href='neurogarde/index.html'+(ongoing||first?'#play:'+(ongoing?stats.last:first)+(Number.isInteger(d)?':'+d:''):'?mode=plan');
     const left=days[j].filter(id=>!stats.sessions?.[j+'-'+id]).length;
-    set('ng-lead','Jour '+(j+1)+' sur 30 · '+(left===2?'Deux cas à travailler':left?'Un cas restant':'Séance terminée'));
-    set('ng-start',ongoing?'Reprendre le cas':first?'Jouer le cas du jour':'Voir mon plan');
     const paired=Object.values(stats.pairs||{}).filter(row=>row?.seen&&!row.retry).length;
     set('ng-pairs',paired?paired+' / 49 sans erreur':'Marque, DCI et indication');
-    set('ng-result',Object.keys(stats.done||{}).length+' / 64 cas validés');
+    const [theme,c1,c2]=path.days[j],box=document.getElementById('dayTrack');
+    const due=path.due(),ch=path.chapters[j],{streak,points}=path.stats();
+    const note=path.read().notes?.[ch],known=note?.day===now;
+    const challenge=due[0]||ch;
+    const pendingRecall=!ongoing&&!first&&!known;
+    if(today&&pendingRecall)today.href='?fiche='+ch+'&rappel=1';
+    if(box){
+      const chosen=ongoing&&!days[j].includes(stats.last);
+      const short=chosen?'Cas en cours':theme;
+      document.getElementById('ng-title').textContent=short;
+      set('ng-lead',chosen?'Ta partie est enregistrée':(left===2?'Deux patients à accompagner':left?'Un patient restant':pendingRecall?'Deux cas terminés · dernier rappel':'Garde terminée'));
+      set('ng-start',ongoing?'Reprendre en 3D':first?'Jouer en 3D':pendingRecall?'Faire le rappel':'Voir mon plan');
+      set('ng-result',points+' XP aujourd’hui'+(streak?'  ·  '+streak+(streak>1?' jours de suite':' jour actif'):''));
+      const node=(n,label,href,done,current)=>`<a href="${href}" class="${done?'done':current?'current':''}" ${current?'aria-current="step"':''}><b>${done?'✓':n}</b><span>${label}</span>${done?'<span class="sr-only"> terminé</span>':''}</a>`;
+      box.innerHTML=`<div class="pathMeta"><strong>Ma garde du jour</strong><a href="neurogarde/index.html?mode=plan">Jour ${j+1} / 30 ›</a></div>
+        <div class="miniPath">${node(1,'Cas 1','neurogarde/index.html#play:'+c1+':'+j,stats.sessions?.[j+'-'+c1],first===c1)}
+        ${node(2,'Cas 2','neurogarde/index.html#play:'+c2+':'+j,stats.sessions?.[j+'-'+c2],first===c2)}
+        ${node(3,'Rappel','?fiche='+ch+'&rappel=1',known,!first&&!known)}</div>
+        ${due.length?`<a class="dueReminder" href="?fiche=${challenge}&rappel=1">${due.length} fiche${due.length>1?'s':''} à revoir aujourd’hui <span>→</span></a>`:''}`;
+    }
     set('ng-review',errorsDue?errorsDue+' à revoir':'Mon bilan');
     set('ng-errors',errorsDue?'Cas 3D · '+errorsDue+' à revoir':'Revoir les décisions des cas 3D');
     let errors=[];
@@ -43,8 +62,9 @@ const WorkspaceUI = (() => {
     const url=new URL(location.href);
     const note=Number(url.searchParams.get('fiche'));
     if(Number.isInteger(note)&&note>=1&&note<=20){
-      url.searchParams.delete('fiche');history.replaceState(history.state,'',url);
-      setTimeout(()=>Fiches.choose(note),0);return;
+      const recall=url.searchParams.get('rappel')==='1';
+      url.searchParams.delete('rappel');url.searchParams.delete('fiche');history.replaceState(history.state,'',url);
+      setTimeout(()=>Fiches.choose(note,recall),0);return;
     }
     const mode=url.searchParams.get('mode');
     if(['meds','feed','library','podcasts','quiz','synth','scores','annales','sujets','flash','proto','erreurs'].includes(mode)){
@@ -99,7 +119,7 @@ const WorkspaceUI = (() => {
 
   window.addEventListener('pageshow',refreshPractice);
   window.addEventListener('storage',e=>{
-    if(!e.key||['neurogarde.v1','evc.garde30.1','evc_errors_journal'].includes(e.key))refreshPractice();
+    if(!e.key||['neurogarde.v1','evc.garde30.1','evc_errors_journal','evc.parcours.1'].includes(e.key))refreshPractice();
   });
 
 
@@ -110,14 +130,12 @@ const WorkspaceUI = (() => {
     const today=new Date();
     const todayDone=(stats.dailyDate||stats.lastDay)===today.toDateString() ? Math.max(0,Number(stats.dailyDone)||0) : 0;
     document.getElementById('workspaceDate').textContent=today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-    document.getElementById('ws-today-score').textContent=todayDone+' / 20';
+    document.getElementById('ws-today-score').textContent='Cartes · '+todayDone+'/20';
     document.querySelector('.ws-today').setAttribute('aria-label','Réviser les cartes du jour, '+todayDone+' sur 20');
     document.getElementById('dailyCount').innerHTML=`${todayDone}<span>/ 20</span>`;
     document.getElementById('dailyRing').style.setProperty('--daily-progress',`${Math.min(100,todayDone/20*100)}%`);
-    const streak=Number(stats.streak)||0;
-    const yesterday=new Date(today); yesterday.setDate(today.getDate()-1);
-    const active=stats.lastDay===today.toDateString() || stats.lastDay===yesterday.toDateString();
-    document.getElementById('workspaceStreak').textContent=active&&streak ? `${streak} jour${streak>1?'s':''} de régularité. Continuez !` : 'Votre prochaine session vous attend.';
+    const streak=globalThis.RevisionPath?.stats().streak||0;
+    document.getElementById('workspaceStreak').textContent=streak?streak+(streak>1?' jours de suite':' jour actif'):'Ta première carte t’attend.';
     const read=chapters.filter(ch=>S.read.includes(ch.id)).length;
     document.getElementById('workspaceRead').textContent=read;
     const progress=document.getElementById('workspaceProgress');
@@ -133,6 +151,8 @@ const WorkspaceUI = (() => {
     if(typeof location!=='undefined' && location.search) openCaseChapter(chapters);
     button.onclick=()=>resume?showCh(resume.id):openLibrary();
     button.title=resume?resume.t:'Commencer le premier chapitre';
+    button.closest('.ws-paths').classList.toggle('hasResume',!!resume);
+    if(resume)button.querySelector('span').textContent='Reprendre · '+resume.t;
     const input=document.getElementById('librarySearch');
     input.value=query;
     input.oninput=()=>{query=input.value;renderChapters();};
@@ -155,10 +175,12 @@ const WorkspaceUI = (() => {
       const root=document.getElementById('p'+part);
       root.innerHTML=chapters.filter(ch=>ch.part===part).map(ch=>{
         const visited=S.read.includes(ch.id), favorite=S.bm.includes(ch.id);
+        const mark=globalThis.Pocket?.get('part.'+ch.id),completed=Number(globalThis.Pocket?.get('count.'+ch.id))||0;
+        const status=visited&&mark!=null?'Reprendre · Partie '+(+mark+1):visited?'Consulté':'À découvrir';
         return `<article class="ws-chapter ch-row" data-chapter="${escape(ch.id)}">
           <button class="ws-chapter-open" type="button" aria-label="Ouvrir le chapitre ${escape(ch.id.replace('ch',''))} : ${escape(ch.t)}">
             <span class="ws-chapter-number">${escape(ch.id.replace('ch','').padStart(2,'0'))}</span>
-            <span class="ws-chapter-copy"><span class="ws-chapter-meta">${(ch.items||[]).map(i=>escape(i)).join(' · ')||(ch.part===1?'LES FONDAMENTAUX':'ENTRAÎNEMENT')}</span><strong class="ch-row-title">${escape(ch.t)}</strong><span class="ws-chapter-status">${visited?'Consulté':'À découvrir'} <span aria-hidden="true">·</span> ${ch.part===1?'Connaissances':'Entraînement'}</span></span>
+            <span class="ws-chapter-copy"><span class="ws-chapter-meta">${(ch.items||[]).map(i=>escape(i)).join(' · ')||(ch.part===1?'LES FONDAMENTAUX':'ENTRAÎNEMENT')}</span><strong class="ch-row-title">${escape(ch.t)}</strong><span class="ws-chapter-status">${status} <span aria-hidden="true">·</span> ${completed?completed+' passage'+(completed>1?'s':'')+' lu'+(completed>1?'s':''):ch.part===1?'Connaissances':'Entraînement'}</span></span>
           </button><button class="ws-bookmark ${favorite?'is-saved':''}" type="button" aria-label="${favorite?'Retirer des favoris':'Ajouter aux favoris'} : ${escape(ch.t)}" aria-pressed="${favorite}">${bookmark}</button>
         </article>`;
       }).join('');

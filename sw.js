@@ -1,10 +1,10 @@
 // A release is installed only when its complete shell is available.
-const CACHE_NAME = 'geriatrie-v305';
+const CACHE_NAME = 'geriatrie-v306';
 const CORE = [
   './','./index.html','./style.css','./workspace.css','./pulse.css','./mobile.css','./revision.css','./fiches.js','./medicaments.js','./college-layout.js','./pocket.js','./editorial.js','./training.js','./workspace.js','./manifest.json',
   './neurogarde/index.html',
   './neurogarde/game.js',
-  './neurogarde/src/programme.js',
+  './neurogarde/src/programme.js','./neurogarde/src/parcours.js',
   './neurogarde/src/paliers.js',
   './neurogarde/src/round-checks.js',
   './neurogarde/src/suite.js',

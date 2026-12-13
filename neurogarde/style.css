@@ -492,3 +492,36 @@ dialog.academy.labMode{width:min(1120px,97vw);max-width:97vw;overflow:hidden}
 .sprint #pins .pin:not(.done):hover{box-shadow:0 0 0 5px #fff8,0 5px 16px #274f9340}
 .sprint #pins .pin:focus-visible{outline:4px solid #ffc347;outline-offset:3px}
 .doseGuide{font:650 1rem/1.45 Nunito,sans-serif;color:#203954;margin:10px 0 16px;overflow-wrap:anywhere}.doseGuide dl{margin:12px 0;display:grid;gap:8px}.doseGuide dl div{border-radius:14px;background:#edf5ff;padding:11px 14px}.doseGuide dt{color:#14549b;font:720 1rem/1.35 Outfit,sans-serif;margin-bottom:3px}.doseGuide dd{margin:0}.doseGuide dl div:nth-child(2){background:#e2f7f1}.doseGuide dl div:nth-child(2) dt{color:#02614c}.doseGuide dl div:nth-child(3){background:#fff3dd}.doseGuide dl div:nth-child(3) dt{color:#874311}.doseGuide dl div:last-child{background:#f4f1fa}.doseGuide dl div:last-child dt{color:#5d439d}.doseGuide small{display:block;color:#465977;font-size:.89rem}.eVerdict .doseGuide{text-align:left}.sprint .eFold .doseGuide p{color:#203954}.doseGuide a{white-space:normal}
+
+/* Les cibles restent dans la scène, le panneau offre les mêmes actions au clavier. */
+.sprint #carryTool{position:absolute;top:0;left:0;z-index:5;touch-action:none;width:clamp(64px,18vw,94px);aspect-ratio:1;border:2px dashed #fff;border-radius:50%;box-shadow:0 0 0 3px #12457342,0 6px 26px #0e2e5e37;background:transparent;cursor:grab;user-select:none;transition:none;scale:1}
+.sprint #carryTool.dragging{cursor:grabbing;border-color:#ffc85b;box-shadow:0 0 0 5px #fff5}
+.sprint #carryTool:focus-visible{outline:4px solid #ffc03e;outline-offset:3px}
+.sprint #toolGuide{position:absolute;top:0;left:0;transform-origin:0 0;z-index:1;pointer-events:none;height:3px;background:repeating-linear-gradient(90deg,white 0 7px,transparent 7px 12px);filter:drop-shadow(0 1px 2px #12396073);mask-image:linear-gradient(to right,transparent 0 38px,#000 38px)}
+.sprint #pins .pin.ready{background:#087967;box-shadow:0 0 0 7px #ffcd52ee,0 0 0 10px #fff9}
+.sprint .playTools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.sprint .playTools .eTop{height:40px;padding:0 11px}
+.sprint .playTools .toggleAudio{width:40px;padding:0;justify-content:center}
+.sprint .toggleAudio[aria-pressed=true]{color:#02665f;background:#d3fbf0}
+.sprint .eHandover{display:grid;gap:10px}
+.sprint .eHandover h1,.sprint .eHandover p{margin:0}
+.sprint .eHandover .marked i{background:#087967;border-color:#087967;color:white}
+.sprint .eHandover .marked span{font-weight:550;line-height:1.43}
+.sprint .eHandover .marked b{color:#056357}
+.sprint .chain{font-size:.96rem;font-weight:800;color:#09685e;margin:8px 0}
+.sprint .dayPath{position:relative;padding-left:22px}
+.sprint .dayPath::before{content:'';position:absolute;left:3px;background:#d3e2ef;top:28px;bottom:27px;width:4px}
+.sprint .dayPath summary{position:relative}
+.sprint .dayPath summary::before{content:'';position:absolute;left:-26px;top:calc(50% - 7px);width:14px;height:14px;border:3px solid #e8f4ff;background:#9eb8ce;box-shadow:0 0 0 2px white;border-radius:50%}
+.sprint .dayPath [aria-current] summary::before,.sprint .dayPath .cleared summary::before{background:#0aa191;box-shadow:0 0 0 2px #078577}
+.sprint .dayPath [aria-current]{border-color:#0a8c81}
+.sprint .dayRecall{display:block;color:#07695e;text-align:right;font-size:.96rem;padding:13px;font-weight:750}
+.sprint .recallLink{text-decoration:none;display:flex;justify-content:center;align-items:center;width:100%;margin:12px 0;gap:7px}
+@media(max-width:850px){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.examActive){grid-template-rows:clamp(min(32dvh,200px),var(--room-available,40dvh),min(44dvh,86vw)) minmax(0,1fr)}
+ .sprint #pins .sitePin{width:40px;height:40px}
+ .sprint .eHandover .eChoice{padding:9px 12px}
+ .sprint .eBack{min-width:0;text-align:left;line-height:1.08}
+ .sprint .eBack svg{flex-shrink:0}
+}
+@media(max-width:380px){.sprint .eBack{font-size:.96rem}.sprint #head{padding:0 8px;gap:5px}}

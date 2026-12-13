@@ -1,3 +1,5 @@
+import {createActivity} from './bedside-play.js';
+let activity,lastTrace=-1;
 import * as T from "three";
 import {RoundedBoxGeometry} from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,vec=(...p)=>new T.Vector3(...p),clamp=T.MathUtils.clamp;
@@ -314,7 +316,7 @@ export function replay(){
 }
 const onFloor=()=>story==='floor'&&storyStep<3||story==='fracture'&&storyStep<2;
 const supine=()=>story==='stand'&&storyStep===0&&examPart<3;
-export function bedside(id,step,mode,focus,button,n=0,atHome=false){
+export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  salon.visible=atHome;
  const begin=id!==story||step===0&&storyStep>0;
  if(begin){sceneStart=performance.now();compareView=false;story=id;cameraAction('home')}
@@ -346,6 +348,8 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false){
    if(focus==='talk')actUntil=performance.now()+3200
  }else if(!begin&&mode==='')cameraAction('home');
  overlay.innerHTML=button||'';pins=[];
+ activity?.enter(task);
+ if(mode==='armed'&&task?.tool)instruments.visible=false;
 }
 function zone(spot){
  const active=spot||procedure;
@@ -542,7 +546,7 @@ function resize(){
 }
 function tick(tms){
  requestAnimationFrame(tick);
- if(document.hidden||view.parentElement.hidden||document.body.classList.contains('practiceOnly')||document.getElementById('modal').open||tms-lastDraw<(pdown?16:engine.isWebGLRenderer?(examMode||tms<actUntil||tms-examStart<1800?36:65):70))return;
+ if(document.hidden||view.parentElement.hidden||document.body.classList.contains('practiceOnly')||document.getElementById('modal').open||tms-lastDraw<(pdown||activity?.dragging?15:engine.isWebGLRenderer?(activity?.active||examMode||tms<actUntil||tms-examStart<1800?25:58):65))return;
  let t=tms/1000;let mix=1-Math.exp(-Math.min((tms-lastDraw),100)*.009);lastDraw=tms;
  angle+=(aim-angle)*mix;tilt+=(aimY-tilt)*mix;scale+=(zoom-scale)*mix;look+=(focus-look)*mix;
  let target=vec(-.02-look*.57,1.94+.28*(scale-1)+(innerWidth<=850?.13:0),.57);
@@ -555,9 +559,9 @@ function tick(tms){
  }
  let d=7.42/scale;
  camera.position.set(target.x+d*sin(angle)*cos(tilt),target.y+d*sin(tilt),target.z+d*cos(angle)*cos(tilt));camera.lookAt(target);camera.updateMatrixWorld();
- animatePatient(reduced.matches?0:t);motion(reduced.matches?0:t,tms);clinicalMotion(t,tms);monitorUpdate(t);
+ animatePatient(reduced.matches?0:t);motion(reduced.matches?0:t,tms);clinicalMotion(t,tms);
+ if(bedSet.visible&&(tms-lastTrace>85||lastTrace<0)){monitorUpdate(reduced.matches?0:t);lastTrace=tms}
  if(drug&&drug.visible){drug.position.y=(innerWidth<=850?2.026:1.88)+.018*sin(2*t);drug.rotation.y=angle+.035*sin(t*1.43);drug.position.x=.17+sin(angle)*.92}
- engine.render(room,camera);
  if(overlay.firstElementChild?.dataset.spot){
   const w=canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth:0);
   const placed=[];
@@ -580,6 +584,8 @@ function tick(tms){
   overlay.firstElementChild.style.transform='translate3d('+Math.round(clamp(x+(x>w*.5?-45:45),31,w-31))+'px,'+Math.round(clamp(y,58,canvas.clientHeight-42))+'px,0) translate(-50%,-50%)';
  }
  for(let [pin,x,y,z] of pins){let [a,b]=point(x,y,z);if(innerWidth<=850){b=clamp(b,64,canvas.clientHeight-85);a=clamp(a,22,canvas.clientWidth-22)}pin.style.transform='translate3d('+Math.round(a)+'px,'+Math.round(b)+'px,0) translate(-50%,-50%)'}
+ activity?.frame(tms,canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0),canvas.clientHeight);
+ engine.render(room,camera);
 }
 function controls(){
  let az,el;
@@ -587,17 +593,25 @@ function controls(){
  canvas.addEventListener('pointermove',e=>{if(!pdown)return;let x=e.clientX-pdown[0],y=e.clientY-pdown[1];dragged||=Math.abs(x)+Math.abs(y)>6;aim=clamp(az-x*.004,-.85,1.19);aimY=clamp(el+y*.003,.067,onFloor()?1.46:.72)});
  canvas.addEventListener('lostpointercapture',()=>pdown=null);
  canvas.addEventListener('pointerup',e=>{pdown=null;if(dragged||!listen)return;
- let R=canvas.getBoundingClientRect();let ray=new T.Raycaster();ray.setFromCamera({x:2*(e.clientX-R.left)/R.width-1,y:1-(e.clientY-R.top)*2/R.height},camera);
- let hit=boxes.findIndex(b=>ray.intersectObject(b).length>0);if(hit>=0)listen('pick:'+hit);else if(ray.intersectObject(pt.root).length)listen('chat');else if(ray.intersectObject(monitor).length)listen('obs')});
+ let R=canvas.getBoundingClientRect();if(activity?.touch(e.clientX-R.left,e.clientY-R.top))return;let ray=new T.Raycaster();ray.setFromCamera({x:2*(e.clientX-R.left)/R.width-1,y:1-(e.clientY-R.top)*2/R.height},camera);
+ const touches=root=>ray.intersectObject(root).some(({object})=>{
+   for(let p=object;p;p=p.parent)if(!p.visible)return false;
+   return true
+ });
+ let hit=boxes.findIndex(touches);if(hit>=0)listen('pick:'+hit);else if(touches(pt.root))listen('chat');else if(touches(monitor))listen('obs')});
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.84,1.51)},{passive:false});
  new ResizeObserver(resize).observe(view);
  window.addEventListener('resize',resize)
 }
-export function cameraAction(which){if(which==='home'){aim=onFloor()?.23:.503;aimY=onFloor()?.82:.321;zoom=1;focus=0}else if(which==='in'||which==='out')zoom=clamp(zoom+(which==='in'?.17:-.17),.84,1.51);else if(which==='chat'){aim=.295;zoom=1.27;aimY=.232;focus=0;actUntil=performance.now()+3400}else if(which==='obs'){aim=.34;zoom=1.12;focus=1;aimY=.256}}
+export function cameraAction(which){
+ if(which.startsWith('apply:')){activity?.apply(+which.split(':')[1]);return}
+ if(which==='success'){activity?.burst(null,null);return}
+ if(which==='home'){aim=onFloor()?.23:.503;aimY=onFloor()?.82:.321;zoom=1;focus=0}else if(which==='in'||which==='out')zoom=clamp(zoom+(which==='in'?.17:-.17),.84,1.51);else if(which==='chat'){aim=.295;zoom=1.27;aimY=.232;focus=0;actUntil=performance.now()+3400}else if(which==='obs'){aim=.34;zoom=1.12;focus=1;aimY=.256}}
 export function setState(i,m,v){if(!pt||i!==current)changePatient(i);mood=m;vitals=v}
 export function markers(html){overlay.innerHTML=html;pins=[...overlay.children].map((e,i)=>[e,...[[-1.89,2.836,.09],[1.042,2.974,.36],[.12,1.64,2.098]][i]])}
 export function start(onLook){
  listen=onLook;staticRoom=group(room,0,0,0);surroundings(staticRoom);bedSet=group(staticRoom,0,0,0);makeBed(bedSet);makeMonitor(bedSet);decor();changePatient(0);
+ if(document.body.classList.contains('sprint'))activity=createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,view,canvas,camera,zone,point,overlay,reduced,fire:onLook});
  let hemi=new T.HemisphereLight(0xfffbfb,0xd7e9ff,1.838);room.add(hemi);
  let sun=new T.DirectionalLight(0xfff0d7,1.98);sun.position.set(-4,7,3);room.add(sun);
  sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-5,right:5,bottom:-5,top:5,near:.5,far:18});sun.shadow.normalBias=.018;sun.shadow.bias=-.00042;sun.shadow.radius=4;
@@ -605,7 +619,7 @@ export function start(onLook){
  let fill=new T.DirectionalLight(0xfff4f6,.615);fill.position.set(3,2,4);room.add(fill);
  let gl=canvas.getContext('webgl2',{alpha:false,antialias:true});
  if(gl){
- engine=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false});engine.shadowMap.enabled=true;engine.shadowMap.type=T.PCFSoftShadowMap;engine.setPixelRatio(Math.min(window.devicePixelRatio,1.75));
+ engine=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false});engine.shadowMap.enabled=true;engine.shadowMap.type=T.PCFSoftShadowMap;engine.setPixelRatio(Math.min(window.devicePixelRatio,innerWidth<=850?1.4:1.55));
  }else{engine=software(canvas)}
  controls();resize();requestAnimationFrame(tick)
 }

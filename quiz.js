@@ -99,6 +99,7 @@ const QuizMode=(()=>{
   if(marked)return;marked=true;clearInterval(timer);
   const q=deck[i],ok=!expired&&match(q.right,picked),text=ids=>ids.map(n=>q.options[n]).join(' • ');
   done.push({q,ok});
+  const xp=ok?globalThis.RevisionPath?.award('qcm-'+q.id,5):0;
   $('quizContent').querySelectorAll('[data-ex^="pick:"]').forEach(b=>{
    const n=+b.dataset.ex.split(':')[1],yes=q.right.includes(n),me=picked.includes(n);
    b.disabled=true;b.classList.add(yes?'isRight':me?'isFalse':'idle');
@@ -106,7 +107,7 @@ const QuizMode=(()=>{
   });
   const letters=order.map((n,j)=>q.right.includes(n)?order.length>7?j+1:String.fromCharCode(65+j):null).filter(Boolean);
   const why=q.why||'Le corrigé de cette édition fournit uniquement la sélection attendue.';
-  $('exFeedback').innerHTML=`<section class="exVerdict ${ok?'good':''}" role="status" tabindex="-1"><b>${expired?'Temps écoulé':ok?'Bonne réponse':'À revoir'} · ${letters.join(' + ')}</b><p>${rich(text(q.right))}</p><div>${rich(why)}</div>${q.ref?`<a href="${q.ref[1]}" target="_blank" rel="noopener">${q.ref[0]} ↗</a>`:''}</section>${btn('next',i===deck.length-1?'Voir le bilan':'Question suivante →','exGo')}`;
+  $('exFeedback').innerHTML=`<section class="exVerdict ${ok?'good':''}" role="status" tabindex="-1"><b>${expired?'Temps écoulé':ok?'Bonne réponse':'À revoir'} · ${letters.join(' + ')}${xp?' · +'+xp+' XP':''}</b><p>${rich(text(q.right))}</p><div>${rich(why)}</div>${q.ref?`<a href="${q.ref[1]}" target="_blank" rel="noopener">${q.ref[0]} ↗</a>`:''}</section>${btn('next',i===deck.length-1?'Voir le bilan':'Question suivante →','exGo')}`;
   const f=$('exFeedback');f.querySelector('section').focus({preventScroll:true});f.scrollIntoView({block:f.offsetHeight>innerHeight-155?'start':'nearest'});
   if(typeof ErrorJournal!=='undefined'){
    if(q.err)ErrorJournal.markDeferredResult(q.err,ok);

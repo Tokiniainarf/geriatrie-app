@@ -2408,10 +2408,11 @@ const BrainFeed = (() => {
       goalFill.style.width = `${pct}%`;
       goalFill.classList.toggle('bf-goal-complete', dailyDone >= DAILY_GOAL);
     }
-    if (pointsEl) pointsEl.textContent = `${points} pts`;
+    const path = globalThis.RevisionPath?.stats();
+    if (pointsEl) pointsEl.textContent = `${path?.total ?? points} XP`;
     if (streakEl) {
-      streakEl.innerHTML = `<span class="bf-fire-emoji" aria-hidden="true"></span><span class="bf-streak-num">${streak}</span>`;
-      streakEl.classList.toggle('bf-streak-hot', streak >= 3);
+      streakEl.innerHTML = `<span class="bf-fire-emoji" aria-hidden="true"></span><span class="bf-streak-num">${path?.streak ?? streak}</span>`;
+      streakEl.classList.toggle('bf-streak-hot', (path?.streak ?? streak) >= 3);
       streakEl.classList.toggle('bf-streak-mega', streak >= 10);
     }
     if (comboEl) {
@@ -2424,6 +2425,7 @@ const BrainFeed = (() => {
   function completeCard(card, correct, fromQuiz = false) {
     if (!card || completedCardIds.has(card.id)) return false;
     completedCardIds.add(card.id);
+    globalThis.RevisionPath?.award('carte-'+card.id,correct?2:1);
     if (card.srsKey) updateSRS(card, correct);
 
     const today = new Date().toDateString();
@@ -2694,6 +2696,7 @@ const BrainFeed = (() => {
     const today = new Date().toDateString();
     if (stats.goalCelebratedDate === today) return;
     stats.goalCelebratedDate = today;
+    globalThis.RevisionPath?.award('objectif-cartes',50);
     points += 50;
     stats.points = points;
     saveStats(stats);
@@ -2709,8 +2712,8 @@ const BrainFeed = (() => {
         <canvas id="bfConfetti" class="bf-confetti-canvas"></canvas>
         <div class="bf-celebration-inner">
           <h2> Objectif du jour !</h2>
-          <p>${DAILY_GOAL} cartes — tu assures.</p>
-          <p class="bf-celebration-sub">Tape pour continuer le feed</p>
+          <p>${DAILY_GOAL} cartes · +50 XP</p>
+          <p class="bf-celebration-sub">Toucher pour continuer</p>
         </div>`;
       cel.onclick = () => cel.classList.remove('show');
       document.body.appendChild(cel);

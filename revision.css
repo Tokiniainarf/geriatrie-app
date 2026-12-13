@@ -8,7 +8,7 @@
 #vLibrary .ws-library{margin-top:0}
 #vLibrary,#vSynth,#vMeds,#vAnnales,#vErreurs,#vFlash{margin-inline:auto;max-width:1050px}
 :is(#vSynth,#vMeds,#vLibrary,#vQuiz,#vAnnales,#vErreurs,#vFlash) [hidden],#pDialog [hidden]{display:none!important}
-#vSynth.notebook-open>:is(.page-hd,.sub-tab-switch),#collegeControls:empty,#vQuiz:has(.exTop) .exNav{display:none!important}
+#vSynth.notebook-open>:is(.page-hd,#otherStudy),#collegeControls:empty,#vQuiz:has(.exTop) .exNav{display:none!important}
 #vSynth #synthGrid{display:block;width:100%;margin:0}
 .sheetIndex,.drugIndex,.readPractice{min-width:0;width:100%;margin:auto}
 .sheetIndex:has(.studyNote),.drugIndex{max-width:850px}
@@ -185,3 +185,68 @@ body :is(#vQuiz,#vAnnales,#vErreurs) .exNav [aria-current=page]{background:var(-
  .studyNote .noteImage:not([open]){display:none}
  .studyNote .noteAsk details:not([open]){display:none}
 }
+
+/* Une seule garde. Le point d’entrée reste le même sur mobile et ordinateur. */
+#dayTrack{padding:10px 19px 13px;border-bottom:1px solid var(--glass-border)}
+.pathMeta,.dueReminder,.miniPath a,.judgeNote,.sheetCase,.readAhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pathMeta,.miniPath,.dueReminder,.judgeNote,.sheetCase,.readAhead{font:720 15px/1.26 var(--display)}
+.pathMeta a,.dueReminder,.miniPath a,.judgeNote button,.readAhead{color:var(--accent);min-height:44px}
+.pathMeta a{display:grid;align-items:center;font-size:14px}
+.miniPath{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5%;padding:5px 0}
+.miniPath:before{content:'';position:absolute;inset:calc(50% - 5px) 12% auto;border-top:4px dotted var(--text2);opacity:.28}
+.miniPath a{position:relative;background:var(--bg-base);justify-content:center;gap:8px;justify-self:center;padding:0 6px;font-size:14px;color:var(--text2)}
+.miniPath b{border-radius:50%;width:36px;height:36px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--glass-border);box-shadow:0 3px 0 var(--glass-border)}
+.miniPath .done b{background:#d1f6e5;color:#056353}
+.miniPath .current{color:var(--accent)}
+.miniPath .current b{background:#087567;color:white;box-shadow:0 3px 0 #064d46,0 0 0 6px #36c89f29}
+.miniPath .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+.ng-copy #ng-title{font-size:clamp(25px,3vw,39px);line-height:1.04;text-wrap:balance;overflow-wrap:break-word;hyphens:auto}
+.dueReminder,.judgeNote button,.readAhead,.sheetCase{padding:12px 14px;background:var(--accent-soft);border:none;cursor:pointer;border-radius:12px;text-align:left;text-decoration:none}
+.dueReminder,.readAhead,.sheetCase{width:100%;margin:12px 0}
+#chContent .readAhead{font:720 .89em/1.3 var(--display);color:var(--accent);margin-bottom:20px}
+.readSegment.readDone>summary:before{content:'✓';color:var(--accent)}
+.judgeNote{margin-top:12px;flex-wrap:wrap;font-size:14px}
+.judgeNote button{background:var(--bg-base);font:inherit}
+.judgeNote button:last-child,.sheetCase{background:#09695e;color:white}
+.noteImage summary{line-height:1.5}
+#vSynth .studyNote .noteFlow{flex-wrap:wrap}
+@media(max-width:680px){
+ #dayTrack{padding:5px 14px 14px}
+ .miniPath a{flex-direction:column;justify-content:start;padding:0;gap:9px;font-size:13px;background:transparent}
+ .miniPath:before{top:22px;left:15%;right:15%}
+ .miniPath b{background:var(--bg-base)}
+ .ng-copy #ng-title{font-size:clamp(22px,6.45vw,30px)}
+ .ng-copy{padding-block:17px}
+ .ng-copy #ng-result{font-size:12px}
+ #vHome .ws-welcome{margin-bottom:12px}
+ #vCh .readPart,#vCh .readSegment{scroll-margin-top:135px}
+}
+@media(print){.judgeNote,.sheetCase,.readAhead{display:none!important}}
+
+
+/* Même fiche, avec ses repères repliés le temps de faire le rappel. */
+#otherStudy{margin:0 0 16px}
+#otherStudy>summary{cursor:pointer;color:var(--text2);font-weight:680;line-height:1.45;font-size:15px;padding:12px 0}
+#otherStudy .sub-tab-switch{margin:6px 0}
+#otherStudy #btnSubSynth.active{display:none}
+#otherStudy .sub-tab-switch:has(#btnSubSynth.active){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#vSynth .recallFirst{max-width:680px}
+#vSynth .recallFirst .studyNote>:not(small,h2,.noteAsk,.revealSheet),#vSynth .recallFirst .pageActions:last-child{display:none}
+#vSynth .recallFirst .noteAsk p{font-size:clamp(17px,2.1vw,21px);line-height:1.55}
+#vSynth .recallFirst .noteAsk details p{font-size:1em;font-weight:520}
+#vSynth .recallFirst .noteAsk summary:focus:not(:focus-visible){outline:none}
+#vSynth .revealSheet{background:none;color:var(--accent);font:730 1rem/1.4 var(--display);border:0;cursor:pointer;padding:12px 0}
+#vSynth .studyNote h2:focus{outline:none}
+#vSynth,#vCh{padding-bottom:68px}
+@media(max-width:760px){
+ #vHome .ws-paths:not(.hasResume),#vHome .ws-paths button:not(#resumeStudy){display:none}
+ #vHome .ws-paths.hasResume{display:block;margin-bottom:12px}
+ #vHome .ws-paths.hasResume #resumeStudy{width:100%;min-height:48px;display:flex;flex-direction:row;align-items:center;justify-content:start;padding:9px 13px;text-align:left;gap:8px;font-size:14px}
+ #resumeStudy span{max-width:calc(100% - 35px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #vHome .ws-today{font-size:12px;white-space:nowrap}
+ #otherStudy .sub-tab-switch:has(#btnSubSynth.active){grid-template-columns:1fr}
+ #vSynth.active~#backToTop,body:has(#vSynth.active) #backToTop{display:none!important}
+}
+@media(max-width:368px){#vHome .ws-today svg{display:none}#vHome .ws-welcome h1{font-size:20px}}
+@media(min-width:761px){#vHome .ws-paths.hasResume #resumeStudy{min-width:0}#resumeStudy span{max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(print){#vSynth,#vCh{padding-bottom:0}}
