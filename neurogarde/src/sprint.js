@@ -152,9 +152,7 @@ function home(){
  <p>${resume?'Reprends à la décision '+(db.runs[resume.id].i+1):next?'Aujourd’hui · '+(schedule(db,d).filter(c=>db.sessions[d+'-'+c.id]).length?'1 cas restant':'2 cas'):'Retrouve les jours à venir.'}</p>
  ${B(launch,glyph('play',18)+(resume?'Reprendre':next?'Jouer le cas':'Mon programme'),'eGo')}</div>
  <div class="eSection"><h2>Choisis un thème</h2>${B('plan','Plan 30 jours','linkish')}</div>
- <div class="eGrid">${groups.slice(0,6).map(themeTile).join('')}</div>
- ${B('topic:psy',`<i>${glyph('pill',28)}</i><span><b>Psychotropes</b><small>Cas, jeu des flèches et doses</small></span>${glyph('play',21)}`,'psyBar')}
- <div class="eSection"><h2>Autres thèmes</h2></div><div class="eGrid altGrid">${groups.slice(6).map(themeTile).join('')}</div>
+ <div class="eGrid">${[...groups,'psy'].map(themeTile).join('')}</div>
  <div class="eSection"><h2>Mes révisions</h2></div><div class="eDouble">${secondary('bilan','Mes erreurs · '+eCount(),'target')}${secondary('archive','Annales par année','book')}</div>
  <p class="eInfo">${number()} / ${all.length} cas terminés · Patients fictifs · Formation EVC</p>
  ${B('method','Sources et mode d’emploi','linkish')}`,null,B('bilan',glyph('target',19)+' Bilan · '+number()+'/'+all.length,'eTop'))
@@ -163,8 +161,11 @@ function topicPage(k){
  let [title,ic,intro]=topics[k],P=k==='psy',rows=byGroup(k);
  let years=new Set(Object.keys(references).filter(id=>references[id].includes(k)&&!id.includes('non-date')).map(id=>id.split('-')[1]));
  const cards=list=>`<div class="eRows">${list.map(c=>caseRow(c)).join('')}</div>`;
- let list=P?`${B('match',glyph('target',25)+'<span><b>Le jeu des flèches</b><small>Marque, DCI, classe et indication</small></span>'+glyph('play',18),'psyBar arrowTile')}<div class="eDouble">${secondary('shelf','Fiches médicaments','pill')}${secondary('doses','Préparer une dose','rx')}</div>
- ${mainBtn('paliers','Augmenter ou attendre ? · 6 décisions','rx')}
+ let list=P?`<details class="eFold"><summary>Exercices de pharmacologie</summary>
+ ${secondary('match','Associer marque, DCI et indication','target')}
+ ${secondary('doses','Préparer une dose','rx')}
+ ${secondary('paliers','Augmenter ou attendre ?','rx')}</details>
+ <a class="eSrc" href="../index.html?mode=meds">Médicaments · toutes les familles →</a>
  ${[['Ajustement, associations et PSE',['adjust','resist','pump']],['Confusion et agitation',['haldrop','p0','p7','p12','p13']],['Anxiété, sommeil et chutes',['p4','bottle','p3','p10','p11','withdraw']],['Dépression et humeur',['mood','p2','p6','p8','p5','p9']],['Ordonnance et vigilance',['anti','patch']]].map(([label,seq])=>`<h2 class="eSub">${label}</h2>${cards(seq.map(x=>ids[x]))}`).join('')}`:cards(rows);
  let nearby=Object.keys(references).filter(id=>references[id].includes(k)).sort((a,b)=>b.slice(5,9).localeCompare(a.slice(5,9)));
  page('Thèmes',`<div class="eTitle">${tag(rows.length+' cas · '+rows.filter(c=>db.done[c.id]).length+' terminés')}<h1>${title}</h1><p>${intro}</p></div><details class="eFold eLesson"><summary>${glyph('book',19)} Leçon en 1 minute</summary>${course[k].map((t,i)=>'<p><b>'+['Reconnaître','Agir','Éviter le piège'][i]+'</b><br>'+t+'</p>').join('')}</details><div class="blindLine"><span>Réfléchir avant les choix</span>${B('blind',db.blind?'Activé':'Désactivé','toggleBlind','aria-pressed="'+!!db.blind+'"')}</div>${list}
@@ -200,12 +201,12 @@ function method(){
 }
 
 function shelf(dose=false){
- page('Psychotropes',`<div class="eTitle">${tag(dose?'Atelier de calcul':'49 psychotropes · 6 traitements associés')}<h1>${dose?'Préparer une dose':'Les médicaments'}</h1>
+ page('Psychotropes',`<div class="eTitle">${tag(dose?'Atelier de calcul':'49 psychotropes · 6 traitements associés')}<h1>${dose?'Préparer une dose':'Psychotropes et traitements associés'}</h1>
  <p>${dose?'Lis la forme exacte, puis prépare la quantité demandée. Exercice de calcul sans administration.':'Recherche une marque ou sa substance active (DCI). Ouvre la fiche pour voir l’effet et le risque à retenir.'}</p></div>
  ${secondary('paliers','Défi · Paliers et doses maximales','rx')}
  <div class="eSearch"><input type="search" autocomplete="off" placeholder="Nom, DCI ou risque…" aria-label="Rechercher un médicament" id="searchDrug">
  <select aria-label="${dose?'Présentation':'Famille'}" id="family"><option value="">${dose?'Toutes les formes':'Toutes les familles'}</option>${(dose?['Gouttes','Comprimés','Gélules','Seringue ou pipette','Patch']:labels).map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select></div>
- ${dose?`<div class="eShortcuts">${['hal','zol','ris','bro'].map(id=>B('calc:'+id,med[id].brand,'eTop')).join('')}</div>`:''}<div id="catalog"></div>`,'topic:psy',B(dose?'shelf':'doses',glyph(dose?'book':'rx',18)+(dose?'Fiches':'Doses'),'linkish'));
+ ${dose?`<div class="eShortcuts">${['hal','zol','ris','bro'].map(id=>B('calc:'+id,med[id].brand,'eTop')).join('')}</div>`:''}<div id="catalog"></div>`,'topic:psy',B(dose?'shelf':'doses',glyph(dose?'book':'rx',18)+(dose?'Fiches du thème':'Doses'),'linkish'));
  $('#searchDrug').value=search;$('#family').value=dose?filterType:family<0?'':String(family);catalog(dose)
 }
 function catalog(dose){

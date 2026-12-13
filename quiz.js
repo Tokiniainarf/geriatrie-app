@@ -19,26 +19,34 @@ const QuizMode=(()=>{
  function setup(){
   destroy();bank=Training.bank();const host=$('quizConfig');if(!host)return;
   host.onclick=handle;$('quizContent').onclick=handle;host.hidden=false;host.style.display='block';
-  $('quizContent').innerHTML='';title().textContent='Mode examen';
-  const seg=(key,values,val)=>`<div class="exSeg">${values.map(([k,t])=>btn(key+':'+k,t,'','aria-pressed="'+(k===val)+'"')).join('')}</div>`;
+  $('quizContent').innerHTML='';title().textContent='Ma série';
   const num=pool(mode).length;
-  host.innerHTML=`<div class="exChoices">${Object.entries(groups).map(([k,[t,sub]])=>btn('mode:'+k,`<b>${t}</b><small>${sub}</small><i>${pool(k).length}</i>`,'','aria-pressed="'+(k===mode)+'"')).join('')}</div>
-  ${mode==='dossier'?'<p>Un dossier par série. Les questions qui nécessitent une illustration se travaillent avec le manuel.</p>':'<h3>Questions</h3>'+seg('count', [5,10,20,40].filter(n=>n<num).map(n=>[n,n]).concat([[num,'Tout · '+num]]),Math.min(limit,num))}
-  <h3>Temps par question</h3>${seg('time',[[0,'Libre'],[30,'30 s'],[60,'60 s'],[120,'2 min']],time)}
-  ${btn('go',mode==='dossier'?'Commencer un dossier →':'Démarrer · '+Math.min(limit,num)+' questions →','exGo',num?'':'disabled')}
-  <p class="exNote">Barème d’entraînement · 1 point si la sélection est exacte. Corrigés pédagogiques, sans valeur officielle.</p>
-  <div class="exTools">${btn('errors','Mes erreurs')+btn('due','Revoir à J+7')}</div>`;
+  const opts=(pairs,cur)=>pairs.map(([v,label])=>`<option value="${v}" ${v===cur?'selected':''}>${label}</option>`).join('');
+  const counts=[5,10,20,40].filter(n=>n<num).map(n=>[n,n]).concat([[num,'Tout · '+num]]);
+  const size=Math.min(limit,num);
+  host.innerHTML=`<div class="exPick"><label>Contenu<select id="exKind">${opts(Object.entries(groups).map(([v,[s]])=>[v,s]),mode)}</select></label>
+    <p>${groups[mode][1]} · ${num} questions disponibles</p>
+    <details class="readDetail"><summary>${mode==='dossier'?'Un dossier':size+' questions'} · ${time?time+' s par question':'temps libre'}</summary>
+    <div class="exSettings">${mode==='dossier'?'':`<label>Questions<select id="exCount">${opts(counts,size)}</select></label>`}
+    <label>Chronomètre<select id="exSeconds">${opts([[0,'Libre'],[30,'30 s'],[60,'60 s'],[120,'2 min']],time)}</select></label></div></details>
+    ${btn('go',mode==='dossier'?'Commencer le dossier →':'Commencer la série →','exGo',num?'':'disabled')}
+    <small>Correction après chaque réponse · 1 point par sélection exacte.</small></div>`;
+  host.onchange=e=>{
+   const id=e.target.id,v=e.target.value;
+   if(id==='exKind')mode=v;
+   if(id==='exCount')limit=+v;
+   if(id==='exSeconds')time=+v;
+   setup();
+   if(id!=='exKind')host.querySelector('details').open=true;
+   $(id)?.focus({preventScroll:true});
+  };
  }
  function handle(ev){
   const b=ev.target.closest('[data-ex]');if(!b||b.disabled)return;
   const [cmd,v]=b.dataset.ex.split(':');
-  if(['mode','time','count'].includes(cmd)){
-   if(cmd==='mode')mode=v;if(cmd==='time')time=+v;if(cmd==='count')limit=+v;
-   const key=b.dataset.ex;setup();$('quizConfig').querySelector('[data-ex="'+key+'"]')?.focus({preventScroll:true});return;
-  }
   if(cmd==='go')startQuiz(mode,limit,time);
   if(cmd==='pick'&&!marked){
-   const j=+v,single=deck[i].right.length===1&&deck[i].category==='cas';
+   const j=+v,single=deck[i].right.length===1&&(deck[i].category==='cas'||deck[i].selection==='QRU');
    picked=picked.includes(j)?picked.filter(n=>n!==j):single?[j]:[...picked,j];
    $('quizContent').querySelectorAll('[data-ex^="pick:"]').forEach(el=>el.setAttribute('aria-pressed',String(picked.includes(+el.dataset.ex.split(':')[1]))));
    $('exValidate').disabled=!picked.length;
@@ -74,7 +82,7 @@ const QuizMode=(()=>{
  function draw(){
   clearInterval(timer);marked=false;picked=[];const q=deck[i];
   order=q.options.map((_,j)=>j);if(q.category==='cas')order=shuffle(order);
-  const single=q.category==='cas'&&q.right.length===1;
+  const single=q.right.length===1&&(q.category==='cas'||q.selection==='QRU');
   $('quizContent').innerHTML=`<div class="exTop"><b>${i+1} / ${deck.length}</b><progress value="${i+1}" max="${deck.length}"></progress><span id="exClock"></span>${btn('back','Quitter')}</div>
   <article class="exCard"><div class="exOrigin">${escape(q.source)}</div>
   ${q.context?`<div class="exCase">${rich(q.context)}</div>`:''}<h2>${rich(q.question)}</h2>

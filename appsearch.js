@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 const AppSearch = (() => {
-  let allContent = [];
+  let allContent = [],drugCount=0;
 
   function normalize(s) {
     return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -19,28 +19,17 @@ const AppSearch = (() => {
     if (c) c.style.display = 'none';
   }
 
-  function navAnnalesFocus(id, title) {
+  function navAnnalesFocus(id) {
     closeSearch();
-    if (typeof sw === 'function') sw('annales');
-    setTimeout(() => {
-      const cards = document.querySelectorAll('.ann-card-title');
-      const needle = (id || '').toString();
-      const titleNeedle = (title || '').slice(0, 50);
-      for (const el of cards) {
-        const t = el.textContent || '';
-        if ((needle && t.includes(needle)) || (titleNeedle && t.includes(titleNeedle))) {
-          const card = el.closest('.ann-card');
-          const group = el.closest('.ann-year-group');
-          if (group) group.classList.add('open');
-          if (card) {
-            card.classList.add('search-highlight');
-            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => card.classList.remove('search-highlight'), 2500);
-          }
-          break;
-        }
-      }
-    }, 350);
+    sw('annales');
+    switchAnnalesMode('annales');
+    const card=[...document.querySelectorAll('#annalesContent [data-case]')].find(x=>x.dataset.case===String(id));
+    if(!card)return;
+    const group=card.closest('.ann-year-group');
+    group?.classList.add('open');
+    group?.querySelector('button').setAttribute('aria-expanded','true');
+    card.open=true;
+    card.scrollIntoView({block:'start'});
   }
 
   function navProtoSearch(query) {
@@ -147,7 +136,7 @@ const AppSearch = (() => {
     score_geriatrie: { badge: '📏 Score gériatrie', view: 'Chapitre' },
     formule: { badge: '🔢 Formule', view: 'Calculs' },
     examen: { badge: '🧪 Examen', view: 'Bilan' },
-    interaction: { badge: '💊 Interaction', view: 'Pharmacologie' },
+    medicament: { badge: 'Médicament', view: 'Médicaments' },
     item_evc: { badge: '📌 ITEM EVC', view: 'Chapitre ITEM' },
     vocabulaire: { badge: '📖 Vocabulaire', view: 'Dictionnaire' },
     accompagnant: { badge: '🤝 Accompagnant', view: 'Guide entourage' },
@@ -214,28 +203,15 @@ const AppSearch = (() => {
     if (typeof SYNTHESIS !== 'undefined') {
       SYNTHESIS.forEach((syn, i) => {
         const text = syn.sections ? syn.sections.map(s => s.title + ' ' + (s.content || '').replace(/<[^>]+>/g, '')).join(' ') : '';
-        allContent.push({ type: 'synthesis', id: 'syn-' + i, title: syn.title, text, view: 'synth', link: () => navView('synth') });
+        allContent.push({ type: 'synthesis', id: 'syn-' + i, title: syn.title, text: text+(i===8?' MCI Mild Cognitive Impairment':''), view: 'synth', link: () => { closeSearch(); Fiches.choose(i+1); } });
       });
     }
 
-    // Annales
-    // Search annales
-    const allAnnales = [];
-    if (typeof ANNALES !== 'undefined') allAnnales.push(...ANNALES);
-    if (typeof ANNALES_EXPANDED !== 'undefined') allAnnales.push(...ANNALES_EXPANDED);
-    allAnnales.forEach(a => {
-        const qText = (a.questions || []).map(q => q.q + ' ' + q.a).join(' ');
-        const caseText = a.case || a.situation || a.title || '';
-        allContent.push({
-          type: 'annale',
-          id: 'ann-' + a.id,
-          title: 'Cas ' + a.id + ' — ' + caseText.substring(0, 60),
-          text: caseText + ' ' + qText,
-          view: 'annales',
-          link: () => navAnnalesFocus(a.id, a.title || caseText)
-        });
-      });
-
+    if(typeof availableAnnales==='function')for(const a of availableAnnales()){
+      const id=a._src+'-'+a.id, title=a.situation||a.cas||a.case||a.patient||a.title||'Cas clinique';
+      const text=a.questions.map(q=>(q.q||q.question)+' '+(q.a||q.answer)).join(' ');
+      allContent.push({type:'annale',id,title:title.slice(0,75),text:title+' '+text,view:'annales',link:()=>navAnnalesFocus(id)});
+    }
     // HAS
     const allHas = [];
     if (typeof HAS_RECOMMANDATIONS !== 'undefined') allHas.push(...HAS_RECOMMANDATIONS);
@@ -399,20 +375,14 @@ const AppSearch = (() => {
       });
     }
 
-    // INTERACTIONS_CRITIQUES
-    if (typeof INTERACTIONS_CRITIQUES !== 'undefined') {
-      INTERACTIONS_CRITIQUES.forEach(int => {
-        const body = [int.drugA, int.drugB, int.risque, int.action].join(' ');
-        allContent.push({
-          type: 'interaction',
-          id: int.id,
-          title: (int.drugA || '') + ' + ' + (int.drugB || ''),
-          text: body,
-          detailText: body,
-          view: 'proto',
-          link: () => navProtoSearch(int.drugA || int.drugB || '')
-        });
-      });
+    drugCount=window.Medicaments?.records.length||0;
+    if(window.Medicaments) for(const m of Medicaments.records){
+      allContent.push({type:'medicament',id:m.dci,title:m.dci+' · '+m.brand,text:[m.family,m.use,m.risk,m.names].join(' '),
+        view:'meds',link:()=>{closeSearch();Medicaments.open(m.dci)}});
+    }
+    for(const [term,definition] of Object.entries(window.Pocket?.words||{})){
+      if(!allContent.some(row=>row.type==='concept'&&row.title===term))
+        allContent.push({type:'concept',id:term,title:term,text:definition,view:'dict',link:()=>navDictTerm(term)});
     }
 
     // ITEMS_EVC
@@ -482,7 +452,7 @@ const AppSearch = (() => {
   }
 
   function search(query) {
-    if (!allContent.length) buildIndex();
+    if (!allContent.length||drugCount!==(window.Medicaments?.records.length||0)) buildIndex();
     if (!query || query.length < 2) return [];
 
     const q = normalize(query);
@@ -491,7 +461,8 @@ const AppSearch = (() => {
 
     const results = allContent.map(item => {
       const normalizedText = normalize(item.title + ' ' + item.text);
-      let score = 0;
+      let score = item.type==='medicament'&&normalize(item.title).includes(q)?9:0;
+      if(item.type==='synthesis'&&normalize(item.title).includes(q))score+=5;
       let matched = true;
 
       for (const word of qWords) {
@@ -504,8 +475,11 @@ const AppSearch = (() => {
         }
       }
 
+      if(!matched)return {matched:false};
+      if(item.type==='concept'&&normalize(item.title)===q)score+=14;
       const snippet = makeSnippet(item.text || item.title, qWords);
-      return { ...item, score, matched, snippet };
+      const hit=item.type==='chapter'&&normalizedText.includes(q)&&!normalize(item.title).includes(q);
+      return { ...item, score, matched, snippet, link:hit?()=>{closeSearch();navigateToConcept(item.id,query)}:item.link };
     }).filter(r => r.matched && r.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, 30);

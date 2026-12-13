@@ -62,16 +62,6 @@
   function practice(ch){
     return typeof PRACTICE_DATA!=='undefined'&&Array.isArray(PRACTICE_DATA[ch])?PRACTICE_DATA[ch]:null;
   }
-  function exercises(ch,questions,cc){
-    const menu=questions.map((q,i)=>`<option value="${i}">${escape(q.label)}</option>`).join('');
-    cc.innerHTML=`<div class="col-guide"><b>CNEG · 5ᵉ édition · Entraînement</b><label>Choisir une question<select id="colPage">${menu}</select></label><small>La réponse reste masquée jusqu’à ton clic. Pour répondre avec les boutons, choisis « Figures et activités ».</small></div>`+
-      questions.map((q,i)=>`<article class="col-sheet" id="col-ex-${i}"><div class="col-page"><b>${escape(q.label)}</b><span>${escape(q.selection||q.type)}</span></div>${q.vignette?'<p>'+escape(q.vignette)+'</p>':''}${q.figureId?'<p class="col-f">Illustration à consulter dans « Figures et activités ».</p>':''}<h3>${escape(q.stem)}</h3>${q.options.map(o=>'<p class="col-b">'+escape(o.letter)+'. '+escape(o.text)+'</p>').join('')}<details class="col-answer"><summary>Voir le corrigé du manuel</summary><p>${escape(q.answer)}</p></details></article>`).join('')+'<button type="button" class="col-top">↑ Choisir une autre question</button>';
-    $('colPage').onchange=e=>$('col-ex-'+e.target.value)?.scrollIntoView({block:'start'});
-    cc.querySelector('.col-top').onclick=()=>$('collegeControls').scrollIntoView({block:'start'});
-    updateReaderStatus(cc,true);
-    const label=$('readerStatus')?.querySelector('strong');
-    if(label)label.textContent='Collège · '+questions.length+' questions';
-  }
   const sources={
     ch6:['HAS · Fracture de la hanche','https://www.has-sante.fr/jcms/c_2801173/fr/orthogeriatrie-et-fracture-de-la-hanche','Associer le bilan de la chute, la prévention secondaire de fracture et la récupération fonctionnelle.','play:fracture'],
     ch9:['HAS · Parcours cognitif','https://www.has-sante.fr/upload/docs/application/pdf/2018-05/parcours_de_soins_alzheimer.pdf#page=11','Comparer aux capacités antérieures avec un proche. Préciser le retentissement sur les activités complexes et rechercher les causes accessibles au traitement.','play:memory'],
@@ -84,61 +74,229 @@
     ch16:['HAS · Arrêt des benzodiazépines','https://www.has-sante.fr/jcms/c_2038262/fr/arret-des-benzodiazepines-et-autres-agonistes-des-recepteurs-aux-benzodiazepines','Reconstituer les prises réelles, l’indication et la durée. Prévoir une réduction progressive individualisée avec suivi pour une prise chronique.','topic:psy'],
     ch17:['HAS 2024 · Midazolam en soins palliatifs','https://www.has-sante.fr/jcms/p_3527471','Distinguer le traitement de la douleur de la sédation. Préciser l’objectif avec le patient et l’équipe, tracer la décision et surveiller la tolérance.','play:pump']
   };
-  let mode='college';
-  try{if(localStorage.getItem('g_manual_view')==='study')mode='study'}catch{}
   const $=id=>document.getElementById(id);
-  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function article(n,items){
-    let out='';
-    for(const [kind,text] of items){
-      const t=escape(text);
-      if(kind==='h'||kind==='s')out+='<h3>'+t+'</h3>';
-      else if(kind==='a')out+='<details class="col-answer"><summary>Voir la réponse du Collège</summary><p>'+t+'</p></details>';
-      else{
-        const rank=kind!=='b'&&/^[ABC] /.test(t)?'<i class="col-rank" title="Rang du Collège">'+t[0]+'</i> ':'';
-        out+='<p class="col-'+kind+'">'+rank+(rank?t.slice(2):t)+'</p>';
+  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const rich=t=>window.Pocket?.gloss(t)||escape(t);
+  const fold=(title,body)=>`<details class="readDetail"><summary>${escape(title)}</summary>${body}</details>`;
+  const scrollToEl=el=>el?.scrollIntoView?.({block:'start',behavior:'instant'});
+  function reveal(el){
+    const chain=[];
+    for(let p=el;p;p=p.parentElement)if(p.tagName==='DETAILS')chain.unshift(p);
+    for(const node of chain)node.open=true;
+  }
+  // Restrict repairs to known OCR breaks so real hyphens and column breaks survive.
+  const splices=new Set(('personnes myocardique représentent hospitalisation ototoxiques traitement arthroscanner conventionnelles recommandations découvrir plusieurs diagnostic neurofibrillaires cholinestérase abdominales négation scientifiques Parkinson lipothymies produits délétère nutritionnelle hypogastrique principalement systématique potassium vieillissement importantes bienveillance').split(' '));
+  function outline(ch){
+    const rows=[];
+    for(const n of byChapter[ch])for(const [k,t] of blocks(n)){
+      const prev=rows.at(-1),left=prev?.t.match(/(\p{L}+)-$/u),right=t.match(/^(?:• )?(\p{L}+)/u);
+      if(left&&right&&splices.has(left[1]+right[1])){
+        prev.t=prev.t.slice(0,-1)+t.replace(/^• /,'');continue;
       }
+      if(k==='p'&&prev?.k==='p'&&prev.n!==n&&/^[a-zà-ÿ]/.test(t)&&!/[.:;!?-]$/.test(prev.t)){
+        prev.t+=' '+t;continue;
+      }
+      rows.push({k,t,n});
     }
-    return `<article id="col-${n}" class="col-sheet"><div class="col-page"><b>p. ${n-26}</b><span>PDF ${n}</span></div>${out}</article>`;
+    const meta=[],parts=[];
+    let head=-1;
+    for(const row of rows){
+      const {k,t,n}=row,heading=k==='s'||k==='h';
+      if(!parts.length&&!(heading&&/^(I\.\s|Généralités\b)/.test(t))){meta.push(row);continue}
+      if(heading)head++;
+      // Les cas et encadrés intermédiaires restent dans leur partie.
+      // Les chapitres à plusieurs cours recommencent la numérotation romaine.
+      const unit=ch==='ch7'||ch==='ch16'&&parts.some(p=>p.topic);
+      const topic=heading&&(ch==='ch7'&&(k==='h'&&/^(Coxarthrose|Gonarthrose|Arthrose digitale)/i.test(t)||/^Arthropathies micro/i.test(t))
+        ||ch==='ch16'&&/^(Bon usage des psychotr|Savoir quand et comment transf)/i.test(t));
+      const keyPoints=/^Points clés/.test(t)&&n>=byChapter[ch].at(-1)-1;
+      const example=/^Mises? en situation/.test(t)&&n>=byChapter[ch].at(-1)-2;
+      if(!parts.length||heading&&(topic||keyPoints||example||!unit&&/^[IVX]+\.\s/.test(t)&&!(ch==='ch9'&&/^I\. Troubl/.test(t)))){
+        parts.push({title:t,n,head,topic,rows:[]});
+      }else parts.at(-1).rows.push(row);
+    }
+    if(!parts.length)parts.push({title:'Lecture',n:byChapter[ch][0],head:0,rows:meta.splice(0)});
+    return {parts,meta};
+  }
+  function paragraphs(t){
+    const para=[];
+    for(const sentence of t.split(/(?<=[.!?])\s+(?=[A-ZÉÀÈÇÎ])/u)){
+      if(!para.length||para.at(-1).length>260)para.push(sentence);
+      else para[para.length-1]+=' '+sentence;
+    }
+    return para.map(p=>`<p>${rich(p)}</p>`).join('');
+  }
+  function layout(rows){
+    let out='',list=false,last=0;
+    for(let i=0;i<rows.length;i++){
+      const {k,t,n}=rows[i];
+      if(list&&k!=='b'){out+='</ul>';list=false}
+      if(last!==n&&!list){out+=`<small class="pageMark">p. ${n-26} · PDF ${n}</small>`;last=n}
+      const fig=t.match(/^Fig\. (\d+\.\d+)(?!\d)/),tab=t.match(/^Tableau (\d+\.\d+)(?!\d)/);
+      if(fig&&typeof buildFigureBlock==='function'){
+        const media=buildFigureBlock(fig[1],'');
+        if(media){
+          out+=`<div class="readMedia" data-figure="${fig[1]}">${media}${fold('Lire la légende du Collège',paragraphs(t))}</div>`;
+          continue;
+        }
+      }
+      if(tab&&typeof callRenderFaithfulTable==='function'){
+        const html=callRenderFaithfulTable(tab[1]);
+        if(html){
+          const original=[];
+          while(rows[i+1]?.k==='t')original.push(rows[++i].t);
+          out+=`<div class="readMedia" data-table="${tab[1]}">${html}${original.length?fold('Transcription du tableau',original.map(x=>`<p>${rich(x)}</p>`).join('')):''}</div>`;
+          continue;
+        }
+      }
+      if(k==='b'){
+        if(!list)out+='<ul>';
+        const line=t.replace(/^[•▪■–]\s*/,'').replace(/^([A-Z]\.) [ABC] (?=[A-ZÀ-Ü])/,'$1 ');
+        const numbered=/^(?:\d+[.)]|[A-Z]\.) /.test(line);
+        list=true;out+=`<li${numbered?' class="readNumber"':t.startsWith('–')?' class="readIndent"':''}>${line.length>440?paragraphs(line):rich(line)}</li>`;
+      }else if(k==='a')out+=fold('Vérifier ma réponse',paragraphs(t));
+      else if(k==='h'||k==='s')out+=`<h3>${rich(t)}</h3>`;
+      else if(k==='f')out+=`<p class="readingCaption">${rich(t)}</p>`;
+      else if(k==='t')out+=`<div class="readingRow">${t.split(' · ').map(x=>'<span>'+rich(x)+'</span>').join('')}</div>`;
+      else if(/^[ABC] /.test(t))out+=paragraphs(t.slice(2)).replace('<p>',`<p><i class="col-rank" title="Rang du Collège">${t[0]}</i> `);
+      else out+=paragraphs(t);
+    }
+    return out+(list?'</ul>':'');
+  }
+  function segments(rows){
+    const groups=[];
+    let size=0;
+    for(const row of rows){
+      const heading=row.k==='s'||row.k==='h';
+      if(!groups.length||heading&&(size>430||size>80&&/^(?:[IVX]+\. |[A-Z]\. |Mises? en situation|Points clés)/.test(row.t))||size>2400&&/^[pfb]$/.test(row.k)){
+        groups.push([]);size=0;
+      }
+      groups.at(-1).push(row);size+=row.t.length;
+    }
+    return groups.map((group,i)=>{
+      const first=group[0],h=/^[hs]$/.test(first.k);
+      if(!i&&!h&&groups.length===1)return layout(group);
+      const heading=h?first.t:(i?'Suite · p. '+(first.n-26):'L’essentiel');
+      return `<details class="readSegment" ${i?'':'open'}><summary>${escape(heading)}</summary>${layout(h?group.slice(1):group)}</details>`;
+    }).join('');
+  }
+  function exercises(ch,questions,cc){
+    const key='cursor.'+ch;
+    let current=Math.min(questions.length-1,Math.max(0,Number(window.Pocket?.get(key))||0));
+    const bank=typeof Training==='undefined'?[]:Training.bank().filter(q=>q.chapter===ch);
+    function draw(j){
+      const q=questions[j];if(!q)return;
+      current=j;window.Pocket?.save(key,j);
+      let context=q.vignette;
+      for(let k=j-1;!context&&k>=0&&questions[k].label.split(' · ')[0]===q.label.split(' · ')[0];k--)context=questions[k].vignette;
+      const card=typeof renderQcmInteractiveCard==='function'?renderQcmInteractiveCard({...q,vignette:context},j):escape(q.stem);
+      cc.innerHTML=`<div class="readPractice"><label>Question ${j+1} sur ${questions.length}<select id="colPage">${questions.map((r,i)=>`<option value="${i}" ${i===j?'selected':''}>${escape(r.label)}</option>`).join('')}</select></label>
+        ${card}<nav class="pageActions"><button data-move="-1" ${j?'':'disabled'}>‹ Précédente</button>${j+1<questions.length?'<button data-move="1">Suivante →</button>':`<button onclick="Fiches.choose(${+ch.slice(2)})">Fiche méthode →</button>`}</nav></div>`;
+      $('colPage').onchange=e=>draw(+e.target.value);
+      cc.querySelectorAll?.('[data-move]').forEach(b=>b.onclick=()=>{draw(current+Number(b.dataset.move));scrollToEl(cc)});
+      const item=bank.find(x=>x.id===ch+'-'+j),btn=cc.querySelector('.pqcm-reveal');
+      if(!item||!btn)return;
+      const choices=[...cc.querySelectorAll('.pqcm-check')];
+      const picked=()=>choices.flatMap((c,n)=>c.checked?[n]:[]);
+      choices.forEach(c=>c.onchange=()=>btn.textContent=picked().length?'Vérifier ma réponse':'Voir la correction');
+      btn.onclick=()=>{
+        btn.onclick=()=>togglePracticeAnswer('pqcm-'+j);
+        const ids=picked(),ok=QuizMode.match(item.right,ids);
+        const ans=$('pqcm-'+j+'-ans');
+        if(ids.length){
+          ans.querySelector('.pqcm-answer-label').textContent=ok?'Bonne réponse':'À revoir';
+          if(!ok&&typeof ErrorJournal!=='undefined')ErrorJournal.addEntry({source:'qcm-304',qid:item.id,category:'Collège',chapter:ch,type:'qcm',question:(context?context+'\n':'')+item.question,userAnswer:ids.map(i=>item.options[i]).join(' • '),correctAnswer:item.right.map(i=>item.options[i]).join(' • '),reasonNote:item.why});
+        }
+        choices.forEach((c,n)=>{
+          c.disabled=true;
+          if(item.right.includes(n)||c.checked)c.closest('label').classList.add(item.right.includes(n)?'correctPick':'wrongPick');
+        });
+        btn.onclick();
+      };
+    }
+    draw(current);updateReaderStatus(cc,true);
   }
   function view(ch,cc){
     const controls=$('collegeControls'),ns=byChapter[ch];
     if(!controls||!ns)return false;
-    const questions=practice(ch);
-    const series=questions?[]:ns.map(n=>blocks(n));
-    const ok=series.every(rows=>rows&&rows.length);
-    const reading=mode==='college'&&ok;
-    controls.innerHTML=`<div class="col-tabs"><button type="button" aria-pressed="${reading}" data-reading="college" ${ok?'':'disabled'}>Lecture du Collège</button><button type="button" data-reading="study" aria-pressed="${!reading}">Figures et activités</button></div>${ok?'':'<p>La mise en page ne correspond pas à cette version du texte. Vue interactive conservée.</p>'}`;
-    controls.querySelectorAll('button[data-reading]').forEach(button=>button.onclick=()=>{
-      mode=button.dataset.reading;
-      try{localStorage.setItem('g_manual_view',mode)}catch{}
-      renderChapterContent();
-      controls.scrollIntoView({block:'start'});
-    });
-    const holder=$('vCh');
-    holder?.classList.toggle('is-college',reading);
-    cc.classList.toggle('college-flow',reading);
-    window.Pocket?.resetReader();
-    if(!reading)return false;
+    const pk=window.Pocket,questions=practice(ch),n=Number(ch.slice(2));
+    $('vCh')?.classList.toggle('is-college',true);
+    cc.classList.toggle('college-flow',true);
     cc.classList.remove('study-reader','practice-reader','dense-mode');
-    if(questions){exercises(ch,questions,cc);window.Pocket?.reader(cc,ch,questions);return true}
-    const ref=sources[ch];
-    const source=ref?`<aside class="col-practice"><details><summary>Repère clinique · ${ref[0]}</summary><p>${ref[2]}</p><a href="${ref[1]}" target="_blank" rel="noopener noreferrer">Consulter la source ↗</a></details><a class="col-play" href="neurogarde/index.html#${ref[3]}">M’entraîner en 3D →</a></aside>`:'';
-    const options=ns.map((n,j)=>{
-      const h=series[j].find(([k])=>k==='s'||k==='h')?.[1]||'';
-      return `<option value="${n}">p. ${n-26} · PDF ${n}${h?' — '+escape(h.slice(0,66)):''}</option>`;
-    }).join('');
-    cc.innerHTML=`<div class="col-guide"><b>CNEG · 5ᵉ édition · 2021</b><label>Aller à la page<select id="colPage">${options}</select></label><small>Texte de l’application remis en page. Pour un tableau complexe ou une figure, vérifie aussi la page indiquée dans ton PDF.</small></div>${source}${series.map((rows,i)=>article(ns[i],rows)).join('')}<button type="button" class="col-top">↑ Choisir une autre page</button>`;
-    const scroll=n=>$('col-'+n)?.scrollIntoView({block:'start'});
-    $('colPage').onchange=e=>scroll(e.target.value);
-    cc.querySelector('.col-top').onclick=()=>controls.scrollIntoView({block:'start'});
+    cc.classList.toggle('pCream',pk?.get('cream')==='1');
+    controls.innerHTML='';
+    if(questions){exercises(ch,questions,cc);return true}
+    const {parts,meta}=outline(ch),key='part.'+ch;
+    const old=Number(pk?.get('cursor.'+ch))||0;
+    let part=Math.max(0,Math.min(parts.length-1,Number(pk?.get(key)??parts.findLastIndex(p=>p.head<=old))||0));
+    const ref=sources[ch],card=window.Fiches?.cards[n-1];
+    const head=card?`<section class="readLead">${Fiches.recall(n,'Avant de lire')}</section>`:'';
+    cc.innerHTML=head+`<div class="readPlan"><button type="button" id="readIndex">Plan · ${part+1} / ${parts.length}</button><button type="button" id="readFold">Tout replier</button><button type="button" id="readLook" aria-label="Confort de lecture">Aa</button></div>`+
+      parts.map(({n:page,title,rows},i)=>{
+        const mins=Math.max(1,Math.round(rows.reduce((w,r)=>w+r.t.split(/\s+/).length,0)/200));
+        return `<details class="readPart" data-part="${i}" name="chapter-${ch}" ${i===part?'open':''}><summary><span>${escape(title)}</span><small>p. ${page-26} · ${mins} min</small></summary><section class="readBody">${segments(rows)}
+          ${i<parts.length-1?`<button class="nextRead" data-jump="${i+1}">Partie suivante →</button>`:`<button class="nextRead" onclick="Fiches.choose(${n})">Réviser avec la fiche →</button>`}</section></details>`;
+      }).join('')+
+      (ref?`<aside class="readSource"><b>${escape(ref[0])}</b>${paragraphs(ref[2])}<a href="${escape(ref[1])}" target="_blank" rel="noopener noreferrer">Consulter la source ↗</a></aside>`:'')+
+      (meta.length?fold('Objectifs et plan du Collège',layout(meta)):'')+
+      (pk?`<nav class="pageActions"><button onclick="Fiches.choose(${n})">Fiche ${n}</button><a href="neurogarde/index.html#play:${pk.guide[n-1][3]}">Cas clinique 3D →</a></nav>`:'');
     updateReaderStatus(cc,false);
-    const label=$('readerStatus')?.querySelector('strong');
-    if(label)label.textContent='Collège · p. '+(ns[0]-26)+' à '+(ns.at(-1)-26);
-    window.Pocket?.reader(cc,ch,null,ref);
+    if(!pk)return true;
+    const items=[...cc.querySelectorAll('.readPart')],close=$('readFold'),index=$('readIndex');
+    function refresh(){
+      const i=items.findIndex(p=>p.open);
+      if(i>=0){part=i;pk.save(key,i)}
+      close.textContent=i<0?'Reprendre':'Tout replier';
+      index.textContent='Plan · '+(part+1)+' / '+items.length;
+    }
+    function focusPart(i,subIndex){
+      const segment=items[i]?.querySelectorAll('.readSegment')[subIndex];
+      if(segment){segment.open=true;scrollToEl(segment)}
+      else scrollToEl(items[i]);
+    }
+    function jump(i,subIndex){
+      if(!items[i])return;
+      items.forEach((el,j)=>el.open=i===j);
+      const target=items[i], segment=target.querySelector('.readSegment');
+      if(segment&&!target.querySelector('.readSegment[open]'))segment.open=true;
+      refresh();focusPart(i,subIndex);
+    }
+    for(const [i,p] of items.entries()){
+      const segs=[...p.querySelectorAll('.readSegment')],posKey='segment.'+ch+'.'+i;
+      const saved=Number(pk.get(posKey));
+      if(i===part&&saved>0&&segs[saved]){
+        segs[0].open=false;segs[saved].open=true;
+      }
+      segs.forEach((s,j)=>s.ontoggle=()=>{if(s.open&&p.open)pk.save(posKey,j)});
+      p.ontoggle=refresh;
+      p.firstElementChild.onclick=ev=>{ev.preventDefault();if(p.open){p.open=false;refresh()}else jump(i)};
+    }
+    cc.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jump(+b.dataset.jump));
+    close.onclick=()=>{
+      if(!items.some(x=>x.open)){jump(part,Number(pk.get('segment.'+ch+'.'+part))||undefined);return}
+      for(const x of cc.querySelectorAll('details:not(.readSegment)'))x.open=false;
+      refresh();scrollToEl(cc);
+    };
+    index.onclick=()=>{
+      const d=pk.show('Plan du chapitre',`<input type="search" aria-label="Rechercher une partie" placeholder="Rechercher dans les titres"><div class="pList">${items.map((item,i)=>`<button data-go="${i}" aria-current="${i===part}"><span>${i+1}</span>${escape(parts[i].title)}</button>`+Array.from(item.querySelectorAll('.readSegment>summary'),(h,j)=>`<button class="subJump" data-go="${i}" data-sub="${j}">${escape(h.textContent)}</button>`).join('')).join('')}</div>`);
+      d.querySelector('input').oninput=e=>d.querySelectorAll('[data-go]').forEach(x=>x.hidden=!pk.normal(x.textContent).includes(pk.normal(e.target.value)));
+      d.querySelector('.pList').onclick=e=>{
+        const b=e.target.closest('button');if(!b)return;
+        d.close();jump(+b.dataset.go,+b.dataset.sub);
+      };
+    };
+    if(part>0||Number(pk.get('segment.'+ch+'.'+part))>0){
+      const resume=Number(pk.get('segment.'+ch+'.'+part))||undefined;
+      requestAnimationFrame(()=>{if(items[part]?.isConnected&&items[part].open&&S.view==='ch')focusPart(part,resume)});
+    }
+    $('readLook').onclick=()=>{
+      const d=pk.show('Confort de lecture','<p>Taille des caractères</p><div class="pSet"><button data-size="-1">A−</button><button data-size="1">A+</button></div><div class="pSet"><button data-paper>Fond crème</button><button data-pages>Pages du livre</button></div>');
+      d.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{adjustReaderText(+b.dataset.size);d.close()});
+      d.querySelector('[data-paper]').onclick=()=>{pk.save('cream',cc.classList.toggle('pCream')?'1':'0');d.close()};
+      d.querySelector('[data-pages]').onclick=()=>{cc.classList.toggle('pPages');d.close()};
+    };
     return true;
   }
-  // Install after the main reader has loaded. Keep its rendering for the activity tab.
   function attach(){
     const guided=window.renderChapterContent;
     if(typeof guided!=='function'||guided.college)return;
@@ -150,5 +308,5 @@
     dispatch.college=true;
     window.renderChapterContent=dispatch;
   }
-  window.collegeReader={view,blocks,byChapter,practice,attach};
+  window.collegeReader={view,blocks,byChapter,practice,attach,outline,reveal,sources};
 })();

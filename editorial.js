@@ -20,6 +20,7 @@ window.EvcReview=(()=>{
   9007:['Pourquoi éviter les benzodiazépines devant une confusion et quelles exceptions rechercher ?','Elles peuvent aggraver la confusion et entraîner une chute. Rechercher un sevrage alcoolique ou en benzodiazépines, qui nécessite une prise en charge spécifique.'],
   3865:['Comment modifier un psychotrope en gériatrie ?','Vérifier l’indication et la forme, puis le départ, les paliers et la limite propres au produit. Prévoir une date de contrôle et des critères d’arrêt. Éviter les arrêts brutaux en cas de risque de sevrage.']
  };
+ changes[10025]=['Que signifie MCI dans un article sur la mémoire et que vérifier au quotidien ?','Mild Cognitive Impairment signifie trouble cognitif léger. Dans le vocabulaire du manuel, un trouble neurocognitif léger permet encore de réaliser seul les activités habituelles, parfois avec des stratégies de compensation. Demander qui prépare les médicaments et gère les comptes, puis comparer à l’état antérieur.'];
  for(const id of [3671,9542,14002])changes[id]=['Quels critères classent une dénutrition comme sévère à partir de 70 ans ?',severe];
  // Écarter les anciennes doses isolées de leur contexte plutôt que les mélanger aux fiches par indication.
  const isolatedDose=s=>/\d\s*(?:[µm]g|UI)\b(?!\s*\/\s*(?:L|dL))/i.test(s);

@@ -106,7 +106,7 @@ button:active:not(:disabled),.ng a:active{scale:.984}
 .exCard summary{cursor:pointer;font-weight:700}
 #vQuiz button.alt{color:var(--inkblue);background:var(--iceblue);box-shadow:none}
 #vCh{max-width:910px;margin-inline:auto;overflow:visible}
-#vCh.is-college :is(#readerStatus,#chTags,.toolbar-font),#chToolbar button:first-child{display:none!important}
+#vCh.is-college :is(#readerStatus,#chTags,.toolbar-font){display:none!important}
 #vCh .ch-hero{background:none!important;color:var(--text);padding:0 0 6px;margin:0;text-align:left;min-height:0;border:none;border-radius:0;box-shadow:none}
 #vCh .ch-hero:before,#vCh .ch-hero:after,#vCh.is-college .ch-hero img{display:none}
 #vCh .ch-hero .ch-title{color:var(--text);font-size:clamp(24px,3.8vw,33px);font-family:var(--display);letter-spacing:-.028em;line-height:1.15;-webkit-text-fill-color:currentColor;background:none;margin:4px 0}

@@ -250,7 +250,9 @@ const ErrorJournal = (() => {
     const m = loadMeta();
     m.lastWeeklyReview = Date.now();
     saveMeta(m);
-    if (typeof toast === 'function') toast('Relecture hebdo notée — continue sur les schémas d\'erreurs');
+    const stamp=document.querySelector('#errJournalContent .err-j-meta');
+    if(stamp)stamp.textContent='Dernière relecture · '+new Date().toLocaleDateString('fr');
+    if (typeof toast === 'function') toast('Bilan relu');
   }
 
   function render() {
@@ -299,31 +301,20 @@ const ErrorJournal = (() => {
     }).join('');
 
     el.innerHTML = `
-      <div class="err-j-intro">
-        <h2>Reprendre mes erreurs</h2>
-        <ol class="err-j-steps">
-          <li><strong>Fichier erreurs</strong> — chaque raté au quiz avec ta réponse, la bonne réponse et <em>pourquoi</em>.</li>
-          <li><strong>Relecture hebdo</strong> — repère les thèmes qui reviennent.</li>
-          <li><strong>Révision J+7</strong> — reprends les questions et retourne au cours si nécessaire.</li>
-        </ol>
-      </div>
-      <div class="err-j-actions-bar">
-        <button type="button" class="err-j-btn err-j-primary" onclick="ErrorJournal.startDeferredQuiz()">Révision J+7 (${due.length})</button>
-        <button type="button" class="err-j-btn" onclick="ErrorJournal.markWeeklyReviewDone()">J'ai fait ma relecture hebdo</button>
-        <span class="err-j-meta">Dernière relecture : ${lastWeekly}</span>
-      </div>
-      <div class="err-j-grid">
-        <section class="err-j-panel">
-          <h3>Les sept derniers jours</h3>
-          <p class="err-j-sub">${weekly.length} erreur(s) enregistrée(s)</p>
-          <div class="err-j-stats">${reasonRows}</div>
-          ${chRows ? `<h4>Chapitres les plus touchés</h4><div class="err-j-stats">${chRows}</div>` : ''}
-        </section>
-        <section class="err-j-panel">
-          <h3>Questions à reprendre (${all.length})</h3>
-          <div class="err-j-list">${listItems || '<p class="err-j-empty">Tes erreurs du mode examen apparaîtront ici.</p>'}</div>
-        </section>
-      </div>`;
+      ${due.length?`<button type="button" class="err-j-btn err-j-primary" onclick="ErrorJournal.startDeferredQuiz()">Reprendre les questions à J+7 (${due.length}) →</button>`:''}
+      <section class="err-j-panel">
+        <h3>${all.length?'Mes dernières questions':'Aucune erreur enregistrée'}</h3>
+        <div class="err-j-list">${listItems || '<p class="err-j-empty">Après une erreur, retrouve la question ici. Tu peux la refaire tout de suite et la revoir sept jours plus tard.</p>'}</div>
+      </section>
+      ${all.length?`<details class="err-j-panel readDetail">
+        <summary>Bilan des sept derniers jours · ${weekly.length}</summary>
+        <div class="err-j-stats">${reasonRows}</div>
+        ${chRows ? `<h4>Chapitres à revoir</h4><div class="err-j-stats">${chRows}</div>` : ''}
+        <div class="err-j-actions-bar">
+          <button type="button" class="err-j-btn" onclick="ErrorJournal.markWeeklyReviewDone()">Marquer le bilan comme relu</button>
+          <span class="err-j-meta">Dernière relecture · ${lastWeekly}</span>
+        </div>
+      </details>`:''}`;
     el.querySelectorAll('[data-retry]').forEach(button=>button.onclick=()=>{
       const entry=all[Number(button.dataset.retry)];
       if(!entry)return;

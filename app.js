@@ -263,6 +263,7 @@ window.bootApp = bootApp;
 
 /* ── NAV + historique Retour ── */
 const viewHistory = [];
+let chapterScroll=0;
 function updateBackBtn(){
   const btn=document.getElementById('btnBack');
   const logo=document.getElementById('topLogoIcon');
@@ -274,6 +275,7 @@ function updateBackBtn(){
   if(logo) logo.style.display = (btn && !btn.hidden) ? 'none' : '';
 }
 function goBack(){
+  if(S.view==='synth'&&window.Fiches?.current&&viewHistory.at(-1)!=='ch'){Fiches.back();return}
   if(viewHistory.length){
     const prev=viewHistory.pop();
     sw(prev, { back:true });
@@ -287,6 +289,7 @@ function sw(view, opts){
   opts = opts || {};
   try {
     const prev=S.view;
+    if(prev==='ch'&&view!=='ch')chapterScroll=window.scrollY;
     if(prev==='graph'&&view!=='graph'&&typeof destroyGraph==='function'){
       try{ destroyGraph(); }catch(e){ console.warn('[sw] destroyGraph', e); }
     }
@@ -298,7 +301,9 @@ function sw(view, opts){
     if(view === 'garde') targetView = 'proto'; // ancien raccourci fusionné dans Pratique clinique
     
     // Pousser l'historique sauf navigation "Retour"
-    if(!opts.back && prev && prev !== targetView){
+    const group=v=>({annales:'quiz',erreurs:'quiz'}[v]||v);
+    if(targetView==='home')viewHistory.length=0;
+    else if(!opts.back && prev && group(prev)!==group(targetView)){
       viewHistory.push(prev);
       if(viewHistory.length > 40) viewHistory.shift();
     }
@@ -322,7 +327,7 @@ function sw(view, opts){
     S.view=targetView;
     if(window.WorkspaceUI) window.WorkspaceUI.syncNavigation(targetView);
     if(targetView==='home') safeHomeRefresh();
-    try{ window.scrollTo(0,0); }catch(_){}
+    try{ window.scrollTo({top:opts.back&&targetView==='ch'?chapterScroll:0,behavior:'instant'}); }catch(_){}
     closeSearch();
     updateBackBtn();
     
@@ -330,7 +335,7 @@ function sw(view, opts){
 
     if(targetView==='synth'){
       safe(()=>{
-        if(view === 'items') switchStudyMode('items');
+        if(view === 'items') {if(window.Fiches?.current)Fiches.back();switchStudyMode('items');}
         else switchStudyMode('synth');
       }, 'synth');
     }
@@ -370,7 +375,9 @@ function sw(view, opts){
         else switchAnnalesMode('authentiques');
       }, 'annales');
     }
-    if(targetView==='proto') safe(()=>switchProtoMode('cliniques'), 'proto');
+    if(targetView==='proto') safe(renderProto, 'proto');
+    if(targetView==='meds') safe(()=>Medicaments.render(), 'meds');
+    if(targetView==='library') safe(()=>WorkspaceUI.renderHome(), 'library');
     if(targetView==='quiz'&&typeof QuizMode!=='undefined')QuizMode.setup();
     if(targetView!=='quiz'&&typeof QuizMode!=='undefined'&&QuizMode.destroy) safe(()=>QuizMode.destroy(), 'quiz-destroy');
     if(targetView==='set'){
@@ -424,6 +431,8 @@ function switchStudyMode(mode){
 window.switchStudyMode=switchStudyMode;
 
 function switchAnnalesMode(mode) {
+  const selector=document.getElementById('annSource');
+  if(selector)selector.value=mode;
   const btnAuth = document.getElementById('btnSubAuthentiques');
   const btnAnn = document.getElementById('btnSubAnnales');
   const btnSuj = document.getElementById('btnSubSujets');
@@ -478,7 +487,7 @@ function renderAuthenticAnnales(){
     return`<details class="official-qcm"><summary><span>Q${i+1}</span>${esc(q.q)}</summary><ol type="A">${options.map((o,oi)=>`<li >${esc(o)}</li>`).join('')}</ol><button type="button" class="ann-reveal-btn official-answer-toggle" aria-expanded="false" aria-controls="${answerId}" onclick="toggleAnnAnswer('${answerId}',this)">Afficher la réponse</button><div class="official-correction ann-a-hidden" id="${answerId}" style="display:none">${answerHtml}<small>Corrigé pédagogique non officiel.</small></div></details>`;
   }).join('');
   const external=s25.external||{};
-  el.innerHTML=`<div class="ann-correction-cta"><div><strong>Réponds, puis vérifie juste dessous</strong><span>Les sessions 2023-2024 et l’extrait 2025 disposent maintenant de corrigés pédagogiques question par question. Ils sont distingués des énoncés nationaux et ne sont pas présentés comme un barème officiel.</span></div><button type="button" onclick="switchAnnalesMode('annales')">Ouvrir les cas corrigés</button></div><section class="official-annals-block"><div class="official-annals-title"><span>Archives intégrées</span><h2>Vrais sujets 2009-2024</h2><p>Choisissez EVCF ou EVCP et une session. Formulez votre réponse, puis utilisez « Afficher la réponse » sous chaque question.</p></div><div id="annalesTextExplorer"></div><details class="annal-facsimiles"><summary>Contrôler le fac-similé original (${archives.reduce((n,a)=>n+(a.pages||0),0)} pages, hors ligne)</summary><div class="official-annals-grid">${archiveHtml}</div></details></section>
+  el.innerHTML=`<section class="official-annals-block"><div class="official-annals-title"><span>Archives intégrées</span><h2>Vrais sujets 2009-2024</h2><p>Choisissez EVCF ou EVCP et une session. Formulez votre réponse, puis utilisez « Afficher la réponse » sous chaque question.</p></div><div id="annalesTextExplorer"></div><details class="annal-facsimiles"><summary>Contrôler le fac-similé original (${archives.reduce((n,a)=>n+(a.pages||0),0)} pages, hors ligne)</summary><div class="official-annals-grid">${archiveHtml}</div></details></section>
   <section class="official-annals-block"><div class="official-annals-title"><span>Réforme 2025</span><h2>Voie interne</h2><p>${esc(internal.format||'')} · ${esc(internal.completeness||'')}</p></div><div class="ann-session-notice"><strong>Provenance :</strong> ${esc(internal.provenance||'')}. L’énoncé disponible est intégré ci-dessous, sans sortie de l’app.</div><div class="official-qcm-list">${qcm}</div></section>
   <section class="official-annals-block unavailable"><div class="official-annals-title"><span>Réforme 2025</span><h2>${esc(external.title||'Voie externe')}</h2><p>${esc(external.format||'')}</p></div><div class="official-annal-note"><strong>${esc(external.completeness||'')}</strong><br>${esc(external.note||'')}</div></section>`;
   initAnnalesTextExplorer();
@@ -761,7 +770,13 @@ function renderHome(){
   });
 }
 function getChProgress(id){return{pct:S.read.includes(id)?100:0}}
-function quickBm(id){const i=S.bm.indexOf(id);if(i>-1)S.bm.splice(i,1);else S.bm.push(id);localStorage.setItem('gbm',JSON.stringify(S.bm));renderHome();renderFav();toast(i>-1?'Retiré des favoris':'Ajouté aux favoris')}
+function quickBm(id){const i=S.bm.indexOf(id);if(i>-1)S.bm.splice(i,1);else S.bm.push(id);localStorage.setItem('gbm',JSON.stringify(S.bm));renderHome();renderFav();
+ const bm=document.querySelector('#chToolbar .bookmark');
+ if(bm&&S.ch===id){
+   bm.setAttribute('aria-pressed',String(i===-1));
+   bm.innerHTML=i===-1?BM_SVG.on+' Retirer':BM_SVG.off+' Favori';
+ }
+ toast(i>-1?'Retiré des favoris':'Ajouté aux favoris')}
 
 /* ── SEARCH ── */
 let searchReturnFocus=null;
@@ -829,7 +844,7 @@ function renderFav(){
 function showCh(id){
   if(typeof APP_DATA==='undefined'||!APP_DATA.chapters) return;
   const ch=APP_DATA.chapters.find(c=>c.id===id); if(!ch) return;
-  S.ch=id;
+  S.ch=id;chapterScroll=0;
   try{localStorage.setItem('g_last_chapter',id);}catch{}
   if(!S.read.includes(id)){ S.read.push(id); localStorage.setItem('grd',JSON.stringify(S.read)); updStats(); }
   const heroEl=document.getElementById('chHero');
@@ -855,23 +870,14 @@ function showCh(id){
   const chTags=document.getElementById('chTags');
   if(chTags) chTags.innerHTML=tags+(S.read.includes(id)?'<span class="tag tag-read">Consulté</span>':'');
   const bmOn=S.bm.includes(id);
-  const isPractice = id==='ch18'||id==='ch19'||id==='ch20';
-  // Dense is opt-in only (gdense==='1') so remade figures stay visible by default
-  const denseOn = localStorage.getItem('gdense') === '1';
   const toolbar=document.getElementById('chToolbar');
   if(toolbar){
-    toolbar.innerHTML =
-      `<button type="button" onclick="goBack()" aria-label="Retour">← Retour</button>`+
-      `<button type="button" onclick="quickBm('${id}')" aria-label="Favori">${bmOn?BM_SVG.on+' Retirer':BM_SVG.off+' Favori'}</button>`+
-      `<button type="button" onclick="openNotes('${id}')" aria-label="Notes">Notes</button>`+
-      (isPractice ? '' :
-        `<button type="button" class="toolbar-figure" onclick="scrollToFirstFigure()">Figures</button>`+
-        `<button type="button" class="toolbar-dense ghost" onclick="scrollToKeyPanel()">Plan</button>`+
-        `<button type="button" id="btnReaderSmaller" class="toolbar-font" onclick="adjustReaderText(-1)" aria-label="Réduire la taille du texte">A−</button>`+
-        `<button type="button" id="btnReaderLarger" class="toolbar-font" onclick="adjustReaderText(1)" aria-label="Augmenter la taille du texte">A+</button>`+
-        `<button type="button" id="btnDense" class="toolbar-dense${denseOn?' active':''}" onclick="toggleDenseMode()" aria-pressed="${denseOn?'true':'false'}">${denseOn?'Compact ✓':'Lecture compacte'}</button>`);
+    toolbar.innerHTML=`<button type="button" class="bookmark" onclick="quickBm('${id}')" aria-label="Favori" aria-pressed="${bmOn}">${bmOn?BM_SVG.on+' Retirer':BM_SVG.off+' Favori'}</button>
+      <button type="button" onclick="openNotes('${id}')" aria-label="Notes">Notes</button>`;
   }
+  if(toolbar&&window.Fiches)toolbar.insertAdjacentHTML('beforeend',`<button type="button" class="toSheet" onclick="Fiches.choose(${+id.slice(2)})">Fiche</button>`);
   renderChapterContent();
+  window.adjustReaderText?.(0);
   sw('ch');
   requestAnimationFrame(() => {
     const cc = document.getElementById('chContent');
@@ -3349,19 +3355,22 @@ function applyConceptLinks(){
 }
 function navigateToConcept(chId,search){
   showCh(chId);
-  const q=(search||'').toLowerCase();
+  const readerNormalize=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const q=readerNormalize(search);
   requestAnimationFrame(()=>{
     const cc=document.getElementById('chContent');
     if(!cc)return;
     cc.querySelectorAll('.concept-hit').forEach(n=>n.classList.remove('concept-hit'));
     const elements = [
+      ...cc.querySelectorAll('li,summary'),
       ...cc.querySelectorAll('p'),
       ...cc.querySelectorAll('.def-block'),
       ...cc.querySelectorAll('h2'),
       ...cc.querySelectorAll('h3')
     ];
     for(const el of elements){
-      if(el.textContent.toLowerCase().includes(q)){
+      if(readerNormalize(el.textContent).includes(q)){
+        window.collegeReader?.reveal?.(el);
         el.classList.add('concept-hit');
         el.scrollIntoView({behavior:'smooth',block:'center'});
         toast('Concept : '+search);
@@ -3460,6 +3469,9 @@ function buildDictIndex(){
     });
   }
 
+  for(const [term,definition] of Object.entries(window.Pocket?.words||{})){
+    map[term]={chapter:'',related:[],search:term,...map[term],term,definition,category:'abbreviation'};
+  }
   dictCache=map;
   return map;
 }
@@ -3625,7 +3637,7 @@ window.dictNavigateChapter=dictNavigateChapter;
 
 /* ── SYNTHESIS ── */
 const SYNTH_MASTER_KEY='gsynth_mastered';
-let synthFilterQuery='';
+
 
 function getSynthMastered(){return safeJSON(SYNTH_MASTER_KEY,[])}
 function isSynthMastered(chId){return getSynthMastered().includes(chId)}
@@ -3637,214 +3649,8 @@ function toggleSynthMastered(chId){
   renderSynthesis();
   toast(m.includes(chId)?'Chapitre marqué maîtrisé':'Marque retirée');
 }
-function synthChIdFromExpanded(card,idx){
-  if(card&&card.id&&/^syn-\d+$/.test(card.id))return 'ch'+card.id.replace('syn-','');
-  return 'ch'+(idx+1);
-}
-function synthPointBadges(text){
-  const b=[];
-  if(/Rang\s*A/i.test(text))b.push('<span class="synth-point-badge rang-a">Rang A</span>');
-  else if(/Rang\s*B/i.test(text))b.push('<span class="synth-point-badge rang-b">Rang B</span>');
-  if(/🎯|EVC/i.test(text))b.push('<span class="synth-point-badge synth-badge-evc">EVC</span>');
-  if(/💎|Perle/i.test(text))b.push('<span class="synth-point-badge synth-badge-perle">Perle</span>');
-  return b.join('');
-}
-function synthItemBadges(chId){
-  const ch=APP_DATA.chapters.find(c=>c.id===chId);
-  if(!ch||!ch.items.length)return '';
-  return ch.items.map(i=>`<span class="synth-point-badge rang-a">${esc(i)}</span>`).join('');
-}
-function synthSearchBlob(card,chId){
-  const parts=[card.title||'',chId];
-  (card.sections||[]).forEach(s=>{
-    parts.push(s.title||'');
-    if(s.points)(s.points||[]).forEach(p=>parts.push(p));
-    if(s.content)parts.push(s.content.replace(/<[^>]+>/g,' '));
-  });
-  return parts.join(' ').toLowerCase();
-}
-function renderSynthPoint(text){
-  const badges=synthPointBadges(text);
-  const clean=text.replace(/^💎\s*Perle\s*:\s*/i,'').replace(/^🎯\s*EVC\s*:\s*/i,'');
-  return `<li class="synth-point-item"><span class="synth-point-check" aria-hidden="true"></span><div class="synth-point-body">${badges?`<div class="synth-point-badges">${badges}</div>`:''}<span class="synth-point-text">${window.Pocket?.gloss(clean)||esc(clean)}</span></div></li>`;
-}
-function renderSynthExpandedSections(card){
-  return (card.sections||[]).map((s,si)=>`
-    <div class="synth-section" data-section="${si}">
-      <button type="button" class="synth-section-head" onclick="synthToggleSection(this)">
-        <span class="synth-section-title">${esc(s.title)}</span>
-        <span class="synth-section-count">${(s.points||[]).length} pts</span>
-      </button>
-      <div class="synth-section-panel"><div class="synth-section-panel-inner">
-        ${s.points?`<ul class="synth-point-list">${s.points.map(p=>renderSynthPoint(p)).join('')}</ul>`:''}
-        ${s.content?`<div class="synth-section-content">${typeof linkifyText==='function'?linkifyText(s.content):s.content}</div>`:''}
-      </div></div>
-    </div>`).join('');
-}
-function renderSynthThemeSections(card){
-  return (card.sections||[]).map((s,si)=>`
-    <div class="synth-section" data-section="${si}">
-      <button type="button" class="synth-section-head" onclick="synthToggleSection(this)">
-        <span class="synth-section-title">${esc(s.title)}</span>
-      </button>
-      <div class="synth-section-panel"><div class="synth-section-panel-inner">
-        <div class="synth-section-content">${typeof linkifyText==='function'?linkifyText(s.content):s.content}</div>
-      </div></div>
-    </div>`).join('');
-}
-function renderSynthChapterCard(card,idx){
-  const chId=synthChIdFromExpanded(card,idx);
-  const color=CH_COLORS[chId]||'#2563EB';
-  const num=chId.replace('ch','');
-  const nSec=(card.sections||[]).length;
-  const mastered=isSynthMastered(chId);
-  const hidden=synthFilterQuery&&!synthSearchBlob(card,chId).includes(synthFilterQuery);
-  return `
-    <article class="synth-card synth-chapter${mastered?' mastered':''}${hidden?' synth-hidden':''}" data-ch="${chId}" data-search="${esc(synthSearchBlob(card,chId))}" style="--synth-ch-color:${color}">
-      <div class="synth-card-accent" aria-hidden="true"></div>
-      <div class="synth-card-head">
-        <button type="button" class="synth-card-head-main" onclick="synthToggleChapter(this.closest('.synth-card'))" aria-expanded="false">
-          <div class="synth-card-num">${num}</div>
-          <div class="synth-card-head-text">
-            <div class="synth-card-title">${esc(card.title)}</div>
-            <div class="synth-card-meta">
-              <span>${nSec} section${nSec>1?'s':''}</span>
-              ${mastered?'<span class="synth-mastered-pill">✓ Maîtrisé</span>':''}
-              ${synthItemBadges(chId)?`<span class="synth-card-items">${synthItemBadges(chId)}</span>`:''}
-            </div>
-          </div>
-          <span class="synth-card-chevron" aria-hidden="true">▾</span>
-        </button>
-        <div class="synth-card-actions no-print">
-          <button type="button" class="synth-btn-ghost" onclick="event.stopPropagation();synthSetChapterSections('${chId}',true)" title="Tout développer">+</button>
-          <button type="button" class="synth-btn-ghost" onclick="event.stopPropagation();synthSetChapterSections('${chId}',false)" title="Tout replier">−</button>
-          <button type="button" class="synth-master-btn${mastered?' on':''}" onclick="event.stopPropagation();toggleSynthMastered('${chId}')">${mastered?'✓ Maîtrisé':'Marquer maîtrisé'}</button>
-        </div>
-      </div>
-      <div class="synth-card-body">
-        ${window.Pocket?.lens(chId)||''}
-        ${renderSynthExpandedSections(card)}
-      </div>
-    </article>`;
-}
-function renderSynthThemeCard(card){
-  const blob=synthSearchBlob(card,card.id||'');
-  const hidden=synthFilterQuery&&!blob.includes(synthFilterQuery);
-  const color=card.color||'var(--accent)';
-  return `
-    <article class="synth-card synth-theme${hidden?' synth-hidden':''}" data-ch="${esc(card.id||'')}" data-search="${esc(blob)}" style="--synth-ch-color:${color};border-left:4px solid ${color}">
-      <div class="synth-card-head">
-        <button type="button" class="synth-card-head-main" onclick="synthToggleChapter(this.closest('.synth-card'))" aria-expanded="false">
-          <div class="synth-card-icon" aria-hidden="true">${card.icon||esc((card.title||'?').charAt(0))}</div>
-          <div class="synth-card-head-text">
-            <div class="synth-card-title">${esc(card.title)}</div>
-            <div class="synth-card-meta"><span>${(card.sections||[]).length} sections · fiche transversale</span></div>
-          </div>
-          <span class="synth-card-chevron" aria-hidden="true">▾</span>
-        </button>
-        <div class="synth-card-actions no-print">
-          <button type="button" class="synth-btn-ghost" onclick="event.stopPropagation();synthSetCardSections(this.closest('.synth-card'),true)">+</button>
-          <button type="button" class="synth-btn-ghost" onclick="event.stopPropagation();synthSetCardSections(this.closest('.synth-card'),false)">−</button>
-        </div>
-      </div>
-      <div class="synth-card-body">${renderSynthThemeSections(card)}</div>
-    </article>`;
-}
-function synthToggleChapter(card){
-  if(!card)return;
-  const open=card.classList.toggle('open');
-  const btn=card.querySelector('.synth-card-head-main');
-  if(btn)btn.setAttribute('aria-expanded',open?'true':'false');
-}
-function synthToggleSection(btn){
-  const sec=btn&&btn.closest('.synth-section');
-  if(sec)sec.classList.toggle('open');
-}
-function synthSetChapterSections(chId,open){
-  const card=document.querySelector(`.synth-chapter[data-ch="${chId}"]`);
-  if(card&&open)card.classList.add('open');
-  document.querySelectorAll(`.synth-chapter[data-ch="${chId}"] .synth-section`).forEach(s=>s.classList.toggle('open',open));
-}
-function synthSetCardSections(card,open){
-  if(!card)return;
-  card.querySelectorAll('.synth-section').forEach(s=>s.classList.toggle('open',open));
-  if(open)card.classList.add('open');
-}
-function onSynthFilterInput(el){
-  synthFilterQuery=(el&&el.value||'').trim().toLowerCase();
-  document.querySelectorAll('#synthGrid .synth-card').forEach(c=>{
-    const blob=(c.getAttribute('data-search')||'').toLowerCase();
-    c.classList.toggle('synth-hidden',!!synthFilterQuery&&!blob.includes(synthFilterQuery));
-  });
-  const vis=document.querySelectorAll('#synthGrid .synth-card:not(.synth-hidden)').length;
-  const empty=document.getElementById('synthEmpty');
-  if(empty)empty.style.display=vis?'none':'block';
-}
-function synthPrint(){
-  document.body.classList.add('synth-printing');
-  window.print();
-  setTimeout(()=>document.body.classList.remove('synth-printing'),500);
-}
-function renderSynthesis(){
-  const view=document.getElementById('vSynth');
-  const grid=document.getElementById('synthGrid');
-  if(!grid)return;
-  const hasExpanded=typeof SYNTHESIS_EXPANDED!=='undefined'&&SYNTHESIS_EXPANDED.length;
-  const hasClassic=typeof SYNTHESIS!=='undefined'&&SYNTHESIS.length;
-  if(!hasExpanded&&!hasClassic)return;
-
-  let toolbar=document.getElementById('synthToolbar');
-  if(!toolbar&&grid){
-    toolbar=document.createElement('div');
-    toolbar.id='synthToolbar';
-    toolbar.className='synth-toolbar';
-    const parent=grid.parentNode||view;
-    if(parent) parent.insertBefore(toolbar,grid);
-  }
-  const mastered=getSynthMastered().filter(id=>/^ch\d+$/.test(id));
-  const totalCh=20;
-  const pct=Math.round((mastered.length/totalCh)*100);
-  if(toolbar){
-    toolbar.innerHTML=`
-      <div class="synth-toolbar-row">
-        <div class="synth-search-wrap">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
-          <input type="search" id="synthSearch" class="synth-search-input" placeholder="Filtrer chapitres, sections, points…" value="${esc(synthFilterQuery)}" oninput="onSynthFilterInput(this)" autocomplete="off">
-        </div>
-        <div class="synth-toolbar-actions no-print">
-          <button type="button" class="synth-print-btn" onclick="synthPrint()">Imprimer</button>
-        </div>
-      </div>
-      <div class="synth-progress-wrap">
-        <div class="synth-progress-label"><span>Progression maîtrise</span><strong>${mastered.length}/${totalCh}</strong></div>
-        <div class="synth-progress-bar" role="progressbar" aria-valuenow="${mastered.length}" aria-valuemin="0" aria-valuemax="${totalCh}">
-          <div class="synth-progress-fill" style="width:${pct}%"></div>
-        </div>
-      </div>`;
-  }
-
-  let html='';
-  if(hasExpanded){
-    html+=`<div class="synth-group-hd"><h2>Les 20 chapitres</h2><p>Ouvre une fiche pour retrouver la démarche et les points clés.</p></div>`;
-    html+=SYNTHESIS_EXPANDED.map((card,i)=>renderSynthChapterCard(card,i)).join('');
-  }
-  if(hasClassic){
-    const expandedTitles=new Set((hasExpanded?SYNTHESIS_EXPANDED:[]).map(card=>(card.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()));
-    const transverseCards=SYNTHESIS.filter(card=>!expandedTitles.has((card.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()));
-    html+=`<div class="synth-group-hd synth-group-theme"><h2>Fiches transversales</h2><p>Modèles et tableaux de référence</p></div>`;
-    html+=transverseCards.map(card=>renderSynthThemeCard(card)).join('');
-  }
-  html+=`<div id="synthEmpty" class="synth-empty" style="display:none"><div class="empty-icon">🔍</div><div class="empty-text">Aucune fiche ne correspond à votre recherche</div></div>`;
-  grid.innerHTML=html;
-  onSynthFilterInput(document.getElementById('synthSearch'));
-}
-window.toggleSynthMastered=toggleSynthMastered;
-window.synthToggleChapter=synthToggleChapter;
-window.synthToggleSection=synthToggleSection;
-window.synthSetChapterSections=synthSetChapterSections;
-window.synthSetCardSections=synthSetCardSections;
-window.onSynthFilterInput=onSynthFilterInput;
-window.synthPrint=synthPrint;
+function renderSynthesis(){window.Fiches?.render()}
+function synthPrint(){window.print()}
 
 /* ── FLASHCARDS ── */
 // flashChapFilter declared at top with flashIdx/flashDeck (must not redeclare — TDZ broke boot)
@@ -4165,10 +3971,7 @@ function renderSafeTrainingAnswer(value){
 function renderSujets(){return window.EvcReview.dossiers()}
 
 /* ── ANNALES EVC PAR ANNÉE ── */
-function renderAnnales(){
-  const el=document.getElementById('annalesContent');
-  const filtEl=document.getElementById('annalesFilters');
-  if(!el)return;
+function availableAnnales(){
   // Gather all annales
   const all=[];
   if(typeof ANNALES!=='undefined')all.push(...ANNALES.map(a=>({...a,_src:'base'})));
@@ -4185,7 +3988,6 @@ function renderAnnales(){
   if(typeof CAS_EVC_2018_2019!=='undefined')all.push(...CAS_EVC_2018_2019.map(a=>({...a,year:a.year||(a.id.includes('18')?2018:2019),_src:'evc18_19'})));
   if(typeof CAS_EVC_2015_2017!=='undefined')all.push(...CAS_EVC_2015_2017.map(a=>({...a,year:a.year||(a.id.includes('15')?2015:(a.id.includes('16')?2016:2017)),_src:'evc15_17'})));
   if(typeof CAS_EVC_2010_2014!=='undefined')all.push(...CAS_EVC_2010_2014.map(a=>({...a,year:a.year||(a.id.includes('10')?2010:(a.id.includes('11')?2011:(a.id.includes('12')?2012:(a.id.includes('13')?2013:2014)))),_src:'evc10_14'})));
-  if(!all.length){el.innerHTML='<div class="empty"><div class="empty-text">Aucune annale disponible</div></div>';return}
   all.forEach(a=>{
     const url=String(a.officialSourceUrl||a.sourceUrl||'');
     a._official=a.official===true && /^https:\/\/(?:www\.)?(?:cng\.sante\.fr|sante\.gouv\.fr)\//i.test(url);
@@ -4200,6 +4002,12 @@ function renderAnnales(){
   });
   questionGroups.forEach(group=>group.forEach((a,i)=>{a._templateVariant=i;a._templateCount=group.length;}));
   for(let i=all.length-1;i>=0;i--)if(all[i]._templateCount>1 || !all[i].questions?.length || all[i].questions.some(q=>!(q.q||q.question)||!(q.a||q.answer)))all.splice(i,1);
+  return all;
+}
+function renderAnnales(){
+  const el=document.getElementById('annalesContent'),filtEl=document.getElementById('annalesFilters');
+  if(!el)return;
+  const all=availableAnnales();
   // Years available
   const years=[...new Set(all.map(a=>a.year).filter(Boolean))].sort((a,b)=>b-a);
   const chapters=[...new Set(all.map(a=>a.chapter).filter(Boolean))];
@@ -4255,7 +4063,7 @@ function renderAnnalesList(){
         const chName=APP_DATA.chapters.find(c=>c.id===a.chapter);
         const diffBadge=a.difficulty?`<span class="rang-badge rang-${a.difficulty.toLowerCase()}">Rang ${a.difficulty}</span>`:'';
         const questions=a.questions?a.questions.map((q,i)=>`<div class="ann-q"><div class="ann-q-text"><strong>Q${i+1}:</strong> ${window.Pocket?.gloss(q.q||q.question||'')||esc(q.q||q.question||'')}</div><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}-${i}">${renderSafeTrainingAnswer(q.a||q.answer||'')}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}-${i}" onclick="toggleAnnAnswer('ans-${a.id}-${i}',this)">Voir réponse</button></div>`).join(''):(a.correction||a.reponse?`<div class="ann-q"><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}">${renderSafeTrainingAnswer(a.correction||a.reponse)}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}" onclick="toggleAnnAnswer('ans-${a.id}',this)">Voir réponse</button></div>`:'');
-         return`<details class="ann-card resource-detail">
+         return`<details class="ann-card resource-detail" data-case="${esc(String(a._src)+'-'+a.id)}">
           <summary>
            <span class="source-status ${a._official?'official':'training'}">${esc(a._sourceLabel)}</span>
           <div class="ann-card-head">${diffBadge}<span class="ann-card-ch">${chName?chName.t:a.chapter||''}</span></div>
@@ -4760,289 +4568,7 @@ window.toggleInstallPref=toggleInstallPref;
 window.applyInstallBarVisibility=applyInstallBarVisibility;
 
 /* ── TRAITEMENTS (THERAPEUTIQUE) ── */
-function switchProtoMode(mode) {
-  const btnProto = document.getElementById('btnSubProtoCliniques');
-  const btnTx = document.getElementById('btnSubTraitements');
-  const tabProto = document.getElementById('subTabProtoCliniques');
-  const tabTx = document.getElementById('subTabTraitements');
-
-  if (!btnProto || !btnTx || !tabProto || !tabTx) return;
-
-  [btnProto, btnTx].forEach(btn=>btn.classList.remove('active'));
-  [tabProto, tabTx].forEach(tab=>{tab.style.display='none';});
-
-  if (mode === 'traitements') {
-    btnTx.classList.add('active');
-    tabTx.style.display = 'block';
-    switchTxSubMode('molecules');
-  } else {
-    btnProto.classList.add('active');
-    tabProto.style.display = 'block';
-    renderProto();
-  }
-}
-
-function switchTxSubMode(subMode) {
-  const buttons = {
-    molecules: document.getElementById('btnTxMolecules'),
-    interactions: document.getElementById('btnTxInteractions'),
-    effets: document.getElementById('btnTxEffets'),
-    urgence: document.getElementById('btnTxUrgence')
-  };
-  const panels = {
-    molecules: document.getElementById('txSubTabMolecules'),
-    interactions: document.getElementById('txSubTabInteractions'),
-    effets: document.getElementById('txSubTabEffets'),
-    urgence: document.getElementById('txSubTabUrgence')
-  };
-
-  Object.keys(buttons).forEach(k => {
-    if (buttons[k]) {
-      if (k === subMode) buttons[k].classList.add('active');
-      else buttons[k].classList.remove('active');
-    }
-  });
-
-  Object.keys(panels).forEach(k => {
-    if (panels[k]) {
-      if (k === subMode) panels[k].style.display = 'block';
-      else panels[k].style.display = 'none';
-    }
-  });
-
-  if (subMode === 'molecules') renderMeds();
-  else if (subMode === 'interactions') renderInteractions();
-  else if (subMode === 'effets') renderEffets();
-  else if (subMode === 'urgence') renderUrgence();
-}
-
-function renderMeds() {
-  const content = document.getElementById('txContent');
-  if (!content || typeof PHARMO_COMPLETE === 'undefined') return;
-
-  let html = '';
-  PHARMO_COMPLETE.forEach(classeObj => {
-    const className = classeObj.classe || 'Autre';
-    const classInd = classeObj.indications_geriatriques || '';
-    const classCI = classeObj.contre_indications || '';
-    const classAlt = classeObj.alternatives || '';
-
-    if (classeObj.medicaments && Array.isArray(classeObj.medicaments)) {
-      classeObj.medicaments.forEach(med => {
-        const isOpioid = /morphine|oxycodone|fentanyl|tramadol|buprenorphine/i.test(med.nom);
-        const isTruePim = /benzodiazepine|neuroleptique|antipsychotique|anticholinergique|ains|antidépresseur tricyclique/i.test(className || med.nom) ||
-                          /oxazepam|alprazolam|lorazepam|zolpidem|zopiclone|haloperidol|risperidone|olanzapine|aripiprazole|clozapine|amitriptyline|imipramine|clomipramine|diclofenac|ibuprofene|ketoprofene|naproxene|piroxicam|meloxicam|celecoxib|indometacine/i.test(med.nom);
-        const hasVigilanceRisk = !isTruePim && !isOpioid && med.effets_secondaires && (/chutes|confusion/i.test(med.effets_secondaires));
-
-        let badgeHtml = '';
-        let borderColor = 'var(--accent, #0891b2)';
-        if (isTruePim) {
-          borderColor = 'var(--danger, #ef4444)';
-          badgeHtml = `<div style="display:inline-block; font-size:0.75rem; background:rgba(239,68,68,0.15); color:var(--danger,#ef4444); padding:2px 8px; border-radius:4px; margin-top:4px; font-weight:bold;">⚠️ Molécule Inappropriée (STOPP v3)</div>`;
-        } else if (isOpioid) {
-          borderColor = '#f59e0b';
-          badgeHtml = `<div style="display:inline-block; font-size:0.75rem; background:rgba(245,158,11,0.15); color:#d97706; padding:2px 8px; border-radius:4px; margin-top:4px; font-weight:bold;">⚠️ STOPP v3 : Vigilance chutes &amp; constipation (laxatif systématique) · Indiquée en douleur aiguë sévère &amp; soins palliatifs</div>`;
-        } else if (hasVigilanceRisk) {
-          borderColor = '#eab308';
-          badgeHtml = `<div style="display:inline-block; font-size:0.75rem; background:rgba(234,179,8,0.15); color:#ca8a04; padding:2px 8px; border-radius:4px; margin-top:4px; font-weight:bold;">⚠️ Vigilance Gériatrique : Risque de chutes / sédation</div>`;
-        }
-
-        html += `
-          <div class="calc-card med-card" data-class="${esc(className)}" style="border-left: 4px solid ${borderColor}">
-            <span class="source-status unverified">Fiche de révision · RCP/ANSM à vérifier</span>
-            <div class="calc-card-hdr">
-              <span class="calc-card-nom">${esc(med.nom)}</span>
-              <span class="calc-badge">${esc(className.toUpperCase())}</span>
-            </div>
-            ${badgeHtml}
-            <div class="med-details" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-          <a class="roundPlay" href="./neurogarde/index.html#shelf">Doses et paliers des psychotropes</a> <a href="https://base-donnees-publique.medicaments.gouv.fr/" target="_blank" rel="noopener">Vérifier le produit et l’indication ↗</a>
-              ${med.voie ? `<div><strong>Voie :</strong> <span class="fs-sm">${esc(med.voie)}</span></div>` : ''}
-              ${med.effets_secondaires ? `<div><strong>Effets Secondaires :</strong> <span class="fs-sm">${esc(med.effets_secondaires)}</span></div>` : ''}
-              ${med.interactions ? `<div><strong>Interactions :</strong> <span class="fs-sm">${esc(med.interactions)}</span></div>` : ''}
-              ${med.surveillance ? `<div><strong>Surveillance :</strong> <span class="fs-sm">${esc(med.surveillance)}</span></div>` : ''}
-              ${classInd ? `<div style="opacity:0.85;"><strong>Indications de la classe :</strong> <span class="fs-sm">${esc(classInd)}</span></div>` : ''}
-              ${classCI ? `<div style="opacity:0.85; color:var(--danger);"><strong>Contre-indications :</strong> <span class="fs-sm">${esc(classCI)}</span></div>` : ''}
-              ${classAlt ? `<div style="background:rgba(245,158,11,0.1); padding:8px; border-radius:4px; margin-top:4px;"><strong>Alternatives Sûres / START :</strong> <span class="fs-sm">${esc(classAlt)}</span></div>` : ''}
-            </div>
-          </div>
-        `;
-      });
-    }
-  });
-
-  content.innerHTML = html || '<div class="empty">Aucun traitement trouvé.</div>';
-  setupTxMoleculesSearch();
-}
-
-function renderInteractions() {
-  const content = document.getElementById('txContentInteractions');
-  if (!content || typeof INTERACTIONS_CRITIQUES === 'undefined') return;
-
-  content.innerHTML = INTERACTIONS_CRITIQUES.map(item => `
-    <div class="calc-card interaction-card" style="border-left: 4px solid var(--danger, #ef4444); background:rgba(239,68,68,0.03);">
-      <span class="source-status unverified">Alerte pédagogique · base d’interactions à confirmer</span>
-      <div class="calc-card-hdr">
-        <span class="calc-card-nom" style="color:var(--danger,#ef4444); font-weight:bold;">${esc(item.drugA)} + ${esc(item.drugB)}</span>
-        <span class="calc-badge" style="background:var(--danger,#ef4444); color:white;">RISQUE CRITIQUE</span>
-      </div>
-      <div class="med-details" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-        <div><strong>Risque clinique :</strong> <span class="fs-sm" style="color:var(--danger,#ef4444); font-weight:600;">${esc(item.risque)}</span></div>
-        <div style="background:rgba(16,185,129,0.1); padding:8px; border-radius:4px; border-left:3px solid #10b981; margin-top:4px;">
-          <strong>Conduite à tenir recommandée :</strong> <span class="fs-sm">${esc(item.action)}</span>
-        </div>
-      </div>
-    </div>
-  `).join('');
-
-  setupTxInteractionsSearch();
-}
-
-function renderEffets() {
-  const content = document.getElementById('txContentEffets');
-  if (!content || typeof EFFETS_INDESIRABLES === 'undefined') return;
-
-  content.innerHTML = EFFETS_INDESIRABLES.map(item => `
-    <div class="calc-card effet-card" style="border-left: 4px solid var(--warning, #f59e0b);">
-      <span class="source-status unverified">Fiche de révision · pharmacovigilance/RCP à vérifier</span>
-      <div class="calc-card-hdr">
-        <span class="calc-card-nom">${esc(item.medicament)}</span>
-        <span class="calc-badge">${esc(item.classe)}</span>
-      </div>
-      <div class="med-details" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-        <div style="color:var(--text2);"><strong>Effets fréquents :</strong> <span class="fs-sm">${esc(item.effets_frequents)}</span></div>
-        <div style="color:var(--danger);"><strong>Toxicité / Effets graves :</strong> <span class="fs-sm">${esc(item.effets_graves)}</span></div>
-        <div><strong>Surveillance requise :</strong> <span class="fs-sm">${esc(item.surveillance)}</span></div>
-        <div style="background:rgba(20,184,166,0.08); padding:8px; border-radius:4px; margin-top:4px;">
-          <strong>Conduite à tenir :</strong> <span class="fs-sm">${esc(item.conduite_tenir)}</span>
-        </div>
-      </div>
-    </div>
-  `).join('');
-
-  setupTxEffetsSearch();
-}
-
-function renderUrgence() {
-  const content = document.getElementById('txContentUrgence');
-  if (!content || typeof MEDICAMENTS_URGENCE === 'undefined') return;
-
-  let html = '';
-  
-  MEDICAMENTS_URGENCE.forEach(item => {
-    html += `
-      <div class="calc-card urg-card" style="border-left: 4px solid #3b82f6;">
-        <span class="source-status unverified">Dose non validée localement · confirmation obligatoire</span>
-        <div class="calc-card-hdr">
-          <span class="calc-card-nom" style="color:#3b82f6; font-weight:bold;">🚨 ${esc(item.medicament || item.nom || item.title)}</span>
-          <span class="calc-badge" style="background:#3b82f6; color:white;">URGENCE</span>
-        </div>
-        <div class="med-details" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-          ${item.indication ? `<div><strong>Indication :</strong> <span class="fs-sm">${esc(item.indication)}</span></div>` : ''}
-          <a class="roundPlay" href="./neurogarde/index.html#shelf">Doses et paliers des psychotropes</a> <a href="https://base-donnees-publique.medicaments.gouv.fr/" target="_blank" rel="noopener">Vérifier le produit et l’indication ↗</a>
-          ${item.posologie ? `<div><strong>Posologie / Protocole d'administration :</strong> <span class="fs-sm">${esc(item.posologie)}</span></div>` : ''}
-          ${item.surveillance ? `<div><strong>Surveillance critique :</strong> <span class="fs-sm">${esc(item.surveillance)}</span></div>` : ''}
-        </div>
-      </div>
-    `;
-  });
-
-  if (typeof DOSES_URGENCE !== 'undefined') {
-    DOSES_URGENCE.forEach(item => {
-      html += `
-        <div class="calc-card urg-card" style="border-left: 4px solid #2563EB;">
-          <div class="calc-card-hdr">
-            <span class="calc-card-nom">⚡ ${esc(item.nom || item.title || 'Calcul de dose')}</span>
-            <span class="calc-badge" style="background:#2563EB; color:white;">DOSE URGENT</span>
-          </div>
-          <div class="med-details" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-            ${item.classe ? `<div><strong>Classe :</strong> <span class="fs-sm">${esc(item.classe)}</span></div>` : ''}
-            ${item.dose ? `<div><strong>Dose recommandée :</strong> <span class="fs-sm">${esc(item.dose)}</span></div>` : ''}
-            ${item.indications ? `<div><strong>Indications :</strong> <span class="fs-sm">${esc(item.indications)}</span></div>` : ''}
-            ${item.remarques ? `<div><strong>Remarques cliniques :</strong> <span class="fs-sm">${esc(item.remarques)}</span></div>` : ''}
-          </div>
-        </div>
-      `;
-    });
-  }
-
-  content.innerHTML = html || '<div class="empty">Aucune posologie d\'urgence trouvée.</div>';
-  setupTxUrgenceSearch();
-}
-
-function setupTxMoleculesSearch() {
-  const search = document.getElementById('txSearch');
-  if (search) {
-    search.replaceWith(search.cloneNode(true));
-    const newSearch = document.getElementById('txSearch');
-    newSearch.addEventListener('input', (e) => {
-      const query = e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      document.querySelectorAll('#txContent .med-card').forEach(card => {
-        const text = card.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        card.style.display = text.includes(query) ? 'block' : 'none';
-      });
-    });
-  }
-}
-
-function setupTxInteractionsSearch() {
-  const search = document.getElementById('txSearchInteractions');
-  if (search) {
-    search.replaceWith(search.cloneNode(true));
-    const newSearch = document.getElementById('txSearchInteractions');
-    newSearch.addEventListener('input', (e) => {
-      const query = e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      document.querySelectorAll('#txContentInteractions .interaction-card').forEach(card => {
-        const text = card.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        card.style.display = text.includes(query) ? 'block' : 'none';
-      });
-    });
-  }
-}
-
-function setupTxEffetsSearch() {
-  const search = document.getElementById('txSearchEffets');
-  if (search) {
-    search.replaceWith(search.cloneNode(true));
-    const newSearch = document.getElementById('txSearchEffets');
-    newSearch.addEventListener('input', (e) => {
-      const query = e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      document.querySelectorAll('#txContentEffets .effet-card').forEach(card => {
-        const text = card.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        card.style.display = text.includes(query) ? 'block' : 'none';
-      });
-    });
-  }
-}
-
-function setupTxUrgenceSearch() {
-  const search = document.getElementById('txSearchUrgence');
-  if (search) {
-    search.replaceWith(search.cloneNode(true));
-    const newSearch = document.getElementById('txSearchUrgence');
-    newSearch.addEventListener('input', (e) => {
-      const query = e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      document.querySelectorAll('#txContentUrgence .urg-card').forEach(card => {
-        const text = card.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        card.style.display = text.includes(query) ? 'block' : 'none';
-      });
-    });
-  }
-}
-
-function filterMeds(classe, btn) {
-  document.querySelectorAll('#txFilters .calc-filt-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-
-  document.querySelectorAll('.med-card').forEach(card => {
-    const medClass = card.getAttribute('data-class') || '';
-    if (classe === 'all' || medClass.toLowerCase().includes(classe.toLowerCase().substring(0, 8))) {
-      card.style.display = 'block';
-    } else {
-      card.style.display = 'none';
-    }
-  });
-}
+function switchProtoMode(mode){sw(mode==='traitements'?'meds':'proto')}
 
 /* ── UTILS ── */
 // Pure string escape — never depend on DOM (createElement mock/edge cases emptied titles & lists)

@@ -3,7 +3,7 @@ const WorkspaceUI = (() => {
   let filter = 'all';
   let query = '';
   let menuReturnFocus = null;
-  const labels = {home:'Gériatrie · EVC',ch:'Le manuel',synth:'Fiches de synthèse',podcasts:'Podcasts',flash:'Flashcards',annales:'Annales EVC',dash:'Ma progression',scores:'Scores & calculateurs',proto:'Protocoles',dict:'Dictionnaire',set:'Réglages',fav:'Vos favoris',feed:'Pulse · Votre feed de révision',clinique:'Accueil patient · Consultation guidée',graph:'Parcours liés',quiz:'Entraînement',erreurs:'Journal des erreurs'};
+  const labels = {home:'Gériatrie · EVC',ch:'Le manuel',synth:'Fiches',library:'Manuel',meds:'Médicaments',podcasts:'Podcasts',flash:'Cartes',annales:'Annales EVC',dash:'Ma progression',scores:'Scores & calculateurs',proto:'Protocoles',dict:'Dictionnaire',set:'Réglages',fav:'Vos favoris',feed:'Cartes du jour',clinique:'Accueil patient · Consultation guidée',graph:'Parcours liés',quiz:'Exercices',erreurs:'Journal des erreurs'};
   const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const readObject = key => {
@@ -41,8 +41,13 @@ const WorkspaceUI = (() => {
 
   function openCaseChapter(chapters) {
     const url=new URL(location.href);
+    const note=Number(url.searchParams.get('fiche'));
+    if(Number.isInteger(note)&&note>=1&&note<=20){
+      url.searchParams.delete('fiche');history.replaceState(history.state,'',url);
+      setTimeout(()=>Fiches.choose(note),0);return;
+    }
     const mode=url.searchParams.get('mode');
-    if(['quiz','synth','scores','annales','sujets','flash','proto','erreurs'].includes(mode)){
+    if(['meds','feed','library','podcasts','quiz','synth','scores','annales','sujets','flash','proto','erreurs'].includes(mode)){
       url.searchParams.delete('mode');history.replaceState(history.state,'',url);
       setTimeout(()=>sw(mode),0);return;
     }
@@ -126,7 +131,7 @@ const WorkspaceUI = (() => {
     button.innerHTML=icon('<path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2ZM12 6v15"/>')+'<span>'+(resume?'Reprendre · Ch. '+escape(resume.id.slice(2)):'Ouvrir le manuel')+'</span>';
     refreshPractice();
     if(typeof location!=='undefined' && location.search) openCaseChapter(chapters);
-    button.onclick=()=>resume?showCh(resume.id):showCh(chapters[0].id);
+    button.onclick=()=>resume?showCh(resume.id):openLibrary();
     button.title=resume?resume.t:'Commencer le premier chapitre';
     const input=document.getElementById('librarySearch');
     input.value=query;
@@ -178,7 +183,7 @@ const WorkspaceUI = (() => {
     document.getElementById('workspaceTitle').textContent=labels[view]||'Gériatrie';
     document.querySelectorAll('[data-workspace-view],#bnav [data-v]').forEach(button=>{
       const key=button.dataset.workspaceView||button.dataset.v;
-      const selected=key===(view==='ch'?'library':view);
+      const selected=key===({ch:'library',annales:'quiz',erreurs:'quiz',feed:'flash',podcasts:'synth'}[view]||view);
       button.classList.toggle('active',selected);
       if(selected) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current');
     });
@@ -199,11 +204,7 @@ const WorkspaceUI = (() => {
       menuReturnFocus.focus();menuReturnFocus=null;
     }
   }
-  function openLibrary() {
-    sw('home');
-    document.getElementById('libraryHeading').focus();
-    document.getElementById('workspaceLibrary').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-  }
+  function openLibrary() { sw('library'); }
   document.addEventListener('keydown',event=>{
     const editing=event.target.matches('input,textarea,select,[contenteditable="true"]');
     if(event.key==='/'&&!editing&&!event.ctrlKey&&!event.metaKey){event.preventDefault();toggleSearch();return;}
