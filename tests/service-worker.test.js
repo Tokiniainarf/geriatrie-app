@@ -6,9 +6,9 @@ const vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
 const currentCache=source.match(/const CACHE_NAME = '([^']+)'/)[1];
 async function asyncOffline(){throw Error('offline');}
-function setup({failInstall=false,lookup,online,scope='https://example.test/geriatrie/'}={}){
+function setup({failInstall=false,lookup,online,put,scope='https://example.test/geriatrie/'}={}){
   const handlers={},deleted=[];let skipped=0;const requested=[];
-  const cache={addAll:async()=>{if(failInstall)throw Error('offline');},match:async key=>{requested.push(key);return lookup?lookup(key):new Response('cached');}};
+  const cache={put,addAll:async()=>{if(failInstall)throw Error('offline');},match:async key=>{requested.push(key);return lookup?lookup(key):new Response('cached');}};
   const context={URL,Request,Response,Set,caches:{open:async()=>cache,keys:async()=>['geriatrie-v280',currentCache,'other-app-v1'],delete:async key=>deleted.push(key)},
     self:{registration:{scope},location:{origin:'https://example.test'},addEventListener:(name,fn)=>handlers[name]=fn,skipWaiting:()=>{skipped++;},clients:{claim:async()=>{}}},
     fetch:online||asyncOffline};
@@ -37,6 +37,34 @@ test('external resources and large media are not cached by the shell',()=>{
     env.handlers.fetch({request:new Request(url),respondWith:()=>intercepted=true});
   assert.equal(intercepted,false);
 });
+test('Illustrations du manuel consultées hors ligne, sans enregistrer les réponses HTML',async()=>{
+  const stored=new Map();
+  let requests=0;
+  const env=setup({
+    lookup:key=>stored.get(key)?.clone(),
+    put:(key,value)=>stored.set(key,value),
+    online:async request=>{
+      requests++;
+      return new Response('body',{headers:{'Content-Type':request.url.includes('absent')?'text/html':'image/webp'}});
+    }
+  });
+  const image=async path=>{
+    let response,saved;
+    env.handlers.fetch({
+      request:{url:'https://example.test/geriatrie/'+path,destination:'image',method:'GET'},
+      respondWith:p=>response=p,waitUntil:p=>saved=p
+    });
+    await saved;return response;
+  };
+  const path='images/figures/ch1.webp';
+  assert.equal(await (await image(path+'?v=1')).text(),'body');
+  assert.equal(await (await image(path)).text(),'body');
+  assert.equal(requests,1);
+  await image('images/crops/absent.jpg');
+  assert.equal(stored.size,1);
+  assert.equal(await image('images/autres/fond.png'),undefined);
+  assert.equal(await image('video/sequence.mp4'),undefined);
+});
 test('all dynamically loaded scripts are present in the production output',()=>{
   const root=path.join(__dirname,'..');
   const html=fs.readFileSync(path.join(root,'dist/index.html'),'utf8');
@@ -47,7 +75,7 @@ test('all dynamically loaded scripts are present in the production output',()=>{
 
 test('NeuroGarde opens its own document for each offline entry point', async()=>{
   const env=setup();
-  for (const mode of ['suite','fiches','doses','bilan','cours','debut','labo','plan','annales']){
+  for (const mode of ['suite','fiches','doses','bilan','cours','debut','labo','plan','annales','signes']){
     let response;
     const href='https://example.test/geriatrie/neurogarde/index.html';
     env.handlers.fetch({request:{url:href+'?mode='+mode,mode:'navigate',method:'GET'},respondWith:p=>response=p});
@@ -64,7 +92,7 @@ test('NeuroGarde runtime is fully included in the shell and static build',()=>{
     assert.ok(core.includes(relative),relative);
     assert.ok(fs.statSync(path.join(root,relative)).size>100,relative);
   }
-  for(const mode of ['suite','bilan','cours','debut','plan','annales'])assert.ok(home.includes('neurogarde/index.html?mode='+mode));
+  for(const mode of ['suite','bilan','cours','debut','plan','annales','signes'])assert.ok(home.includes('neurogarde/index.html?mode='+mode));
   for (const k of ['conf','fall','dry','nut','skin','ions'])assert.ok(home.includes('neurogarde/index.html#topic:'+k));
   for (const mode of ['fiches','doses','labo'])assert.ok(fs.readFileSync(path.join(root,'neurogarde/game.js'),'utf8').includes(mode));
 });

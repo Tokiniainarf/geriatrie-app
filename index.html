@@ -12,9 +12,9 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Fredoka:wght@500;600;700&family=Literata:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="neurogarde/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="neurogarde/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data-bundle.js?v=279" as="script">
 <title>Gériatrie — Manuel Interactif</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="style.css?v=279">
 <style>
 /* Critical preloader (inline so it shows before CSS/JS) */
-#appPreloader{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse 90% 55% at 15% 0%,rgba(37,99,235,.16),transparent 55%),radial-gradient(ellipse 70% 50% at 90% 15%,rgba(255,93,122,.14),transparent 55%),radial-gradient(ellipse 70% 55% at 50% 110%,rgba(14,165,233,.16),transparent 55%),linear-gradient(180deg,#FAFCFF,#EDF3FE);color:#16264A;font-family:Figtree,system-ui,sans-serif;transition:opacity .45s ease,visibility .45s}
+#appPreloader{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse 90% 55% at 15% 0%,rgba(37,99,235,.16),transparent 55%),radial-gradient(ellipse 70% 50% at 90% 15%,rgba(255,93,122,.14),transparent 55%),radial-gradient(ellipse 70% 55% at 50% 110%,rgba(14,165,233,.16),transparent 55%),linear-gradient(180deg,#FAFCFF,#EDF3FE);color:#16264A;font-family:Figtree,system-ui,sans-serif;transition:opacity .14s ease,visibility .14s}
 #appPreloader.hide{opacity:0;visibility:hidden;pointer-events:none}
 #appPreloader .pl-logo{width:78px;height:78px;border-radius:26px;background:linear-gradient(135deg,#2563EB,#0EA5E9 55%,#FF5D7A);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 44px rgba(37,99,235,.4);animation:plFloat 2.4s ease-in-out infinite}
 @keyframes plFloat{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(5deg) translateY(-9px)}}
@@ -39,7 +39,7 @@
 <link rel="stylesheet" href="workspace.css?v=300">
 <link rel="stylesheet" href="pulse.css?v=286">
 <link rel="stylesheet" href="mobile.css?v=305">
-<link rel="stylesheet" href="revision.css?v=306">
+<link rel="stylesheet" href="revision.css?v=307">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Aller au contenu</a>
@@ -109,6 +109,10 @@
       </div>
     </div>
     <div id="dayTrack"><a href="neurogarde/index.html?mode=plan">Plan 30 jours</a></div>
+    <div class="fastPractice">
+      <a href="neurogarde/index.html?mode=signes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Défi 3D<small id="signStatus">6 scènes à observer</small></span></a>
+      <a href="neurogarde/index.html?mode=cours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10 11 4a6 6 0 0 1 9 9l-7 7a6 6 0 1 1-8-10ZM8 7l9 9"/></svg><span>Psychotropes<small>Cas et doses</small></span></a>
+    </div>
     <div class="motifs">
       <div class="nMenu"><b>Par thème</b><a href="neurogarde/index.html?mode=suite">Tous les thèmes</a></div>
       <div class="nTiles"><a href="neurogarde/index.html#topic:conf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a3 3 0 0 0-6-1 4 4 0 0 0-2 6 4 4 0 0 0 1 7 3.6 3.6 0 0 0 7 0V6a3 3 0 0 1 6-1 4 4 0 0 1 2 6 4 4 0 0 1-1 7 3.6 3.6 0 0 1-7 0M6 5q0 3 2 3m10-3q0 3-2 3m-4 6q-2-3-5-1m5 1q2-3 5-1"/></svg>Confusion</a><a href="neurogarde/index.html#topic:fall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M3 5l7 3 4 1 6-2m-7 2-4 5-6 2m6-2 5 1 3 4M3 22h18"/></svg>Chute</a><a href="neurogarde/index.html#topic:nut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 2-5 5-5 10h5m0-10v18"/></svg>Dénutrition</a><a href="neurogarde/index.html#topic:dry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10 6 4.5 10 4.5 14.3A7.5 7.5 0 0 0 19.5 14C19.5 10 14 6 12 2zM8 14a4 4 0 0 0 4 4"/></svg>Déshydratation</a><a href="neurogarde/index.html#topic:skin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v15m18 0v-6a4 4 0 0 0-4-4h-6v6M3 16h18M8.8 11a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 1 1 3.6 0Z"/></svg>Escarres</a><a href="neurogarde/index.html#topic:ions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Troubles ioniques</a></div>
@@ -631,90 +635,71 @@
 <script>
 (function(){
   var steps = [
-    { src: 'neurogarde/src/parcours.js?v=306', label: 'Parcours…', pct: 6 },
-    { src: 'workspace.js?v=306', label: 'Votre espace…', pct: 8 },
-    { src: 'data-bundle.js?v=279', label: 'Contenu des chapitres…', pct: 34 },
-    { src: 'college-layout.js?v=305', label: 'Mise en page…', pct: 36 },
-    { src: 'college.js?v=306', label: 'Ordre de lecture…', pct: 38 },
-    { src: 'practice-data.js?v=279', label: 'Entraînements structurés…', pct: 40 },
-    { src: 'annales-authentiques.js?v=279', label: 'Sources des annales…', pct: 45 },
-    { src: 'annales-texte.js?v=279', label: 'Sujets EVC recherchables…', pct: 50 },
-    { src: 'annales-corrections.js?v=305', label: 'Corrigés pédagogiques…', pct: 53 },
-    { src: 'protocoles-has-officiels.js?v=279', label: 'Conduites HAS…', pct: 57 },
-    { src: 'clinical-pathways.js?v=279', label: 'Référentiel clinique…', pct: 59 },
-    { src: 'notebook-decks-data.js?v=279', label: 'Decks NotebookLM…', pct: 60 },
-    { src: 'podcasts-data.js?v=279', label: 'Podcasts audio…', pct: 62 },
-    { src: 'podcasts-app.js?v=279', label: 'Lecteur audio…', pct: 64 },
-    { src: 'notebook-interactive.js?v=279', label: 'Lecteur présentation…', pct: 65 },
-    { src: 'calculateurs.js?v=305', label: 'Scores & calculateurs…', pct: 70 },
-    { src: 'clinical-assistant.js?v=279', label: 'Consultation guidée…', pct: 73 },
-    { src: 'pocket.js?v=306', label: 'Lecture…', pct: 71 },
-    { src: 'editorial.js?v=305', label: 'Révision des séries…', pct: 72 },
-    { src: 'fiches.js?v=306', label: 'Fiches de révision…', pct: 72 },
-    { src: 'medicaments.js?v=305', label: 'Médicaments…', pct: 72 },
-    { src: 'training.js?v=305', label: 'Cas cliniques…', pct: 72 },
-    { src: 'quiz.js?v=306', label: 'Exercices…', pct: 75 },
-    { src: 'dashboard.js?v=306', label: 'Tableau de bord…', pct: 80 },
-    { src: 'appsearch.js?v=305', label: 'Recherche…', pct: 85 },
-    { src: 'erreurs-journal.js?v=305', label: 'Fichier erreurs…', pct: 89 },
-    { src: 'graph.js?v=279', label: 'Parcours liés…', pct: 93 },
-    { src: 'brainfeed.js?v=306', label: 'BrainFeed…', pct: 97 },
-    { src: 'app.js?v=306', label: 'Interface…', pct: 100 }
+    { src: 'neurogarde/src/parcours.js?v=307', label: 'Parcours…' },
+    { src: 'workspace.js?v=307', label: 'Votre espace…' },
+    { src: 'data-bundle.js?v=279', label: 'Contenu des chapitres…' },
+    { src: 'college-layout.js?v=305', label: 'Mise en page…' },
+    { src: 'college.js?v=307', label: 'Ordre de lecture…' },
+    { src: 'practice-data.js?v=279', label: 'Entraînements structurés…' },
+    { src: 'annales-authentiques.js?v=279', label: 'Sources des annales…' },
+    { src: 'annales-texte.js?v=279', label: 'Sujets EVC recherchables…' },
+    { src: 'annales-corrections.js?v=305', label: 'Corrigés pédagogiques…' },
+    { src: 'protocoles-has-officiels.js?v=279', label: 'Conduites HAS…' },
+    { src: 'clinical-pathways.js?v=279', label: 'Référentiel clinique…' },
+    { src: 'notebook-decks-data.js?v=279', label: 'Decks NotebookLM…' },
+    { src: 'podcasts-data.js?v=279', label: 'Podcasts audio…' },
+    { src: 'podcasts-app.js?v=279', label: 'Lecteur audio…' },
+    { src: 'notebook-interactive.js?v=279', label: 'Lecteur présentation…' },
+    { src: 'calculateurs.js?v=305', label: 'Scores & calculateurs…' },
+    { src: 'clinical-assistant.js?v=279', label: 'Consultation guidée…' },
+    { src: 'pocket.js?v=306', label: 'Lecture…' },
+    { src: 'editorial.js?v=305', label: 'Révision des séries…' },
+    { src: 'fiches.js?v=307', label: 'Fiches de révision…' },
+    { src: 'medicaments.js?v=305', label: 'Médicaments…' },
+    { src: 'training.js?v=307', label: 'Cas cliniques…' },
+    { src: 'quiz.js?v=307', label: 'Exercices…' },
+    { src: 'dashboard.js?v=307', label: 'Tableau de bord…' },
+    { src: 'appsearch.js?v=305', label: 'Recherche…' },
+    { src: 'erreurs-journal.js?v=305', label: 'Fichier erreurs…' },
+    { src: 'graph.js?v=279', label: 'Parcours liés…' },
+    { src: 'brainfeed.js?v=306', label: 'BrainFeed…' },
+    { src: 'app.js?v=307', label: 'Interface…' }
   ];
-  steps.forEach(function(step){ var link=document.createElement('link'); link.rel='preload'; link.as='script'; link.href=step.src; document.head.appendChild(link); });
-  var i = 0;
-  var failed = [];
-  var fill = document.getElementById('plFill');
-  var status = document.getElementById('plStatus');
-  function setProg(p, label){
-    if(fill) fill.style.width = Math.min(100, p) + '%';
-    if(status) status.textContent = label || '';
+  // Fetch concurrently. Classic scripts with async=false still run in document order.
+  var pl=document.getElementById('appPreloader');
+  var fill=document.getElementById('plFill'), status=document.getElementById('plStatus');
+  var failed=[],complete=0;
+  function showFailure(){
+    pl.classList.remove('hide');pl.setAttribute('aria-busy','false');
+    status.textContent='Chargement incomplet · '+failed.join(', ');
+    fill.style.background='#b63f3f';
+    var retry=document.createElement('button');
+    retry.className='ws-primary';retry.textContent='Réessayer';
+    retry.onclick=function(){location.reload()};pl.appendChild(retry);
   }
-  function fail(msg){
-    if(status) status.textContent = msg;
-    if(fill){ fill.style.width = '100%'; fill.style.background = '#ef4444'; }
-  }
-  function next(){
-    if(i >= steps.length){
-      if(failed.length){
-        var pl=document.getElementById('appPreloader');
-        if(pl){pl.classList.remove('hide');pl.setAttribute('aria-busy','false');}
-        fail('Chargement incomplet : ' + failed.join(', '));
-        var retry=document.createElement('button');retry.className='ws-primary';retry.textContent='Réessayer';retry.onclick=function(){location.reload();};pl.appendChild(retry);
-        return;
-      }
-      setProg(100, 'Prêt');
-      setTimeout(function(){
-        var pl = document.getElementById('appPreloader');
-        if(pl){ pl.classList.add('hide'); pl.setAttribute('aria-busy','false'); }
-      }, 280);
-      return;
+  function loaded(step){
+    complete++;
+    fill.style.width=Math.round(100*complete/steps.length)+'%';
+    status.textContent=step.label;
+    if(complete!==steps.length)return;
+    if(failed.length)return showFailure();
+    try{
+      window.collegeReader.attach();
+      window.bootApp();
+      window.Pocket.mount();
+      status.textContent='Prêt';
+      pl.classList.add('hide');pl.setAttribute('aria-busy','false');
+    }catch(error){
+      console.error(error);failed.push('interface');showFailure();
     }
-    var step = steps[i++];
-    setProg(step.pct - 8, step.label);
-    var s = document.createElement('script');
-    s.src = step.src;
-    s.async = false;
-    s.onload = function(){
-      setProg(step.pct, step.label);
-      if ((step.src.indexOf('app.js') === 0 || step.src.indexOf('app.js?') === 0) && typeof window.bootApp === 'function') {
-        if (window.collegeReader) window.collegeReader.attach();
-        try { window.bootApp(); window.Pocket.mount(); } catch (e) { console.error(e); }
-      }
-      next();
-    };
-    s.onerror = function(){
-      fail('Erreur: ' + step.src.split('?')[0] + ' — vérifiez la connexion / cache');
-      failed.push(step.src.split('?')[0]);
-      // Finish downloading, then present a recoverable loading error.
-      next();
-    };
-    document.body.appendChild(s);
   }
-  // Start after DOM is interactive
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', next);
-  else next();
-
+  steps.forEach(function(step){
+    var s=document.createElement('script');
+    s.async=false;s.src=step.src;
+    s.onload=function(){loaded(step)};
+    s.onerror=function(){failed.push(step.src.split('?')[0]);loaded(step)};
+    document.body.appendChild(s);
+  });
 })();
 </script>
 

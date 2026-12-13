@@ -1,5 +1,5 @@
 // A release is installed only when its complete shell is available.
-const CACHE_NAME = 'geriatrie-v306';
+const CACHE_NAME = 'geriatrie-v307';
 const CORE = [
   './','./index.html','./style.css','./workspace.css','./pulse.css','./mobile.css','./revision.css','./fiches.js','./medicaments.js','./college-layout.js','./pocket.js','./editorial.js','./training.js','./workspace.js','./manifest.json',
   './neurogarde/index.html',
@@ -81,7 +81,24 @@ self.addEventListener('fetch', event => {
   const url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
   const key=keyFor(url);
-  if(!coreURLs.has(key))return;
+  if(!coreURLs.has(key)){
+    // Only keep the book illustrations the reader has actually used.
+    const relative=key.startsWith(scope)?key.slice(scope.length):'';
+    if(request.destination==='image'&&/^images\/(?:figures\/|crops\/|chapters\/|p\d+_)[^?]+\.(?:jpg|jpeg|png|webp)$/i.test(relative)){
+      const pending=(async()=>{
+        const cached=await fromCache(key).catch(()=>null);
+        if(cached)return {response:cached};
+        const response=await fetch(request);
+        if(!response.ok||response.redirected||!response.headers.get('content-type')?.startsWith('image/'))return {response};
+        const copy=response.clone();
+        const saved=caches.open(CACHE_NAME).then(c=>c.put(key,copy)).catch(()=>{});
+        return {response,saved};
+      })();
+      event.respondWith(pending.then(r=>r.response));
+      event.waitUntil(pending.then(r=>r.saved).catch(()=>{}));
+    }
+    return;
+  }
   event.respondWith((async()=>{
     try {
       const cached=await fromCache(key);

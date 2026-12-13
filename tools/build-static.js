@@ -1,4 +1,4 @@
-/* Keep classic-script URLs intact: Vite cannot discover the sequential loader. */
+/* Keep classic-script URLs intact: Vite cannot discover scripts injected by the loader. */
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');

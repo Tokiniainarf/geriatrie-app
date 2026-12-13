@@ -378,7 +378,7 @@ function sw(view, opts){
     if(targetView==='proto') safe(renderProto, 'proto');
     if(targetView==='meds') safe(()=>Medicaments.render(), 'meds');
     if(targetView==='library') safe(()=>WorkspaceUI.renderHome(), 'library');
-    if(targetView==='quiz'&&typeof QuizMode!=='undefined')QuizMode.setup();
+    if(targetView==='quiz'&&typeof QuizMode!=='undefined')QuizMode.setup(opts.mock);
     if(targetView!=='quiz'&&typeof QuizMode!=='undefined'&&QuizMode.destroy) safe(()=>QuizMode.destroy(), 'quiz-destroy');
     if(targetView==='set'){
       const pd=document.getElementById('pd');
@@ -932,7 +932,7 @@ function updateReaderStatus(cc, isPractice){
   const figures = new Set([
     ...cc.querySelectorAll('.fig-block, .faithful-table, figure:not(.edu-visual-wrapper)')
   ]).size;
-  const sections = cc.querySelectorAll('.manual-section').length;
+  const sections = cc.querySelectorAll('.manual-section, .readPart').length;
   status.innerHTML = `
     <div class="reader-status-copy">
       <span class="reader-status-kicker">Lecture guidée</span>

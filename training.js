@@ -100,7 +100,7 @@ function bank(){
    const right=letters[1].split(/,\s*/).map(l=>q.options.findIndex(o=>o.letter===l));
    if(q.selection==='QRU'&&right.length!==1)continue;
    const why=q.answer.slice(letters[0].length).replace(/^—\s*/,'').trim();
-   out.push({category:ch==='ch20'?'college':'dossier',id:ch+'-'+i,selection:q.selection,chapter:ch,question:q.stem,context:vignette,options:q.options.map(o=>o.text),right,why,source:'Collège · 5ᵉ éd. (2021) · '+q.label});
+   out.push({category:ch==='ch20'?'college':'dossier',id:ch+'-'+i,caseKey:ch+'-'+key,selection:q.selection,chapter:ch,question:q.stem,context:vignette,options:q.options.map(o=>o.text),right,why,source:'Collège · 5ᵉ éd. (2021) · '+q.label});
   }
  }
  return out.filter(valid);

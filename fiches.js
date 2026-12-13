@@ -194,7 +194,40 @@ window.Fiches=(()=>{
    16:['Base publique des médicaments','https://base-donnees-publique.medicaments.gouv.fr/']
  };
  const flow=(n)=>`<div class="noteFlow">${(n===14?'Repérer|Diagnostiquer|Classer':guide[n-1][1]).split('|').map(t=>'<span>'+e(t)+'</span>').join('<i aria-hidden="true">→</i>')}</div>`;
- const recall=(n,prompt='Sans regarder le cours')=>`<aside class="noteAsk"><small>${e(prompt)}</small><p>${g(cards[n-1][6])}</p><details><summary>Vérifier ma réponse</summary><p>${g(cards[n-1][7])}</p><div class="judgeNote" data-number="${n}"><button type="button" onclick="Fiches.assess(this,false)">À revoir</button><button type="button" onclick="Fiches.assess(this,true)">J’avais trouvé</button></div></details></aside>`;
+ // Le deuxième passage interroge un autre point de la même fiche.
+ const second=[
+  ['Une force de préhension basse suffit-elle pour confirmer une sarcopénie ?','Elle la rend probable. Une masse ou une qualité musculaire basse la confirme. Une mauvaise performance physique indique une forme sévère.'],
+  ['La douleur limite les transferts. Quel risque anticiper si la personne reste au lit ?','Une cascade peut s’installer. L’immobilisation favorise la perte de force et aggrave la difficulté à marcher.'],
+  ['Pour la toilette et la gestion du budget, quelles échelles distinguer ?','La toilette est une activité de base (ADL). Gérer son budget est une activité instrumentale (IADL).'],
+  ['Un proche demande de décider à la place du patient. Que vérifier avant tout ?','Rechercher ce que comprend et souhaite le patient. Adapter l’information et les moyens de communication pour recueillir sa volonté.'],
+  ['Il ne lit plus ses ordonnances. Quel retentissement concret rechercher ?','Vérifier s’il peut identifier les médicaments et leurs consignes avec ses aides visuelles habituelles.'],
+  ['La hanche reste très douloureuse malgré un premier cliché rassurant. Peut-on exclure une fracture ?','Non. Si la suspicion persiste, éviter le test d’appui et poursuivre le bilan en urgence.'],
+  ['Après traitement de l’arthrose, quel résultat concret mesurer en plus de la douleur ?','Évaluer une activité choisie avec la personne, par exemple la distance de marche ou la facilité à se lever.'],
+  ['La personne a un trouble cognitif mais comprend la question. Qui évalue d’abord sa douleur ?','La personne elle-même si elle peut répondre. Adapter la question et compléter au besoin par une observation du comportement.'],
+  ['Des oublis sont objectivés. Elle continue à gérer seule ses comptes avec un agenda. Que faut-il préciser ?','Vérifier que l’indépendance est préservée dans les autres activités complexes. Le recours à une stratégie compensatoire ne suffit pas à définir un trouble majeur.'],
+  ['La patiente dit qu’elle ne veut plus vivre. Quelle dimension explorer immédiatement ?','Questionner directement les idées suicidaires, l’intention et l’imminence du risque pour organiser sans délai sa sécurité.'],
+  ['Une personne devenue silencieuse depuis ce matin peut-elle être confuse ?','Oui. Rechercher une inattention et une modification de vigilance, préciser les fluctuations et comparer à son état habituel.'],
+  ['Après une nuit au sol, pourquoi demander la durée exacte avant le relevage ?','Le temps passé au sol oriente la recherche de complications comme une hypothermie, une déshydratation, une lésion de pression ou une rhabdomyolyse.'],
+  ['La plaie est entièrement recouverte de nécrose. Peut-on conclure sur sa profondeur ?','Non. Le fond masqué empêche de déterminer la profondeur réelle. Décharger la zone et faire évaluer la plaie.'],
+  ['Un IMC élevé exclut-il une dénutrition ?','Non. Rechercher en particulier la perte de poids et la diminution des prises. Il faut associer un critère phénotypique et un critère étiologique.'],
+  ['Des fuites récentes avec sensation de mauvaise vidange excluent-elles une rétention ?','Non. Une rétention peut entraîner des fuites par regorgement. Rechercher un globe et évaluer le résidu après la miction.'],
+  ['Le somnifère figure sur deux ordonnances. Quelle information manque ?','Reconstituer les prises réelles avec la personne, l’équipe et les documents disponibles, en précisant les horaires et les prises supplémentaires.'],
+  ['Quel élément du projet de soins vérifier avant de définir un objectif de soulagement ?','Demander ce qui compte pour la personne, comme pouvoir communiquer avec ses proches, puis convenir d’un objectif et d’une réévaluation.'],
+  ['Un résultat nouveau contredit ton hypothèse initiale. Que montrer au correcteur ?','Nommer le fait nouveau, réviser les hypothèses et expliquer si la priorité ou la décision change.'],
+  ['Comment justifier une décision en une phrase ?','Relier la donnée précise de la vignette au risque à éviter et à la mesure prioritaire.'],
+  ['Une réponse est juste en général. Suffit-il de la cocher ?','Vérifier qu’elle répond à la consigne dans ce contexte précis, au bon moment et en respectant le nombre de choix.']
+ ];
+ function recall(n,prompt='Sans regarder le cours',version){
+   const note=globalThis.RevisionPath?.read().notes?.[n];
+   const alternate=version??note?.nextPrompt??0;
+   const [q,a]=alternate?second[n-1]:cards[n-1].slice(6,8);
+   return `<aside class="noteAsk" data-version="${alternate}"><small>${e(prompt)}</small><p>${g(q)}</p>
+     <label class="recallDraft">Ma réponse <span>· facultative, non enregistrée</span>
+      <textarea rows="2" maxlength="800" placeholder="Écris ton raisonnement en une phrase…"></textarea>
+     </label>
+     <details><summary>Vérifier ma réponse</summary><p>${g(a)}</p><div class="judgeNote" data-number="${n}"><button type="button" onclick="Fiches.assess(this,false)">À revoir</button><button type="button" onclick="Fiches.assess(this,true)">J’avais trouvé</button></div></details></aside>`;
+ }
+
  function source(n){
    const ref=sources[n]||collegeReader.sources['ch'+n];
    return ref?`<a class="noteRef" target="_blank" rel="noopener" href="${e(ref[1])}">${e(ref[0])} →</a>`:'';
@@ -221,7 +254,7 @@ window.Fiches=(()=>{
  let current=0,query='',lastTop=0,recalling=false;
  function assess(btn,ok){
    const area=btn.closest('.judgeNote'),n=+area.dataset.number;
-   const {delay,points}=RevisionPath.rate(n,ok);
+   const {delay,points}=RevisionPath.rate(n,ok,+btn.closest('.noteAsk').dataset.version);
    const due=RevisionPath.due();
    const label=delay===1?'demain':'dans '+delay+' jours';
    const next=due[0];
@@ -243,17 +276,24 @@ window.Fiches=(()=>{
   current=0;recalling=false;render();
   window.scrollTo({top:lastTop,behavior:'instant'});
  }
- function render(){
+ function render(version){
   const root=document.getElementById('synthGrid');if(!root)return;
   const links=document.getElementById('otherStudy');
   if(links)links.open=false;
   const n=current,ch='ch'+n;
   const view=document.getElementById('vSynth');view.classList.toggle('notebook-open',!!n);
   if(!n){
+   const notes=globalThis.RevisionPath?.read().notes||{};
+   function status(number){
+    const item=notes[number];
+    if(!item)return '';
+    const delta=item.due-RevisionPath.date();
+    return delta<=0?'À revoir · ':delta===1?'Rappel demain · ':'Rappel dans '+delta+' j · ';
+   }
    const last=+get('note'),due=globalThis.RevisionPath?.due()||[];
    root.innerHTML=`<div class="sheetIndex"><div class="findNote"><input type="search" id="synthSearch" aria-label="Rechercher une fiche" placeholder="Notion ou sigle…" value="${e(query)}" autocomplete="off"><span>${getSynthMastered().length} / ${cards.length} maîtrisées</span></div>
     ${due.length?`<button type="button" class="dueReminder" onclick="Fiches.choose(${due[0]},true)">${due.length} rappel${due.length>1?'s':''} aujourd’hui <span>Commencer →</span></button>`:''}
-    <div class="noteGrid">${cards.map(([title],i)=>`<button type="button" data-note="${i+1}"><b>${String(i+1).padStart(2,'0')}</b><span>${e(title)}<small>${i+1===last?'Dernière lecture · ':''}${guide[i][0]}</small></span><i>${isSynthMastered('ch'+(i+1))?'✓':'›'}</i></button>`).join('')}</div>
+    <div class="noteGrid">${cards.map(([title],i)=>`<button type="button" data-note="${i+1}"><b>${String(i+1).padStart(2,'0')}</b><span>${e(title)}<small>${status(i+1)|| (i+1===last?'Dernière lecture · ':'')}${guide[i][0]}</small></span><i>${isSynthMastered('ch'+(i+1))?'✓':'›'}</i></button>`).join('')}</div>
     <p id="synthEmpty" hidden>Aucune fiche trouvée. Essaie un mot plus court.</p></div>`;
    const input=root.querySelector('input');
    const filter=()=>{
@@ -269,7 +309,7 @@ window.Fiches=(()=>{
   }
   const [title,key,a,b,c,trap]=cards[n-1],on=isSynthMastered(ch),fig=visual[n];
   root.innerHTML=`<div class="sheetIndex${recalling?' recallFirst':''}">
-   <nav class="pageActions"><button onclick="Fiches.back()">‹ Toutes les fiches</button>${recalling?'':'<button onclick="synthPrint()">Imprimer</button>'}</nav>
+   <nav class="pageActions"><button onclick="Fiches.back()">‹ Toutes les fiches</button>${recalling?'':`<button onclick="Fiches.choose(${n},true)" class="testNote">Me tester</button><button onclick="synthPrint()">Imprimer</button>`}</nav>
    <article class="studyNote" data-ch="${ch}">
     <small>Fiche ${String(n).padStart(2,'0')} · ${n<18?'Gériatrie':'Méthode EVC'}</small><h2>${e(title)}</h2>
     <p class="noteKey">${g(key)}</p>${flow(n)}
@@ -279,7 +319,7 @@ window.Fiches=(()=>{
     <aside class="noteTrap"><b>Piège à éviter</b>${g(trap)}</aside>
     ${extras[n]?block(extras[n],'noteExtra'):''}
     ${fig?`<details class="noteImage"><summary>Voir la figure · ${e(getManualFigureMeta()[fig]?.title)}</summary>${buildFigureBlock(fig,'')}</details>`:''}
-    ${recall(n)}
+    ${recall(n,undefined,version)}
     ${recalling?' <button class="revealSheet" type="button">Revoir la fiche entière ↓</button>':''}
     ${n<18?`<a class="sheetCase" href="neurogarde/index.html#play:${guide[n-1][3]}">Mettre en pratique en 3D <span aria-hidden="true">→</span></a>`:''}
     <footer><button type="button" onclick="showCh('${ch}')">${n>=18?'Ouvrir les questions':'Lire le chapitre'} →</button>${n===16?'<button onclick="sw(\'meds\')">Médicaments →</button>':''}${source(n)}</footer>
@@ -291,9 +331,14 @@ window.Fiches=(()=>{
     const sheet=root.querySelector('.sheetIndex');sheet.classList.remove('recallFirst');
     const check=sheet.querySelector('.noteAsk details');
     const isOpen=check.open,judged=check.querySelector('[role=status]')?.innerHTML;
-    render();
+    const draft=sheet.querySelector('.recallDraft textarea').value;
+    render(+check.closest('.noteAsk').dataset.version);
+    root.querySelector('.recallDraft textarea').value=draft;
     const question=root.querySelector('.noteAsk details');
-    if(judged)question.querySelector('.judgeNote').innerHTML=judged;
+    if(judged){
+      const area=question.querySelector('.judgeNote');
+      area.setAttribute('role','status');area.innerHTML=judged;
+    }
     question.open=isOpen;
     const heading=root.querySelector('.studyNote h2');
     heading.tabIndex=-1;heading.focus({preventScroll:true});

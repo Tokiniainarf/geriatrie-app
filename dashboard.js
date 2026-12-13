@@ -77,7 +77,7 @@ const Dashboard = (() => {
         <div class="dash-card dash-card-quiz">
           <div class="dash-card-icon">🎯</div>
           <div class="dash-card-value">${avgQuizScore != null ? `<span class="dash-counter" data-count="${avgQuizScore}">0</span>%` : '—'}</div>
-          <div class="dash-card-label">Indice de révision (estimé)</div>
+          <div class="dash-card-label">${bfStats.quizHistory?.length?'Moyenne des séries':'Indice de révision (estimé)'}</div>
         </div>
 
         <div class="dash-card dash-card-time">

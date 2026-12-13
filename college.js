@@ -163,7 +163,7 @@
     }
     return out+(list?'</ul>':'');
   }
-  function segments(rows){
+  function segments(rows,part){
     const groups=[];
     let size=0;
     for(const row of rows){
@@ -177,7 +177,7 @@
       const first=group[0],h=/^[hs]$/.test(first.k);
       if(!i&&!h&&groups.length===1)return layout(group);
       const heading=h?first.t:(i?'Suite · p. '+(first.n-26):'L’essentiel');
-      return `<details class="readSegment" ${i?'':'open'}><summary>${escape(heading)}</summary>${layout(h?group.slice(1):group)}</details>`;
+      return `<details class="readSegment" name="passage-${part}" ${i?'':'open'}><summary>${escape(heading)}</summary>${layout(h?group.slice(1):group)}</details>`;
     }).join('');
   }
   function exercises(ch,questions,cc){
@@ -205,6 +205,7 @@
         const ans=$('pqcm-'+j+'-ans');
         if(ids.length){
           ans.querySelector('.pqcm-answer-label').textContent=ok?'Bonne réponse':'À revoir';
+          if(ok)globalThis.RevisionPath?.award('qcm-'+item.id,5);
           if(!ok&&typeof ErrorJournal!=='undefined')ErrorJournal.addEntry({source:'qcm-304',qid:item.id,category:'Collège',chapter:ch,type:'qcm',question:(context?context+'\n':'')+item.question,userAnswer:ids.map(i=>item.options[i]).join(' • '),correctAnswer:item.right.map(i=>item.options[i]).join(' • '),reasonNote:item.why});
         }
         choices.forEach((c,n)=>{
@@ -231,11 +232,11 @@
     let part=Math.max(0,Math.min(parts.length-1,Number(pk?.get(key)??parts.findLastIndex(p=>p.head<=old))||0));
     const ref=sources[ch],card=window.Fiches?.cards[n-1];
     const head=card?`<section class="readLead">${Fiches.recall(n,'Avant de lire')}</section>`:'';
-    cc.innerHTML=head+`<div class="readPlan"><button type="button" id="readIndex">Plan · ${part+1} / ${parts.length}</button><button type="button" id="readFold">Tout replier</button><button type="button" id="readLook" aria-label="Confort de lecture">Aa</button></div>`+
+    cc.innerHTML=head+`<div class="readPlan"><button type="button" id="readIndex">Plan · ${part+1} / ${parts.length}</button><span id="passageProgress" role="status"></span><button type="button" id="readFold">Tout replier</button><button type="button" id="readLook" aria-label="Confort de lecture">Aa</button></div>`+
       parts.map(({n:page,title,rows},i)=>{
         const mins=Math.max(1,Math.round(rows.reduce((w,r)=>w+r.t.split(/\s+/).length,0)/200));
-        return `<details class="readPart" data-part="${i}" name="chapter-${ch}" ${i===part?'open':''}><summary><span>${escape(title)}</span><small>p. ${page-26} · ${mins} min</small></summary><section class="readBody">${segments(rows)}
-          ${i<parts.length-1?`<button class="nextRead" data-jump="${i+1}">Partie suivante →</button>`:`<button class="nextRead" onclick="Fiches.choose(${n})">Réviser avec la fiche →</button>`}</section></details>`;
+        return `<details class="readPart" data-part="${i}" name="chapter-${ch}" ${i===part?'open':''}><summary><span>${escape(title)}</span><small>p. ${page-26} · ${mins} min</small></summary><section class="readBody">${segments(rows,i)}
+          ${i<parts.length-1?`<button class="nextRead" data-jump="${i+1}">Lu · partie suivante →</button>`:`<button class="nextRead" onclick="Fiches.choose(${n})">Lu · réviser avec la fiche →</button>`}</section></details>`;
       }).join('')+
       (ref?`<aside class="readSource"><b>${escape(ref[0])}</b>${paragraphs(ref[2])}<a href="${escape(ref[1])}" target="_blank" rel="noopener noreferrer">Consulter la source ↗</a></aside>`:'')+
       (meta.length?fold('Objectifs et plan du Collège',layout(meta)):'')+
@@ -243,6 +244,16 @@
     updateReaderStatus(cc,false);
     if(!pk)return true;
     const items=[...cc.querySelectorAll('.readPart')],close=$('readFold'),index=$('readIndex');
+    const total=items.reduce((sum,item)=>sum+Math.max(1,item.querySelectorAll('.readSegment').length),0);
+    function countRead(){
+      const count=items.reduce((n,p)=>n+(p.classList.contains('partRead')?1:0)+p.querySelectorAll('.readDone').length,0);
+      const info=$('passageProgress');
+      info.textContent=count+' / '+total;
+      info.setAttribute('aria-label',count+' passages lus sur '+total);
+      info.title='Passages lus';
+      cc.style.setProperty('--passage-pct',count/total*100+'%');
+      pk.save('total.'+ch,total);
+    }
     function refresh(){
       const i=items.findIndex(p=>p.open);
       if(i>=0){part=i;pk.save(key,i)}
@@ -257,9 +268,12 @@
     function jump(i,subIndex){
       if(!items[i])return;
       items.forEach((el,j)=>el.open=i===j);
-      const target=items[i], segment=target.querySelector('.readSegment');
-      if(subIndex!=null)target.querySelectorAll('.readSegment').forEach((el,k)=>el.open=k===subIndex);
-      else if(segment&&!target.querySelector('.readSegment[open]'))segment.open=true;
+      const segments=items[i].querySelectorAll('.readSegment');
+      if(segments.length){
+        const saved=Number(pk.get('segment.'+ch+'.'+i));
+        const active=Number.isInteger(subIndex)&&segments[subIndex]?subIndex:segments[saved]?saved:0;
+        segments.forEach((el,k)=>el.open=k===active);
+      }
       refresh();focusPart(i,subIndex);
     }
     for(const [i,p] of items.entries()){
@@ -278,13 +292,22 @@
           pk.save('count.'+ch,completed.size);
           globalThis.RevisionPath?.award('lecture-'+ch+'-'+uid,1);
         }
-        segs[j]?.classList.add('readDone');
+        if(segs[j])segs[j].classList.add('readDone');
+        else p.classList.add('partRead');
+        countRead();
       }
       let prior=[];
       try{prior=JSON.parse(pk.get('done.'+ch)||'[]')}catch{}
+      if(!segs.length&&Array.isArray(prior)&&prior.includes(i+'.0'))p.classList.add('partRead');
       segs.forEach((segment,j)=>{
         if(Array.isArray(prior)&&prior.includes(i+'.'+j))segment.classList.add('readDone');
-        segment.ontoggle=()=>{if(segment.open&&p.open)pk.save(posKey,j)};
+        segment.ontoggle=()=>{if(segment.open&&p.open){
+          pk.save(posKey,j);
+          segs.forEach((other,k)=>{if(j!==k)other.open=false});
+        }};
+        segment.querySelector('summary').onclick=ev=>{
+          if(!segment.open){ev.preventDefault();jump(i,j)}
+        };
         if(j===segs.length-1)return;
         const next=document.createElement('button');next.type='button';next.className='readAhead';
         next.innerHTML=`<span>${j+1} / ${segs.length}</span> Lu · passage suivant →`;
@@ -296,10 +319,12 @@
         segment.append(next);
       });
       const end=p.querySelector('.nextRead');
-      end?.addEventListener('click',()=>{if(!segs.length||segs.at(-1).open)mark(Math.max(0,segs.length-1))});
+      if(segs.length)segs.at(-1).append(end);
+      end?.addEventListener('click',()=>mark(Math.max(0,segs.length-1)));
       p.ontoggle=refresh;
       p.firstElementChild.onclick=ev=>{ev.preventDefault();if(p.open){p.open=false;refresh()}else jump(i)};
     }
+    countRead();
     cc.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jump(+b.dataset.jump));
     close.onclick=()=>{
       if(!items.some(x=>x.open)){jump(part,Number(pk.get('segment.'+ch+'.'+part))||0);return}
@@ -307,11 +332,20 @@
       refresh();scrollToEl(cc);
     };
     index.onclick=()=>{
-      const d=pk.show('Plan du chapitre',`<input type="search" aria-label="Rechercher une partie" placeholder="Rechercher dans les titres"><div class="pList">${items.map((item,i)=>`<button data-go="${i}" aria-current="${i===part}"><span>${i+1}</span>${escape(parts[i].title)}</button>`+Array.from(item.querySelectorAll('.readSegment>summary'),(h,j)=>`<button class="subJump" data-go="${i}" data-sub="${j}">${escape(h.textContent)}</button>`).join('')).join('')}</div>`);
-      d.querySelector('input').oninput=e=>d.querySelectorAll('[data-go]').forEach(x=>x.hidden=!pk.normal(x.textContent).includes(pk.normal(e.target.value)));
+      const d=pk.show('Plan du chapitre',`<input type="search" aria-label="Rechercher une partie" placeholder="Chercher dans le chapitre…"><div class="pList">${items.map((item,i)=>`<button data-go="${i}" aria-current="${i===part}"><span>${i+1}</span>${escape(parts[i].title)}</button>`+Array.from(item.querySelectorAll('.readSegment>summary'),(h,j)=>`<button class="subJump" data-go="${i}" data-sub="${j}">${escape(h.textContent)}</button>`).join('')).join('')}</div>`);
+      const entries=[...d.querySelectorAll('[data-go]')].map(button=>{
+        const item=items[+button.dataset.go];
+        const node=button.classList.contains('subJump')?item.querySelectorAll('.readSegment')[+button.dataset.sub]:item;
+        const searchable=node===item&&node.querySelector('.readSegment')?button.textContent:node.textContent;
+        return [button,pk.normal(searchable)];
+      });
+      d.querySelector('input').oninput=e=>{
+        const terms=pk.normal(e.target.value.trim()).split(/\s+/);
+        for(const [button,body] of entries)button.hidden=!terms.every(term=>body.includes(term));
+      };
       d.querySelector('.pList').onclick=e=>{
         const b=e.target.closest('button');if(!b)return;
-        d.close();jump(+b.dataset.go,+b.dataset.sub);
+        d.close();jump(+b.dataset.go,b.dataset.sub==null?undefined:+b.dataset.sub);
       };
     };
     if(part>0||Number(pk.get('segment.'+ch+'.'+part))>0){

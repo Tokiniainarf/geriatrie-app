@@ -19,8 +19,18 @@ const WorkspaceUI = (() => {
     const path=globalThis.RevisionPath;
     if(!path)return;
     const days=path.days.map(d=>d.slice(1));
-    const date=new Date(), now=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/864e5);
-    const j=Math.min(29,Math.max(0,stats.exam?30-(stats.exam-now):now-(stats.start??now)));
+    const now=path.date();
+    const url=new URL(location.href);
+    if(url.searchParams.has('evc')){
+      // Une date partagée n'écrase jamais le choix déjà fait sur cet appareil.
+      const proposed=path.parseExam(url.searchParams.get('evc'),now);
+      if(proposed&&!(stats.exam>=now)){
+        stats.exam=proposed;
+        try{localStorage.setItem('evc.garde30.1',JSON.stringify(stats))}catch{delete stats.exam}
+      }
+      url.searchParams.delete('evc');history.replaceState(history.state,'',url);
+    }
+    const {j,countdown,previous}=path.calendar(stats,now);
     const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
     const today=document.getElementById('ng-today'),errorsDue=Object.keys(stats.miss||{}).length;
     const ongoing=stats.runs?.[stats.last]&&[...days.flat(),'sugar','fragileDM','footDM','metformin'].includes(stats.last);
@@ -36,6 +46,11 @@ const WorkspaceUI = (() => {
     const challenge=due[0]||ch;
     const pendingRecall=!ongoing&&!first&&!known;
     if(today&&pendingRecall)today.href='?fiche='+ch+'&rappel=1';
+    const n=typeof ErrorJournal==='undefined'?0:ErrorJournal.countDue();
+    const missed=Object.entries(stats.miss||{}).filter(([id,m])=>/^[a-zA-Z0-9_-]+$/.test(id)&&m?.due<=now).sort((a,b)=>a[1].due-b[1].due);
+    const signErrors=Object.keys(stats.signMiss||{}).length;
+    const run=stats.signRun;
+    set('signStatus',signErrors?signErrors+' à revoir':run?.answers?.length&&run.answers.length<run.queue.length?'Reprendre · '+run.answers.length+' / '+run.queue.length:'6 scènes à observer');
     if(box){
       const chosen=ongoing&&!days[j].includes(stats.last);
       const short=chosen?'Cas en cours':theme;
@@ -44,17 +59,20 @@ const WorkspaceUI = (() => {
       set('ng-start',ongoing?'Reprendre en 3D':first?'Jouer en 3D':pendingRecall?'Faire le rappel':'Voir mon plan');
       set('ng-result',points+' XP aujourd’hui'+(streak?'  ·  '+streak+(streak>1?' jours de suite':' jour actif'):''));
       const node=(n,label,href,done,current)=>`<a href="${href}" class="${done?'done':current?'current':''}" ${current?'aria-current="step"':''}><b>${done?'✓':n}</b><span>${label}</span>${done?'<span class="sr-only"> terminé</span>':''}</a>`;
-      box.innerHTML=`<div class="pathMeta"><strong>Ma garde du jour</strong><a href="neurogarde/index.html?mode=plan">Jour ${j+1} / 30 ›</a></div>
+      box.innerHTML=`<div class="pathMeta"><strong>${countdown?'Objectif EVC · '+countdown:'Ma garde du jour'}</strong><a href="neurogarde/index.html?mode=plan">Jour ${j+1} / 30 ›</a></div>
         <div class="miniPath">${node(1,'Cas 1','neurogarde/index.html#play:'+c1+':'+j,stats.sessions?.[j+'-'+c1],first===c1)}
         ${node(2,'Cas 2','neurogarde/index.html#play:'+c2+':'+j,stats.sessions?.[j+'-'+c2],first===c2)}
         ${node(3,'Rappel','?fiche='+ch+'&rappel=1',known,!first&&!known)}</div>
-        ${due.length?`<a class="dueReminder" href="?fiche=${challenge}&rappel=1">${due.length} fiche${due.length>1?'s':''} à revoir aujourd’hui <span>→</span></a>`:''}`;
+        <div class="dayReview">
+          ${due.length?`<a href="?fiche=${challenge}&rappel=1">Fiches à revoir · ${due.length} →</a>`:''}
+          ${missed.length?`<a href="neurogarde/index.html#review:${missed[0][0]}">Décisions à revoir · ${missed.length} →</a>`:''}
+          ${n?`<button onclick="ErrorJournal.startDeferredQuiz()">QCM à refaire · ${n} →</button>`:''}
+          ${!first&&known&&previous.length?`<a href="neurogarde/index.html?mode=plan">Cas à rattraper · ${previous.length} →</a>`:''}
+        </div>`;
     }
     set('ng-review',errorsDue?errorsDue+' à revoir':'Mon bilan');
     set('ng-errors',errorsDue?'Cas 3D · '+errorsDue+' à revoir':'Revoir les décisions des cas 3D');
-    let errors=[];
-    try{errors=JSON.parse(localStorage.getItem('evc_errors_journal')||'[]');}catch{}
-    const n=Array.isArray(errors)?errors.filter(e=>e?.source==='qcm-304'&&!e.mastered&&e.nextReviewAt<=Date.now()).length:0;
+
     set('ws-error-label',n?`Mes erreurs (${n})`:'Mes erreurs');
   }
 
@@ -67,6 +85,10 @@ const WorkspaceUI = (() => {
       setTimeout(()=>Fiches.choose(note,recall),0);return;
     }
     const mode=url.searchParams.get('mode');
+    if(mode==='blanc'){
+      url.searchParams.delete('mode');history.replaceState(history.state,'',url);
+      setTimeout(()=>sw('quiz',{mock:true}),0);return;
+    }
     if(['meds','feed','library','podcasts','quiz','synth','scores','annales','sujets','flash','proto','erreurs'].includes(mode)){
       url.searchParams.delete('mode');history.replaceState(history.state,'',url);
       setTimeout(()=>sw(mode),0);return;
@@ -118,6 +140,7 @@ const WorkspaceUI = (() => {
   }
 
   window.addEventListener('pageshow',refreshPractice);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPractice()});
   window.addEventListener('storage',e=>{
     if(!e.key||['neurogarde.v1','evc.garde30.1','evc_errors_journal','evc.parcours.1'].includes(e.key))refreshPractice();
   });

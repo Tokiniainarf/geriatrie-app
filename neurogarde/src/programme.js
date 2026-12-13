@@ -73,7 +73,7 @@ export function read(){
  return db;
 }
 export function today(d=new Date()){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
-export function dayIndex(db){return Math.max(0,Math.min(29,db.exam?30-(db.exam-today()):today()-(db.start??today())))}
+export function dayIndex(db){return globalThis.RevisionPath.calendar(db).j}
 export function schedule(db,j=dayIndex(db)){return days[j].slice(1).map(id=>ids[id])}
 export function incomplete(db,j){return schedule(db,j).find(c=>!db.sessions[j+'-'+c.id])}
 export function check(){

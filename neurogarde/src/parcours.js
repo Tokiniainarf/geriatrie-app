@@ -9,6 +9,21 @@ globalThis.RevisionPath=(()=>{
  const chapters=[11,12,14,14,16,13,16,11,12,14,16,16,11,9,12,2,16,6,14,10,17,16,16,10,16,16,1,16,13,17];
  const slot='evc.parcours.1';
  const date=(d=new Date())=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+ // Temps civil local, insensible aux changements d’heure.
+ function parseExam(value,now=date()){
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
+   const stamp=Date.parse(value+'T00:00:00Z');
+   if(!Number.isFinite(stamp)||new Date(stamp).toISOString().slice(0,10)!==value)return null;
+   const day=stamp/864e5;
+   return day>now?day:null;
+ }
+ function calendar(db,now=date()){
+   const remaining=Number.isInteger(db.exam)?db.exam-now:null;
+   const j=Math.min(days.length-1,Math.max(0,remaining===null?now-(db.start??now):days.length-remaining));
+   const previous=days.slice(0,j).flatMap(([,a,b],day)=>[a,b].filter(id=>!db.sessions?.[day+'-'+id]).map(id=>({day,id})));
+   const countdown=remaining===0?'Jour J':remaining>0?'J−'+remaining:'';
+   return {j,remaining,countdown,previous};
+ }
  let fallback;
  function read(){
    try{
@@ -48,12 +63,12 @@ globalThis.RevisionPath=(()=>{
    while(active.includes(j--))streak++;
    return {total:data.total||0,points:data.day===now?Object.values(data.keys||{}).reduce((a,b)=>a+b,0):0,streak,active,counts:data.counts||{}}
  }
- function rate(n,ok){
+ function rate(n,ok,prompt=0){
    const data=read(),today=date(),notes=data.notes??={},prev=notes[n];
    const early=ok&&prev?.ok&&prev.due>today;
    const level=early?prev.level:ok?Math.min(4,(prev?.level??-1)+1):-1;
    const due=early?prev.due:today+(ok?[1,3,7,14,30][level]:1);
-   notes[n]={day:today,ok,level,due};write(data);
+   notes[n]={day:today,ok,level,due,nextPrompt:ok?1-prompt:prompt};write(data);
    return {delay:due-today,points:award('rappel-'+n,ok?3:1)}
  }
  function due(){
@@ -63,5 +78,5 @@ globalThis.RevisionPath=(()=>{
    const day=days.findIndex(d=>d.slice(1).includes(id));
    return ({frail:1,stand:12,home:3,will:4,fear:12,swallow:14,strength:1,knee:7,comfort:17,pump:17,agitation:11,weight:14,stroke:2,wardfall:12,dressing:13,footDM:13,quiet:11,metformin:16,fragileDM:3,sugar:16,p9:16})[id]||chapters[day]||2;
  }
- return {days,chapters,chapter,rate,due,stats,award,date,read,slot}
+ return {days,chapters,chapter,rate,due,stats,award,date,read,slot,calendar,parseExam}
 })();

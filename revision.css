@@ -250,3 +250,56 @@ body :is(#vQuiz,#vAnnales,#vErreurs) .exNav [aria-current=page]{background:var(-
 @media(max-width:368px){#vHome .ws-today svg{display:none}#vHome .ws-welcome h1{font-size:20px}}
 @media(min-width:761px){#vHome .ws-paths.hasResume #resumeStudy{min-width:0}#resumeStudy span{max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(print){#vSynth,#vCh{padding-bottom:0}}
+
+.ng .fastPractice,.dayReview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ng .fastPractice{padding:10px clamp(10px,2.4vw,25px) 2px}
+.ng .fastPractice a{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:15px;background:#142f52;color:#fff;line-height:1.2;font:720 17px/1.2 var(--display);text-decoration:none}
+.ng .fastPractice a+a{background:#e8e4ff;color:#41377f}
+.ng .fastPractice svg{stroke:currentColor;fill:none;stroke-width:1.85;width:26px;height:26px;flex-shrink:0}
+.ng .fastPractice small{display:block;line-height:1.25;font-size:14px;font-weight:550;margin-top:3px;opacity:.94}
+.ng .fastPractice a:hover{box-shadow:inset 0 0 0 2px currentColor}
+.dayReview{display:flex;flex-wrap:wrap}
+.ng .dayReview :is(button,a){background:var(--accent-soft);color:var(--accent);font:710 .9rem/1.3 var(--display);border:none;margin-top:8px;border-radius:12px;padding:11px 12px;cursor:pointer}
+@media(max-width:680px){
+ .ng .fastPractice{gap:6px;padding-top:9px}
+ .ng .fastPractice a{font-size:clamp(13px,3.8vw,16px);padding:11px 9px;gap:7px}
+ .ng .fastPractice svg{width:21px;height:21px}
+ .ng .fastPractice small{font-size:clamp(11px,3.1vw,13px)}
+}
+@media(max-width:350px){.ng .fastPractice svg{display:none}}
+
+/* Série guidée et copie différée */
+.examType,.examMoves,.examGrid{display:flex;gap:8px;align-items:center}
+.examType{background:var(--bg-deep);padding:4px;border-radius:14px;margin-bottom:18px}
+#vQuiz .examType button,.examGrid button,.examReview{background:none;color:var(--text);border:none;cursor:pointer;min-height:44px;font:680 15px/1.2 var(--display);border-radius:11px}
+#vQuiz .examType button,.examMoves button{flex:1}
+#vQuiz .examType button[aria-pressed=true],.examGrid button.filled{background:var(--hard);color:#fff}
+#vQuiz .examMoves .exGo{padding:10px 6px}
+.examGrid{flex-wrap:wrap;margin:15px 0}
+.examGrid button{min-width:44px;background:var(--bg-deep);border:1px solid var(--glass-border-strong)}
+.examReview{color:var(--accent);display:block;text-decoration:underline;margin-bottom:6px}
+#exFeedback small{color:var(--text2);line-height:1.55}
+#exClock{font:730 1rem var(--display);font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap;margin-left:auto}
+@media(max-width:365px){#vQuiz .examType button{font-size:13px}}
+
+#vQuiz .exTop button,#vQuiz .exTop b,#vQuiz #exClock{flex:none;white-space:nowrap;word-break:normal}
+#vQuiz .exTop progress{flex:1}
+#vQuiz .exCard,#vQuiz .exPick{margin-bottom:76px}
+#vQuiz .exTop{gap:9px}
+#vQuiz .exCard h2,#signTask h1{text-wrap:pretty}
+#passageProgress{white-space:nowrap;font:680 14px/1.3 var(--display);color:var(--text2);margin:0 6px}
+#chContent .readPlan:after{content:'';position:absolute;inset:auto 0 0;height:3px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--passage-pct,0%),var(--glass-border) 0)}
+.partRead>summary span:before{content:'✓ ';color:var(--accent)}
+.recallDraft{display:block;color:var(--text);font:730 15px/1.4 var(--display);margin-top:13px}
+.recallDraft span{font-size:13px;color:var(--text2);font-weight:550}
+.recallDraft textarea{display:block;box-sizing:border-box;font:500 16px/1.4 Lecture,system-ui,sans-serif;color:inherit;width:100%;margin:7px 0;padding:11px 12px;border:1px solid var(--glass-border-strong);background:var(--bg-base);border-radius:11px;resize:vertical}
+#vCh .recallDraft,.studyNote .recallDraft{display:none}
+#vSynth .recallFirst .recallDraft{display:block}
+#vSynth .pageActions .testNote{background:var(--hard);color:#fff;margin-left:auto}
+@media(max-width:460px){
+ #chContent .readPlan button{padding:8px;font-size:13px}
+ #passageProgress{font-size:12px;margin:0}
+ #vSynth .pageActions:has(.testNote) button{padding:8px;font-size:13px}
+}
+@media(max-width:364px){#passageProgress{position:absolute;bottom:-17px;right:4px;background:var(--bg-base);border-radius:6px;padding:2px}}
+@media print{.recallDraft,#passageProgress{display:none!important}}

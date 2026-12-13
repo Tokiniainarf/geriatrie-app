@@ -1,5 +1,6 @@
 import {createActivity} from './bedside-play.js';
-let activity,lastTrace=-1;
+import {poseSign} from './signs.js';
+let activity,lastTrace=-1,film=null;
 import * as T from "three";
 import {RoundedBoxGeometry} from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 const pi=Math.PI,sin=Math.sin,cos=Math.cos,vec=(...p)=>new T.Vector3(...p),clamp=T.MathUtils.clamp;
@@ -317,6 +318,7 @@ export function replay(){
 const onFloor=()=>story==='floor'&&storyStep<3||story==='fracture'&&storyStep<2;
 const supine=()=>story==='stand'&&storyStep===0&&examPart<3;
 export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
+ film=task?.player||null;lastShadow=-Infinity;
  salon.visible=atHome;
  const begin=id!==story||step===0&&storyStep>0;
  if(begin){sceneStart=performance.now();compareView=false;story=id;cameraAction('home')}
@@ -348,7 +350,14 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
    if(focus==='talk')actUntil=performance.now()+3200
  }else if(!begin&&mode==='')cameraAction('home');
  overlay.innerHTML=button||'';pins=[];
- activity?.enter(task);
+ if(film){
+   aim=lying?0:focus==='breath'?.66:focus==='walk'?.045:0;
+   aimY=lying?1.42:focus==='walk'?.21:.12;
+   zoom=lying?1.07:focus==='walk'?.91:focus==='breath'?1.46:1.32;
+   angle=aim;tilt=aimY;scale=zoom;
+   actUntil=0;instruments.visible=false;
+ }
+ activity?.enter(film?null:task);
  if(mode==='armed'&&task?.tool)instruments.visible=false;
 }
 function zone(spot){
@@ -370,7 +379,7 @@ function zone(spot){
  if(active==='foot'||active==='knee')return pt.legs[onFloor()?0:1].knee.localToWorld(vec(0,active==='foot'?-.49:0,.165));
  return pt.root.localToWorld(vec(...(pos[active]||[0,.62,.3])))
 }
-function motion(t,ms){
+function motion(t,ms,frame){
  const elapsed=reduced.matches?100:(ms-examStart)/1000;
  const {root,body,head,arms,legs,openLip}=pt,exam=!!examMode,settle=smooth(elapsed*2.4);
  const lying=onFloor(),seat=(seatedCases.includes(story)||salon.visible)&&!bedSet.visible;
@@ -390,7 +399,7 @@ function motion(t,ms){
  }else if(seat){
   const walk=mat.visible,standing=walk||story==='stand'&&storyStep===0&&examMode==='armed';
   const up=standing?1:0, recoil=story==='fear'&&exam?.5+.5*sin(t*3):0;
-  let pct=walk&&examPart>=2?smooth(elapsed/3.125):0,pace=sin(16*pi*pct)*sin(pi*pct)**.4;
+  let pct=walk&&film?frame:walk&&examPart>=2?smooth(elapsed/3.125):0,pace=sin(16*pi*pct)*sin(pi*pct)**.4;
   root.position.set(walk?-1.42+2.84*pct:0,.716+.421*up+.019*Math.abs(pace),.705+.48*up);
   if(walk){root.rotation.y=1.28;head.rotation.y=.12;contact.position.x=root.position.x}
   body.rotation.x=walk?.093:-.02-.21*recoil;
@@ -534,11 +543,11 @@ function animatePatient(t){
 function changePatient(i){if(pt){room.remove(pt.root);pt.root.traverse(m=>{if(m.geometry?.type==='TubeGeometry')m.geometry.dispose()})}pt=patient(i);current=i}
 let pins=[],overlay=document.querySelector('#pins');
 function point(x,y,z){let a=vec(x,y,z).project(camera);return [(a.x+1)*canvas.clientWidth/2,(1-a.y)*canvas.clientHeight/2]}
-let cameraSize;
+let cameraSize,drawnFilm,drawnFrame,lastShadow=-Infinity,slowFrames=0;
 function resize(){
  let W=view.clientWidth,H=view.clientHeight;if(!W||!H)return;let p=document.querySelector('#drawer'),desk=innerWidth>850;
  if(W<innerWidth-5)desk=false;let width=desk?W-p.offsetWidth-16:W,aspect=width/H;
- const nextSize=[W,H,width].join('/');if(cameraSize===nextSize)return;cameraSize=nextSize;
+ const nextSize=[W,H,width].join('/');if(cameraSize===nextSize)return;cameraSize=nextSize;drawnFilm=null;
  let span=Math.max(desk?4.18:3.88,(desk?5.85:5.09)/aspect);
  if(desk&&H<625)span=Math.max(span,4.72);
  if(!desk&&aspect<1.17)span=4.77/aspect;
@@ -546,21 +555,53 @@ function resize(){
 }
 function tick(tms){
  requestAnimationFrame(tick);
- if(document.hidden||view.parentElement.hidden||document.body.classList.contains('practiceOnly')||document.getElementById('modal').open||tms-lastDraw<(pdown||activity?.dragging?15:engine.isWebGLRenderer?(activity?.active||examMode||tms<actUntil||tms-examStart<1800?25:58):65))return;
+ if(document.hidden||view.parentElement.hidden||document.body.classList.contains('practiceOnly')||document.getElementById('modal').open)return;
+ // Stop rasterizing identical frames on the pause screen and while reading corrections.
+ if(film&&!film.playing&&film===drawnFilm&&drawnFrame===film.fraction&&!activity?.active)return;
+ const direct=pdown||activity?.dragging;
+ const active=activity?.active||examMode||tms<actUntil||tms-examStart<1800;
+ const interval=direct?15:engine.isWebGLRenderer?(active?25:58):65;
+ if(tms-lastDraw<interval)return;
+ if(engine.isWebGLRenderer){
+   // Keep the controls responsive on devices with a high pixel density and slow GPU.
+   const dt=tms-lastDraw;
+   slowFrames=dt>88&&dt<500?slowFrames+1:Math.max(0,slowFrames-1);
+   if(slowFrames>9&&engine.getPixelRatio()>1){
+     engine.setPixelRatio(1);slowFrames=0;
+   }
+   if(tms-lastShadow>100||lastShadow<examStart||film&&!film.playing){
+     engine.shadowMap.needsUpdate=true;lastShadow=tms;
+   }
+ }
  let t=tms/1000;let mix=1-Math.exp(-Math.min((tms-lastDraw),100)*.009);lastDraw=tms;
  angle+=(aim-angle)*mix;tilt+=(aimY-tilt)*mix;scale+=(zoom-scale)*mix;look+=(focus-look)*mix;
  let target=vec(-.02-look*.57,1.94+.28*(scale-1)+(innerWidth<=850?.13:0),.57);
  if(onFloor())target.set(0,.53,compareView?1.48:.96);
  else if(supine())target.set(0,1.66,1.28);else if(!bedSet.visible)target.set(0,1.49,.96);
- if(examMode==='observed'&&!onFloor()){
+ if(film&&!onFloor()){
+   if(procedure==='walk')target.set(0,1.3,1.14);
+   else target.set(0,bedSet.visible?2.08:1.41,bedSet.visible?.59:.88);
+ }else if(examMode==='observed'&&!onFloor()){
    const seated=!bedSet.visible;
    const nearLeg=['edema','foot','knee'].includes(procedure);
    target.set(0,nearLeg?(procedure==='knee'?.96:.34):procedure==='pupils'?(seated?2.08:2.61):procedure==='arms'||procedure==='breath'?(seated?1.41:1.95):(seated?1.58:2.15),nearLeg?1.38:seated?.87:.55)
  }
  let d=7.42/scale;
  camera.position.set(target.x+d*sin(angle)*cos(tilt),target.y+d*sin(tilt),target.z+d*cos(angle)*cos(tilt));camera.lookAt(target);camera.updateMatrixWorld();
- animatePatient(reduced.matches?0:t);motion(reduced.matches?0:t,tms);clinicalMotion(t,tms);
- if(bedSet.visible&&(tms-lastTrace>85||lastTrace<0)){monitorUpdate(reduced.matches?0:t);lastTrace=tms}
+ const frame=film?.frame(tms);drawnFilm=film;drawnFrame=frame;
+ const poseTime=film?frame*5:reduced.matches?0:t;
+ animatePatient(poseTime);motion(poseTime,tms,frame);clinicalMotion(film?poseTime:t,tms);
+ if(film){
+   poseSign(story,pt,frame);
+   if(story==='fracture'){
+     // Move the camera alone. Do not animate movement of a suspected fracture.
+     const k=smooth(frame);
+     const d=7.42/(.94+.13*k),a=.39*(1-k),e=.86+.56*k;
+     camera.position.set(target.x+d*sin(a)*cos(e),target.y+d*sin(e),target.z+d*cos(a)*cos(e));
+     camera.lookAt(target);camera.updateMatrixWorld();
+   }
+ }
+ if(bedSet.visible&&(tms-lastTrace>85||lastTrace<0||film&&!film.playing)){monitorUpdate(poseTime);lastTrace=tms}
  if(drug&&drug.visible){drug.position.y=(innerWidth<=850?2.026:1.88)+.018*sin(2*t);drug.rotation.y=angle+.035*sin(t*1.43);drug.position.x=.17+sin(angle)*.92}
  if(overlay.firstElementChild?.dataset.spot){
   const w=canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth:0);
@@ -590,7 +631,7 @@ function tick(tms){
 function controls(){
  let az,el;
  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pdown=[e.clientX,e.clientY];dragged=false;az=aim;el=aimY;focus=0});
- canvas.addEventListener('pointermove',e=>{if(!pdown)return;let x=e.clientX-pdown[0],y=e.clientY-pdown[1];dragged||=Math.abs(x)+Math.abs(y)>6;aim=clamp(az-x*.004,-.85,1.19);aimY=clamp(el+y*.003,.067,onFloor()?1.46:.72)});
+ canvas.addEventListener('pointermove',e=>{if(!pdown)return;let x=e.clientX-pdown[0],y=e.clientY-pdown[1];dragged||=Math.abs(x)+Math.abs(y)>6;if(film)return;aim=clamp(az-x*.004,-.85,1.19);aimY=clamp(el+y*.003,.067,onFloor()?1.46:.72)});
  canvas.addEventListener('lostpointercapture',()=>pdown=null);
  canvas.addEventListener('pointerup',e=>{pdown=null;if(dragged||!listen)return;
  let R=canvas.getBoundingClientRect();if(activity?.touch(e.clientX-R.left,e.clientY-R.top))return;let ray=new T.Raycaster();ray.setFromCamera({x:2*(e.clientX-R.left)/R.width-1,y:1-(e.clientY-R.top)*2/R.height},camera);
@@ -598,8 +639,15 @@ function controls(){
    for(let p=object;p;p=p.parent)if(!p.visible)return false;
    return true
  });
+ if(film){
+   if(story==='stroke'){
+     const side=pt.arms.findIndex(touches);
+     if(side>=0)listen('arm:'+side);
+   }else if(story==='p11'&&touches(pt.body))listen('breath');
+   return;
+ }
  let hit=boxes.findIndex(touches);if(hit>=0)listen('pick:'+hit);else if(touches(pt.root))listen('chat');else if(touches(monitor))listen('obs')});
- canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.84,1.51)},{passive:false});
+ canvas.addEventListener('wheel',e=>{if(film)return;e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.84,1.51)},{passive:false});
  new ResizeObserver(resize).observe(view);
  window.addEventListener('resize',resize)
 }
@@ -614,12 +662,12 @@ export function start(onLook){
  if(document.body.classList.contains('sprint'))activity=createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,view,canvas,camera,zone,point,overlay,reduced,fire:onLook});
  let hemi=new T.HemisphereLight(0xfffbfb,0xd7e9ff,1.838);room.add(hemi);
  let sun=new T.DirectionalLight(0xfff0d7,1.98);sun.position.set(-4,7,3);room.add(sun);
- sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-5,right:5,bottom:-5,top:5,near:.5,far:18});sun.shadow.normalBias=.018;sun.shadow.bias=-.00042;sun.shadow.radius=4;
+ sun.castShadow=true;const shadowSize=innerWidth<=850?768:1024;sun.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(sun.shadow.camera,{left:-5,right:5,bottom:-5,top:5,near:.5,far:18});sun.shadow.normalBias=.018;sun.shadow.bias=-.00042;sun.shadow.radius=4;
  let edge=new T.DirectionalLight(0xcfe8ff,1.26);edge.position.set(1,4,-4);room.add(edge);
  let fill=new T.DirectionalLight(0xfff4f6,.615);fill.position.set(3,2,4);room.add(fill);
  let gl=canvas.getContext('webgl2',{alpha:false,antialias:true});
  if(gl){
- engine=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false});engine.shadowMap.enabled=true;engine.shadowMap.type=T.PCFSoftShadowMap;engine.setPixelRatio(Math.min(window.devicePixelRatio,innerWidth<=850?1.4:1.55));
+ engine=new T.WebGLRenderer({canvas,context:gl,antialias:true,alpha:false});engine.shadowMap.enabled=true;engine.shadowMap.autoUpdate=false;engine.shadowMap.type=T.PCFSoftShadowMap;engine.setPixelRatio(Math.min(window.devicePixelRatio,innerWidth<=850?1.4:1.55));
  }else{engine=software(canvas)}
  controls();resize();requestAnimationFrame(tick)
 }
@@ -628,7 +676,7 @@ function software(canvas){
  const ctx=canvas.getContext('2d',{alpha:false}),clip=new T.Matrix4(),vp=new T.Matrix4(),nm=new T.Matrix3(),frustum=new T.Frustum();
  let W,H,img,pixels,zbuf,cacheZ,cacheRGB,last='',ao,soft,SS;
  let vertices=new Float32Array(150000);
- function setSize(w,h){let ratio=Math.min(1.48,Math.sqrt(1570000/(w*h)));W=canvas.width=2*Math.ceil(w*ratio/2);H=canvas.height=2*Math.ceil(h*ratio/2);SS=W/w;
+ function setSize(w,h){let ratio=Math.min(1.48,Math.sqrt(970000/(w*h)));W=canvas.width=2*Math.ceil(w*ratio/2);H=canvas.height=2*Math.ceil(h*ratio/2);SS=W/w;
  img=ctx.createImageData(W,H);pixels=new Uint32Array(img.data.buffer);zbuf=new Float32Array(W*H);cacheZ=new Float32Array(W*H);cacheRGB=new Uint32Array(W*H);ao=new Uint8Array(W*H);soft=new Uint8Array(W*H);last=''}
  function draw(o){
  if(!o.isMesh||!frustum.intersectsObject(o))return;
