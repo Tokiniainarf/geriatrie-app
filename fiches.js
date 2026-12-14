@@ -13,7 +13,7 @@ window.Fiches=(()=>{
  'Oui. Elle peut garder son indépendance tout en ayant peu de réserves pour faire face à un événement aigu.'],
  [
  'Raisonnement gériatrique',
- 'Devant une décompensation, poser la question « Pourquoi aujourd’hui ? »',
+ 'Une décompensation associe un terrain vulnérable et un facteur déclenchant à rechercher.',
  ['Modèle de Bouchon · terrain','1 · Le vieillissement réduit les réserves de l’organe.','2 · Les maladies chroniques réduisent encore sa capacité d’adaptation.'],
  ['Le déclencheur','3 · Un événement récent rompt l’équilibre.','Chercher une maladie aiguë, une modification de traitement, une douleur ou une baisse des apports.'],
  ['Interrompre la cascade','Repérer d’abord une menace immédiate.','Comparer l’état actuel à l’état habituel avec le patient et un proche.','Traiter le facteur déclenchant et prévenir les complications de l’immobilisation.','Réévaluer marche, alimentation, cognition et aides disponibles.'],
@@ -76,9 +76,9 @@ window.Fiches=(()=>{
  'Observer la même situation avec la même échelle comportementale avant et après intervention, en évitant les gestes inutilement douloureux.'],
  [
  'Troubles neurocognitifs',
- 'La question décisive concerne l’autonomie. Qu’est-ce que la personne ne peut plus faire seule à cause du déclin cognitif ?',
- ['TNC léger','Le déclin cognitif est objectivé. L’indépendance est préservée.','Exemple · Elle organise son pilulier avec une alarme et gère encore ses prises seule.'],
- ['TNC majeur','Le déclin cognitif impose une aide pour au moins une activité complexe.','Exemple · Après des erreurs répétées, un proche doit désormais préparer et contrôler les prises.'],
+ 'Le retentissement du déclin cognitif sur l’autonomie distingue un trouble neurocognitif léger d’un trouble majeur.',
+ ['TNC léger','Déclin objectivé, indépendance préservée.','Exemple · Une patiente gère seule ses prises avec une alarme.'],
+ ['TNC majeur','Le déclin cognitif impose une aide pour au moins une activité complexe.','Après plusieurs erreurs, un proche doit préparer le pilulier et contrôler les prises.'],
  ['Devant une plainte de mémoire','Dater le changement avec le patient et un proche. Un début aigu ou fluctuant fait rechercher une confusion en urgence.','Explorer les activités instrumentales (IADL), surtout téléphone, transports, médicaments et finances.','Vérifier humeur, audition, vision et traitements, y compris la charge anticholinergique.','Interpréter les tests selon la langue et le niveau antérieur. Compléter le bilan clinique, biologique et d’imagerie selon le contexte.'],
  'Un score isolé ne classe pas la sévérité. Vérifier que le besoin d’aide résulte bien du déclin cognitif.',
  'Sa fille a repris les comptes. Quelle question poser avant de conclure à un TNC majeur ?',
@@ -112,7 +112,7 @@ window.Fiches=(()=>{
  'Rechercher des symptômes au passage debout et une hypotension orthostatique, lorsque la mobilisation est sûre. Revoir les médicaments et l’hydratation.'],
  [
  'Immobilisation et escarres',
- 'La première mesure devant une lésion de pression consiste à supprimer l’appui sur la zone.',
+ 'L’alitement expose à une perte d’autonomie et à des lésions de pression. Décharger immédiatement les zones atteintes.',
  ['Peau intacte','Rechercher une rougeur persistante qui ne blanchit pas à la pression.','Sur peau foncée, comparer aussi chaleur, consistance et sensibilité à la zone voisine.'],
  ['Plaie ouverte','Décrire siège, dimensions, profondeur, tissus, exsudat et peau autour.','Rechercher douleur, ischémie et signes d’infection.'],
  ['Prévenir une nouvelle lésion','Adapter les changements de position et le support. Décharger les talons.','Limiter cisaillement et humidité. Examiner les autres points d’appui.','Évaluer les apports et reprendre une mobilisation adaptée dès que possible.','Tracer l’évolution et coordonner les soins locaux avec l’équipe.'],
@@ -121,10 +121,10 @@ window.Fiches=(()=>{
  'Mettre le talon en décharge, examiner la peau et organiser une surveillance rapprochée.'],
  [
  'Dénutrition à partir de 70 ans',
- 'Pour poser le diagnostic, associer au moins un critère de chaque famille.',
+ 'Dénutrition à partir de 70 ans · le diagnostic exige au moins un critère de chaque famille.',
  ['Critère phénotypique','Perte de poids ≥ 5 % en 1 mois, ≥ 10 % en 6 mois ou ≥ 10 % par rapport au poids habituel avant la maladie.','IMC < 22 kg/m².','Sarcopénie confirmée.'],
  ['Critère étiologique','Apports réduits d’au moins la moitié pendant plus de 1 semaine ou diminués pendant plus de 2 semaines.','Absorption digestive réduite.','Agression liée à une maladie aiguë, chronique évolutive ou maligne évolutive.'],
- ['Après le diagnostic · un seul critère de sévérité suffit','IMC < 20 kg/m².','Albuminémie ≤ 30 g/L.','Perte de poids ≥ 10 % en 1 mois, ≥ 15 % en 6 mois ou ≥ 15 % par rapport au poids habituel avant la maladie.'],
+ ['Forme sévère · un critère suffit après le diagnostic','IMC < 20 kg/m².','Albuminémie ≤ 30 g/L.','Perte de poids ≥ 10 % en 1 mois, ≥ 15 % en 6 mois ou ≥ 15 % par rapport au poids habituel avant la maladie.'],
  'Le MNA aide à repérer le risque. L’albuminémie intervient pour classer la sévérité une fois la dénutrition établie.',
  'À 82 ans, IMC à 21 kg/m², apports divisés par deux depuis 10 jours et albuminémie à 29 g/L. Comment raisonner ?',
  'L’IMC et les apports réunissent les deux familles de critères. L’albuminémie à 29 g/L classe ensuite la dénutrition comme sévère.'],
@@ -161,7 +161,7 @@ window.Fiches=(()=>{
  ['Lire la situation','Relever motif, état habituel, traitements et chronologie.','Isoler le danger immédiat et les éléments qui orientent le diagnostic.'],
  ['Construire la réponse','Commencer par la décision demandée.','Pour la justifier, reprendre un élément précis de la vignette.'],
  ['À chaque donnée nouvelle','Revoir la priorité et les hypothèses initiales.','Relier chaque examen à la question à trancher.','Prévoir la surveillance, la récupération fonctionnelle et les conditions du retour.'],
- 'Après une station prolongée au sol, ne pas s’arrêter à la recherche d’une fracture.',
+ 'Une information révélée à la fin du dossier ne justifie pas une décision prise à la première étape.',
  'Trois heures au sol après une chute. Quels dosages pour rechercher une atteinte musculaire et son retentissement rénal ?',
  'CPK pour rechercher une rhabdomyolyse et créatinine à comparer à sa valeur antérieure. Compléter par un ionogramme avec kaliémie.'],
  [
@@ -170,7 +170,7 @@ window.Fiches=(()=>{
  ['Ce que tu sais','Souligner le problème central et les signes de gravité.','Distinguer ce qui est établi de ce qui reste à confirmer.'],
  ['Ce que tu dois décider','Repérer le verbe de la consigne et le nombre de réponses.','Distinguer la première mesure du bilan ou du suivi ultérieur.'],
  ['Justifier un choix','Nommer le risque que tu veux éviter.','Citer le fait clinique qui fait préférer cette option.','Préciser comment tu vérifieras son effet.'],
- 'Ne pas attribuer une hyponatrémie au seul traitement sans apprécier d’abord sa gravité.',
+ 'Une mesure pertinente à distance peut être une mauvaise réponse si la consigne demande la priorité immédiate.',
  'Confusion aiguë et natrémie à 116 mmol/L. Quelle est la priorité ?',
  'Évaluation urgente sous surveillance. Rechercher une somnolence profonde ou des convulsions et comparer aux natrémies antérieures sans retarder les soins.'],
  [
@@ -179,7 +179,7 @@ window.Fiches=(()=>{
  ['Réponse unique','QRU · Une seule proposition attendue.','Comparer les deux dernières options avec les mots exacts de la question.'],
  ['Réponses multiples','QRM · Évaluer chaque proposition indépendamment.','Respecter le nombre maximal si la consigne en précise un.'],
  ['Corriger pour retenir','Repérer les négations, les unités et la période de référence.','Après correction, nommer la cause de l’erreur.','Reformuler la règle en une phrase et retenter la question à distance.'],
- 'Ne pas attendre une anomalie électrique pour agir devant une hyperkaliémie menaçante.',
+ 'Une proposition peut être exacte en général et fausse dans la situation décrite. Relire le terrain et les réserves de la consigne.',
  'Kaliémie à 6,8 mmol/L et insuffisance rénale aiguë. L’ECG normal suffit-il à rassurer ?',
  'Non. Le risque rythmique persiste. Organiser immédiatement une prise en charge surveillée, un contrôle biologique et un traitement adapté.']
  ];
@@ -193,7 +193,7 @@ window.Fiches=(()=>{
    4:['HAS · Directives anticipées','https://www.has-sante.fr/jcms/c_2722363/fr/les-directives-anticipees-concernant-les-situations-de-fin-de-vie'],
    16:['Base publique des médicaments','https://base-donnees-publique.medicaments.gouv.fr/']
  };
- const flow=(n)=>`<div class="noteFlow">${(n===14?'Repérer|Diagnostiquer|Classer':guide[n-1][1]).split('|').map(t=>'<span>'+e(t)+'</span>').join('<i aria-hidden="true">→</i>')}</div>`;
+ const flow=(n)=>`<div class="noteFlow">${(({1:'Réserves|Fragilité|Suivi',2:'Terrain|Déclencheur|Cascade',3:'Avant|Aujourd’hui|Aides',4:'Volonté|Capacité|Décision',9:'Chronologie|Proche|Autonomie',10:'Durée|Impact|Sécurité',11:'Attention|Vigilance|Cause',14:'Repérer|Diagnostiquer|Classer',16:'Indication|Dose|Suivi',19:'Risque|Priorité|Suivi',20:'Consigne|Contexte|Choix'})[n]||guide[n-1][1]).split('|').map(t=>'<span>'+e(t)+'</span>').join('<i aria-hidden="true">→</i>')}</div>`;
  // Le deuxième passage interroge un autre point de la même fiche.
  const second=[
   ['Une force de préhension basse suffit-elle pour confirmer une sarcopénie ?','Elle la rend probable. Une masse ou une qualité musculaire basse la confirme. Une mauvaise performance physique indique une forme sévère.'],
@@ -232,7 +232,7 @@ window.Fiches=(()=>{
    const ref=sources[n]||collegeReader.sources['ch'+n];
    return ref?`<a class="noteRef" target="_blank" rel="noopener" href="${e(ref[1])}">${e(ref[0])} →</a>`:'';
  }
- const block=([h,...lines],cls='')=>`<section class="${cls}"><h3>${g(h)}</h3><ul>${lines.map(t=>`<li>${g(t)}</li>`).join('')}</ul></section>`;
+ const block=([h,...lines],cls='')=>`<section class="${cls}"><h3>${g(h)}</h3><ul>${lines.map(t=>`<li>${highlight(t)}</li>`).join('')}</ul></section>`;
  const extras={
   1:['Sarcopénie','Force musculaire basse → suspicion.','Masse ou qualité musculaire basse en plus → confirmation.','Performance physique réduite en plus → forme sévère.'],
   2:['Un exemple de cascade','Douleur → immobilisation → perte de force → nouvelle difficulté à marcher.','À chaque étape, demander ce qui peut rompre la chaîne.'],
@@ -241,27 +241,37 @@ window.Fiches=(()=>{
   9:['Indices à recouper','Alzheimer → début souvent progressif avec atteinte de la mémoire épisodique.','Atteinte vasculaire → événements vasculaires, signes focaux, évolution parfois par paliers.','Maladie à corps de Lewy → fluctuations, hallucinations visuelles, syndrome parkinsonien.','Atteinte frontotemporale → comportement ou langage perturbés au premier plan.','Après le bilan, discuter le projet avec la personne, sécuriser les prises et évaluer les besoins de l’aidant.'],
   11:['Repérage par la CAM','Début aigu et évolution fluctuante + inattention.','S’y ajoute une pensée désorganisée ou une modification de la vigilance.'],
   13:['Stades des lésions de pression','1 · Peau intacte et érythème persistant qui ne blanchit pas.','2 · Perte cutanée partielle avec derme exposé.','3 · Perte cutanée complète, graisse parfois visible.','4 · Perte tissulaire profonde avec exposition ou palpation de structures profondes.','Si le fond est masqué, ne pas déduire un stade de la seule couleur.'],
-  14:['Et après ?','Quantifier les prises et les difficultés à manger ou à avaler.','Rechercher les causes accessibles à une intervention. Adapter les apports et suivre le poids et la fonction.'],
+  14:['Suivi nutritionnel','Quantifier les prises et les difficultés à manger ou à avaler.','Rechercher les causes accessibles à une intervention. Adapter les apports et suivre le poids et la fonction.'],
   16:['Deux questions complémentaires','STOPP → existe-t-il un traitement potentiellement inapproprié dans ce contexte ?','START → manque-t-il un traitement indiqué pour cette personne ?']
  };
  const details=n=>window.Essentiels?.[n];
  // Le code est celui du fac-similé déjà présent, la vignette de la fiche est originale.
  const sessions=['evcf-2023-28:auto','evcp-2012-5:renal','evcp-2024-39:auto','evcf-2024-32:eth','evcp-2013-8:sensory','evcf-2013-6:pain','evcp-2011-4:joint','evcf-2024-32:pain','evcf-2011-3:cog','evcp-2014-10:mood','evcp-2019-29:conf','evcf-2012-5:fall','evcf-2019-20:skin','evcf-2023-28:nut','evcp-2017-18:urine','evcp-2021-32:rx','evcf-2024-32:eth','evcp-2023-34:fall','evcf-2023-28:ions','evcf-2019-20:ions'];
  const practical={8:'comfort',9:'memory',11:'agitation',12:'wardfall',14:'weight',16:'metformin',18:'floor',19:'sodium',20:'potassium'};
- const quick=[11,14,12,13,19,20];
- const focusTitles={18:'Chute avec station au sol',19:'Hyponatrémie',20:'Hyperkaliémie'};
- const methods={};
- for(const n of [18,19,20]){
-   methods[n]=cards[n-1][0];
-   cards[n-1][0]=focusTitles[n];
- }
+ // Les vignettes EVC illustrent le chapitre sans remplacer son intitulé.
+ const examples={18:'Chute avec station au sol',19:'Hyponatrémie',20:'Hyperkaliémie'};
+ const topics=[
+  'Réserves, fragilité et sarcopénie','Modèle de Bouchon et cascade','Katz, Lawton et aides',
+  'Consentement et protection juridique','Vision et audition','Fractures de fragilité et densitométrie',
+  'Douleur mécanique et signes d’alerte','Échelles et réévaluation','Autonomie, bilan et étiologies',
+  'Repérage et risque suicidaire','Attention, fluctuations et facteurs aigus','Gravité, marche et prévention',
+  'Déconditionnement et escarres','Dénutrition à partir de 70 ans','Types de fuites et rétention',
+  'Ordonnance et risque iatrogène','Soulagement et projet de soins',
+  'Analyser un dossier par étapes','Décisions cliniques clés','Réponse unique ou multiple'
+ ];
+ if(typeof APP_DATA!=='undefined')cards.forEach((card,i)=>{
+   const chapter=APP_DATA.chapters?.find(c=>c.id==='ch'+(i+1));
+   if(chapter?.t)card[0]=chapter.t;
+ });
+ // Le même repère sert sur la fiche et dans le diaporama. Les autres points restent dans le rappel.
+ const keyRows=[[1],[],[1],[2],[2],[0],[2],[0],[2,3],[0],[1],[2,3],[0],[4],[4],[3],[1],[],[],[]];
+ const core=n=>(details(n)?.lignes||[]).filter((_,i)=>keyRows[n-1].includes(i));
  const titleFor=n=>cards[n-1][0];
  const highlight=t=>g(t).replace(/(?:(?:[≥≤]|&[gl]t;)\s*)?\d+(?:[,.]\d+)?(?: à \d+(?:[,.]\d+)?)?\s*(?:%|kg\/m²|mmol\/L|g\/L|mmHg|m\/s|kcal\/kg\/j|g\/kg\/j|mg\/j|mL\/min|secondes?|semaines?|mois|jours?|heures?)/g,'<mark>$&</mark>');
  function essentials(n) {
   const x=details(n);
   if(!x)return '';
-  return `<p class="noteKey">${g(x.objectif)}</p>
-  <div class="examLines">${x.lignes.map(([h,...points],i)=>`<section><h3><span>${i+1}</span>${g(h)}</h3><ul>${points.map(t=>`<li>${highlight(t)}</li>`).join('')}</ul></section>`).join('')}</div>`;
+  return `<div class="examLines">${x.lignes.filter((_,i)=>!keyRows[n-1].includes(i)).map(([h,...points],i)=>`<section><h3><span>${i+1}</span>${g(h)}</h3><ul>${points.map(t=>`<li>${highlight(t)}</li>`).join('')}</ul></section>`).join('')}</div>`;
  }
  function exercise(n) {
   const x=details(n);
@@ -280,13 +290,13 @@ window.Fiches=(()=>{
 
 
  const chapters=cards.map(([title,key,a,b,c,trap,q,r],i)=>({
-   id:'syn-'+(i+1),title:titleFor(i+1),sections:[['À retenir',key],...(details(i+1)?.lignes||[]),a,b,c,...(extras[i+1]?[extras[i+1]]:[]),['Piège',trap],[q,r]].map(([title,...points])=>({title,points,content:points.map(e).join(' ')}))
+   id:'syn-'+(i+1),title:titleFor(i+1),sections:[['À retenir',key],a,b,c,...(extras[i+1]?[extras[i+1]]:[]),['Piège',trap],...(details(i+1)?.lignes||[]),[q,r]].map(([title,...points])=>({title,points,content:points.map(e).join(' ')}))
  }));
  // Les fiches transversales sont intégrées aux chapitres 1, 2 et 3.
  for(const list of [SYNTHESIS_EXPANDED,SYNTHESIS])list.splice(0,list.length,...chapters);
 
- const idx=cards.map((a,i)=>normal([i+1,titleFor(i+1),details(i+1)?.objectif||'',details(i+1)?.lignes.flat().join(' ')||'',a.flat().join(' '),aliases[i+1]||'',guide[i][1],...(extras[i+1]||[])].join(' ')));
- let recallDay,priorities=false,current=0,query='',lastTop=0,recalling=false;
+ const idx=cards.map((a,i)=>normal([i+1,titleFor(i+1),topics[i],examples[i+1]||"",details(i+1)?.objectif||'',details(i+1)?.lignes.flat().join(' ')||'',a.flat().join(' '),aliases[i+1]||'',guide[i][1],...(extras[i+1]||[])].join(' ')));
+ let recallDay,current=0,query='',lastTop=0,recalling=false;
  function assess(btn,ok){
    const area=btn.closest('.judgeNote'),n=+area.dataset.number;
    const {delay,points}=RevisionPath.rate(n,ok,+btn.closest('.noteAsk').dataset.version,btn.closest('.sheetIndex')?recallDay:undefined);
@@ -332,50 +342,41 @@ window.Fiches=(()=>{
    const last=+get('note'),due=globalThis.RevisionPath?.due()||[];
    root.innerHTML=`<div class="sheetIndex"><div class="findNote"><input type="search" id="synthSearch" aria-label="Rechercher une fiche" placeholder="Notion ou sigle…" value="${e(query)}" autocomplete="off"><span>${getSynthMastered().length} / ${cards.length} maîtrisées</span></div>
     ${due.length?`<button type="button" class="dueReminder" onclick="Fiches.choose(${due[0]},true)">${due.length} rappel${due.length>1?'s':''} aujourd’hui <span>Commencer →</span></button>`:''}
-    <div class="noteFilters"><button type="button" aria-pressed="${!priorities}" data-scope="all">Les 20 fiches</button><button type="button" aria-pressed="${priorities}" data-scope="priority">Priorités EVC</button></div>
-    <p id="quickExplain" ${priorities?'':'hidden'}>Confusion, dénutrition, chutes, escarres et troubles ioniques. Sélection de révision d’après les <a href="https://prepevc.fr/evc-geriatrie-sujets-hypertombables/" target="_blank" rel="noopener">annales analysées par PrepEVC</a>.</p>
-    <div class="noteGrid">${cards.map(([title],i)=>`<button type="button" data-note="${i+1}"><b>${String(i+1).padStart(2,'0')}</b><span>${e(titleFor(i+1))}<small>${status(i+1)|| (i+1===last?'Dernière lecture · ':'')}${methods[i+1]?e(methods[i+1]):guide[i][0]}</small></span><i>${isSynthMastered('ch'+(i+1))?'✓':'›'}</i></button>`).join('')}</div>
+    <div class="noteGrid">${cards.map(([title],i)=>`<button type="button" data-note="${i+1}"><b>${String(i+1).padStart(2,'0')}</b><span>${e(titleFor(i+1))}<small>${status(i+1)|| (i+1===last?'Dernière lecture · ':'')}${e(topics[i])}</small></span><i>${isSynthMastered('ch'+(i+1))?'✓':'›'}</i></button>`).join('')}</div>
     <p id="synthEmpty" hidden>Aucune fiche trouvée. Essaie un mot plus court.</p></div>`;
    const input=root.querySelector('input');
    const filter=()=>{
     query=input.value;const terms=normal(query.trim()).split(/\s+/);
     let count=0;
     root.querySelectorAll('[data-note]').forEach((b,i)=>{
-     b.hidden=(priorities&&!quick.includes(i+1))||!terms.every(t=>Number(t)===i+1||idx[i].includes(t));
-     b.style.order=priorities?quick.indexOf(i+1):'';if(!b.hidden)count++;
+     b.hidden=!terms.every(t=>Number(t)===i+1||idx[i].includes(t));
+     if(!b.hidden)count++;
      b.onclick=()=>{lastTop=scrollY;choose(i+1)};
     });
     root.querySelector('#synthEmpty').hidden=count>0;
    };
-   const scope=on=>{
-    priorities=on;
-    root.querySelectorAll('[data-scope]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.scope==='priority')===on)));
-    root.querySelector('#quickExplain').hidden=!on;
-    filter();
-   };
-   root.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{input.value='';scope(b.dataset.scope==='priority')});
-   input.oninput=()=>scope(false);filter();return;
+   input.oninput=filter;filter();return;
   }
   const [title,key,a,b,c,trap]=cards[n-1],on=isSynthMastered(ch),fig=visual[n];
   root.innerHTML=`<div class="sheetIndex${recalling?' recallFirst':''}">
-   <nav class="pageActions"><button onclick="Fiches.back()">‹ Toutes les fiches</button>${recalling?'':`<button onclick="Fiches.choose(${n},true)" class="testNote">Me tester</button><button onclick="synthPrint()">Imprimer</button>`}</nav>
+   <nav class="pageActions"><button onclick="Fiches.back()">‹ Toutes les fiches</button>${recalling?'':`<button onclick="synthPrint()">Imprimer</button>`}</nav>
    <article class="studyNote" data-ch="${ch}">
-    <small>Fiche ${String(n).padStart(2,'0')} · ${n<18?'Gériatrie':e(methods[n])}</small><h2>${e(titleFor(n))}</h2>
-    ${essentials(n)}
-    <aside class="noteTrap"><b>Piège à éviter</b>${g(trap)}</aside>
-    ${exercise(n)}
-    <details class="examBases" ${details(n)?'':'open'}><summary>${n===9?'Comparer les TNC · MCI et diagnostics possibles':n===14?'Revoir les seuils côte à côte':n>17?'Méthode · '+e(methods[n]):'Revoir les notions de base'}</summary>
+    <small>Chapitre ${String(n).padStart(2,'0')} · L’essentiel</small><h2>${e(titleFor(n))}</h2>
     <p class="noteKey">${g(key)}</p>${flow(n)}
     <div class="notePair ${n===14?'joinCriteria':''}">${block(a)}${block(b)}</div>
     ${n===9?'<p class="noteAside">Dans les articles anglophones, '+g('MCI')+' signifie <em lang="en">Mild Cognitive Impairment</em> (trouble cognitif léger).</p>':''}
     ${block(c,n===14?'noteThreshold':'noteSteps')}
     ${extras[n]?block(extras[n],'noteExtra'):''}
-    </details>
-    ${fig?`<details class="noteImage"><summary>Voir la figure · ${e(getManualFigureMeta()[fig]?.title)}</summary>${buildFigureBlock(fig,'')}</details>`:''}
+    ${core(n).map(row=>block(row,'noteFocus')).join('')}
+    <aside class="noteTrap"><b>Piège à éviter</b>${g(trap)}</aside>
+    ${fig?`<div class="noteImage">${buildFigureBlock(fig,'')}</div>`:''}
+    ${details(n)?`<details class="examBases"><summary>Rappel EVC${examples[n]?' · '+e(examples[n]):''}</summary>
+      ${essentials(n)}${exercise(n)}
+      ${practical[n]?`<a class="sheetCase" href="neurogarde/index.html#play:${practical[n]}">Cas clinique associé <span aria-hidden="true">→</span></a>`:''}
+    </details>`:''}
     ${recalling||!details(n)?recall(n,undefined,version):''}
     ${recalling?' <button class="revealSheet" type="button">Revoir la fiche entière ↓</button>':''}
-    ${(n<18||practical[n])?`<a class="sheetCase" href="neurogarde/index.html#play:${practical[n]||guide[n-1][3]}">Mettre en pratique en 3D <span aria-hidden="true">→</span></a>`:''}
-    <footer><button type="button" onclick="showCh('${ch}')">${n>=18?'Ouvrir les questions':'Lire le chapitre'} →</button>${n===16?'<button onclick="sw(\'meds\')">Médicaments →</button>':''}<button type="button" onclick="NotebookUI.open('evc-ch${n}')">Diaporama →</button></footer>
+    <footer>${!recalling?`<button type="button" onclick="Fiches.choose(${n},true)" class="testNote">Me tester</button>`:''}<button type="button" onclick="showCh('${ch}')">${n>=18?'Ouvrir les questions':'Lire le chapitre'} →</button>${n===16?'<button onclick="sw(\'meds\')">Médicaments →</button>':''}<button type="button" onclick="NotebookUI.open('evc-ch${n}')">Diaporama →</button></footer>
     ${references(n)}
    </article>
    <nav class="pageActions"><button id="noteKnow" aria-pressed="${on}" onclick="toggleSynthMastered('${ch}')">${on?'✓ Maîtrisée':'Marquer comme maîtrisée'}</button>

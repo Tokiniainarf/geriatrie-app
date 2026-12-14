@@ -173,20 +173,16 @@
     return `<ul>${items.map(item => `<li>${gloss(item)}</li>`).join('')}</ul>`;
   }
   function nextSteps(deck){
-    const refs = deck.guide?.refs || [];
-    const links = refs.length ? refs.filter(([,url])=>/^https:\/\//.test(url)).map(([label,url])=>
-      `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`).join('') : window.Fiches?.source(deck.n) || '';
     return `<div class="nbFurther">
-      <button type="button" data-do="sheet">Fiche ${pad(deck.n)} →</button>
+      <button type="button" data-do="sheet">Fiche et sources →</button>
       <button type="button" data-do="read">${deck.n>=18?'Questions du manuel':'Lire le chapitre'} →</button>
-      ${links?`<details><summary>Sources</summary>${links}</details>`:''}
       </div>`;
   }
   function content(deck,s){
     if(s.type==='ask'){
       return `${s.vignette?`<p class="nbStory">${gloss(s.vignette)}</p>`:''}
          <h2>${gloss(s.question)}</h2>
-         <details class="nbAnswer"><summary><span>Voir la réponse</span><span>Masquer la réponse</span></summary>
+         <details class="nbAnswer"><summary><span>Voir la réponse</span><span>Revoir la question</span></summary>
            ${bulletList(s.correction)}
          </details>`;
     }
@@ -246,8 +242,10 @@
         <div class="nbTiles">${originals.map(cover).join('')}</div>
       </section>
       <section id="nbActive">
-        <h2>Révision EVC</h2>
-        <p>Pars d’une situation, explique ta décision puis vérifie ta réponse.</p>
+        <select id="nbChapter" aria-label="Aller directement à un chapitre">
+          <option value="">Aller au chapitre…</option>
+          ${decks.map(d=>`<option value="${d.id}">${pad(d.n)} · ${esc(d.title)}</option>`).join('')}
+        </select>
         <div class="nbTiles">${decks.map(cover).join('')}</div>
         <small>Édition pédagogique du ${date} · Cas d’entraînement</small>
       </section>
@@ -279,6 +277,11 @@
         const tile=e.target.closest('[data-deck]');
         if(tile)this.open(tile.dataset.deck);
         if(e.target.closest('[data-library]')){archives=!archives;filter()}
+      };
+      byId('nbChapter').onchange=e=>{
+        const id=e.target.value;
+        e.target.value='';
+        if(id)this.open(id);
       };
       input.oninput=filter;
       filter();
@@ -342,7 +345,7 @@
           case 'thumbs':this.thumbnails(true);break;
           case 'prev':this.go(-1);break;
           case 'next':
-            if(this.pageIdx===deck.pageCount-1){
+            if(this.pageIdx===deck.pageCount-1&&this.sliceIdx+1===this.slices.length){
               this.save(0);
               this.close();
             }else this.go(1);
@@ -376,6 +379,11 @@
       view.showModal();
       document.documentElement.classList.add('nbReading');
       this.renderDeck();
+      if(deck.slides&&typeof ResizeObserver==='function'){
+        this.measureObserver=new ResizeObserver(()=>{if(this.view===view)this.fitSlide()});
+        this.measureObserver.observe(stage);
+        document.fonts?.ready.then(()=>{if(this.view===view)this.fitSlide()});
+      }
       this.bindKeys(true);
     },
 
@@ -384,6 +392,7 @@
     },
     close(){
       if(!this.deck)return;
+      this.measureObserver?.disconnect();
       this.bindKeys(false);
       if(this.fullscreenRequested&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
       this.view.close();
@@ -425,11 +434,17 @@
         document.documentElement.requestFullscreen?.().catch(()=>{this.fullscreenRequested=false});
       }else document.exitFullscreen().catch(()=>{});
     },
-    go(delta){this.goTo(this.pageIdx+delta)},
+    go(delta){
+      const step=this.sliceIdx+delta;
+      if(step>=0&&step<this.slices.length){this.paintSlice(step);return}
+      const i=this.pageIdx;
+      this.goTo(i+delta);
+      if(delta<0&&i!==this.pageIdx&&this.slices.length>1)this.paintSlice(this.slices.length-1);
+    },
     goTo(i){
       if(!this.deck || !Number.isInteger(i))return;
       const to=Math.max(0,Math.min(this.deck.pageCount-1,i));
-      if(this.pageIdx===to)return;
+      if(this.pageIdx===to){this.paintSlice(0);return}
       this.pageIdx=to;
       this.save(to);
       this.renderDeck();
@@ -469,24 +484,77 @@
         el.disabled=true;
       });
       const result=stage.querySelector('.nbResult');
-      result.querySelector('strong').textContent=choice===correct?'Bien vu !':'À retenir · '+s.options[correct][0];
+      result.querySelector('strong').textContent=(choice===correct?'Bien vu · ':'À retenir · ')+s.options[correct][0];
       result.querySelector('[data-do=retryChoice]').hidden=choice===correct;
       result.hidden=false;
       if(!restore){
+        this.fitSlide(true);
         result.tabIndex=-1;
         result.focus({preventScroll:true});
-        result.scrollIntoView({block:'nearest'});
       }
+    },
+    // Mesurer le texte une fois la police chargée. Les flèches parcourent
+    // les groupes de lignes qui ne tiennent pas ensemble, sans couper les phrases.
+    fitSlide(reset=false){
+      const stage=byId('nbStage'),article=stage?.querySelector('.nbSlide');
+      if(!article||!stage.clientHeight)return;
+      const previous=reset?0:this.sliceIdx;
+      article.querySelectorAll('[data-away]').forEach(row=>row.removeAttribute('data-away'));
+      delete article.dataset.split;
+      delete article.dataset.density;
+      this.slices=[[]];this.sliceRows=[];
+      const fits=()=>stage.scrollHeight<=stage.clientHeight+1;
+      for(const size of [1,2]){
+        if(fits())break;
+        article.dataset.density=size;
+      }
+      if(!fits()){
+        const rows=[...article.querySelectorAll('.nbPair section, .nb-list>ul>li, .nbAnswer[open]>ul>li, .nbResult:not([hidden])>p')];
+        if(rows.length>1){
+          this.sliceRows=rows;
+          article.dataset.split='';
+          rows.forEach((row,k)=>{row.dataset.away='';row.dataset.point=k+1});
+          let part=this.slices[0];
+          for(const row of rows){
+            delete row.dataset.away;
+            if(part.length&&!fits()){
+              part.forEach(el=>el.dataset.away='');
+              part=[];this.slices.push(part);
+            }
+            part.push(row);
+          }
+        }
+      }
+      this.paintSlice(Math.min(previous,this.slices.length-1));
+    },
+    paintSlice(step){
+      this.sliceIdx=step;
+      const bar=this.view.querySelector('footer'),i=this.pageIdx,total=this.deck.pageCount;
+      const group=this.slices[step];
+      this.sliceRows.forEach(row=>row.toggleAttribute('data-away',!group.includes(row)));
+      const stage=byId('nbStage');
+      stage.scrollTop=stage.scrollLeft=0;
+      const end=step+1===this.slices.length;
+      bar.querySelector('[data-do="prev"]').disabled=i===0&&step===0;
+      bar.querySelector('[data-do="next"]').textContent=!end?'Suite →':i===total-1?'Terminer ✓':'Suivante →';
+      const count=byId('nbCount');
+      if(this.deck.slides){
+        count.textContent=`${i+1} / ${total} ▾`;
+        const tag=stage.querySelector('.nbTag span');
+        tag.textContent=this.slices.length>1?`${tag.dataset.label} · ${step+1}/${this.slices.length}`:tag.dataset.label;
+      }
+      bar.querySelector('.nbMeter span').style.width=((i+(step+1)/this.slices.length)*100/total)+'%';
     },
     renderDeck(){
       const d=this.deck;
       if(!d)return;
       const i=this.pageIdx,stage=byId('nbStage'),s=d.slides?.[i];
+      this.sliceIdx=0;this.slices=[[]];this.sliceRows=[];
       stage.setAttribute('aria-label','Diapositive '+(i+1)+' sur '+d.pageCount);
       if(s){
         const label=s.type==='list'?'Point clé '+(i-1)+' sur '+(d.pageCount-3):s.name;
         stage.innerHTML=`<article class="nbSlide nb-${s.type}">
-          <div class="nbTag">${icon(d.n)}${esc(label)}</div>
+          <div class="nbTag">${icon(d.n)}<span data-label="${esc(label)}">${esc(label)}</span></div>
           ${content(d,s)}
         </article>`;
         const reveal=stage.querySelector('.nbAnswer');
@@ -495,7 +563,7 @@
           reveal.ontoggle=()=>{
             if(!reveal.isConnected)return;
             this.revealed=reveal.open;
-            if(reveal.open)reveal.scrollIntoView({block:'nearest'});
+            this.fitSlide(true);
           };
         }
         if(s.type==='check'&&this.selection!==null)this.grade(this.selection,true);
@@ -510,12 +578,14 @@
       }
       stage.scrollTop=stage.scrollLeft=0;
       const bar=this.view.querySelector('footer');
-      bar.querySelector('.nbMeter span').style.width=((i+1)*100/d.pageCount)+'%';
-      bar.querySelector('[data-do="prev"]').disabled=i===0;
-      bar.querySelector('[data-do="next"]').textContent=i===d.pageCount-1?'Terminer ✓':'Suivante →';
-      if(s)bar.querySelector('select').value=String(i);
-      else this.thumbnails(false);
-      byId('nbCount').textContent=`${i+1} / ${d.pageCount}  ▾`;
+      if(s){
+        bar.querySelector('select').value=String(i);
+        this.fitSlide(true);
+      }else{
+        this.thumbnails(false);
+        byId('nbCount').textContent=`${i+1} / ${d.pageCount}  ▾`;
+        this.paintSlice(0);
+      }
       if(!this.view.contains(document.activeElement)||document.activeElement===this.view.querySelector('[data-do="close"]')){
         stage.focus({preventScroll:true});
       }

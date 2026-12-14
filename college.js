@@ -402,15 +402,8 @@
     const {parts,meta}=outline(ch),key='part.'+ch;
     const old=Number(pk?.get('cursor.'+ch))||0;
     let part=Math.max(0,Math.min(parts.length-1,Number(pk?.get(key)??parts.findLastIndex(p=>p.head<=old))||0));
-    const ref=sources[ch],card=window.Fiches?.cards[n-1];
-    const goal=window.Essentiels?.[n]?.objectif;
-    const head=card?`<section class="readLead evcGoal">
-      <small>Collège de gériatrie · 5ᵉ édition · 2021</small>
-      ${goal?'<p>'+rich(goal)+'</p>':''}
-      <div><button type="button" onclick="Fiches.choose(${n})">Essentiels EVC →</button>
-      <details class="recallHere"><summary>Me tester</summary>${Fiches.recall(n,'Avant de lire')}</details></div>
-    </section>`:'';
-    cc.innerHTML=head+`<div class="readPlan"><button type="button" id="readIndex">Plan · ${part+1} / ${parts.length}</button><span id="passageProgress" role="status"></span><button type="button" id="readFold">Tout replier</button><button type="button" id="readLook" aria-label="Confort de lecture">Aa</button></div>`+
+    const ref=sources[ch];
+    cc.innerHTML=`<div class="readPlan"><button type="button" id="readIndex">Plan · ${part+1} / ${parts.length}</button><span id="passageProgress" role="status"></span><button type="button" id="readFold">Tout replier</button><button type="button" id="readLook" aria-label="Confort de lecture">Aa</button></div>`+
       parts.map(({title,rows},i)=>{
         const mins=Math.max(1,Math.round(rows.reduce((w,r)=>w+r.t.split(/\s+/).length,0)/200));
         return `<details class="readPart" data-part="${i}" name="chapter-${ch}" ${i===part?'open':''}><summary><span>${escape(title)}</span><small>${mins} min</small></summary><section class="readBody">${segments(rows,i,ch)}
@@ -463,6 +456,36 @@
         segments.forEach((el,k)=>el.open=k===active);
       }
       refresh();focusPart(i,subIndex);
+    }
+    // L’index pointe sur les figures du texte, même au sein d’une partie repliée.
+    const figures=[...cc.querySelectorAll('.readMedia[data-figure]')];
+    if(figures.length){
+      const thumb=(media,k)=>{
+        const id=media.dataset.figure;
+        const caption=media.querySelector('h4')?.textContent||getManualFigureMeta()[id]?.title||media.closest('.readSegment')?.querySelector('summary')?.textContent||'Voir dans le chapitre';
+        const label='Figure '+id+' · '+caption;
+        const img=media.querySelector('img'),svg=media.querySelector('.fig-svg-wrap svg');
+        const src=img?.getAttribute('src')||(svg?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)):'');
+        return `<button type="button" data-illustration="${k}" title="${escape(label)}" aria-label="${escape(label)}">
+          ${src?`<img alt="" src="${escape(src)}">`:'<svg aria-hidden="true" width="30" height="28" viewBox="0 0 32 28" stroke="currentColor" fill="none" stroke-width="1.7"><rect x="10" y="2" width="12" height="7" rx="2"/><path d="M16 9v5M7 18v-4h18v4"/><rect x="2" y="18" width="10" height="7" rx="2"/><rect x="20" y="18" width="10" height="7" rx="2"/></svg>'}<span>${id}</span>${figures.length===1?`<b>${escape(caption)}</b>`:''}</button>`;
+      };
+      index.parentElement.insertAdjacentHTML('afterend',
+        `<nav class="courseArt" aria-label="Figures du chapitre">
+         <div>${figures.length===1?'Figure du chapitre':'Figures du chapitre'}<small>Collège · 5ᵉ éd. · 2021</small></div>
+         <div class="courseThumbs" style="--figcols:${figures.length===7?7:Math.min(6,figures.length)}">${figures.map(thumb).join('')}</div></nav>`);
+      for(const button of cc.querySelectorAll('[data-illustration]')){
+        const media=figures[+button.dataset.illustration],item=media.closest('.readPart');
+        if(!item)continue;
+        const segment=media.closest('.readSegment');
+        const i=items.indexOf(item),j=[...item.querySelectorAll('.readSegment')].indexOf(segment);
+        button.onclick=()=>{
+          jump(i,j);
+          media.tabIndex=-1;
+          media.focus({preventScroll:true});
+          scrollToEl(media);
+          requestAnimationFrame(()=>{if(document.activeElement===media)scrollToEl(media)});
+        };
+      }
     }
     for(const [i,p] of items.entries()){
       const segs=[...p.querySelectorAll('.readSegment')],posKey='segment.'+ch+'.'+i;

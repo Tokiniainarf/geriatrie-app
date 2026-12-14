@@ -1,5 +1,5 @@
 // A release is installed only when its complete shell is available.
-const CACHE_NAME = 'geriatrie-v308';
+const CACHE_NAME = 'geriatrie-v309';
 const CORE = [
   './essentiels-a.js','./essentiels-b.js','./essentiels-c.js','./essentiels.css',
   './manuel-evc.css','./protocoles-evc.css','./presentations.css',

@@ -10,7 +10,7 @@ import {external,links} from './sources.js';
 import {topics,q,pour} from './circuit.js';
 import {all,ids,groups,byGroup,read,key,today,schedule,days,dayIndex,incomplete} from './programme.js';
 import {start,setState,tray,cameraAction,bedside,replay} from './ward.js';
-import {signs,signById,startSigns,scoreSign,makePlayback} from './signs.js';
+import {signById,makePlayback} from './signs.js';
 import {mixer} from './measure.js';
 const $=s=>document.querySelector(s),head=$('#head'),panel=$('#panel'),modal=$('#modal'),stage=$('#stage');
 const hub=document.createElement('main');hub.id='eHub';stage.after(hub);
@@ -198,55 +198,28 @@ function themeTile(k){
  return B('topic:'+k,`<i>${glyph(icon,25)}</i><b>${name}</b><small>${passed?passed+' / '+rows.length+' faits':rows.length+' cas'}</small>`,'eTile t-'+k)
 }
 let signScene=null;
-const missedSigns=()=>signs.filter(x=>db.signMiss?.[x.id]);
-function signEntry(){
- const n=db.signRun?.answers.length||0;
- return B('signes',glyph('scope',25)+'<span><b>Défi d’observation 3D</b><small>'+
-   (n&&n<db.signRun.queue.length?'Reprendre · '+n+' / '+db.signRun.queue.length:missedSigns().length?missedSigns().length+' à revoir':signs.length+' scènes · Repère le signe clinique')+'</small></span>›','signEntry')
+// Une animation apporte un élément clinique au moment où il sert à la décision.
+// Le cas conserve sa consigne, son identifiant, son score et sa reprise habituels.
+const filmAt={p11:1,stroke:0,p5:1,strength:6,quiet:2,fracture:0,swallow:0,low:0,comfort:1,lung:0,agitation:0,memory:1};
+function endFilm(){
+ if(!signScene)return;
+ signScene.player.playing=false;
+ signScene=null;
+ document.body.classList.remove('observing');
+ $('#world').classList.remove('signTap');
+ $('#world').setAttribute('aria-label','Chambre 3D, faire glisser pour tourner la vue');
 }
-function signsSummary(){
- const {answers,queue,xp}=db.signRun;
- const n=answers.filter(x=>x.pick===0).length,miss=missedSigns().length;
- page('Thèmes',`<div class="eFinish">${glyph('cup',43)}${tag('Défi d’observation')}<h1>${n} / ${queue.length} au premier essai</h1>
-   ${progress(n,queue.length)}<p>${xp?'+'+xp+' XP · ':''}${miss?'Reprends les signes manqués ou ouvre le dossier complet.':'Tous les signes de cette série sont acquis.'}</p></div>
-   ${miss?mainBtn('signRetry','Revoir mes erreurs · '+miss,'target'):mainBtn('signRestart','Rejouer les '+signs.length+' scènes')}
-   <h2 class="eSub">Poursuivre avec un cas</h2>
-   ${answers.map(({id,pick})=>B('play:'+id,'<i class="eDisc '+(!pick?'ok':'')+'">'+glyph(pick?'target':'check',17)+'</i><span class="eName"><b>'+signById[id].label+'</b><small>'+ids[id].patient+'</small></span>›','eRow')).join('')}
-   ${miss?secondary('signRestart','Rejouer tous les signes','play'):''}
-   <a class="eSecond recallLink" href="../index.html">Ma garde du jour</a>`)
-}
-function showSign(solo){
- // Les exercices ciblés ne remplacent jamais une série en cours.
- if(solo&&!Object.hasOwn(signById,solo))solo=null;
- if(db.signRun?.queue?.length===6&&signs.slice(0,6).every((s,i)=>db.signRun.queue[i]===s.id)&&!db.signRun.retry)
-   db.signRun.queue.push(...signs.slice(6).map(s=>s.id));
- if(!db.signRun||!db.signRun.queue?.every(id=>Object.hasOwn(signById,id)))startSigns(db);
- const run=solo?{queue:[solo],answers:[],xp:0}:db.signRun,i=run.answers.length;
- if(i>=run.queue.length)return signsSummary();
- const id=run.queue[i],sign=signById[id],patient=ids[id];
- const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- hub.hidden=true;stage.hidden=false;
- document.body.classList.remove('mixing','hasResult','practiceOnly');
- document.body.classList.add('inPlay','observing');
- if(!started){start(onScene);started=true}
- header('Thèmes','home',B('bilan',glyph('target',18)+' Bilan','eTop'));
- $('#view').classList.remove('atNight','examActive');
- $('#feedback').innerHTML='';
- $('#room').innerHTML='<div class="roomtag">'+glyph('bed',17)+patient.patient+'</div>';
- $('#tools').innerHTML='';
- const tap=id==='stroke'||sign.focus==='breath';
- $('#world').classList.toggle('signTap',tap);
- $('#world').setAttribute('aria-label',sign.label+' · scène 3D. Description disponible sous la question.');
+function animateDecision(sign){
+ const id=sign.id,reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ document.body.classList.add('observing');
+ $('#world').classList.toggle('signTap',id==='stroke'||sign.focus==='breath');
+ $('#world').setAttribute('aria-label',sign.label+' · scène du cas. Description disponible avec la question.');
  $('#hud').innerHTML='<div class="sceneClock"></div>'+(sign.focus==='breath'?B('countBreath','+ 1 cycle · <b aria-live="polite">0</b>','countBreath'):'');
- const choices=mixup([0,1,2]);
- panel.innerHTML=`<div class="ePhase"><b>Observation ${i+1} / ${run.queue.length}</b><span>${run.xp} XP</span></div>
- ${progress(i,run.queue.length)}
- <div class="tape"><button type="button" class="tapePlay" data-cmd="signToggle"></button>
+ const step=panel.querySelector('.eStep');
+ step.insertAdjacentHTML('afterbegin',`<div class="tape"><button type="button" class="tapePlay" data-cmd="signToggle"></button>
  <input id="signSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position dans la scène">
  ${B('signReplay','↺','tapeReplay','aria-label="Rejouer la scène"')}</div>
- <div id="signTask"><p>${sign.context}</p><h1>${sign.question}</h1>
- <details class="signAlt" ${reduced?'open':''}><summary>Lire l’observation</summary><p>${sign.description}</p></details>
- <div class="eOpts">${choices.map((pick,j)=>B('signPick:'+pick,'<i>'+('ABC'[j])+'</i><span>'+sign.options[pick]+'</span>','eChoice')).join('')}</div></div>`;
+ <details class="signAlt" ${reduced?'open':''}><summary aria-label="Description de la scène">Texte</summary><p>${sign.description}</p></details>`);
  const seek=$('#signSeek'),toggle=$('.tapePlay'),clock=$('.sceneClock');
  const player=makePlayback(sign,reduced,p=>{
    seek.value=Math.round(p.fraction*1000);
@@ -262,33 +235,9 @@ function showSign(solo){
  });
  player.seek(player.fraction);
  seek.oninput=()=>{player.playing=false;player.seek(+seek.value/1000)};
- signScene={player,sign,cycles:0,run,solo};
- setState(patient.avatar,patient.mood,patient.v);tray(null);
- bedside(id,id==='strength'?5:0,'film',sign.focus,'',0,['stroke','fracture'].includes(id),{player});
- fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;
- $('#signTask h1').tabIndex=-1;$('#signTask h1').focus({preventScroll:true});
- save();
+ signScene={player,sign,cycles:0};
+ return {player}
 }
-function answerSign(pick){
- if(!signScene)return;
- const {sign,player,run,solo}=signScene;
- db.signMiss??={};
- const result=scoreSign({signRun:run,signMiss:db.signMiss},sign.id,pick,globalThis.RevisionPath.award);
- if(!result)return;
- player.playing=false;player.seek(1);save();
- $('#world').classList.remove('signTap');
- $('.countBreath')?.remove();
- const {ok,xp}=result;
- if(ok){chime(true);cameraAction('success')}
- const last=run.answers.length===run.queue.length;
- $('#signTask').innerHTML=`<section class="eVerdict ${ok?'yay':'stop'}" role="status" tabindex="-1">
- <div class="eVHead"><i>${glyph(ok?'check':'alert',22)}</i><b>${ok?'Bien observé'+(xp?' · +'+xp+' XP':''):'À revoir'}</b></div>
- ${ok?'':'<p>Ton choix · '+sign.options[pick]+'</p>'}
- <b class="eGiven">${sign.options[0]}</b><p>${sign.why}</p></section>
- ${solo?mainBtn('play:'+sign.id,'Poursuivre avec '+ids[sign.id].patient.split(' ·')[0],'play')+'<a class="eSecond recallLink" href="../index.html?mode=quiz">Retour aux exercices</a>':mainBtn('signNext',last?'Voir mon résultat':'Scène suivante','play')}`;
- $('#signTask section').focus({preventScroll:true});fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;
-}
-
 
 const path=globalThis.RevisionPath;
 const reviewHref=i=>ehome+'?fiche='+path.chapters[i]+'&amp;rappel=1&amp;jour='+i;
@@ -302,7 +251,7 @@ function home(){
  ${tag('Objectif EVC · Jour '+(d+1)+' / 30')}<h1>${caption}</h1>
  <p>${resume?'Reprends à la décision '+(db.runs[resume.id].i+1):next?'Aujourd’hui · '+(schedule(db,d).filter(c=>db.sessions[d+'-'+c.id]).length?'1 cas restant':'2 cas'):review?'Deux cas terminés. Une question pour finir ta garde.':'Retrouve les jours à venir.'}</p>
  ${review?reviewButton(d,'eGo'):B(launch,glyph('play',18)+(resume?'Reprendre':next?'Jouer le cas':'Mon programme'),'eGo')}</div>
- ${signEntry()}<div class="eSection"><h2>Choisis un thème</h2>${B('plan','Plan 30 jours','linkish')}</div>
+ <div class="eSection"><h2>Choisis un thème</h2>${B('plan','Plan 30 jours','linkish')}</div>
  <div class="eGrid">${[...groups,'psy'].map(themeTile).join('')}</div>
  <div class="eSection"><h2>Mes révisions</h2></div><div class="eDouble">${secondary('bilan','Mes erreurs · '+eCount(),'target')}${secondary('archive','Annales par année','book')}</div>
  <p class="eInfo">${number()} / ${all.length} cas terminés · Patients fictifs · Formation EVC</p>
@@ -312,7 +261,7 @@ function topicPage(k){
  let [title,ic,intro]=topics[k],P=k==='psy',rows=byGroup(k);
  let years=new Set(Object.keys(references).filter(id=>references[id].includes(k)&&!id.includes('non-date')).map(id=>id.split('-')[1]));
  const cards=list=>`<div class="eRows">${list.map(c=>caseRow(c)).join('')}</div>`;
- let list=P?`${signEntry()}<details class="eFold"><summary>Exercices de pharmacologie</summary>
+ let list=P?`<details class="eFold"><summary>Exercices de pharmacologie</summary>
  ${secondary('match','Associer marque, DCI et indication','target')}
  ${secondary('doses','Préparer une dose','rx')}
  ${secondary('paliers','Augmenter ou attendre ?','rx')}</details>
@@ -349,7 +298,7 @@ function archive(){
 }
 function bilan(){
  let entries=Object.entries(db.miss).sort((a,b)=>a[1].due-b[1].due);
- page('Thèmes',`<div class="eTitle">${tag('Sur cet appareil')}<h1>Mon bilan</h1><p>${number()} cas terminés sur ${all.length} · ${Object.keys(db.doses).length} préparations réussies sur ${cabinet.length}.</p>${progress(number(),all.length)}</div>${missedSigns().length?secondary('signRetry','Signes à revoir · '+missedSigns().length,'scope'):''}<h2 class="eSub">À retravailler · ${entries.length}</h2>
+ page('Thèmes',`<div class="eTitle">${tag('Sur cet appareil')}<h1>Mon bilan</h1><p>${number()} cas terminés sur ${all.length} · ${Object.keys(db.doses).length} préparations réussies sur ${cabinet.length}.</p>${progress(number(),all.length)}</div><h2 class="eSub">À retravailler · ${entries.length}</h2>
  ${entries.length?'<p>Refais la décision sans aide pour la retirer. Après une erreur, reviens dès le lendemain.</p>'+entries.map(([key,r])=>B('review:'+key,`<span class="eName"><b>${r.title}</b><small>${r.txt}</small></span><i class="eBadge">${r.due<=today()?'À revoir':'Demain'}</i>`,'eRow')).join(''):'<p>Tu retrouveras ici les décisions manquées ou prises avec un indice.</p>'}
  <h2 class="eSub">Mes écrits</h2>${Object.keys(db.copies).filter(id=>ids[id]).map(id=>B('copy:'+id,ids[id].title+' · '+(db.copies[id].done?db.copies[id].n+'/3':'Brouillon'),'eSecond')).join('')||'<p>À la fin de chaque cas, compare ta réponse à trois idées clés.</p>'}
  ${db.past?'<p>Ancienne version · '+db.past+' cas validés. Les nouveaux parcours sont comptés séparément.</p>':''}${secondary('plan','Plan 30 jours','time')}`)
@@ -420,7 +369,7 @@ function countCycle(reset=false){
 function onScene(key){
  if(signScene){
    if(key==='breath')countCycle();
-   if(key.startsWith('arm:')&&signScene.sign.id==='stroke')answerSign(Number(key.split(':')[1]));
+   if(key.startsWith('arm:')&&signScene.sign.id==='stroke')note(key==='arm:0'?'Bras droit du patient':'Bras gauche du patient');
    return;
  }
  if(!document.body.classList.contains('inPlay')||caseData.training||reply||modal.open)return;
@@ -464,7 +413,21 @@ function badge(){
  const label={interview:'Interroger',inspect:'Examiner',order:'Bilan',act:s.frame?'Surveiller':s.extension?'Réévaluer':idx===0?'Évaluer':'Décider',exam:examStage?'Au lit du patient':'Examiner',decide:'Indication',select:'Choisir la molécule',regimen:'Prescrire',pick:'Trouver la boîte',dose:s.custom?'Calculer':'Écrire la dose',pour:'Préparer',name:'Retenir'}[s.kind];
  return `<div class="ePhase"><b>${master?'Révision · '+label:(idx+1)+' / '+total+' · '+label}</b>${!reply&&!examStage?B('clue',glyph('help',17)+' Rappel','eHint'):''}</div>${progress(n,total)}`
 }
-function situation(){
+function situation(film){
+ // La mesure se fait dans la scène. La description fournit la même information sans animation.
+ if(film&&!master){
+  const cue={
+   p11:'Sous morphine, pendant l’alerte. Compte les cycles sur 15 secondes.',
+   strength:'Trajet sécurisé. Chronomètre les 4 mètres à allure habituelle.',
+   fracture:'Chute de sa hauteur, douleur de hanche. Berthe est encore au sol.',
+   stroke:'À domicile, difficulté soudaine à parler. Observe les deux bras.',
+   p5:'Téralithe, ajout d’ibuprofène. Diarrhées, créatinine en hausse, confusion et marche instable.',
+   lung:'Toux et confusion récente en période de grippe. Saturation à 88 % à l’air ambiant.',
+   swallow:'Après un AVC, toux et voix humide dès la première gorgée. Elle respire et parle.',
+   agitation:'J3 après chirurgie d’une fracture. Elle ne reconnaît plus les soignants. L’équipe peut rester.'
+  }[film.id];
+  if(cue)return `<p class="eBrief">${cue}</p>`;
+ }
  const c=caseData;
  if(s.frame)return `<p class="eBrief"><b>${s.frame[0]}.</b> ${s.frame[3]}</p>`;
  if(s.kind==='dose'&&!s.custom)return `<p class="eBrief">${med[s.drug].brand} · ${med[s.drug].dci} · Voie orale</p>`;
@@ -533,7 +496,9 @@ function sceneTask(c){
  return {tool,label:action}
 }
 function render(){
+ endFilm();
  let c=caseData;
+ const film=!c.training&&!isHandover()&&!reply&&!examStage&&filmAt[c.id]===idx?signById[c.id]:null;
  if(modal.open)modal.close();hub.hidden=true;stage.hidden=false;
  document.body.classList.add('inPlay');document.body.classList.toggle('practiceOnly',!!c.training);document.body.classList.toggle('hasResult',!!reply);
  document.body.classList.toggle('mixing',s.kind==='pour'&&!reply);
@@ -555,27 +520,32 @@ function render(){
  const action=isHandover()?['talk','pulse'].map((spot,i)=>B('intro:'+i,i+1,'pin sitePin '+(state.facts?.includes(i)?'done':''),'data-spot="'+spot+'" aria-label="'+(i?'Constantes':'Situation')+'"')).join(''):
  s.kind==='interview'&&!reply&&next>=0?B('observe:'+next,glyph('chat',19),'pin sitePin talkPin','data-spot="talk" aria-label="Question suivante"'):
  s.kind==='inspect'&&!reply?s.entries.map(([spot,name],i)=>B('observe:'+i,i+1,'pin sitePin '+(seen.includes(i)?'done':''),'data-spot="'+spot+'" aria-label="Examiner · '+name+'"')).join(''):examStage&&!reply?B('perform',glyph('target',22),'pin obs probePin','aria-label="Réaliser le geste dans la scène"'):'';
- bedside(c.id,idx,s.kind==='exam'?(reply?.ok?'done':examStage?'armed':''):spot?'observed':'',spot||s.focus,action,examStage,atHome,sceneTask(c));
+ if(!film)bedside(c.id,idx,s.kind==='exam'?(reply?.ok?'done':examStage?'armed':''):spot?'observed':'',spot||s.focus,action,examStage,atHome,sceneTask(c));
  $('#view').classList.toggle('atNight',['p3','p10'].includes(c.id)&&!s.frame?.[0]?.includes('matin'));
- $('#room').innerHTML=`<div class="roomtag">${glyph('bed',18)} ${c.patient}${atHome?' · Domicile':''}</div>${falling?B('replay',glyph('play',14)+' Voir les jambes','replayBtn','aria-label="Comparer les membres sans mobiliser le patient"'):''}`;
+ $('#room').innerHTML=`<div class="roomtag">${glyph('bed',18)} ${c.patient}${atHome?' · Domicile':''}</div>${falling&&!film?B('replay',glyph('play',14)+' Voir les jambes','replayBtn','aria-label="Comparer les membres sans mobiliser le patient"'):''}`;
  $('#tools').innerHTML=['out','home','in'].map((h,j)=>B('cam:'+h,glyph(['out','cam','in'][j],18),'ico','aria-label="'+['Dézoomer','Recentrer','Zoomer'][j]+'"')).join('');
  $('#hud').innerHTML=`<div class="eVitals">${glyph('heart',15)} ${v[0]} <span>${v[1]}/${v[2]}</span> O₂ ${v[3]} % <span>${fmt(v[4])} °C</span></div>`;
  let quote=s.kind==='interview'&&s.entries[seen.at(-1)];
  $('#feedback').innerHTML=quote&&!reply?`<div class="speech3"><b>${speaker(quote[0])}</b> « ${quote[2]} »</div>`:reply?`<div class="eFloat ${reply.ok?'yay':'stop'}">${glyph(reply.ok?'check':'alert',19)} ${reply.ok?(reply.xp?'+'+reply.xp+' XP':'Validé'):'À revoir'}</div>`:'';
  }
- panel.innerHTML=isHandover()?handover():badge()+(reply?result():question());
+ panel.innerHTML=isHandover()?handover():badge()+(reply?result():question(film));
+ if(film){
+   const task=animateDecision(film);
+   bedside(c.id,idx,'film',film.focus,'',0,['stroke','fracture'].includes(c.id),task);
+ }
  fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;
  if(reply)$('#verdict')?.focus({preventScroll:true});
 }
-function question(){
+function question(film){
  if(s.entries||s.items)return collect();
  if(examStage)return examPanel();
- if(s.opts&&db.blind&&!unmasked&&!caseData.training&&s.kind!=='pick')return `<div class="eStep">${situation()}<h1>${s.ask}</h1><p>Formule ta réponse à voix haute avant de comparer.</p>${secondary('unmask','Afficher les choix','list')}</div>`;
- let title=s.kind==='pour'?'Prépare '+s.ask:s.ask;
+ const prompt=film?.id==='p11'?'Quelle fréquence par minute ?':film?.id==='fracture'?'Fonctions vitales contrôlées. Que transmets-tu au 15 ?':s.ask;
+ if(s.opts&&db.blind&&!unmasked&&!caseData.training&&s.kind!=='pick')return `<div class="eStep">${situation(film)}<h1>${prompt}</h1><p>Formule ta réponse à voix haute avant de comparer.</p>${secondary('unmask','Afficher les choix','list')}</div>`;
+ let title=s.kind==='pour'?'Prépare '+s.ask:prompt;
  const opts=s.opts?`<div class="eOpts">${order.map((n,j)=>B('pick:'+j,`<i>${'ABC'[j]}</i><span>${s.opts[n]}</span>`,'eChoice')).join('')}</div>`:
  s.kind==='dose'?`<form id="eDose"><label><input id="doseInput" maxlength="7" type="text" inputmode="decimal" placeholder="Valeur" autocomplete="off" aria-label="Réponse en ${s.unit}"><b>${s.unit}</b></label><p role="alert" id="eErr"></p>${mainBtn('submit',s.custom?'Vérifier mon calcul':'Vérifier ma dose','check')}</form>`:
  `<div id="eMix">${mixer(med[s.drug],mix,B,true)}</div>${mainBtn('submit','Vérifier la préparation','check')}`;
- return `<div class="eStep">${situation()}${device()}<h1>${title}</h1>${opts}</div>`
+ return `<div class="eStep">${situation(film)}${device()}<h1>${title}</h1>${opts}</div>`
 }
 const trapCard=t=>'<div class="trap"><b>Piège EVC</b> '+t+'</div>';
 function result(){
@@ -722,16 +692,12 @@ function review(k){
 function go(next,replace=false,skip=false){
  const [cmd,id,day,restart]=next.split(':'),c=Object.hasOwn(ids,id)?ids[id]:null,d=/^\d+$/.test(day)&&+day<30?+day:undefined;
  stopDialogue();
- if(signScene){
-   signScene=null;document.body.classList.remove('observing');
-   $('#world').classList.remove('signTap');
-   $('#world').setAttribute('aria-label','Chambre 3D, faire glisser pour tourner la vue');
- }
+ endFilm();
  route=next;modal.close();document.body.classList.remove('practiceOnly');
  if(!skip){try{history[replace?'replaceState':'pushState']({},'',location.pathname+location.search+'#'+next)}catch{}}
  switch(cmd){
   case 'topic':if(Object.hasOwn(topics,id))return topicPage(id);break;
-  case 'signes':return showSign(id);
+  case 'signes':return go(c?'play:'+id:'home',true);
   case 'plan':return plan();
   case 'archive':return archive();
   case 'bilan':return bilan();
@@ -754,9 +720,6 @@ function handle(action){
   case 'countBreath':return countCycle();
   case 'signToggle':if(signScene?.player.fraction===1)countCycle(true);return signScene?.player.toggle();
   case 'signReplay':if(signScene){countCycle(true);signScene.player.playing=true;signScene.player.seek(0)}return;
-  case 'signPick':return answerSign(+v);
-  case 'signNext':return go('signes',true);
-  case 'signRestart':case 'signRetry':startSigns(db,a==='signRetry');return go('signes',route==='signes');
   case 'sound':{
    db.sound=!db.sound;save();chime();
    if(!db.sound)stopDialogue();
@@ -809,7 +772,7 @@ document.addEventListener('input',e=>{if(e.target.id==='searchDrug'){search=e.ta
 document.addEventListener('change',e=>{if(e.target.id==='family'){if(route==='doses')filterType=e.target.value;else family=e.target.value===''?-1:+e.target.value;catalog(route==='doses')}});
 document.addEventListener('submit',e=>{if(e.target.id==='eDose'){e.preventDefault();submit()}});
 modal.addEventListener('close',()=>cameraAction('home'));
-const routes={signes:'signes',debut:'home',cours:'topic:psy',suite:'home',fiches:'shelf',doses:'doses',bilan:'bilan',plan:'plan',annales:'archive',psy:'topic:psy',jour:'plan'};
+const routes={signes:'home',debut:'home',cours:'topic:psy',suite:'home',fiches:'shelf',doses:'doses',bilan:'bilan',plan:'plan',annales:'archive',psy:'topic:psy',jour:'plan'};
 const initial=Object.hasOwn(routes,params.get('mode'))?routes[params.get('mode')]:'home';
 function boot(){let r=location.hash.slice(1);go(/^[a-zA-Z0-9:_-]+$/.test(r)?r:initial,false,true)}
 window.addEventListener('popstate',boot);boot();

@@ -527,10 +527,6 @@ dialog.academy.labMode{width:min(1120px,97vw);max-width:97vw;overflow:hidden}
 @media(max-width:380px){.sprint .eBack{font-size:.96rem}.sprint #head{padding:0 8px;gap:5px}}
 
 /* Défi d’observation */
-.signEntry{display:flex;gap:14px;align-items:center;text-align:left;width:100%;margin:16px 0;padding:16px 18px;background:#dff7f0;color:#095c55;border:1px solid #bce7d9;box-shadow:0 3px 0 #b8e4d7;font:700 1.05rem Outfit}
-.signEntry span{flex:1}
-.signEntry small{display:block;font:700 .88rem Nunito;margin-top:3px}
-.signEntry:hover{background:#caf3e7}
 .sprint.observing #world{cursor:default}
 .sprint.observing #tools{display:none}
 .sprint.observing #world.signTap{cursor:pointer}
@@ -543,17 +539,25 @@ dialog.academy.labMode{width:min(1120px,97vw);max-width:97vw;overflow:hidden}
 .tape button{min-height:44px;font:700 1rem Outfit;background:#e6f4ff;color:#18549c}
 .tapeReplay{font-size:1.55rem!important}
 .tapePlay{background:#096b62!important;color:#fff!important}
-.signAlt{margin:0 0 14px;color:#245677;font-weight:650;font-size:.95rem}
-.signAlt summary{cursor:pointer;padding:7px 0}
-#signTask h1{text-wrap:balance}
-#signTask>p{font-weight:620;line-height:1.35}
-#signTask h1:focus,#signTask section:focus{outline:none}
+.signAlt{margin:0;color:#245677;font-weight:650;font-size:.95rem}
+.observing .eStep{position:relative}
+.observing .tape{padding-right:72px;margin:6px 0}
+.observing .signAlt summary{position:absolute;top:0;right:0;line-height:44px;padding:0 3px;cursor:pointer;font:680 14px/44px Outfit;color:#125690}
+.signAlt p{margin:9px 0;padding:9px;background:#eff6fc;border-radius:10px}
+.signAlt:not([open]){margin:0}
+.observing .eMeter{height:4px}
 @media(max-width:850px){
- .sprint.inPlay.observing #stage:not([hidden]){grid-template-rows:clamp(min(32dvh,220px),var(--room-available,40dvh),min(44dvh,86vw)) minmax(0,1fr)}
- .observing .eOpts{gap:7px}
- .sprint.observing .eChoice{min-height:46px;padding:8px 11px}
+ .sprint.inPlay.observing #stage:not([hidden]){grid-template-rows:clamp(min(28dvh,202px),var(--room-available,40dvh),min(44dvh,86vw)) minmax(0,1fr)}
+ .sprint.observing #panel{padding:7px 13px max(11px,env(safe-area-inset-bottom))}
+ .observing .eOpts{gap:6px}
+ .sprint.observing .eChoice{min-height:44px;padding:6px 10px;gap:8px;line-height:1.2}
+ .sprint.observing .eChoice i{min-width:28px;height:28px}
+ .sprint.observing .ePhase{min-height:33px;margin:0 0 3px}
+ .sprint.observing .eBrief{font-size:.94rem;line-height:1.29;margin:7px 0}
+ .sprint.observing #panel h1{margin:8px 0 10px;font-size:1.12rem}
+ .observing .eStep>.eFold{margin:6px 0}
+ .observing .tape{gap:7px;grid-template-columns:74px minmax(0,1fr) 44px}
  .tape{margin:8px 0}
  .signAlt{margin-bottom:8px}
- .sprint.observing #signTask h1{margin:9px 0 5px}
  .sceneClock{padding:6px 11px;font-size:.89rem}
 }

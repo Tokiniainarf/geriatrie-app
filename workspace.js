@@ -53,9 +53,6 @@ const WorkspaceUI = (() => {
     if(today&&pendingRecall)today.href=recallLink;
     const n=typeof ErrorJournal==='undefined'?0:ErrorJournal.countDue();
     const missed=Object.entries(stats.miss||{}).filter(([id,m])=>/^[a-zA-Z0-9_-]+$/.test(id)&&m?.due<=now).sort((a,b)=>a[1].due-b[1].due);
-    const signErrors=Object.keys(stats.signMiss||{}).length;
-    const run=stats.signRun;
-    set('signStatus',signErrors?signErrors+' à revoir':run?.answers?.length&&run.answers.length<run.queue.length?'Reprendre · '+run.answers.length+' / '+run.queue.length:'12 scènes à observer');
     if(box){
       const chosen=ongoing&&!days[j].includes(stats.last);
       const short=chosen?'Cas en cours':theme;

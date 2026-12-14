@@ -144,12 +144,12 @@ test('Le rappel suit le bon jour, les réponses anticipées ne décalent pas la 
  assert.equal(path.recalled(7),false);
  assert.equal(path.read().notes[11].nextPrompt,1);
 });
-test('Les cas ioniques et la station au sol conduisent aux fiches ciblées',()=>{
+test('Les exemples cliniques restent dans le rappel sans renommer le chapitre',()=>{
  const env=context(),path=env.RevisionPath;
  for(const f of ['data-bundle','college-layout','practice-data','college','pocket','fiches'])vm.runInContext(source(f+'.js'),env);
  for(const [id,n,word] of [['sodium',19,/natrémie/i],['potassium',20,/kaliémie/i],['floor',18,/au sol/i]]){
   assert.equal(path.chapter(id),n);
-  assert.match(env.Fiches.cards[n-1][0],word);
+  assert.equal(env.Fiches.cards[n-1][0],vm.runInContext(`APP_DATA.chapters[${n-1}].t`,env));
   assert.match(env.Fiches.recall(n),word);
  }
 });

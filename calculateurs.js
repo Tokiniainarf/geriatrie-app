@@ -2093,15 +2093,14 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
       { id: 'tug_time', label: 'Temps mesuré (en secondes)', type: 'number', min: 0, max: 120, unit: 's', placeholder: 'ex: 14' }
     ],
     calculate: (v) => {
-      const t = parseFloat(v.tug_time);
-      if (isNaN(t)) return null;
-      let risk = '', cls = '';
-      if (t < 12) { risk = 'Mobilité normale, risque de chute faible'; cls = 'good'; }
-      else if (t <= 20) { risk = 'Risque de chute MODÉRÉ — surveillance recommandée'; cls = 'warn'; }
-      else { risk = 'Risque de chute ÉLEVÉ — kinésithérapie urgente'; cls = 'danger'; }
-      return { score: t + ' secondes', interp: risk, cls };
+      const t = Number(String(v.tug_time ?? '').trim().replace(',', '.'));
+      if (!Number.isFinite(t) || t <= 0 || t > 120) return null;
+      const label = t > 15 ? 'Trouble de la marche ou de l’équilibre à explorer.'
+        : t >= 12 ? 'Résultat limite. Rechercher notamment une instabilité.'
+        : 'Temps inférieur à 12 secondes. Un risque de chute reste possible.';
+      return { score: t + ' s', interp: label + ' Intégrer les antécédents de chute et le contexte clinique.', cls: t >= 12 ? 'warn' : 'good' };
     },
-    seuils: '>12 sec = risque modéré · >20 sec = risque élevé · Sarcopénie sévère si >20 sec (EWGSOP2)'
+    seuils: 'HAS 2024 · 12 à 15 s incluses, zone limite. Au-delà de 15 s, trouble de la marche ou de l’équilibre.'
   },
   {
     id: 'sppb',
@@ -2471,7 +2470,7 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
       { id: 'sarc_masse', label: '3. Masse/qualité musculaire (DEXA ou BIA)', type: 'select', options: ['0 — Normale (H ≥7.0 kg/m² / F ≥5.5 kg/m²)', '1 — Réduite (H <7.0 kg/m² / F <5.5 kg/m²)'] },
       { id: 'sarc_vit', label: '4. Vitesse de marche 4 mètres', type: 'select', options: ['0 — Normale (>0,8 m/s)', '1 — Réduite (≤0,8 m/s)'] },
       { id: 'sarc_sppb', label: '5. SPPB (Short Physical Performance Battery)', type: 'select', options: ['0 — Normal (>8/12)', '1 — Réduit (≤8/12 — performance diminuée)'] },
-      { id: 'sarc_tug', label: '6. TUG (Timed Up and Go)', type: 'select', options: ['0 — Normal (<20 secondes)', '1 — Réduit (≥20 secondes — performance diminuée)'] }
+      { id: 'sarc_tug', label: '6. TUG · Performance physique selon EWGSOP2', type: 'select', options: ['0 — Moins de 20 secondes', '1 — Au moins 20 secondes (performance diminuée)'] }
     ],
     calculate: (v) => {
       const grip = parseInt(v.sarc_grip) || 0;
@@ -2759,7 +2758,7 @@ const SCORE_REFS = {
   child_pugh: { chapters: ['ch16'], detail: 'A/B/C : sévérité de cirrhose (chirurgie, gestes, pronostic).', source: 'Hépatologie' },
   meld: { chapters: ['ch16'], detail: 'Risque de décès à court terme / priorisation greffe. Interpréter avec dialyse et sodium (MELD-Na).', source: 'Hépatologie' },
   nihss: { chapters: ['ch9'], detail: 'Sévérité d’AVC. Oriente thrombolyse/thrombectomie selon délais et imagerie — décider en filière AVC.', source: 'Neurologie vasculaire' },
-  tug: { chapters: ['ch12'], detail: '<12 s souvent rassurant ; >20 s risque élevé / sarcopénie possible. Intégrer au bilan de chute multifactoriel.', source: 'CNEG 5e · chutes et marche' },
+  tug: { chapters: ['ch12'], detail: 'Lever de chaise, aller-retour sur 3 m et retour assis. Un temps supérieur à 15 s signale un trouble de la marche ou de l’équilibre. Le test seul ne classe pas le risque de chute.', source: 'HAS · Activité physique et risque de chute · 2024, p. 4 et 7' },
   sppb: { chapters: ['ch12', 'ch14'], detail: '≤8 évoque fragilité physique ; 0–3 performance très altérée. Utile sarcopénie (EWGSOP2) et suivi rééducation.', source: 'CNEG · chutes / nutrition-sarcopénie' },
   barthel: { chapters: ['ch3'], detail: 'Indépendance en rééducation (0–100). Complète les ADL Katz pour le suivi fonctionnel.', source: 'CNEG 5e · autonomie' },
   fab: { chapters: ['ch9'], detail: 'Fonctions exécutives/frontales. Score bas oriente vers DFT, Parkinson, syndrome dysexécutif — croiser avec clinique.', source: 'CNEG 5e · troubles neurocognitifs' },

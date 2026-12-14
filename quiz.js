@@ -100,9 +100,8 @@ const QuizMode=(()=>{
  }
 
 
- const scenes={swallow:'Au repas · Aïcha',low:'Avant le repas · André',comfort:'Pendant le soin · Jeanne',lung:'Au bord du lit · Margot',agitation:'Après l’opération · Yvette',memory:'En consultation · Aline',p11:'Respiration · Oumar',stroke:'Motricité · Éloi',p5:'Mains · Henri',strength:'Marche · Simone',quiet:'Vigilance · Odette',fracture:'Après la chute · Berthe'};
- const modes=[['ward','Cas cliniques 3D'],['signs','Observation 3D'],['flash','Cartes par chapitre']];
- let format='',scene='';
+ const modes=[['ward','Cas cliniques 3D'],['flash','Cartes par chapitre']];
+ let format='';
  function setup(mock){
   if(mock===true)format='';
 
@@ -127,8 +126,7 @@ const QuizMode=(()=>{
     <label>Contenu<select id="exKind">${opts(types,current)}</select></label>
     ${format==='ward'?'<a class="exGo launchFormat" href="neurogarde/index.html">Choisir mon patient →</a>':
      format==='flash'?btn('flash','Choisir mon chapitre →','exGo'):
-     format==='signs'?`<label>Situation<select id="exScene">${opts([['','Les 12 scènes · avec reprise'],...Object.entries(scenes)],scene)}</select></label>
-     <a class="exGo launchFormat" href="neurogarde/index.html${scene?'#signes:'+scene:'?mode=signes'}">${scene?'Observer le patient':'Ouvrir la série'} →</a>`:`
+     `
     <p>${groups[mode][1]} · ${num} questions disponibles</p>
     <details class="readDetail"><summary>${mode==='dossier'?'Un dossier':size+' questions'} · ${duration}</summary>
     <div class="exSettings">${mode==='dossier'?'':`<label>Questions<select id="exCount">${opts(counts,size)}</select></label>`}
@@ -138,7 +136,6 @@ const QuizMode=(()=>{
   host.onchange=e=>{
    const id=e.target.id,v=e.target.value;
    if(id==='exKind'){format=modes.some(([k])=>k===v)?v:'';if(!format)mode=v}
-   if(id==='exScene')scene=Object.hasOwn(scenes,v)?v:'';
    if(id==='exCount')limit=+v;
    if(id==='exSeconds')time=+v;
    if(id==='exMinutes')minutes=+v;

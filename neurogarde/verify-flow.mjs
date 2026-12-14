@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const ui=new Map();
 function makeNode(){
   const set=new Set();
-  return {innerHTML:'',value:'',classList:{add(...names){names.forEach(n=>set.add(n))},remove(...names){names.forEach(n=>set.delete(n))},contains:k=>set.has(k),toggle(k,v){if(v)set.add(k);else set.delete(k)}},style:{setProperty(){}},querySelector(){return null},after(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},focus(){}};
+  return {innerHTML:'',value:'',classList:{add(...names){names.forEach(n=>set.add(n))},remove(...names){names.forEach(n=>set.delete(n))},contains:k=>set.has(k),toggle(k,v){if(v)set.add(k);else set.delete(k)}},style:{setProperty(){}},querySelector(q){return q==='.eStep'?this:null},setAttribute(){},insertAdjacentHTML(_,html){this.innerHTML+=html},after(){},addEventListener(){},showModal(){this.open=true},close(){this.open=false},focus(){}};
 }
 const get=id=>{if(!ui.has(id))ui.set(id,makeNode());return ui.get(id)};
 const store=new Map();
@@ -18,6 +18,7 @@ const {med}=await import('./src/armoire.js');
 const action=a=>{try{ctl.handle(a)}catch(e){throw Error(a+' '+e.message)}};
 const clean=markup=>assert.ok(markup&&!/undefined|NaN|\[object Object\]/.test(markup),ctl.s?.ask);
 let count=0;
+const films=new Set();
 for(const c of ctl.all){
   ctl.go('play:'+c.id+':new');
   for(const [i,s] of c.steps.entries()){
@@ -26,6 +27,11 @@ for(const c of ctl.all){
       assert.ok(ctl.panel.innerHTML.includes('eHandover'));
       action('intro:0');action('intro:1');action('begin');
       assert.ok(!ctl.panel.innerHTML.includes('eHandover'));
+    }
+    if(ctl.panel.innerHTML.includes('id="signSeek"')){
+      assert.ok(!films.has(c.id));films.add(c.id);
+      action('signReplay');action('signToggle');
+      assert.equal(ctl.idx,i);
     }
     clean(ctl.panel.innerHTML);action('file');clean(ctl.modal.innerHTML);action('close');
     if(s.entries){
@@ -116,3 +122,5 @@ assert.equal(path.rate(9,true).delay,3);
 assert.equal(path.rate(9,false).delay,1);
 ctl.go('plan');clean(ctl.hub.innerHTML);
 console.log('Study path, daily points, recall timing and review links verified.');
+
+assert.equal(films.size,12,'Douze scènes intégrées aux décisions sans exercice séparé');

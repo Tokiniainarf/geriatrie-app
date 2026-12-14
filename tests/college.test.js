@@ -68,6 +68,7 @@ test('The single reading path includes all figures and tables and keeps the main
    assert(parts.every((v,k)=>v.rows.length&&(!k||v.n>=parts[k-1].n)),id);
    assert(view(id,cc));
    assert.match(cc.innerHTML,/id="readFold"/);
+   assert.doesNotMatch(cc.innerHTML,/Avant de lire|evcGoal|Me tester/);
    if(i===9){
      assert.equal(parts.length,6);
      assert.match(cc.innerHTML,/découvrir un trouble/);
@@ -79,10 +80,11 @@ test('The single reading path includes all figures and tables and keeps the main
  assert.equal(new Set(tables).size,46);
 });
 test('Every chapter has a study sheet, a recall prompt and glossary coverage',()=>{
- const {Fiches,Pocket}=readerScene('pocket','fiches');
+ const scene=readerScene('pocket','fiches'),{Fiches,Pocket}=scene;
  assert.equal(Fiches.cards.length,20);
  for(const [i,card] of Fiches.cards.entries()){
    assert(card[6]&&card[7]);
+   assert.equal(card[0],vm.runInNewContext(`APP_DATA.chapters[${i}].t`,scene));
    assert.match(Fiches.recall(i+1),/<details><summary>Vérifier ma réponse/);
    for(const term of card.flat().join(' ').match(/\b[A-ZÉ]{2,}[0-9]*\b/g)||[])assert(Pocket.words[term],term);
  }

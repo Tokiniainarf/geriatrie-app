@@ -517,13 +517,13 @@ const PODCASTS_DATA = [
     "summary": "Que regarder quand le patient se lève, marche et fait demi-tour ?",
     "keyPoints": [
       "Observer le lever, la stabilité et les aides utilisées.",
-      "Dans la fiche HAS de 2020, un Timed Up and Go de 20 secondes ou plus signale un risque de chute.",
+      "HAS 2024 · Un Timed Up and Go de plus de 15 secondes signale un trouble de la marche ou de l’équilibre.",
       "Compléter l’évaluation par les circonstances des chutes et les facteurs modifiables."
     ],
     "sizeMB": "8.53",
     "reviewNote": "La piste audio n’a pas été réenregistrée. Les repères écrits peuvent différer de l’enregistrement.",
-    "sourceTitle": "HAS · Marche et équilibre, 2020",
-    "sourceUrl": "https://www.has-sante.fr/upload/docs/application/pdf/2020-12/pied_de_la_personne_agee_-_fiche_outil_n12_medecin_premier_recours_evaluations_traitements_podologiques_risques_chutes.pdf"
+    "sourceTitle": "HAS · Personnes âgées à risque de chute, 2024",
+    "sourceUrl": "https://www.has-sante.fr/upload/docs/application/pdf/2024-04/synthese_aps_personnes_agees_a_risque_de_chute.pdf#page=4"
   },
   {
     "id": "pod-19",

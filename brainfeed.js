@@ -85,7 +85,7 @@ const BrainFeed = (() => {
   // approximatifs ont été retirés : ils vieillissent vite et n'aident pas à décider.
   const CHIFFRES_CLES = [
     { value: 3, unit: ' critères sur 5', line: 'Phénotype de Fried : au moins ... critères définissent la fragilité', source: 'Fried' },
-    { value: 20, unit: ' secondes', line: 'Timed Up and Go : un temps ≥ ... signale un déficit de mobilité et un risque de chute', source: 'HAS · Risque de chute, 2020' },
+    { value: 15, unit: ' secondes', line: 'Timed Up and Go · Dans le repérage des chutes selon la HAS, le test signale un trouble de la marche ou de l’équilibre au-delà de…', source: 'HAS · Risque de chute, 2024' },
     { value: 19, unit: '/28', line: 'Tinetti sur 28 points · en dessous de quel score le risque est-il élevé dans la grille à trois niveaux ?', source: 'Tinetti · grille de repérage à 3 niveaux' },
     { value: 5, unit: '/15', line: 'GDS-15 : un score ≥ ... justifie une évaluation clinique de la dépression', source: 'GDS-15' },
     { value: 7, unit: '/14', line: 'MNA-SF : un score ≤ ... évoque une dénutrition', source: 'MNA-SF' },
@@ -119,7 +119,7 @@ const BrainFeed = (() => {
     { id:'delirium-bzd', chapter:'ch11', question:'Quelle attitude adopter devant un delirium avec agitation sans sevrage alcoolique ?', correct:'Chercher et traiter la cause ; éviter les benzodiazépines qui aggravent confusion et risque de chute.', wrong:['Prescrire une benzodiazépine systématiquement pour obtenir le sommeil.', 'Augmenter les anticholinergiques pour diminuer l’agitation.', 'Conclure à une démence irréversible sans bilan étiologique.'], explanation:'Le delirium est une urgence diagnostique. Les benzodiazépines sont surtout indiquées dans le sevrage alcoolique ou des indications très ciblées.' },
     { id:'hypoactive', chapter:'ch11', question:'Pourquoi un delirium hypoactif doit-il être activement recherché ?', correct:'Il est peu bruyant mais associé à un risque de retard diagnostique et à un mauvais pronostic.', wrong:['Il correspond toujours à une dépression chronique.', 'Il ne nécessite aucune recherche de cause aiguë.', 'Il confirme une maladie d’Alzheimer à début brutal.'], explanation:'Somnolence, retrait ou apathie peuvent révéler un delirium hypoactif. Il faut rechercher infection, douleur, fécalome, globe, iatrogénie ou trouble métabolique.' },
     { id:'orthostatic', chapter:'ch12', question:'Quel examen simple fait partie du bilan initial après une chute ?', correct:'La mesure de la pression artérielle couchée puis debout, à la recherche d’une hypotension orthostatique.', wrong:['Une épreuve d’effort maximale chez tout patient.', 'Une contention systématique avant toute évaluation.', 'Un scanner cérébral systématique en l’absence de signe d’alerte.'], explanation:'Une chute est un symptôme. L’orthostatisme, les médicaments, la vision, la marche et l’environnement doivent être évalués.' },
-    { id:'tug', chapter:'ch12', question:'Quel résultat du Timed Up and Go (TUG) alerte sur un risque de chute ?', correct:'Un temps de 20 secondes ou plus.', wrong:['Un temps inférieur à 10 secondes.', 'Un temps de 5 secondes exactement.', 'Le TUG ne renseigne jamais sur la mobilité.'], explanation:'Le TUG explore le lever, la marche sur 3 mètres, le demi-tour et le retour assis. Le repère HAS est ≥ 20 secondes ; il conduit à une évaluation multifactorielle, pas à une conclusion isolée.' },
+    { id:'tug', chapter:'ch12', question:'Selon la HAS (2024), quel temps au Timed Up and Go (TUG) signale un trouble de la marche ou de l’équilibre ?', correct:'Plus de 15 secondes.', wrong:['Moins de 10 secondes.', 'Exactement 12 secondes.', 'De 10 à 12 secondes.'], explanation:'Le patient se lève, marche 3 mètres, fait demi-tour, revient et se rassoit. Au-delà de 15 secondes, le test signale un trouble de la marche ou de l’équilibre. Pour estimer le risque de chute, tenir compte aussi des antécédents et du contexte.' },
     { id:'tinetti', chapter:'ch12', question:'Quel score de Tinetti évoque un risque élevé de chute ?', correct:'Un score inférieur à 19 sur 28.', wrong:['Un score supérieur à 26 sur 28.', 'Un score de 28 sur 28.', 'Le Tinetti ne comporte aucun seuil de risque.'], explanation:'Le Tinetti évalue équilibre et marche. Dans la grille à trois niveaux, un score inférieur à 19/28 signale un risque élevé. Rechercher les facteurs modifiables.' },
     { id:'fried', chapter:'ch1', question:'À partir de combien de critères de Fried parle-t-on de fragilité ?', correct:'Au moins 3 critères sur 5.', wrong:['1 critère sur 5.', '2 critères sur 5.', '5 critères sont nécessaires pour toute pré-fragilité.'], explanation:'Les critères sont perte de poids involontaire, fatigue, faible activité, lenteur de marche et faiblesse musculaire. Un ou deux critères définissent la pré-fragilité.' },
     { id:'mna', chapter:'ch14', question:'Comment interpréter un MNA-SF à 7/14 ?', correct:'Il évoque une dénutrition et impose une évaluation et une prise en charge nutritionnelle.', wrong:['Il correspond à un statut nutritionnel normal.', 'Il élimine une sarcopénie.', 'Il indique seulement un surpoids.'], explanation:'Le MNA-SF est un outil de repérage. Un score de 7/14 ou moins alerte. À partir de 70 ans, confirmer selon la HAS avec un critère phénotypique et un critère étiologique.' },
@@ -188,7 +188,7 @@ const BrainFeed = (() => {
     'qf-curated-delirium-bzd': ['recherche étiologique', 'mesures non médicamenteuses', 'éviter les benzodiazépines'],
     'qf-curated-hypoactive': ['retrait ou somnolence', 'réponses lentes', 'cause aiguë', 'mauvais pronostic'],
     'qf-curated-orthostatic': ['pression couchée puis debout', 'hypotension orthostatique', 'bilan de chute'],
-    'qf-curated-tug': ['3 mètres', '≥ 20 secondes', 'évaluation multifactorielle'],
+    'qf-curated-tug': ['3 mètres', 'plus de 15 secondes', 'HAS 2024'],
     'qf-curated-tinetti': ['équilibre et marche', '< 19/28', 'facteurs corrigibles'],
     'qf-curated-fried': ['3 critères sur 5', 'pré-fragilité si 1 ou 2', 'phénotype de Fried'],
     'qf-curated-mna': ['MNA-SF', '≤ 7/14', 'évaluation nutritionnelle'],
@@ -740,7 +740,7 @@ const BrainFeed = (() => {
       { media: 'images/feed/videos/reel_46_deprescription_protecteurs_gastriques_ipp.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 46 · Inhibiteurs de la pompe à protons', desc: 'Quelle indication justifie encore le traitement ?' },
       { media: 'images/feed/videos/reel_47_syndrome_de_glissement_urgence_geriatrique.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 47 · Altération de l’état général', desc: 'Quelles causes rechercher devant un retrait récent ?' },
       { media: 'images/feed/videos/reel_48_fonction_renale_cockcroft_fonte_musculaire.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 48 · Fonction rénale et masse musculaire', desc: 'Quelles limites prendre en compte pour interpréter la créatinine ?' },
-      { media: 'images/feed/videos/reel_49_depistage_risque_chute_appui_unipodal_tug.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 49 · Risque de chute en consultation', desc: 'Comment réaliser les tests de marche et d’équilibre ?' },
+      { media: 'images/feed/videos/reel_49_depistage_risque_chute_appui_unipodal_tug.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 49 · Risque de chute en consultation', desc: 'HAS 2024 · Un TUG de plus de 15 secondes signale un trouble de la marche ou de l’équilibre.' },
       { media: 'images/feed/videos/reel_50_diagnostic_traitement_sarcopenie.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 50 · Sarcopénie', desc: 'Comment distinguer repérage, confirmation et sévérité ?' },
       { media: 'images/feed/videos/reel_51_traitement_douleur_piege_iatrogene.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 51 · Antalgiques', desc: 'Quels risques vérifier avant de renouveler une prescription ?' },
       { media: 'images/feed/videos/reel_52_antibiotiques_voie_sous_cutanee.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 52 · Antibiotiques et voie sous-cutanée', desc: 'Où vérifier les voies autorisées pour cette molécule ?' },
@@ -1836,7 +1836,7 @@ const BrainFeed = (() => {
               </div>
             </main>
             <footer class="bf-card-ftr">
-              <button type="button" class="bf-action-reveal bf-reveal-compact" data-bf-reveal="${slideIdx}" data-stop-timer="1">Révéler la réponse ➔</button>
+              <button type="button" class="bf-action-reveal bf-reveal-compact" data-bf-reveal="${slideIdx}" data-stop-timer="1">Voir la correction</button>
             </footer>
           </article>
         </div>
@@ -1883,7 +1883,7 @@ const BrainFeed = (() => {
               <div class="bf-quiz-options">${opts}</div>
             </main>
             <footer class="bf-card-ftr">
-              <button type="button" class="bf-action-reveal bf-reveal-compact" data-bf-reveal="${slideIdx}">Révéler la réponse ➔</button>
+              <button type="button" class="bf-action-reveal bf-reveal-compact" data-bf-reveal="${slideIdx}">Voir la correction</button>
             </footer>
           </article>
         </div>
@@ -1921,7 +1921,7 @@ const BrainFeed = (() => {
               <p class="bf-question-text" style="font-size: 1.05rem; margin-top: 8px;">${esc(card.line)}</p>
             </main>
             <footer class="bf-card-ftr">
-              <button type="button" class="bf-action-reveal" data-bf-reveal="${slideIdx}">Révéler la réponse ➔</button>
+              <button type="button" class="bf-action-reveal" data-bf-reveal="${slideIdx}">Voir la correction</button>
             </footer>
           </article>
         </div>
@@ -1964,7 +1964,7 @@ const BrainFeed = (() => {
               <blockquote class="bf-quote-text" style="font-size: 1.15rem;">${esc(card.text)}</blockquote>
             </main>
             <footer class="bf-card-ftr">
-              <button type="button" class="bf-action-reveal" data-bf-reveal="${slideIdx}">Révéler la réponse ➔</button>
+              <button type="button" class="bf-action-reveal" data-bf-reveal="${slideIdx}">Voir la correction</button>
             </footer>
           </article>
         </div>
@@ -2005,7 +2005,7 @@ const BrainFeed = (() => {
               <p class="bf-trap-prompt"> Pourquoi est-ce une erreur et comment la corriger ?</p>
             </main>
             <footer class="bf-card-ftr">
-              <button type="button" class="bf-action-reveal" data-bf-reveal="${slideIdx}">Révéler la réponse ➔</button>
+              <button type="button" class="bf-action-reveal" data-bf-reveal="${slideIdx}">Voir la correction</button>
             </footer>
           </article>
         </div>
@@ -2163,6 +2163,7 @@ const BrainFeed = (() => {
         });
         slide.querySelector('.bf-quiz-expl')?.classList.remove('hidden');
         slide.dataset.quizDone = '1';
+        fitQuiz(slide.closest('#bfFeed'));
         slide.dataset.revealed = '1';
         haptic(correct ? 12 : [18, 35, 18]);
         completeCard(card, correct, true);
@@ -2280,11 +2281,28 @@ const BrainFeed = (() => {
     highlightActiveSlide(feed);
   }
 
+  let cardResize;
+  function fitQuiz(feed){
+    if(!feed?.dataset || activeSession==='visual')return;
+    delete feed.dataset.size;
+    const main=feed.querySelector?.('.bf-slide-active .page-1 .bf-quiz-main');
+    if(!main||!main.clientHeight)return;
+    for(const level of [1,2,3]){
+      if(main.scrollHeight<=main.clientHeight+1)break;
+      feed.dataset.size=String(level);
+    }
+  }
+
   function setupObserver() {
     if (observer) observer.disconnect();
     const feed = document.getElementById('bfFeed');
     if (!feed) return;
 
+    if(typeof ResizeObserver==='function'){
+      cardResize?.disconnect();
+      cardResize=new ResizeObserver(()=>fitQuiz(feed));
+      cardResize.observe(feed);
+    }
     observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         // Pause videos when off-screen
@@ -2341,6 +2359,8 @@ const BrainFeed = (() => {
       syncSlideMedia(s, on);
     });
     updateActionRail();
+    fitQuiz(feed);
+    globalThis.requestAnimationFrame?.(()=>{if(feed.isConnected)fitQuiz(feed)});
   }
 
   function checkAchievements() {
@@ -2362,8 +2382,6 @@ const BrainFeed = (() => {
     if (newly.length) {
       saveAchievements(unlocked);
       renderAchievementBadges();
-      const first = newly[0];
-      showToast(`${first.icon} Badge : ${first.title}`);
       showAchievementToast(newly);
     }
   }
@@ -2449,7 +2467,10 @@ const BrainFeed = (() => {
     const comboEl = document.getElementById('bfComboBadge');
 
     const pct = Math.min(100, (dailyDone / DAILY_GOAL) * 100);
-    if (counter) counter.textContent = `Objectif ${dailyDone} / ${DAILY_GOAL}`;
+    if (counter){
+      counter.textContent = `${dailyDone} / ${DAILY_GOAL}`;
+      counter.setAttribute('aria-label',`${dailyDone} cartes révisées aujourd’hui sur ${DAILY_GOAL}`);
+    }
     if (counterGoal) counterGoal.textContent = `${dailyDone} / ${DAILY_GOAL}`;
     if (progressBar) progressBar.style.width = `${pct}%`;
     if (goalFill) {
@@ -2825,6 +2846,7 @@ const BrainFeed = (() => {
   }
 
   function destroy() {
+    cardResize?.disconnect();
     document.querySelectorAll('#bfFeed video').forEach(video => video.pause());
     if (observer) observer.disconnect();
     activeTimers.forEach(t => clearTimeout(t));

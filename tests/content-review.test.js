@@ -14,3 +14,21 @@ test('all editorial feed quizzes have one correct answer and an explanation',()=
 test('corrected podcast summaries disclose unchanged recordings',()=>{const pods=vm.runInContext('PODCASTS_DATA',ctx);for(const id of ['pod-01','pod-08','pod-12','pod-16','pod-22','pod-26'])assert.match(pods.find(p=>p.id===id).reviewNote,/pas été réenregistrée/);});
 
 test('case normalization preserves comparisons between less-than and greater-than signs',()=>{const c=result.pools.casChoc.find(c=>c.vignette.includes('Tinetti : 18/28'));assert.ok(c,'Tinetti case remains in the feed');assert.match(c.diagnosis,/<\s*19/);assert.match(c.diagnosis,/>\s*20/);});
+
+test('TUG · le Feed, le podcast, les cartes et le calculateur distinguent chutes et sarcopénie',()=>{
+ const {CALCULATEURS}=require('../calculateurs.js');
+ const tug=CALCULATEURS.find(item=>item.id==='tug');
+ for(const t of ['0','',null,'abc'])assert.equal(tug.calculate({tug_time:t}),null);
+ for(const t of [12,15])assert.match(tug.calculate({tug_time:t}).interp,/limite/);
+ assert.match(tug.calculate({tug_time:'15,1'}).interp,/Trouble de la marche/);
+ assert.doesNotMatch(tug.calculate({tug_time:22}).interp,/kinésithérapie urgente|sarcopénie/i);
+ const quiz=result.pools.quizFlash.find(c=>c.id==='qf-curated-tug');
+ assert.equal(quiz.options.find(o=>o.correct).text,'Plus de 15 secondes.');
+ assert.equal(result.pools.chiffreCle.find(c=>c.line.includes('Timed Up')).value,15);
+ assert.match(vm.runInContext("PODCASTS_DATA.find(c=>c.id==='pod-18').keyPoints.join(' ')",ctx),/plus de 15 secondes/);
+ const revised=load();
+ vm.runInContext(fs.readFileSync(path.join(root,'editorial.js'),'utf8'),revised);
+ const deck=vm.runInContext('BrainFeed.audit().pools.allFlash',revised);
+ assert.match(deck.find(c=>+c.id===11004).answer,/plus de 15 secondes/i);
+ assert.match(deck.find(c=>+c.id===11028).answer,/≥ 20 secondes/i);
+});
