@@ -3654,3 +3654,111 @@ body:has(#vFeed.bf-session-reels.active) .pod-spotify-mini-player,
 }
 
 
+
+/* Épisodes et repères de révision */
+#vPodcasts .page-hd {margin:0 0 18px}
+#vPodcasts .page-hd h1 {margin:.2em 0}
+#vPodcasts .pod-filter-section {margin:0;display:grid;grid-template-columns: minmax(0,1fr) minmax(13rem,30%);gap:10px}
+#vPodcasts #podSearch, #vPodcasts #podTopic {display:block;box-sizing:border-box;min-width:0;width:100%;margin:0;font:inherit;font-size:1rem;background:#1c3026;color:#f7fff9;border:1px solid #52715e;border-radius:12px;padding:0 14px;min-height:48px;color-scheme:dark}
+#vPodcasts .pod-search-bar,#vPodcasts #podCategoryChips {min-width:0;padding:0}
+#vPodcasts #podCount {font-size:.84rem;line-height:1.55;color:#c3d6c9;margin:14px 0}
+#podcastsGrid {display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start}
+#podcastsGrid .podEntry {min-width:0;padding:20px 20px 12px;border-radius:18px;border:1px solid #365545;background:#192d24;position:relative;box-shadow:0 2px 6px #0001}
+#podcastsGrid .podEntry:hover,#podcastsGrid .podEntry:has(details[open]) {border-color:#638d74}
+#podcastsGrid .podStamp {font-size:.84rem;line-height:1.5;font-weight:650;color:#9ce7b9;font-variant-numeric:tabular-nums;padding-right:50px}
+#podcastsGrid .podStamp span {margin:0 4px}
+#podcastsGrid h2 {padding-right:50px;margin:6px 0 12px;font-size:1.23rem;letter-spacing:-.02em;color:#fff;line-height:1.32;text-wrap:pretty}
+#podcastsGrid .podListen {position:absolute;top:17px;right:17px;display:grid;place-items:center;min-height:46px;width:46px;min-width:0;border-radius:50%;border:0;background:#98ebbc;color:#0f311d;cursor:pointer;padding:0}
+#podcastsGrid .podListen:hover {background:#d2fadc}
+#podcastsGrid .podEntry p,#podFullNotesBody {font-size:1rem;color:#deeee3;line-height:1.55;margin:0;text-wrap:pretty}
+#podcastsGrid details {margin-top:12px;border-top:1px solid #375346}
+#podcastsGrid summary {cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:.96rem;font-weight:700;color:#9de8ba;min-height:44px;list-style:none}
+#podcastsGrid summary::-webkit-details-marker {display:none}
+#podcastsGrid summary:after {content:'+';font-size:1.3rem}
+#podcastsGrid details[open] summary:after {content:'−'}
+.podSteps {margin:10px 0 20px;padding:0 0 0 1.5em;color:#ebfaf0;line-height:1.55;list-style:decimal;font-size:1rem}
+.podSteps li {padding-left:.24em;margin:0 0 .76em}
+.podSteps li::marker {font-weight:700;color:#95e4b7}
+.podStudy {display:flex;gap:10px;flex-wrap:wrap}
+.podStudy button,.podNoMatch button {padding:10px 15px;min-height:44px;font:inherit;font-weight:650;border-radius:10px;border:1px solid #67997c;background:#213e30;color:#d9f9e4;cursor:pointer}
+.podStudy button:hover,.podNoMatch button:hover {background:#314e40}
+.podSource,#podError a {display:inline-block;color:#a6eac5;text-decoration:underline;text-underline-offset:.18em;font-size:.9rem;line-height:1.6;padding:12px 0}
+.podNote {display:block;color:#b9cbbf;line-height:1.5;font-size:.85rem;padding:0 0 8px}
+.podNoMatch {padding:1em 0;line-height:2;color:#fff}
+#vPodcasts :focus-visible,#podcastFullPlayer :focus-visible {outline:2px solid #abefbd;outline-offset:2px}
+body:has(#podcastFullPlayer.is-open){overflow:hidden}
+#podcastFullPlayer {background:linear-gradient(180deg,#153f32,#0e1816 62%)!important;z-index:10020!important}
+#podcastFullPlayer .pod-full-container {max-width:640px!important;display:block!important;overscroll-behavior:contain}
+#podcastFullPlayer .pod-full-artwork-wrapper {margin:4px 0 18px!important}
+#podcastFullPlayer .pod-full-artwork {width:100%!important;height:70px!important;background:linear-gradient(100deg,#145341,#286458)!important;box-shadow:none!important;border-radius:14px!important;flex-direction:row!important;justify-content:space-between!important;padding:0 18px!important;box-sizing:border-box}
+#podcastFullPlayer :is(.pod-full-cover-icon,.pod-full-ch-badge,.pod-full-eq-waves) {position:static!important;filter:none!important}
+#podcastFullPlayer .pod-full-cover-icon {font-size:1.24rem!important;color:#fff;font-weight:700;letter-spacing:.04em}
+#podcastFullPlayer .pod-full-ch-badge {font-size:.9rem!important;color:#b7f4d0!important;background:none!important;border:0!important;padding:0!important}
+#podcastFullPlayer .pod-full-chapter {color:#b6cfbf!important;font-size:1rem!important}
+#podcastFullPlayer .pod-full-scrubber-track,#podcastFullPlayer .pod-full-tags-row {display:none!important}
+#podcastFullPlayer .pod-full-meta {margin-bottom:4px!important}
+#podSeek {width:100%;height:28px;accent-color:#94e6be;cursor:pointer}
+#podError {color:#ffdcbd;line-height:1.4;margin:0}
+#podFullNotesBody strong {display:block;color:#fff;margin-bottom:16px}
+#podcastFullPlayer .pod-full-controls {gap:4px!important;justify-content:space-between!important}
+#podcastFullPlayer .pod-full-notes-header {color:#9fe9bd!important}
+#podcastFullPlayer .pod-full-play-btn {background:#9eeac0!important;color:#103527!important;box-shadow:none!important}
+#podcastFullPlayer .pod-full-play-icon,#podcastPlayerCard .pod-play-icon {color:#102b1e;display:grid;place-items:center}
+#podcastPlayerCard .pod-mini-meta {min-width:0}
+#podcastPlayerCard .pod-mini-player-content {max-width:900px;margin:auto}
+@media (max-width:660px) {
+  #vPodcasts .pod-filter-section {grid-template-columns:minmax(0,1fr)}
+  #podcastsGrid .podEntry {padding:16px 16px 8px}
+  #podcastsGrid .podListen {top:14px;right:14px}
+  #podcastPlayerCard .pod-mini-player-content {padding-inline:10px!important;gap:8px!important}
+  #podcastPlayerCard .pod-mini-cover,#podcastPlayerCard .pod-skip-btn {display:none!important}
+  #podcastFullPlayer .pod-full-container {padding-inline:14px!important}
+}
+@media (max-height:640px){#podcastFullPlayer .pod-full-artwork-wrapper{display:none!important}}
+@media (prefers-reduced-motion:reduce){#podcastFullPlayer,#podcastFullPlayer *{animation:none!important;transition:none!important}}
+
+/* Le titre et la question s'affichent à la pause, hors des sous-titres du film. */
+#vFeed:not(.bf-session-reels) .bf-header-title span {font-size:1.04rem!important;font-weight:800}
+#vFeed .bfReadSheet {margin-left:auto;border:1px solid currentColor;border-radius:20px;padding:7px 12px;font-size:.81rem;color:inherit;background:transparent}
+#vFeed .bfReelCaption {
+  position:absolute;z-index:28;bottom:15px;left:12px;right:68px;padding:14px;
+  background:rgb(8 25 37 / 90%);border:1px solid #ffffff36;border-radius:16px;
+  line-height:1.4;color:#fff;text-align:left;overflow:auto;max-height:40%
+}
+#vFeed .bfReelCaption strong {display:block;color:white;font-size:1.05rem;line-height:1.2}
+#vFeed .bfReelCaption p {font-size:.92rem;margin:6px 0 0;color:#ebf4f4}
+#vFeed .bf-recall-label {display:block;margin-bottom:5px;color:#b5eddb;font-size:.77rem;letter-spacing:.025em;font-weight:700}
+#vFeed .is-playing .bfReelCaption {opacity:0;pointer-events:none;visibility:hidden;transform:translateY(12px)}
+#vFeed .bfAfterVideo {display:none;margin-top:12px;gap:8px;flex-wrap:wrap}
+#vFeed .bf-finished .bfAfterVideo {display:flex}
+#vFeed .bfAfterVideo button {background:#dcefe1;color:#154135;border:none;padding:9px 13px;border-radius:22px;font-size:.88rem;font-weight:700}
+#vFeed.bf-session-reels .bf-reel-media.bf-finished .bf-reel-play-overlay,
+#vFeed.bf-session-reels .bf-media-missing .bf-reel-action-btn:not(.bf-act-playlist),
+#vFeed.bf-session-reels .bf-media-missing .bf-reel-scrubber-track {display:none!important}
+#vFeed.bf-session-reels .bf-media-missing .bfReelCaption {bottom:23%;max-height:57%}
+#vFeed.bf-session-reels .bf-reel-media .reel-review-note {top:65px!important;bottom:auto!important;left:10px;right:65px;font-size:.78rem;line-height:1.35}
+#vFeed.bf-session-reels .bf-reel-scrubber-track::after {content:"";position:absolute;inset:-12px 0 0}
+#vFeed.bf-session-reels .bf-reel-actions-column .bf-act-label {font-size:.61rem!important}
+@media (max-height:705px){
+ #vFeed.bf-session-reels .bf-reel-play-hint {display:none!important}
+ #vFeed.bf-session-reels .bf-reel-play-overlay {padding-bottom:18%}
+ #vFeed .bfReelCaption {padding:10px}
+ #vFeed .bfReelCaption p {font-size:.85rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+ #vFeed .bfReelCaption {transition:opacity .2s ease,transform .28s ease,visibility .2s}
+ #vFeed .bf-slide-active .bf-finished .bfReelCaption {animation:bfPromptIn .3s ease-out both}
+ #vFeed .bf-slide-active .bf-card-shell {animation:bfPromptIn .24s ease-out backwards}
+ #vFeed .bf-reel-action-btn:active,#vFeed .bfReadSheet:active,#vFeed .bfAfterVideo button:active {transform:scale(.92)}
+ #vFeed .bf-reel-scrubber-fill {transition:width .25s linear}
+ @keyframes bfPromptIn {from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce) {
+ #vFeed.active *, #vFeed.active *::before,#vFeed.active *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+#vFeed #bfSheetTabs {flex:0 0 auto;min-height:56px}
+#vFeed #bfSheetActiveBar {flex-shrink:0}
+#vFeed #bfPlaylistSheet :is(.bf-sheet-card-title,.bf-sheet-card-desc,.bf-sheet-active-name,.bf-sheet-active-desc) {white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-overflow:clip;display:block}
+#vFeed #bfSheetContent .bf-sheet-video-card {height:auto;gap:8px;padding:12px}
+#vFeed #bfSheetContent .bf-sheet-card-num {min-width:24px;width:auto}
+#vFeed #bfSubFilterBar {justify-content:safe center!important;overflow-x:auto;padding-inline:8px}

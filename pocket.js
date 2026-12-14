@@ -6,6 +6,17 @@ window.Pocket=(()=>{
  const save=(k,v)=>{try{localStorage.setItem('gPocket.'+k,v)}catch{}};
  const normal=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const words=Object.assign(Object.fromEntries(ABBREVIATIONS.filter(x=>x.complet&&x.abbr!=='SA').map(x=>[x.abbr,x.complet])),{
+ ICOPE:'Integrated Care for Older People. Programme de l’OMS pour les soins intégrés aux personnes âgées.',
+ DXA:'Absorptiométrie biphotonique à rayons X, utilisée pour mesurer la densité minérale osseuse.',
+ KDIGO:'Kidney Disease Improving Global Outcomes. Organisation internationale de recommandations en néphrologie.',
+ OCT:'Tomographie en cohérence optique. Examen d’imagerie de la rétine.',ORL:'Oto-rhino-laryngologie. Spécialité des oreilles, du nez et de la gorge.',
+ VEGF:'Vascular Endothelial Growth Factor. Facteur de croissance de l’endothélium vasculaire.',
+ '25-OH':'25-hydroxyvitamine D, aussi appelée calcidiol.',PTH:'Parathormone.',COFER:'Collège français des enseignants en rhumatologie.',
+ PPC:'En rhumatologie, pyrophosphate de calcium. En pneumologie, pression positive continue.',
+ DOLOPLUS:'Échelle comportementale d’évaluation de la douleur chez la personne âgée.',DN4:'Douleur neuropathique en quatre questions.',
+ B12:'Vitamine B12 ou cobalamine.',B1:'Vitamine B1 ou thiamine.',EEG:'Électroencéphalogramme.',
+ 'DSM-5':'Manuel diagnostique et statistique des troubles mentaux, 5ᵉ édition.',J7:'Septième jour.',
+ DIAPPERS:'Moyen mnémotechnique pour rechercher les causes réversibles d’incontinence urinaire.',
  ADL:'Activities of Daily Living. Activités de base de la vie quotidienne. Préciser ce que la personne fait seule, avec aide ou plus du tout.',
  IADL:'Instrumental Activities of Daily Living. Activités instrumentales de la vie quotidienne, par exemple gérer ses médicaments et ses finances.',
  CAM:'Confusion Assessment Method. Repérage de la confusion aiguë en recherchant un début aigu et fluctuant, une inattention et une pensée désorganisée ou une vigilance modifiée.',
@@ -46,7 +57,7 @@ window.Pocket=(()=>{
  IRSN:'Inhibiteur de la recapture de la sérotonine et de la noradrénaline.',EN:'Échelle numérique de douleur.',ACB:'Anticholinergic Cognitive Burden. Échelle de charge anticholinergique des médicaments.',STOPP:'Outil pour repérer les prescriptions potentiellement inappropriées.',START:'Outil pour repérer les traitements potentiellement indiqués mais absents.',
  EVCF:'Ancienne appellation des épreuves de connaissances fondamentales.',EVCP:'Ancienne appellation des épreuves de connaissances pratiques.',QRM:'Question à réponses multiples.',QRU:'Question à réponse unique.'
  });
- const terms=Object.keys(words).filter(k=>k.length>1&&/^[\p{L}\d]+$/u.test(k)).sort((a,b)=>b.length-a.length);
+ const terms=Object.keys(words).filter(k=>k.length>1&&/^[\p{L}\d]+(?:-[\p{L}\d]+)*$/u.test(k)).sort((a,b)=>b.length-a.length);
  const pattern=new RegExp('(^|[^\\p{L}\\d])('+terms.join('|')+')(?=$|[^\\p{L}\\d])','gu');
  function gloss(t){return esc(t).replace(pattern,(_,left,key)=>left+`<button type="button" class="pw" data-word="${key}" aria-label="Définir ${key}">${key}</button>`)}
  const guide=[

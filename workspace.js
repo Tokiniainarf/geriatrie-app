@@ -3,7 +3,7 @@ const WorkspaceUI = (() => {
   let filter = 'all';
   let query = '';
   let menuReturnFocus = null;
-  const labels = {home:'Gériatrie · EVC',ch:'Le manuel',synth:'Fiches',library:'Manuel',meds:'Médicaments',podcasts:'Podcasts',flash:'Cartes',annales:'Annales EVC',dash:'Ma progression',scores:'Scores & calculateurs',proto:'Protocoles',dict:'Dictionnaire',set:'Réglages',fav:'Vos favoris',feed:'Cartes du jour',clinique:'Accueil patient · Consultation guidée',graph:'Parcours liés',quiz:'Exercices',erreurs:'Journal des erreurs'};
+  const labels = {home:'Gériatrie · EVC',ch:'Le manuel',synth:'Fiches',library:'Manuel',meds:'Médicaments',podcasts:'Podcasts',flash:'Cartes',annales:'Annales EVC',dash:'Ma progression',scores:'Scores & calculateurs',proto:'Protocoles',dict:'Dictionnaire',set:'Réglages',fav:'Vos favoris',feed:'Feed',presentations:'Présentations',clinique:'Accueil patient · Consultation guidée',graph:'Parcours liés',quiz:'Exercices',erreurs:'Journal des erreurs'};
   const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const readObject = key => {
@@ -20,6 +20,10 @@ const WorkspaceUI = (() => {
     if(!path)return;
     const days=path.days.map(d=>d.slice(1));
     const now=path.date();
+    if(!Number.isInteger(stats.start)){
+      stats.start=now;
+      try{localStorage.setItem('evc.garde30.1',JSON.stringify(stats))}catch{}
+    }
     const url=new URL(location.href);
     if(url.searchParams.has('evc')){
       // Une date partagée n'écrase jamais le choix déjà fait sur cet appareil.
@@ -42,29 +46,37 @@ const WorkspaceUI = (() => {
     set('ng-pairs',paired?paired+' / 49 sans erreur':'Marque, DCI et indication');
     const [theme,c1,c2]=path.days[j],box=document.getElementById('dayTrack');
     const due=path.due(),ch=path.chapters[j],{streak,points}=path.stats();
-    const note=path.read().notes?.[ch],known=note?.day===now;
+    const known=path.recalled(j);
+    const recallLink='?fiche='+ch+'&rappel=1&jour='+j;
     const challenge=due[0]||ch;
     const pendingRecall=!ongoing&&!first&&!known;
-    if(today&&pendingRecall)today.href='?fiche='+ch+'&rappel=1';
+    if(today&&pendingRecall)today.href=recallLink;
     const n=typeof ErrorJournal==='undefined'?0:ErrorJournal.countDue();
     const missed=Object.entries(stats.miss||{}).filter(([id,m])=>/^[a-zA-Z0-9_-]+$/.test(id)&&m?.due<=now).sort((a,b)=>a[1].due-b[1].due);
     const signErrors=Object.keys(stats.signMiss||{}).length;
     const run=stats.signRun;
-    set('signStatus',signErrors?signErrors+' à revoir':run?.answers?.length&&run.answers.length<run.queue.length?'Reprendre · '+run.answers.length+' / '+run.queue.length:'6 scènes à observer');
+    set('signStatus',signErrors?signErrors+' à revoir':run?.answers?.length&&run.answers.length<run.queue.length?'Reprendre · '+run.answers.length+' / '+run.queue.length:'12 scènes à observer');
     if(box){
       const chosen=ongoing&&!days[j].includes(stats.last);
       const short=chosen?'Cas en cours':theme;
       document.getElementById('ng-title').textContent=short;
-      set('ng-lead',chosen?'Ta partie est enregistrée':(left===2?'Deux patients à accompagner':left?'Un patient restant':pendingRecall?'Deux cas terminés · dernier rappel':'Garde terminée'));
-      set('ng-start',ongoing?'Reprendre en 3D':first?'Jouer en 3D':pendingRecall?'Faire le rappel':'Voir mon plan');
+      set('ng-lead',chosen?'Reprends tes décisions en 3D':left===2?(known?'Deux cas en 3D · rappel fait':'Deux cas en 3D et un rappel'):left?(known?'Un dernier cas en 3D':'Un dernier cas en 3D avant le rappel'):pendingRecall?'Deux cas terminés · dernier rappel':'Garde terminée');
+      const action=ongoing||first?'Continuer':pendingRecall?'Faire le rappel':'Voir mon plan';
+      set('ng-start',action);
+      const link=document.querySelector('#quizConfig .todayExercise');
+      if(link&&today){
+        link.href=today.href;
+        link.querySelector('b').textContent=action+' →';
+        link.querySelector('strong').textContent=short;
+      }
       set('ng-result',points+' XP aujourd’hui'+(streak?'  ·  '+streak+(streak>1?' jours de suite':' jour actif'):''));
       const node=(n,label,href,done,current)=>`<a href="${href}" class="${done?'done':current?'current':''}" ${current?'aria-current="step"':''}><b>${done?'✓':n}</b><span>${label}</span>${done?'<span class="sr-only"> terminé</span>':''}</a>`;
       box.innerHTML=`<div class="pathMeta"><strong>${countdown?'Objectif EVC · '+countdown:'Ma garde du jour'}</strong><a href="neurogarde/index.html?mode=plan">Jour ${j+1} / 30 ›</a></div>
         <div class="miniPath">${node(1,'Cas 1','neurogarde/index.html#play:'+c1+':'+j,stats.sessions?.[j+'-'+c1],first===c1)}
         ${node(2,'Cas 2','neurogarde/index.html#play:'+c2+':'+j,stats.sessions?.[j+'-'+c2],first===c2)}
-        ${node(3,'Rappel','?fiche='+ch+'&rappel=1',known,!first&&!known)}</div>
+        ${node(3,'Rappel',recallLink,known,!first&&!known)}</div>
         <div class="dayReview">
-          ${due.length?`<a href="?fiche=${challenge}&rappel=1">Fiches à revoir · ${due.length} →</a>`:''}
+          ${due.length&&(!pendingRecall||challenge!==ch||due.length>1)?`<a href="?fiche=${challenge}&rappel=1">Fiches à revoir · ${due.length} →</a>`:''}
           ${missed.length?`<a href="neurogarde/index.html#review:${missed[0][0]}">Décisions à revoir · ${missed.length} →</a>`:''}
           ${n?`<button onclick="ErrorJournal.startDeferredQuiz()">QCM à refaire · ${n} →</button>`:''}
           ${!first&&known&&previous.length?`<a href="neurogarde/index.html?mode=plan">Cas à rattraper · ${previous.length} →</a>`:''}
@@ -81,15 +93,21 @@ const WorkspaceUI = (() => {
     const note=Number(url.searchParams.get('fiche'));
     if(Number.isInteger(note)&&note>=1&&note<=20){
       const recall=url.searchParams.get('rappel')==='1';
+      const day=recall&&url.searchParams.has('jour')?Number(url.searchParams.get('jour')):undefined;
+      url.searchParams.delete('jour');
       url.searchParams.delete('rappel');url.searchParams.delete('fiche');history.replaceState(history.state,'',url);
-      setTimeout(()=>Fiches.choose(note,recall),0);return;
+      setTimeout(()=>Fiches.choose(note,recall,day),0);return;
     }
     const mode=url.searchParams.get('mode');
+    if(mode==='videos'){
+      url.searchParams.delete('mode');history.replaceState(history.state,'',url);
+      setTimeout(()=>sw('feed',{videos:true}),0);return;
+    }
     if(mode==='blanc'){
       url.searchParams.delete('mode');history.replaceState(history.state,'',url);
       setTimeout(()=>sw('quiz',{mock:true}),0);return;
     }
-    if(['meds','feed','library','podcasts','quiz','synth','scores','annales','sujets','flash','proto','erreurs'].includes(mode)){
+    if(['meds','feed','library','podcasts','presentations','quiz','synth','scores','annales','sujets','flash','proto','erreurs'].includes(mode)){
       url.searchParams.delete('mode');history.replaceState(history.state,'',url);
       setTimeout(()=>sw(mode),0);return;
     }
@@ -97,7 +115,7 @@ const WorkspaceUI = (() => {
     if(session&&typeof ANNALES_TEXTE!=='undefined'){
       const code=session.slice(0,4).toUpperCase(),theme=url.searchParams.get('theme');
       if(['EVCF','EVCP'].includes(code)&&ANNALES_TEXTE.collections[code]?.sessions.some(s=>s.id===session)){
-        const patterns={"conf": "confus|agitation|delirium", "fall": "chut|retrouve.{0,30}sol|tombe", "nut": "denutri|malnutr|nutrition|amaigrissement", "dry": "deshydrat|rehydrat|hydratation|hypernatrem", "skin": "escarr|plaie de pression", "ions": "natrem|kaliem|hyponat|hypernat|hypokali|hyperkali", "cog": "cognit|alzheimer|memoire|dementiel|demence", "heart": "cardia|orthostati|dyspn|fibrillation|malaise|aortique", "infect": "pneum|infect|fievre|febril|antibio", "renal": "renale|creatinin|urinaire|retention|globe vesical", "auto": "fragilit|autonomie|dependance|maintien a domicile", "pain": "douleur|douloure|osteoporos|fractur|arthrose", "eth": "palliat|consentement|directiv|confiance|fin de vie", "diab": "diabet|glycem|insulin", "brain": "avc|vasculaire cerebral|aphasie|deglutition|fausse route", "psy": "psychotrope|neurolept|haldol|hypnotiq|benzodiaz|antidepre|anxiolyti|antipsycho|zolpidem"};
+        const patterns={"conf": "confus|agitation|delirium", "fall": "chut|retrouve.{0,30}sol|tombe", "nut": "denutri|malnutr|nutrition|amaigrissement", "dry": "deshydrat|rehydrat|hydratation|hypernatrem", "skin": "escarr|plaie de pression", "ions": "natrem|kaliem|hyponat|hypernat|hypokali|hyperkali", "cog": "cognit|alzheimer|memoire|dementiel|demence", "heart": "cardia|orthostati|dyspn|fibrillation|malaise|aortique", "infect": "pneum|infect|fievre|febril|antibio", "renal": "renale|creatinin|urinaire|retention|globe vesical", "auto": "fragilit|autonomie|dependance|maintien a domicile", "pain": "douleur|douloure|osteoporos|fractur|arthrose", "eth": "palliat|consentement|directiv|confiance|fin de vie", "diab": "diabet|glycem|insulin", "brain": "avc|vasculaire cerebral|aphasie|deglutition|fausse route", "sensory":"cataract|surdit|auditif|vision","mood":"depress|humeur","joint":"arthrose","rx":"medicament|iatrog","urine":"incontinence","psy": "psychotrope|neurolept|haldol|hypnotiq|benzodiaz|antidepre|anxiolyti|antipsycho|zolpidem"};
         url.searchParams.delete('sujet');url.searchParams.delete('theme');
         history.replaceState(history.state,'',url);
         setTimeout(()=>{
@@ -139,11 +157,25 @@ const WorkspaceUI = (() => {
     setTimeout(()=>showCh(id),0);
   }
 
-  window.addEventListener('pageshow',refreshPractice);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPractice()});
+  let midnight;
+  function refreshClock(){
+    if(typeof window.setTimeout==='function'){
+      window.clearTimeout(midnight);
+      const next=new Date();
+      midnight=window.setTimeout(refreshClock,Math.max(1000,next.setHours(24,0,0,100)-Date.now()));
+    }
+    if(typeof S==='undefined'||typeof APP_DATA==='undefined')return;
+    if(S.view==='home')renderHome();
+    else refreshPractice();
+    if(S.view==='synth'&&window.Fiches&&!Fiches.current&&document.activeElement?.id!=='synthSearch')Fiches.render();
+    if(S.view==='dash'&&typeof Dashboard!=='undefined')Dashboard.render();
+  }
+  window.addEventListener('pageshow',refreshClock);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshClock()});
   window.addEventListener('storage',e=>{
-    if(!e.key||['neurogarde.v1','evc.garde30.1','evc_errors_journal','evc.parcours.1'].includes(e.key))refreshPractice();
+    if(!e.key||['neurogarde.v1','evc.garde30.1','evc_errors_journal','evc.parcours.1','bf_stats','bf_srs'].includes(e.key))refreshClock();
   });
+  if(typeof window.setTimeout==='function')window.setTimeout(refreshClock,0);
 
 
   function renderHome() {
@@ -228,7 +260,7 @@ const WorkspaceUI = (() => {
     document.getElementById('workspaceTitle').textContent=labels[view]||'Gériatrie';
     document.querySelectorAll('[data-workspace-view],#bnav [data-v]').forEach(button=>{
       const key=button.dataset.workspaceView||button.dataset.v;
-      const selected=key===({ch:'library',annales:'quiz',erreurs:'quiz',feed:'flash',podcasts:'synth'}[view]||view);
+      const selected=key===({ch:'library',annales:'quiz',erreurs:'quiz',flash:'quiz'}[view]||view);
       button.classList.toggle('active',selected);
       if(selected) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current');
     });
@@ -262,6 +294,6 @@ const WorkspaceUI = (() => {
     if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
     else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
   });
-  return {renderHome,syncNavigation,toggleMenu,openLibrary};
+  return {renderHome,refreshPractice,syncNavigation,toggleMenu,openLibrary};
 })();
 window.WorkspaceUI=WorkspaceUI;

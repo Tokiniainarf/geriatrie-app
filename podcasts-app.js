@@ -1,8 +1,4 @@
-/* ===============================================================
-   PODCASTS MODULE — Lecteur Audio Natif NotebookLM EVC
-   Lecture streaming directe haute qualité des 27 masterclasses
-   =============================================================== */
-
+// Bibliothèque audio. Les repères EVC sont distincts des pistes NotebookLM.
 const Podcasts = (function() {
   let activeCategory = 'all';
   let searchQuery = '';
@@ -11,15 +7,81 @@ const Podcasts = (function() {
   let playbackSpeed = 1.0;
   let audioElement = null;
 
+  const byId = id => document.getElementById(id);
+  const numberOf = episode => Number(episode.chapter.slice(2));
+  const read = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (_) { return fallback; }
+  };
+  const write = (key, val) => {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+  };
+  const saved = read('pod_positions', {});
+  const favorites = new Set([].concat(read('pod_favs', [])));
+  let ready = false, focusOrigin;
+  const time = sec => [Math.floor(sec / 60), Math.floor(sec % 60)].map(n => String(n).padStart(2, '0')).join(':');
+  function bookmark(force = false) {
+    if (!audioElement || !currentPodcast || !audioElement.readyState) return;
+    const id = currentPodcast.id, sec = Math.floor(audioElement.currentTime);
+    if (force || (sec > 0 && sec % 5 === 0 && sec !== saved[id])) {
+      if (sec < 3 || audioElement.ended || sec >= currentPodcast.durationSec - 1) delete saved[id];
+      else saved[id] = sec;
+      write('pod_positions', saved);
+    }
+  }
+
   function init() {
+    if (ready) { renderList(); return; }
+    ready = true;
     initAudioElement();
     setupSwipeGestures();
-    if (typeof PODCASTS_DATA !== 'undefined' && PODCASTS_DATA.length > 0) {
-      if (!currentPodcast) {
-        selectPodcast(PODCASTS_DATA[0].id, false);
-      }
-    }
-    renderList();
+    window.addEventListener('pagehide', () => bookmark(true));
+    const categories = new Map(PODCASTS_DATA.map(p => [p.category, p.categoryLabel]));
+    document.querySelector('#vPodcasts .page-hd').innerHTML = `
+      <span class="pod-library-eyebrow">GÉRIATRIE · EVC</span>
+      <h1>Podcasts</h1>
+      <p>Choisis un épisode, puis réponds à la question avant de lire les repères.</p>`;
+    const search = byId('podSearch');
+    search.placeholder = 'Sujet, chapitre, mot-clé…';
+    const chips = byId('podCategoryChips');
+    chips.innerHTML = `<select id="podTopic" aria-label="Filtrer les épisodes" onchange="Podcasts.setCategory(this.value)">
+      <option value="all">Tous les thèmes</option>
+      <option value="resume">À reprendre</option><option value="favs">Mes favoris</option>
+      ${[...categories].map(([key,title]) => `<option value="${key}">${esc(title)}</option>`).join('')}
+    </select>`;
+    document.querySelector('#vPodcasts .pod-filter-section').insertAdjacentHTML('afterend',
+      '<p id="podCount" role="status"></p>');
+    const player = byId('podcastFullPlayer');
+    player.setAttribute('role','dialog');
+    player.setAttribute('aria-modal','true');
+    player.setAttribute('aria-labelledby','podFullTitle');
+    player.inert = true;
+    player.querySelector('.pod-full-notes-header').textContent = 'Question de révision';
+    player.querySelector('.pod-full-header-eyebrow').textContent = 'PODCAST · NOTEBOOKLM';
+    byId('podFullScrubber').insertAdjacentHTML('afterend',
+      '<input type="range" id="podSeek" aria-label="Position dans l’épisode" min="0" max="100" step="0.1" value="0" oninput="Podcasts.seek(this.value)">');
+    player.querySelector('.pod-full-controls').insertAdjacentHTML('afterend','<p id="podError" role="status"></p>');
+    const mini = document.querySelector('#podcastPlayerCard .pod-mini-meta');
+    mini.tabIndex=0;
+    mini.setAttribute('role','button');
+    mini.setAttribute('aria-label','Agrandir le lecteur');
+    mini.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();openFullPlayer();} };
+    player.onkeydown = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); closeFullPlayer(); }
+      if (e.key !== 'Tab') return;
+      const controls = [...player.querySelectorAll('button:not(:disabled), input, a[href]')].filter(el=>el.offsetWidth);
+      if (e.shiftKey && document.activeElement===controls[0]) { e.preventDefault(); controls.at(-1)?.focus(); }
+      else if (!e.shiftKey && document.activeElement===controls.at(-1)) { e.preventDefault(); controls[0]?.focus(); }
+    };
+    filter();
+  }
+
+  function audioError() {
+    if (!currentPodcast) return;
+    const msg = byId('podError');
+    if (msg) msg.innerHTML = `Lecture indisponible sur cet appareil. <a href="${esc(currentPodcast.audioUrl)}" target="_blank" rel="noopener">Ouvrir le fichier audio</a>`;
+    if (byId('podPlayerSub')) byId('podPlayerSub').textContent = 'Audio indisponible · Ouvrir les repères';
+    isPlaying = false;
+    updatePlayButtons();
   }
 
   function initAudioElement() {
@@ -27,14 +89,19 @@ const Podcasts = (function() {
     if (!audioElement) {
       audioElement = document.createElement('audio');
       audioElement.id = 'podAudioElement';
-      audioElement.preload = 'auto';
+      audioElement.preload = 'metadata';
       document.body.appendChild(audioElement);
 
       audioElement.addEventListener('timeupdate', () => {
+        bookmark();
         updateProgress();
       });
 
-      audioElement.addEventListener('durationchange', () => {
+      audioElement.addEventListener('loadedmetadata', () => {
+        const pos = saved[currentPodcast?.id];
+        if (pos > 0 && pos < audioElement.duration - 1) audioElement.currentTime = pos;
+      });
+      audioElement.addEventListener('durationchange' , () => {
         updateDuration();
       });
 
@@ -51,12 +118,13 @@ const Podcasts = (function() {
       audioElement.addEventListener('ended', () => {
         isPlaying = false;
         updatePlayButtons();
-        nextPodcast();
+        bookmark(true);
+        const queue=getFilteredPodcasts();
+        const i=queue.findIndex(p=>p.id===currentPodcast?.id);
+        if (i>=0 && i+1<queue.length) nextPodcast();
       });
 
-      audioElement.addEventListener('error', (e) => {
-        console.warn('[Podcasts] Erreur audio:', e);
-      });
+      audioElement.addEventListener('error', audioError);
     }
   }
 
@@ -64,114 +132,92 @@ const Podcasts = (function() {
     initAudioElement();
     if (!pod) return;
     const url = pod.audioUrl || ('audio/podcasts/' + pod.slug);
-    if (audioElement.src !== url && !audioElement.src.endsWith(url)) {
+    if (audioElement.error || !audioElement.src.endsWith(url)) {
       audioElement.src = url;
       audioElement.load();
     }
     audioElement.playbackRate = playbackSpeed;
   }
 
+  const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   function getFilteredPodcasts() {
-    if (typeof PODCASTS_DATA === 'undefined') return [];
-    return PODCASTS_DATA.filter(pod => {
-      const matchCat = (activeCategory === 'all' || pod.category === activeCategory);
-      const q = searchQuery.toLowerCase().trim();
-      const matchSearch = !q || 
-        pod.title.toLowerCase().includes(q) || 
-        pod.summary.toLowerCase().includes(q) || 
-        (pod.tags && pod.tags.some(t => t.toLowerCase().includes(q))) ||
-        (pod.chapterTitle && pod.chapterTitle.toLowerCase().includes(q));
-      return matchCat && matchSearch;
+    const words = normalize(searchQuery).split(/\s+/);
+    return PODCASTS_DATA.filter(p => {
+      if (activeCategory==='resume' && !saved[p.id]) return false;
+      if (activeCategory==='favs' && !favorites.has(p.id)) return false;
+      if (!['all','resume','favs',p.category].includes(activeCategory)) return false;
+      const haystack=normalize([p.title,p.summary,p.categoryLabel,p.chapterTitle,p.chapter,...p.tags,...p.keyPoints].join(' '));
+      return words.every(w=> /^\d+$/.test(w) ? +w===numberOf(p) : w==='chapitre'||haystack.includes(w));
     });
   }
 
-  function setCategory(cat, btn) {
+  function setCategory(cat) {
     activeCategory = cat;
-    document.querySelectorAll('.pod-chip').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+    byId('podTopic').value=cat;
     renderList();
   }
 
   function filter() {
-    const input = document.getElementById('podSearch');
-    searchQuery = input ? input.value : '';
+    searchQuery = byId('podSearch').value;
     renderList();
   }
 
-      function renderList() {
-    const grid = document.getElementById('podcastsGrid');
+  function reset() {
+    byId('podSearch').value = searchQuery = '';
+    setCategory('all');
+  }
+
+  function notes(p) {
+    const ch = numberOf(p);
+    return `<ol class="podSteps">${p.keyPoints.map(text=>`<li>${esc(text)}</li>`).join('')}</ol>
+      <div class="podStudy">
+        <button type="button" onclick="Podcasts.openRelatedChapter('${p.chapter}')">Cours ${ch}</button>
+        <button type="button" onclick="Podcasts.closeFullPlayer(); Fiches.choose(${ch})">Fiche ${ch}</button>
+      </div>
+      <a class="podSource" href="${esc(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.sourceTitle)} ↗</a>
+      <small class="podNote">${esc(p.reviewNote)}</small>`;
+  }
+
+  function playGlyph(playing) {
+    return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="${playing?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3.5v17l15-8.5z'}"/></svg>`;
+  }
+
+  function renderList() {
+    const grid = byId('podcastsGrid');
     if (!grid) return;
-    const list = getFilteredPodcasts();
-    if (list.length === 0) {
-      grid.innerHTML = '<div class="pod-empty"><p>Aucun podcast ne correspond à votre recherche.</p></div>';
+    const focused = document.activeElement;
+    const opened = new Set([...grid.querySelectorAll('details[open]')].map(d=>d.id));
+    const list=getFilteredPodcasts();
+    byId('podCount').textContent = `${list.length} épisode${list.length===1?'':'s'} · Audio NotebookLM · Repères écrits séparés`;
+    if (!list.length) {
+      grid.innerHTML = '<div class="podNoMatch">Aucun épisode dans cette sélection. <button onclick="Podcasts.reset()">Tout afficher</button></div>';
       return;
     }
-
-    grid.innerHTML = list.map((pod, idx) => {
-      const isCurrent = currentPodcast && currentPodcast.id === pod.id;
-      const durationDisplay = pod.duration ? pod.duration : '18:00';
-      const chapBadge = pod.chapter ? pod.chapter.toUpperCase() : 'EVC';
-
-      return `
-        <div class="pod-spotify-item ${isCurrent ? 'is-active-item' : ''} ${isCurrent && isPlaying ? 'is-playing-item' : ''}" id="pod-card-${pod.id}" onclick="Podcasts.openFullPlayer('${pod.id}')">
-          <!-- Left: Spotify-style Cover Artwork Thumbnail -->
-          <div class="pod-spotify-cover">
-            <span class="pod-spotify-ch-badge">${chapBadge}</span>
-            <div class="pod-spotify-play-overlay">
-              <span class="pod-spotify-play-icon">${isCurrent && isPlaying ? '⏸' : '▶'}</span>
-            </div>
-            ${isCurrent && isPlaying ? `
-              <div class="pod-equalizer-bars" aria-hidden="true">
-                <span></span><span></span><span></span>
-              </div>
-            ` : ''}
-          </div>
-
-          <!-- Middle: Metadata & Titles -->
-          <div class="pod-spotify-body">
-            <div class="pod-spotify-title-row">
-              <h3 class="pod-spotify-title">${esc(pod.title)}</h3>
-            </div>
-            <div class="pod-spotify-subtitle-row">
-              <span class="pod-spotify-cat-pill">${esc(pod.categoryLabel || 'Masterclass')}</span>
-              <span class="pod-spotify-dot">·</span>
-              <span class="pod-spotify-dur"> ${durationDisplay}</span>
-              ${pod.chapterTitle ? `<span class="pod-spotify-dot">·</span><span class="pod-spotify-chap"> ${esc(pod.chapterTitle)}</span>` : ''}
-            </div>
-
-            <!-- Details Dropdown / Key Points Accordion -->
-            <details class="pod-card-details" onclick="event.stopPropagation()">
-              <summary class="pod-card-summary-toggle"> Résumé &amp; points clés EVC</summary>
-              <div class="pod-card-expanded">
-                <p class="pod-card-summary">${esc(pod.summary)}</p>${pod.reviewNote ? `<p class="content-review-note">${esc(pod.reviewNote)}</p>` : ""}
-                ${pod.keyPoints && pod.keyPoints.length ? `
-                  <ul class="pod-keypoints-list">
-                    ${pod.keyPoints.map(kp => `<li>${esc(kp)}</li>`).join('')}
-                  </ul>
-                ` : ''}
-                <div class="pod-card-tags">
-                  ${(pod.tags || []).map(t => `<span class="pod-tag">${esc(t)}</span>`).join('')}
-                  <span class="pod-tag pod-tag-ready">✓ Studio NotebookLM</span>
-                </div>
-              </div>
-            </details>
-          </div>
-
-          <!-- Right: Circular Play Button -->
-          <div class="pod-spotify-action">
-            <button type="button" class="pod-spotify-circle-btn ${isCurrent && isPlaying ? 'playing' : ''}" onclick="event.stopPropagation(); Podcasts.openFullPlayer('${pod.id}')" aria-label="${isCurrent && isPlaying ? 'Pause' : 'Écouter'}">
-              ${isCurrent && isPlaying ? '⏸' : '▶'}
-            </button>
-          </div>
-        </div>
-      `;
+    grid.innerHTML=list.map(p=>{
+      const playing=currentPodcast?.id===p.id && isPlaying;
+      const label=playing?'Mettre en pause':saved[p.id]?'Reprendre':'Écouter';
+      return `<article class="podEntry" id="pod-card-${p.id}">
+        <div class="podStamp">Chapitre ${numberOf(p)} <span>·</span> ${p.durationSec<120?'Capsule · ':''}${p.duration}${saved[p.id]?` · Reprise à ${time(saved[p.id])}`:''}</div>
+        <h2>${esc(p.title)}</h2>
+        <button type="button" id="listen-${p.id}" class="podListen" aria-label="${label} · ${esc(p.title)}" onclick="${playing?'Podcasts.togglePlay()':`Podcasts.openFullPlayer('${p.id}')`}">${playGlyph(playing)}</button>
+        <p>${esc(p.summary)}</p>
+        <details id="key-${p.id}" ${opened.has('key-'+p.id)?'open':''}>
+          <summary id="expand-${p.id}">Repères EVC</summary>
+          ${notes(p)}
+        </details>
+      </article>`;
     }).join('');
+    if (focused?.id && !focused.isConnected) byId(focused.id)?.focus({preventScroll:true});
   }
 
   function selectPodcast(id, autoPlay = false) {
     const pod = (typeof PODCASTS_DATA !== 'undefined') ? PODCASTS_DATA.find(p => p.id === id) : null;
     if (!pod) return;
+    bookmark(true);
     currentPodcast = pod;
+    byId('podError').textContent = '';
+    byId('podFullTotalDuration').textContent=pod.duration;
+    document.querySelector('#podcastFullPlayer .pod-full-container').scrollTop=0;
     prepareAudioSource(currentPodcast);
     updatePlayerUI();
     renderList();
@@ -221,14 +267,15 @@ const Podcasts = (function() {
 
   function startPlay() {
     initAudioElement();
-    if (!audioElement.src || audioElement.src === '' || audioElement.src === window.location.href) {
+    byId('podError').textContent = '';
+    if (audioElement.error || !audioElement.src || audioElement.src === '' || audioElement.src === window.location.href) {
       prepareAudioSource(currentPodcast);
     }
     audioElement.playbackRate = playbackSpeed;
     const p = audioElement.play();
     if (p && typeof p.catch === 'function') {
       p.catch(err => {
-        console.warn('[Podcasts] Erreur de lecture:', err);
+        if (err.name!=='AbortError') audioError();
       });
     }
   }
@@ -292,6 +339,8 @@ const Podcasts = (function() {
   }
 
   function openFullPlayer(id) {
+    if (!ready) init();
+    focusOrigin = document.activeElement?.id || (id && 'listen-'+id);
     const card = document.getElementById('podcastPlayerCard');
     if (card) {
       card.classList.remove('is-hidden');
@@ -308,6 +357,8 @@ const Podcasts = (function() {
     if (fullModal) {
       fullModal.classList.add('is-open');
       fullModal.setAttribute('aria-hidden', 'false');
+      fullModal.inert = false;
+      fullModal.querySelector('.pod-full-chevron').focus({preventScroll:true});
     }
     updateFullPlayerUI();
   }
@@ -315,34 +366,27 @@ const Podcasts = (function() {
   function closeFullPlayer() {
     const fullModal = document.getElementById('podcastFullPlayer');
     if (fullModal) {
+      if (!fullModal.classList.contains('is-open')) return;
       fullModal.classList.remove('is-open');
+      fullModal.inert = true;
+      (byId(focusOrigin) || byId('podMainPlayBtn'))?.focus({preventScroll:true});
       fullModal.setAttribute('aria-hidden', 'true');
     }
   }
 
-  function nextPodcast() {
-    if (!PODCASTS_DATA || !PODCASTS_DATA.length) return;
-    let idx = PODCASTS_DATA.findIndex(p => p.id === currentPodcast?.id);
-    if (idx === -1) idx = 0;
-    const nextIdx = (idx + 1) % PODCASTS_DATA.length;
-    animateTrackChange('left');
-    selectPodcast(PODCASTS_DATA[nextIdx].id, true);
-    updateFullPlayerUI();
+  function stepPodcast(delta) {
+    const list = getFilteredPodcasts();
+    if (!list.length) return;
+    const idx=list.findIndex(p=>p.id===currentPodcast?.id);
+    const next=idx<0 ? 0 : (idx+delta+list.length)%list.length;
+    animateTrackChange(delta>0?'left':'right');
+    selectPodcast(list[next].id,true);
   }
 
+  function nextPodcast() { stepPodcast(1); }
   function prevPodcast() {
-    if (!PODCASTS_DATA || !PODCASTS_DATA.length) return;
-    if (audioElement && audioElement.currentTime > 3) {
-      audioElement.currentTime = 0;
-      updateFullPlayerTimes();
-      return;
-    }
-    let idx = PODCASTS_DATA.findIndex(p => p.id === currentPodcast?.id);
-    if (idx === -1) idx = 0;
-    const prevIdx = (idx - 1 + PODCASTS_DATA.length) % PODCASTS_DATA.length;
-    animateTrackChange('right');
-    selectPodcast(PODCASTS_DATA[prevIdx].id, true);
-    updateFullPlayerUI();
+    if (audioElement?.currentTime>3) { audioElement.currentTime=0; bookmark(true); }
+    else stepPodcast(-1);
   }
 
   function animateTrackChange(direction) {
@@ -378,47 +422,20 @@ const Podcasts = (function() {
 
     if (title) title.textContent = currentPodcast.title;
     if (chap) chap.textContent = currentPodcast.chapterTitle || 'Gériatrie EVC';
-    if (headerSub) headerSub.textContent = (currentPodcast.chapter ? currentPodcast.chapter.toUpperCase() + ' · ' : '') + 'Masterclass NotebookLM';
-    if (chBadge) chBadge.textContent = currentPodcast.chapter ? currentPodcast.chapter.toUpperCase() : 'EVC';
-    if (coverIcon) coverIcon.textContent = currentPodcast.chapter ? currentPodcast.chapter.toUpperCase() : '';
-    if (catPill) catPill.textContent = currentPodcast.categoryLabel || 'Masterclass';
+    if (headerSub) headerSub.textContent = currentPodcast.categoryLabel;
+    if (chBadge) chBadge.textContent = 'Chapitre '+numberOf(currentPodcast);
+    if (coverIcon) coverIcon.textContent = currentPodcast.duration;
+    if (catPill) catPill.textContent = 'Épisode '+currentPodcast.id.slice(-2);
     if (speedBtn) speedBtn.textContent = playbackSpeed + 'x';
-
     if (favBtn) {
-      try {
-        const favs = JSON.parse(localStorage.getItem('pod_favs') || '[]');
-        favBtn.classList.toggle('active', favs.includes(currentPodcast.id));
-      } catch (_) {}
+      const fav=favorites.has(currentPodcast.id);
+      favBtn.classList.toggle('active', fav);
+      favBtn.setAttribute('aria-pressed',String(fav));
+      favBtn.title = fav?'Retirer des favoris':'Mettre en favori';
     }
-
     if (notesBody) {
-      const ch = currentPodcast.chapter || '';
-      const chTitle = currentPodcast.chapterTitle || 'Gériatrie EVC';
-      notesBody.innerHTML = `
-        <div class="pod-study-quick-nav">
-          <button type="button" class="pod-study-ch-btn" onclick="Podcasts.openRelatedChapter('${ch}')">
-             Ouvrir le cours : ${esc(chTitle)}
-          </button>
-        </div>
-        <div class="pod-study-section">
-          <h4 class="pod-study-sec-title"> Résumé &amp; Cœur de Révision</h4>
-          <p class="pod-full-summary-text">${esc(currentPodcast.summary)}</p>
-        </div>
-        ${currentPodcast.keyPoints && currentPodcast.keyPoints.length ? `
-          <div class="pod-study-section">
-            <h4 class="pod-study-sec-title"> Points clés EVC &amp; Recommandations CNEG</h4>
-            <ul class="pod-full-keypoints-list">
-              ${currentPodcast.keyPoints.map(kp => `<li>${esc(kp)}</li>`).join('')}
-            </ul>
-          </div>
-        ` : ''}
-        <div class="pod-full-tags-wrap">
-          ${(currentPodcast.tags || []).map(t => `<span class="pod-full-tag">${esc(t)}</span>`).join('')}
-          <span class="pod-full-tag pod-tag-studio">✓ Studio NotebookLM</span>
-        </div>
-      `;
+      notesBody.innerHTML=`<strong>${esc(currentPodcast.summary)}</strong>${notes(currentPodcast)}`;
     }
-
     updateFullPlayerTimes();
     updatePlayButtons();
   }
@@ -429,6 +446,7 @@ const Podcasts = (function() {
     const dur = audioElement.duration || 0;
     const pct = dur > 0 ? (curSec / dur) * 100 : 0;
 
+    if(byId('podSeek')) byId('podSeek').value=pct;
     const fill = document.getElementById('podFullScrubberFill');
     if (fill) fill.style.width = pct + '%';
 
@@ -449,17 +467,10 @@ const Podcasts = (function() {
 
   function toggleFav() {
     if (!currentPodcast) return;
-    const btn = document.getElementById('podFullFavBtn');
-    if (!btn) return;
-    btn.classList.toggle('active');
-    const isFav = btn.classList.contains('active');
-    try {
-      const favs = JSON.parse(localStorage.getItem('pod_favs') || '[]');
-      const idx = favs.indexOf(currentPodcast.id);
-      if (isFav && idx === -1) favs.push(currentPodcast.id);
-      else if (!isFav && idx !== -1) favs.splice(idx, 1);
-      localStorage.setItem('pod_favs', JSON.stringify(favs));
-    } catch (_) {}
+    const id=currentPodcast.id;
+    if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+    write('pod_favs',[...favorites]);
+    updateFullPlayerUI();
   }
 
   function updatePlayerUI() {
@@ -470,7 +481,7 @@ const Podcasts = (function() {
     const badgeEl = document.getElementById('podPlayerBadge');
 
     if (titleEl) titleEl.textContent = currentPodcast.title;
-    if (subEl) subEl.textContent = `${currentPodcast.categoryLabel || 'Masterclass'} · ${currentPodcast.chapterTitle || ''}`;
+    if (subEl) subEl.textContent = `Chapitre ${numberOf(currentPodcast)} · ${currentPodcast.duration}`;
     if (coverIcon) coverIcon.textContent = currentPodcast.chapter ? currentPodcast.chapter.toUpperCase() : '';
     if (badgeEl) badgeEl.textContent = 'MASTERCLASS NOTEBOOKLM';
     updateDuration();
@@ -491,14 +502,14 @@ const Podcasts = (function() {
     const mainBtn = document.getElementById('podMainPlayBtn');
     if (mainBtn) {
       const icon = mainBtn.querySelector('.pod-play-icon') || mainBtn;
-      icon.textContent = isPlaying ? '⏸' : '▶';
+      icon.innerHTML = playGlyph(isPlaying);
       mainBtn.classList.toggle('playing', isPlaying);
       mainBtn.title = isPlaying ? 'Mettre en pause' : 'Écouter';
     }
     const fullPlayBtn = document.getElementById('podFullPlayBtn');
     const fullPlayIcon = document.getElementById('podFullPlayIcon');
     const fullArtwork = document.getElementById('podFullArtwork');
-    if (fullPlayIcon) fullPlayIcon.textContent = isPlaying ? '⏸' : '▶';
+    if (fullPlayIcon) fullPlayIcon.innerHTML = playGlyph(isPlaying);
     if (fullPlayBtn) fullPlayBtn.classList.toggle('playing', isPlaying);
     if (fullArtwork) fullArtwork.classList.toggle('is-playing', isPlaying);
     renderList();
@@ -532,6 +543,7 @@ const Podcasts = (function() {
 
   function closeMiniPlayer() {
     if (audioElement) {
+      bookmark(true);
       try { audioElement.pause(); } catch (_) {}
       isPlaying = false;
     }
@@ -555,7 +567,7 @@ const Podcasts = (function() {
 
   function setupSwipeGestures() {
     if (typeof document === 'undefined') return;
-    const player = document.getElementById('podcastFullPlayer');
+    const player = document.getElementById('podFullArtwork');
     if (!player) return;
     player.addEventListener('touchstart', (e) => {
       touchStartX = e.touches[0].clientX;
@@ -584,6 +596,7 @@ const Podcasts = (function() {
   return {
     init,
     setCategory,
+    reset,
     filter,
     selectPodcast,
     playPodcast,

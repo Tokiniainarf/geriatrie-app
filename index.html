@@ -35,11 +35,15 @@
 #appPreloader .pl-status{font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:rgba(22,38,74,.45)}
 @media (prefers-reduced-motion: reduce){#appPreloader .pl-logo,#appPreloader .pl-fill{animation:none}}
 </style>
-  <link rel="stylesheet" href="podcasts.css?v=291">
+  <link rel="stylesheet" href="podcasts.css?v=308">
 <link rel="stylesheet" href="workspace.css?v=300">
 <link rel="stylesheet" href="pulse.css?v=286">
 <link rel="stylesheet" href="mobile.css?v=305">
 <link rel="stylesheet" href="revision.css?v=307">
+<link rel="stylesheet" href="essentiels.css?v=308">
+<link rel="stylesheet" href="protocoles-evc.css?v=308">
+<link rel="stylesheet" href="presentations.css?v=308">
+<link rel="stylesheet" href="manuel-evc.css?v=308">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Aller au contenu</a>
@@ -54,10 +58,9 @@
 </div>
 <div class="reading-progress" id="readingProgress"></div>
 
-<aside class="workspace-sidebar" id="workspaceSidebar"><a class="ws-brand" href="#" onclick="sw('home');return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg><span>Gériatrie<small>PRÉPARATION EVC</small></span></a><nav aria-label="Navigation principale"><div class="ws-nav-label">ESPACE DE TRAVAIL</div><button type="button" data-workspace-view="home" onclick="sw('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Accueil</span></button><button type="button" data-workspace-view="library" onclick="WorkspaceUI.openLibrary()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg><span>Manuel</span></button><button type="button" data-workspace-view="synth" onclick="sw('synth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M8 12h8m-8 4h6"/></svg><span>Fiches</span></button><div class="ws-nav-label">ENTRAÎNEMENT</div>
-<button type="button" class="ng-link" onclick="location.href='neurogarde/index.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg><span>Cas EVC 3D</span></button>
+<aside class="workspace-sidebar" id="workspaceSidebar"><a class="ws-brand" href="#" onclick="sw('home');return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg><span>Gériatrie<small>PRÉPARATION EVC</small></span></a><nav aria-label="Navigation principale"><div class="ws-nav-label">ESPACE DE TRAVAIL</div><button type="button" data-workspace-view="home" onclick="sw('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Accueil</span></button><button type="button" data-workspace-view="library" onclick="WorkspaceUI.openLibrary()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg><span>Manuel</span></button><button type="button" data-workspace-view="synth" onclick="sw('synth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H5v20h14V7l-5-5Zm0 0v6h5M8 12h8m-8 4h6"/></svg><span>Fiches</span></button><button type="button" data-workspace-view="podcasts" onclick="sw('podcasts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5c-1 0-2-1-2-2v-6Zm18 0h-4v8h2c1 0 2-1 2-2v-6Z"/></svg><span>Podcasts</span></button><button type="button" data-workspace-view="presentations" onclick="sw('presentations')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h20M4 4v13h16V4M12 17v4M8 21h8M8 12l3-3 3 2 3-3"/></svg><span>Présentations</span></button><button type="button" data-workspace-view="feed" onclick="sw('feed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM10 8l6 4-6 4Z"/></svg><span>Feed</span></button><div class="ws-nav-label">ENTRAÎNEMENT</div>
 <button type="button" data-workspace-view="quiz" onclick="sw('quiz')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5v18h14V3h-3M9 2h6v4H9zM8 13l3 3 5-6"/></svg><span>Exercices</span></button>
-<button type="button" data-workspace-view="flash" onclick="sw('flash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="15" height="15" rx="3"/><path d="M17 3H6a3 3 0 0 0-3 3v11M11 12h5m-5 4h3"/></svg><span>Cartes</span></button><button type="button" data-workspace-view="dash" onclick="sw('dash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v17h17M8 15l4-5 4 2 5-7"/></svg><span>Ma progression</span></button><div class="ws-nav-label">PRATIQUE</div><button type="button" data-workspace-view="clinique" onclick="sw('clinique')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3M9 18h6m-3-3v6"/></svg><span>Accueil patient</span></button><button type="button" data-workspace-view="scores" onclick="sw('scores')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h1m6 0h1m-8 4h1m6 0h1m-8 4h1m6 0h1"/></svg><span>Scores & calculateurs</span></button><button type="button" data-workspace-view="meds" onclick="sw('meds')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 20 20 10A5 5 0 0 0 13 3L3 13a5 5 0 0 0 7 7ZM8 8l7 7"/></svg><span>Médicaments</span></button><button type="button" data-workspace-view="proto"  onclick="sw('proto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="m4 12 4 0 2-4 3 8 2-4h5"/></svg><span>Protocoles</span></button><button type="button" data-workspace-view="dict" onclick="sw('dict')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg><span>Dictionnaire</span></button></nav><div class="ws-sidebar-bottom"><div class="ws-edition"><span class="ws-edition-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 3C10 1 3 7 5 14s15 5 15-11ZM5 21l10-12"/></svg></span><strong>Apprendre. Comprendre.<br>Prendre soin.</strong><small>CNEG · 5e édition · 2021</small></div><button type="button" onclick="sw('set')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Réglages</button></div></aside><button class="ws-scrim" type="button" aria-label="Fermer la navigation" onclick="WorkspaceUI.toggleMenu(false)" hidden></button>
+<button type="button" data-workspace-view="dash" onclick="sw('dash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v17h17M8 15l4-5 4 2 5-7"/></svg><span>Ma progression</span></button><div class="ws-nav-label">PRATIQUE</div><button type="button" data-workspace-view="clinique" onclick="sw('clinique')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3M9 18h6m-3-3v6"/></svg><span>Accueil patient</span></button><button type="button" data-workspace-view="scores" onclick="sw('scores')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h1m6 0h1m-8 4h1m6 0h1m-8 4h1m6 0h1"/></svg><span>Scores & calculateurs</span></button><button type="button" data-workspace-view="meds" onclick="sw('meds')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 20 20 10A5 5 0 0 0 13 3L3 13a5 5 0 0 0 7 7ZM8 8l7 7"/></svg><span>Médicaments</span></button><button type="button" data-workspace-view="proto"  onclick="sw('proto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="m4 12 4 0 2-4 3 8 2-4h5"/></svg><span>Protocoles</span></button><button type="button" data-workspace-view="dict" onclick="sw('dict')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/></svg><span>Dictionnaire</span></button></nav><div class="ws-sidebar-bottom"><div class="ws-edition"><span class="ws-edition-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 3C10 1 3 7 5 14s15 5 15-11ZM5 21l10-12"/></svg></span><strong>Apprendre. Comprendre.<br>Prendre soin.</strong><small>CNEG · 5e édition · 2021</small></div><button type="button" onclick="sw('set')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Réglages</button></div></aside><button class="ws-scrim" type="button" aria-label="Fermer la navigation" onclick="WorkspaceUI.toggleMenu(false)" hidden></button>
 <header class="top-bar">
   <div class="top-left"><button class="top-btn ws-menu" aria-label="Ouvrir la navigation" aria-expanded="false" aria-controls="workspaceSidebar" onclick="WorkspaceUI.toggleMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <button type="button" class="top-btn top-back-btn" id="btnBack" onclick="goBack()" aria-label="Retour" title="Retour" hidden>
@@ -97,6 +100,7 @@
     <button type="button" onclick="sw('quiz')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5v18h14V3h-3M9 2h6v4H9zM8 13l3 3 5-6"/></svg><span>Exercices</span></button>
     <button type="button" onclick="sw('synth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 3h16v18H4zM8 9h8M8 14h6"/></svg><span>Mes fiches</span></button>
   </div>
+  <nav class="directMedia" aria-label="Mes supports"><button type="button" data-media="podcasts" onclick="sw('podcasts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5c-1 0-2-1-2-2v-6Zm18 0h-4v8h2c1 0 2-1 2-2v-6Z"/></svg><span>Podcasts</span></button><button type="button" data-media="presentations" onclick="sw('presentations')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h20M4 4v13h16V4M12 17v4M8 21h8M8 12l3-3 3 2 3-3"/></svg><span>Présentations</span></button><button type="button" data-media="feed" onclick="sw('feed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM10 8l6 4-6 4Z"/></svg><span>Feed</span></button></nav>
   <section class="ng" aria-labelledby="ng-title">
     <div class="ng-scene">
       <img src="neurogarde/cover.webp" alt="" fetchpriority="high" width="1244" height="888">
@@ -110,13 +114,13 @@
     </div>
     <div id="dayTrack"><a href="neurogarde/index.html?mode=plan">Plan 30 jours</a></div>
     <div class="fastPractice">
-      <a href="neurogarde/index.html?mode=signes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Défi 3D<small id="signStatus">6 scènes à observer</small></span></a>
-      <a href="neurogarde/index.html?mode=cours"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10 11 4a6 6 0 0 1 9 9l-7 7a6 6 0 1 1-8-10ZM8 7l9 9"/></svg><span>Psychotropes<small>Cas et doses</small></span></a>
+      <a href="neurogarde/index.html?mode=signes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Observation 3D<small id="signStatus">12 scènes à observer</small></span></a>
+      <a href="?mode=meds" onclick="sw('meds');return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10 11 4a6 6 0 0 1 9 9l-7 7a6 6 0 1 1-8-10ZM8 7l9 9"/></svg><span>Médicaments<small>Par nom ou classe</small></span></a>
     </div>
     <div class="motifs">
       <div class="nMenu"><b>Par thème</b><a href="neurogarde/index.html?mode=suite">Tous les thèmes</a></div>
       <div class="nTiles"><a href="neurogarde/index.html#topic:conf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a3 3 0 0 0-6-1 4 4 0 0 0-2 6 4 4 0 0 0 1 7 3.6 3.6 0 0 0 7 0V6a3 3 0 0 1 6-1 4 4 0 0 1 2 6 4 4 0 0 1-1 7 3.6 3.6 0 0 1-7 0M6 5q0 3 2 3m10-3q0 3-2 3m-4 6q-2-3-5-1m5 1q2-3 5-1"/></svg>Confusion</a><a href="neurogarde/index.html#topic:fall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M3 5l7 3 4 1 6-2m-7 2-4 5-6 2m6-2 5 1 3 4M3 22h18"/></svg>Chute</a><a href="neurogarde/index.html#topic:nut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 2-5 5-5 10h5m0-10v18"/></svg>Dénutrition</a><a href="neurogarde/index.html#topic:dry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10 6 4.5 10 4.5 14.3A7.5 7.5 0 0 0 19.5 14C19.5 10 14 6 12 2zM8 14a4 4 0 0 0 4 4"/></svg>Déshydratation</a><a href="neurogarde/index.html#topic:skin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v15m18 0v-6a4 4 0 0 0-4-4h-6v6M3 16h18M8.8 11a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 1 1 3.6 0Z"/></svg>Escarres</a><a href="neurogarde/index.html#topic:ions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Troubles ioniques</a></div>
-      <div class="nFoot"><a href="?mode=meds" onclick="sw('meds');return false">Médicaments</a><a id="ng-review" href="neurogarde/index.html?mode=bilan">Mon bilan</a></div>
+      <div class="nFoot"><a href="?mode=quiz" onclick="sw('quiz');return false">Mes exercices</a><a id="ng-review" href="neurogarde/index.html?mode=bilan">Mon bilan</a></div>
     </div>
   </section>
  </div><aside class="ws-home-secondary" aria-label="Votre révision du jour">
@@ -160,21 +164,11 @@
   <!-- Fiches et ressources complémentaires -->
   <div class="view" id="vSynth">
     <div class="page-hd">
-      <h1>Mes fiches</h1>
+      <h1>Fiches EVC</h1>
     </div>
-    <details id="otherStudy"><summary>Présentations, codes ITEM et podcasts</summary>
-    <div class="sub-tab-switch">
-      <button type="button" id="btnSubSynth" class="active" onclick="switchStudyMode('synth')">Fiches</button>
-      <button type="button" id="btnSubNotebook" onclick="switchStudyMode('notebook')">Présentations</button>
-      <button type="button" id="btnSubItems" onclick="switchStudyMode('items')">Codes ITEM</button>
-      <button type="button" id="btnSubPodcasts" onclick="sw('podcasts')">Podcasts</button>
-    </div></details>
+    <div id="otherStudy"><button type="button" id="btnSubSynth" class="active" onclick="switchStudyMode('synth')">← Fiches</button><button type="button" id="btnSubItems" onclick="switchStudyMode('items')">Index des items →</button></div>
     <div id="subTabSynth" class="sub-tab-content">
       <div id="synthGrid" class="synth-grid"></div>
-    </div>
-    <div id="subTabNotebook" class="sub-tab-content" style="display:none">
-      <div id="notebookHub"></div>
-      <div id="notebookPlayer" style="display:none"></div>
     </div>
     <div id="subTabItems" class="sub-tab-content" style="display:none">
       <div id="itemsList"></div>
@@ -182,6 +176,12 @@
   </div>
 
   
+  <div class="view" id="vPresentations"><div class="page-hd"><h1>Présentations</h1></div>
+    <div id="subTabNotebook" class="sub-tab-content">
+      <div id="notebookHub"></div>
+      <div id="notebookPlayer" style="display:none"></div>
+    </div>
+  </div>
   <!-- PODCASTS AUDIO -->
   <div class="view" id="vPodcasts">
     <div class="page-hd">
@@ -192,7 +192,7 @@
     <!-- Filters & Search (Spotify Pills Style) -->
     <div class="pod-filter-section">
       <div class="pod-search-bar">
-        <input type="search" id="podSearch" aria-label="Rechercher un podcast" placeholder="Rechercher un épisode, un mot-clé (Hanon, Lécanémab, Chute, Escarre...)" oninput="Podcasts.filter()">
+        <input type="search" id="podSearch" aria-label="Rechercher un podcast" placeholder="Titre, thème ou mot-clé…" oninput="Podcasts.filter()">
       </div>
       <div class="pod-category-chips" id="podCategoryChips">
         <button type="button" class="pod-chip active" data-cat="all" onclick="Podcasts.setCategory('all', this)">Tous (27)</button>
@@ -275,7 +275,7 @@
 
   <!-- FICHIER ERREURS PrEP EVC -->
   <div class="view" id="vErreurs">
-    <nav class="exNav" aria-label="Exercices"><button type="button" onclick="sw('quiz')" >Série</button><button type="button" onclick="sw('annales')" >Annales</button><button type="button" onclick="sw('erreurs')" aria-current="page">Mes erreurs</button></nav>
+    <nav class="exNav" aria-label="Exercices"><button type="button" onclick="sw('quiz')" >Séance</button><button type="button" onclick="sw('annales')" >Annales</button><button type="button" onclick="sw('erreurs')" aria-current="page">Mes erreurs</button></nav>
     <div class="page-hd"><h1>Mes erreurs</h1></div>
     <a href="neurogarde/index.html?mode=bilan" class="ng-bridge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg> <span id="ng-errors">Revoir les décisions des cas 3D</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
     <div id="errJournalContent" class="err-j-page"></div>
@@ -283,7 +283,7 @@
 
   <!-- QUIZ -->
   <div class="view" id="vQuiz">
-    <nav class="exNav" aria-label="Exercices"><button type="button" onclick="sw('quiz')" aria-current="page">Série</button><button type="button" onclick="sw('annales')" >Annales</button><button type="button" onclick="sw('erreurs')" >Mes erreurs</button></nav>
+    <nav class="exNav" aria-label="Exercices"><button type="button" onclick="sw('quiz')" aria-current="page">Séance</button><button type="button" onclick="sw('annales')" >Annales</button><button type="button" onclick="sw('erreurs')" >Mes erreurs</button></nav>
     <div class="quiz-header">
       <h1>Ma série</h1>
       <div class="quiz-config" id="quizConfig">
@@ -332,7 +332,7 @@
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <div class="bf-header-title">
-        <button class="toCards" onclick="sw('flash')">‹ Par chapitre</button><span>Cartes du jour</span>
+        <span>Feed</span>
       </div>
       <div class="bf-stats-bar">
         <span id="bfStreak">Jour 1</span>
@@ -340,9 +340,9 @@
         <span id="bfCounter">0 / 20</span>
       </div>
     </div>
-    <div class="bf-session-tabs" id="bfSessionTabs" role="tablist" aria-label="Séances de révision">
+    <div class="bf-session-tabs" id="bfSessionTabs" role="tablist" aria-label="Contenu du Feed">
       <button type="button" class="bf-session-tab active" data-session="mix" onclick="BrainFeed.selectSession('mix')" role="tab" aria-selected="true"> Pour toi</button>
-      <button type="button" class="bf-session-tab" data-session="visual" onclick="BrainFeed.selectSession('visual')" role="tab" aria-selected="false"> Reels</button>
+      <button type="button" class="bf-session-tab" data-session="visual" onclick="BrainFeed.selectSession('visual')" role="tab" aria-selected="false"> Vidéos</button>
     </div>
     <div class="bf-sub-filter-bar" id="bfSubFilterBar">
       <button type="button" class="bf-sub-chip active" data-filter="all" onclick="BrainFeed.filterSubCategory('all', this)">Tous</button>
@@ -410,7 +410,7 @@
 
   <!-- ANNALES / ENTRAÎNEMENT -->
   <div class="view" id="vAnnales">
-    <nav class="exNav" aria-label="Exercices"><button type="button" onclick="sw('quiz')" >Série</button><button type="button" onclick="sw('annales')" aria-current="page">Annales</button><button type="button" onclick="sw('erreurs')" >Mes erreurs</button></nav>
+    <nav class="exNav" aria-label="Exercices"><button type="button" onclick="sw('quiz')" >Séance</button><button type="button" onclick="sw('annales')" aria-current="page">Annales</button><button type="button" onclick="sw('erreurs')" >Mes erreurs</button></nav>
     <div class="page-hd">
       <h1>Annales et cas écrits</h1>
     </div>
@@ -635,35 +635,38 @@
 <script>
 (function(){
   var steps = [
-    { src: 'neurogarde/src/parcours.js?v=307', label: 'Parcours…' },
-    { src: 'workspace.js?v=307', label: 'Votre espace…' },
+    { src: 'neurogarde/src/parcours.js?v=308', label: 'Parcours…' },
+    { src: 'workspace.js?v=308', label: 'Votre espace…' },
     { src: 'data-bundle.js?v=279', label: 'Contenu des chapitres…' },
-    { src: 'college-layout.js?v=305', label: 'Mise en page…' },
-    { src: 'college.js?v=307', label: 'Ordre de lecture…' },
+    { src: 'college-layout.js?v=308', label: 'Mise en page…' },
+    { src: 'college.js?v=308', label: 'Ordre de lecture…' },
     { src: 'practice-data.js?v=279', label: 'Entraînements structurés…' },
     { src: 'annales-authentiques.js?v=279', label: 'Sources des annales…' },
     { src: 'annales-texte.js?v=279', label: 'Sujets EVC recherchables…' },
     { src: 'annales-corrections.js?v=305', label: 'Corrigés pédagogiques…' },
-    { src: 'protocoles-has-officiels.js?v=279', label: 'Conduites HAS…' },
+    { src: 'protocoles-has-officiels.js?v=308', label: 'Conduites HAS…' },
     { src: 'clinical-pathways.js?v=279', label: 'Référentiel clinique…' },
-    { src: 'notebook-decks-data.js?v=279', label: 'Decks NotebookLM…' },
-    { src: 'podcasts-data.js?v=279', label: 'Podcasts audio…' },
-    { src: 'podcasts-app.js?v=279', label: 'Lecteur audio…' },
-    { src: 'notebook-interactive.js?v=279', label: 'Lecteur présentation…' },
+    { src: 'notebook-decks-data.js?v=308', label: 'Decks NotebookLM…' },
+    { src: 'podcasts-data.js?v=308', label: 'Podcasts audio…' },
+    { src: 'podcasts-app.js?v=308', label: 'Lecteur audio…' },
+    { src: 'notebook-interactive.js?v=308', label: 'Lecteur présentation…' },
     { src: 'calculateurs.js?v=305', label: 'Scores & calculateurs…' },
     { src: 'clinical-assistant.js?v=279', label: 'Consultation guidée…' },
-    { src: 'pocket.js?v=306', label: 'Lecture…' },
-    { src: 'editorial.js?v=305', label: 'Révision des séries…' },
-    { src: 'fiches.js?v=307', label: 'Fiches de révision…' },
+    { src: 'pocket.js?v=308', label: 'Lecture…' },
+    { src: 'editorial.js?v=308', label: 'Révision des séries…' },
+    { src: 'essentiels-a.js?v=308', label: 'Essentiels EVC…' },
+    { src: 'essentiels-b.js?v=308', label: 'Essentiels EVC…' },
+    { src: 'essentiels-c.js?v=308', label: 'Essentiels EVC…' },
+    { src: 'fiches.js?v=308', label: 'Fiches de révision…' },
     { src: 'medicaments.js?v=305', label: 'Médicaments…' },
     { src: 'training.js?v=307', label: 'Cas cliniques…' },
-    { src: 'quiz.js?v=307', label: 'Exercices…' },
-    { src: 'dashboard.js?v=307', label: 'Tableau de bord…' },
-    { src: 'appsearch.js?v=305', label: 'Recherche…' },
+    { src: 'quiz.js?v=308', label: 'Exercices…' },
+    { src: 'dashboard.js?v=308', label: 'Tableau de bord…' },
+    { src: 'appsearch.js?v=308', label: 'Recherche…' },
     { src: 'erreurs-journal.js?v=305', label: 'Fichier erreurs…' },
     { src: 'graph.js?v=279', label: 'Parcours liés…' },
-    { src: 'brainfeed.js?v=306', label: 'BrainFeed…' },
-    { src: 'app.js?v=307', label: 'Interface…' }
+    { src: 'brainfeed.js?v=308', label: 'BrainFeed…' },
+    { src: 'app.js?v=308', label: 'Interface…' }
   ];
   // Fetch concurrently. Classic scripts with async=false still run in document order.
   var pl=document.getElementById('appPreloader');

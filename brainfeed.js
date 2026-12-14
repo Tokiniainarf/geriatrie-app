@@ -36,11 +36,11 @@ const BrainFeed = (() => {
 
   const PLAYLIST_DEFS = [
     { id: 'all', label: 'Tous', icon: '🌟', badge: '106 vidéos', desc: 'Flux complet des 106 Reels & Masterclasses' },
-    { id: 'cardio', label: 'Cardio & Métabolisme', icon: '🫀', badge: 'Cardio', desc: 'Cœur rigide, HTA, AVC, dysnatrémies, kaliémie, perfusions, rein' },
+    { id: 'cardio', label: 'Cardio et médecine générale', icon: '🫀', badge: 'Cardio', desc: 'Cardiologie, métabolisme, infections, os et articulations' },
     { id: 'neuro', label: 'Neuro & Cognition', icon: '🧠', badge: 'Neuro', desc: 'Confusion CAM, TNC Alzheimer/Lewy, dépression, chutes, sommeil' },
     { id: 'pharma', label: 'Pharmacologie & Iatrogénie', icon: '💊', badge: 'Pharma', desc: 'STOPP/START, anticoagulants AVK/AOD, psychotropes, morphiniques' },
     { id: 'nutrition', label: 'Nutrition & Autonomie', icon: '🍽️', badge: 'Nutrition', desc: 'Dénutrition HAS 2021, SRI, escarres, sarcopénie, grilles ADL/GIR' },
-    { id: 'ethique', label: 'Éthique & Masterclasses', icon: '⚖️', badge: 'Éthique', desc: 'Soins palliatifs, loi Claeys-Leonetti, tutelle, synthèses CNEG' }
+    { id: 'ethique', label: 'Éthique et vie en établissement', icon: '⚖️', badge: 'Éthique', desc: 'Protection, vie en collectivité, fin de vie et raisonnement clinique' }
   ];
 
   const P_MAP = {
@@ -85,13 +85,13 @@ const BrainFeed = (() => {
   // approximatifs ont été retirés : ils vieillissent vite et n'aident pas à décider.
   const CHIFFRES_CLES = [
     { value: 3, unit: ' critères sur 5', line: 'Phénotype de Fried : au moins ... critères définissent la fragilité', source: 'Fried' },
-    { value: 20, unit: ' secondes', line: 'Timed Up and Go : un temps ≥ ... signale un déficit de mobilité et un risque de chute', source: 'HAS — chutes répétées' },
-    { value: 20, unit: '/28', line: 'Score de Tinetti inférieur à ... : risque élevé de chute', source: 'HAS — risque de chute' },
+    { value: 20, unit: ' secondes', line: 'Timed Up and Go : un temps ≥ ... signale un déficit de mobilité et un risque de chute', source: 'HAS · Risque de chute, 2020' },
+    { value: 19, unit: '/28', line: 'Tinetti sur 28 points · en dessous de quel score le risque est-il élevé dans la grille à trois niveaux ?', source: 'Tinetti · grille de repérage à 3 niveaux' },
     { value: 5, unit: '/15', line: 'GDS-15 : un score ≥ ... justifie une évaluation clinique de la dépression', source: 'GDS-15' },
     { value: 7, unit: '/14', line: 'MNA-SF : un score ≤ ... évoque une dénutrition', source: 'MNA-SF' },
     { value: 5, unit: ' médicaments', line: 'Définition usuelle de la polymédication : au moins ... traitements quotidiens', source: 'CNEG — prescription' },
-    { value: 5, unit: '% en 1 mois', line: 'Dénutrition après 70 ans : une perte de poids ≥ ... est un critère phénotypique', source: 'HAS 2021' },
-    { value: 22, unit: ' kg/m²', line: 'Après 70 ans, un IMC < ... est un critère phénotypique de dénutrition à associer à un critère étiologique', source: 'HAS 2021' },
+    { value: 5, unit: '% en 1 mois', line: 'Dénutrition à partir de 70 ans : une perte de poids ≥ ... est un critère phénotypique', source: 'HAS 2021' },
+    { value: 22, unit: ' kg/m²', line: 'À partir de 70 ans, un IMC < ... est un critère phénotypique de dénutrition à associer à un critère étiologique', source: 'HAS 2021' },
     { value: 20, unit: ' mmHg PAS', line: 'Hypotension orthostatique : baisse ≥ ... ou ≥ 10 mmHg de PAD dans les 3 minutes', source: 'HAS — HTA' },
     { value: -2.5, unit: ' T-score', line: 'Ostéoporose densitométrique : T-score ≤ ...', source: 'CNEG — ostéoporose' }
   ];
@@ -120,9 +120,9 @@ const BrainFeed = (() => {
     { id:'hypoactive', chapter:'ch11', question:'Pourquoi un delirium hypoactif doit-il être activement recherché ?', correct:'Il est peu bruyant mais associé à un risque de retard diagnostique et à un mauvais pronostic.', wrong:['Il correspond toujours à une dépression chronique.', 'Il ne nécessite aucune recherche de cause aiguë.', 'Il confirme une maladie d’Alzheimer à début brutal.'], explanation:'Somnolence, retrait ou apathie peuvent révéler un delirium hypoactif. Il faut rechercher infection, douleur, fécalome, globe, iatrogénie ou trouble métabolique.' },
     { id:'orthostatic', chapter:'ch12', question:'Quel examen simple fait partie du bilan initial après une chute ?', correct:'La mesure de la pression artérielle couchée puis debout, à la recherche d’une hypotension orthostatique.', wrong:['Une épreuve d’effort maximale chez tout patient.', 'Une contention systématique avant toute évaluation.', 'Un scanner cérébral systématique en l’absence de signe d’alerte.'], explanation:'Une chute est un symptôme. L’orthostatisme, les médicaments, la vision, la marche et l’environnement doivent être évalués.' },
     { id:'tug', chapter:'ch12', question:'Quel résultat du Timed Up and Go (TUG) alerte sur un risque de chute ?', correct:'Un temps de 20 secondes ou plus.', wrong:['Un temps inférieur à 10 secondes.', 'Un temps de 5 secondes exactement.', 'Le TUG ne renseigne jamais sur la mobilité.'], explanation:'Le TUG explore le lever, la marche sur 3 mètres, le demi-tour et le retour assis. Le repère HAS est ≥ 20 secondes ; il conduit à une évaluation multifactorielle, pas à une conclusion isolée.' },
-    { id:'tinetti', chapter:'ch12', question:'Quel score de Tinetti évoque un risque élevé de chute ?', correct:'Un score inférieur à 20 sur 28.', wrong:['Un score supérieur à 26 sur 28.', 'Un score de 28 sur 28.', 'Le Tinetti ne comporte aucun seuil de risque.'], explanation:'Le Tinetti évalue équilibre et marche. Un score < 20/28 signale un risque élevé et doit conduire à rechercher des facteurs corrigibles.' },
+    { id:'tinetti', chapter:'ch12', question:'Quel score de Tinetti évoque un risque élevé de chute ?', correct:'Un score inférieur à 19 sur 28.', wrong:['Un score supérieur à 26 sur 28.', 'Un score de 28 sur 28.', 'Le Tinetti ne comporte aucun seuil de risque.'], explanation:'Le Tinetti évalue équilibre et marche. Dans la grille à trois niveaux, un score inférieur à 19/28 signale un risque élevé. Rechercher les facteurs modifiables.' },
     { id:'fried', chapter:'ch1', question:'À partir de combien de critères de Fried parle-t-on de fragilité ?', correct:'Au moins 3 critères sur 5.', wrong:['1 critère sur 5.', '2 critères sur 5.', '5 critères sont nécessaires pour toute pré-fragilité.'], explanation:'Les critères sont perte de poids involontaire, fatigue, faible activité, lenteur de marche et faiblesse musculaire. Un ou deux critères définissent la pré-fragilité.' },
-    { id:'mna', chapter:'ch14', question:'Comment interpréter un MNA-SF à 7/14 ?', correct:'Il évoque une dénutrition et impose une évaluation et une prise en charge nutritionnelle.', wrong:['Il correspond à un statut nutritionnel normal.', 'Il élimine une sarcopénie.', 'Il indique seulement un surpoids.'], explanation:'Pour le MNA-SF : 12–14 = statut normal, 8–11 = risque de dénutrition et ≤ 7 = dénutrition.' },
+    { id:'mna', chapter:'ch14', question:'Comment interpréter un MNA-SF à 7/14 ?', correct:'Il évoque une dénutrition et impose une évaluation et une prise en charge nutritionnelle.', wrong:['Il correspond à un statut nutritionnel normal.', 'Il élimine une sarcopénie.', 'Il indique seulement un surpoids.'], explanation:'Le MNA-SF est un outil de repérage. Un score de 7/14 ou moins alerte. À partir de 70 ans, confirmer selon la HAS avec un critère phénotypique et un critère étiologique.' },
     { id:'adl-iadl', chapter:'ch3', question:'Quel couple d’échelles permet de distinguer autonomie de base et autonomie instrumentale ?', correct:'ADL de Katz pour les activités de base et IADL de Lawton pour les activités instrumentales.', wrong:['MMS pour l’autonomie de base et CAM pour l’autonomie instrumentale.', 'GDS-15 pour l’autonomie de base et MNA pour l’autonomie instrumentale.', 'Tinetti pour l’autonomie de base et TUG pour l’autonomie instrumentale.'], explanation:'Le MMS explore la cognition, pas l’autonomie. Les ADL et IADL objectivent le retentissement fonctionnel au quotidien.' },
     { id:'ecpa', chapter:'ch8', question:'Quelle échelle comportementale peut évaluer la douleur chez une personne âgée non communicante ?', correct:'L’ECPA, fondée sur l’observation avant et pendant les soins.', wrong:['L’EVA verbale uniquement.', 'Le MMS, qui mesure la mémoire.', 'La GDS-15, qui dépiste la dépression.'], explanation:'Toujours rechercher d’abord une auto-évaluation si elle reste possible. Sinon, une échelle comportementale adaptée comme l’ECPA aide à objectiver la douleur et à réévaluer l’effet du traitement.' },
     { id:'braden', chapter:'ch13', question:'Comment évolue le risque d’escarre sur l’échelle de Braden ?', correct:'Il augmente lorsque le score diminue.', wrong:['Il augmente lorsque le score augmente.', 'Il est indépendant de la mobilité et de la nutrition.', 'Il ne concerne que les patients en réanimation.'], explanation:'Braden prend notamment en compte mobilité, activité, humidité, nutrition, friction et cisaillement. Un score bas impose des mesures préventives.' },
@@ -189,7 +189,7 @@ const BrainFeed = (() => {
     'qf-curated-hypoactive': ['retrait ou somnolence', 'réponses lentes', 'cause aiguë', 'mauvais pronostic'],
     'qf-curated-orthostatic': ['pression couchée puis debout', 'hypotension orthostatique', 'bilan de chute'],
     'qf-curated-tug': ['3 mètres', '≥ 20 secondes', 'évaluation multifactorielle'],
-    'qf-curated-tinetti': ['équilibre et marche', '< 20/28', 'facteurs corrigibles'],
+    'qf-curated-tinetti': ['équilibre et marche', '< 19/28', 'facteurs corrigibles'],
     'qf-curated-fried': ['3 critères sur 5', 'pré-fragilité si 1 ou 2', 'phénotype de Fried'],
     'qf-curated-mna': ['MNA-SF', '≤ 7/14', 'évaluation nutritionnelle'],
     'qf-curated-adl-iadl': ['ADL de Katz', 'IADL de Lawton', 'retentissement fonctionnel'],
@@ -217,20 +217,7 @@ const BrainFeed = (() => {
     try {
       return JSON.parse(localStorage.getItem('bf_stats')) || { streak: 0, points: 0, lastDay: '', dailyDone: 0, totalCards: 0 };
     } catch {
-      if (typeof window !== 'undefined') {
-    const unlockAudio = () => {
-      document.querySelectorAll('video').forEach(v => {
-        if (isSoundEnabled) {
-          v.muted = false;
-          v.volume = 1.0;
-        }
-      });
-      ['click', 'touchstart', 'pointerdown'].forEach(ev => window.removeEventListener(ev, unlockAudio));
-    };
-    ['click', 'touchstart', 'pointerdown'].forEach(ev => window.addEventListener(ev, unlockAudio, { passive: true }));
-  }
-
-  return { streak: 0, points: 0, lastDay: '', dailyDone: 0, totalCards: 0 };
+      return { streak: 0, points: 0, lastDay: '', dailyDone: 0, totalCards: 0 };
     }
   }
   function saveStats(s) { localStorage.setItem('bf_stats', JSON.stringify(s)); }
@@ -347,6 +334,8 @@ const BrainFeed = (() => {
     const q = String(fc.question || fc.q || '').replace(/\s+/g, ' ').trim();
     const a = String(fc.answer || fc.a || '').replace(/\s+/g, ' ').trim();
     if (q.length < 18 || q.length > 130) return false;
+    // Les posologies et modifications d’ordonnance restent dans les fiches contextualisées.
+    if (/\d\s*(?:mg|µg|UI)\b(?!\s*\/\s*(?:L|dL))/i.test(q+' '+a)) return false;
     if (a.length < 20 || a.length > 220) return false;
     // Junk from revision-aids / OCR
     if (/points?\s*cl[eé]s?\s*:/i.test(q)) return false;
@@ -637,7 +626,8 @@ const BrainFeed = (() => {
 
     const chiffreCle = CHIFFRES_CLES.map((c, i) => ({
       type: 'chiffre_cle', id: 'ck-' + i,
-      chapter: '', rang: 'A',
+      chapter: ['ch1','ch12','ch12','ch10','ch14','ch16','ch14','ch14','ch12','ch6'][i], rang: '',
+      srsKey: 'ck-'+i, srs: srs['ck-'+i] || {nextReview:0},
       value: c.value, unit: c.unit, line: c.line, source: c.source,
       tags: ['Chiffre clé', c.source]
     }));
@@ -702,112 +692,112 @@ const BrainFeed = (() => {
       // ═══════════════════════════════════════════════════════════════
       // 106 Reels Cliniques EVC (Générés Gemini Notebook)
       // ═══════════════════════════════════════════════════════════════
-      { media: 'images/feed/videos/reel_01_vieillissement_fragilite_fried.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 1 : Vieillissement & Fragilité de Fried', desc: 'Physiopathologie (1+2+3 de Bouchon) & 5 critères phénotypiques de Fried' },
-      { media: 'images/feed/videos/reel_02_autonomie_adl_iadl.mp4', isVideo: true, chapter: 'ch3', title: 'Reel 2 : Autonomie : ADL vs IADL', desc: 'Katz ADL (élémentaires) vs Lawton IADL (instrumentales & financières)' },
-      { media: 'images/feed/videos/reel_03_dependance_iatrogene_hopital.mp4', isVideo: true, chapter: 'ch13', title: 'Reel 3 : Dépendance Iatrogène à l\'Hôpital', desc: 'Prévention de la perte d\'autonomie liée à l\'alitement hospitalier (HAS)' },
-      { media: 'images/feed/videos/reel_04_osteoporose_tscore.mp4', isVideo: true, chapter: 'ch6', title: 'Reel 4 : Alerte Ostéoporose & T-Score', desc: 'Diagnostic ostéodensitométrique (T-score ≤ -2.5), fractures sévères & biphosphonates' },
-      { media: 'images/feed/videos/reel_05_arthrose_geriatrique_pieges.mp4', isVideo: true, chapter: 'ch7', title: 'Reel 5 : Les Pièges de l\'Arthrose Gériatrique', desc: 'Gonarthrose destructrice rapide & contre-indications absolues des AINS' },
-      { media: 'images/feed/videos/reel_06_douleur_invisible_algoplus_dn4.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 6 : Repérer la Douleur Invisible', desc: 'Patient non communicant (Algoplus, ECPA) & douleur neuropathique (score DN4)' },
-      { media: 'images/feed/videos/reel_07_tnc_leger_vs_majeur.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 7 : Diagnostic des TNC : Léger vs Majeur', desc: 'Différenciation clinique des Troubles Neurocognitifs (TNC, Alzheimer, Lewy)' },
-      { media: 'images/feed/videos/reel_08_depression_masquee_score_rud.mp4', isVideo: true, chapter: 'ch10', title: 'Reel 8 : Dépression Masquée & Score RUD', desc: 'Sémiologie atypique, risque suicidaire (RUD) et maniement des ISRS' },
-      { media: 'images/feed/videos/reel_09_syndrome_confusionnel_urgences_pieges.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 9 : Syndrome Confusionnel (CAM)', desc: 'Critères DSM-5, score CAM, urgence étiologique & éviction des contentions' },
-      { media: 'images/feed/videos/reel_10_chute_risques_syndrome_post_chute.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 10 : La Chute & Syndrome Post-Chute', desc: 'Évaluation motrice (TUG > 20s), syndrome post-chute et risque de rhabdomyolyse' },
-      { media: 'images/feed/videos/reel_11_immobilisation_escarres_4_stades.mp4', isVideo: true, chapter: 'ch13', title: 'Reel 11 : Immobilisation & Escarres', desc: 'Échelles Norton/Braden, ischémie de pression & conduite selon les 4 stades' },
-      { media: 'images/feed/videos/reel_12_nouveaux_criteres_has_denutrition.mp4', isVideo: true, chapter: 'ch14', title: 'Reel 12 : Nouveaux Critères HAS Dénutrition', desc: 'HAS ≥70 ans : un critère phénotypique et un étiologique ; albuminémie réservée à la sévérité (seuil < 30 g/L). Description corrigée ; vidéo à revalider.' },
-      { media: 'images/feed/videos/reel_13_incontinence_diappers_globe.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 13 : Incontinence & DIAPPERS', desc: 'Causes réversibles (DIAPPERS), rétention aiguë et miction par regorgement' },
-      { media: 'images/feed/videos/reel_14_stopp_start_surdosage_avk.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 14 : STOPP-START & Surdosage AVK', desc: 'Sécurisation médicamenteuse, règles STOPP-START & algorithme d\'urgence AVK' },
-      { media: 'images/feed/videos/reel_15_lecanemab_surveillance_aria.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 15 : Lécanémab & Surveillance des ARIA', desc: 'Recommandations SFGG 2025 : critères d\'éligibilité, CI (APOE4, AVK) et protocole IRM' },
-      { media: 'images/feed/videos/reel_16_insuffisance_cardiaque_protocole_hanon.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 16 : Insuffisance Cardiaque (Protocole Hanon)', desc: 'Optimisation cardiogériatrique (HFrEF), 4 piliers et titration prudente à 1/4 de dose' },
-      { media: 'images/feed/videos/reel_17_exacerbation_bpco_choix_antibiotique.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 17 : Exacerbation BPCO & Antibiothérapie', desc: 'Guide HAS : critères d\'hospitalisation, corticothérapie orale & antibiothérapie ciblée' },
-      { media: 'images/feed/videos/reel_18_grille_aggir_evaluation_autonomie.mp4', isVideo: true, chapter: 'ch3', title: 'Reel 18 : Grille AGGIR & Évaluation de l\'Autonomie', desc: '10 variables discriminantes, 7 illustratives et calcul du GIR 1 à 6' },
-      { media: 'images/feed/videos/reel_19_diagnostic_denutrition_geriatrique.mp4', isVideo: true, chapter: 'ch14', title: 'Reel 19 : Diagnostic de la Dénutrition Gériatrique', desc: 'Critères phénotypiques et étiologiques HAS 2021 chez la personne âgée' },
-      { media: 'images/feed/videos/video_20_delirium_evc_geriatrie_apercu.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 20 : Délirium EVC Gériatrie (Masterclass)', desc: 'Diagnostic positif, étiologies médicamenteuses et prise en charge globale' },
-      { media: 'images/feed/videos/reel_21_presbyacousie_isolement_cognitif.mp4', isVideo: true, chapter: 'ch5', title: 'Reel 21 : Presbyacousie & Isolement Cognitif', desc: 'Perte des fréquences aiguës, sur-risque de démence et appareillage précoce' },
-      { media: 'images/feed/videos/reel_22_tutelle_curatelle_protection_juridique.mp4', isVideo: true, chapter: 'ch4', title: 'Reel 22 : Tutelle vs Curatelle vs Habilitation', desc: 'Protection juridique des majeurs vulnérables, certificat médical circonstancié & libertés' },
-      { media: 'images/feed/videos/reel_23_antidepresseur_confusion_hyponatremie.mp4', isVideo: true, chapter: 'ch10', title: 'Reel 23 : Antidépresseurs & Risque de Confusion', desc: 'Effets anticholinergiques, syndrome sérotoninergique et hyponatrémie (SIADH sous ISRS)' },
-      { media: 'images/feed/videos/reel_24_cascade_therapeutique_iatrogene.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 24 : La Redoutable Cascade Médicamenteuse', desc: 'Traiter l\'effet indésirable d\'un médicament par une nouvelle molécule : briser la chaîne' },
-      { media: 'images/feed/videos/reel_25_routines_soins_maltraitance_ordinaire.mp4', isVideo: true, chapter: 'ch4', title: 'Reel 25 : Bientraitance & Maltraitance Ordinaire', desc: 'Repérer la maltraitance passive, respect du rythme du patient et refus de soins' },
-      { media: 'images/feed/videos/reel_26_decision_sedation_profonde_continue.mp4', isVideo: true, chapter: 'ch17', title: 'Reel 26 : Décider d\'une Sédation Profonde (Claeys-Leonetti)', desc: 'Pronostic engagé à court terme, souffrance réfractaire et procédure collégiale' },
-      { media: 'images/feed/videos/reel_27_conciliation_medicamenteuse_ordonnance.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 27 : Conciliation Médicamenteuse', desc: 'Bilan médicamenteux d\'entrée, repérage des divergences non intentionnelles et réévaluation' },
-      { media: 'images/feed/videos/reel_28_calendrier_vaccinal_seniors.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 28 : Calendrier Vaccinal après 65 Ans', desc: 'Calendrier à actualiser : dès 65 ans, VPC20 ou VPC21 selon les antécédents vaccinaux ; consulter le calendrier en vigueur. Vidéo à revalider.' },
-      { media: 'images/feed/videos/reel_29_cibles_hba1c_diabete_sujet_age.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 29 : Cibles HbA1c chez le Diabétique Âgé', desc: 'Patient vigoureux (<7%), fragile (<8%) vs dépendant (<9%) : éviter l\'hypoglycémie fatale' },
-      { media: 'images/feed/videos/reel_30_transfusion_seniors_prevention_taco.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 30 : Transfusion du Sujet Âgé : Éviter le TACO', desc: 'Vitesse lente, 1 CGR à la fois, surveillance volémique et risque de surcharge pulmonaire' },
-      { media: 'images/feed/videos/reel_31_sepsis_geriatrique_sans_fievre.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 31 : Sepsis Gériatrique : Le Piège sans Fièvre', desc: 'Absence d\'hyperthermie, hypothermie (<36°C), polypnée et confusion inaugurale' },
-      { media: 'images/feed/videos/reel_32_danger_neuroleptiques_surmortalite.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 32 : Danger Mortel des Neuroleptiques', desc: 'Surmortalité cardiovasculaire et AVC chez le patient Alzheimer : molécules de dernier recours' },
-      { media: 'images/feed/videos/reel_33_bacteriurie_asymptomatique_piege_bu.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 33 : Bactériurie Asymptomatique & Piège de la BU', desc: 'Pas d\'antibiothérapie sans signes urinaires ou sepsis : stopper la surprescription' },
-      { media: 'images/feed/videos/reel_34_causes_cachees_agitation_aigue.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 34 : Causes Cachées de l\'Agitation Aiguë', desc: 'Rechercher en priorité globe urinaire, fécalome, douleur aiguë ou hypoxie avant tout sédatif' },
-      { media: 'images/feed/videos/reel_35_syndrome_renutrition_inappropriee_sri.mp4', isVideo: true, chapter: 'ch14', title: 'Reel 35 : Syndrome de Renutrition Inappropriée (SRI)', desc: 'Hypophosphorémie mortelle, recharge progressive calorique et supplémentation en vitamine B1' },
-      { media: 'images/feed/videos/reel_36_rhabdomyolyse_chute_prolongee.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 36 : Rhabdomyolyse & Chute Prolongée au Sol', desc: 'Dosage systématique des CPK (>5x la normale), hyperkaliémie et hydratation alcaline' },
-      { media: 'images/feed/videos/reel_37_algorithme_surdosage_inr_avk.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 37 : Algorithme du Surdosage en AVK', desc: 'Protocole HAS : conduite selon l\'INR cible, saut de prise, vitamine K et PPSB d\'urgence' },
-      { media: 'images/feed/videos/reel_38_glucose_5_rehydratation_pieges.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 38 : Pourquoi le G5% ne Remonte pas la Tension', desc: 'Répartition intracellulaire de l\'eau pure vs sérum physiologique isotonique pour l\'hypovolémie' },
-      { media: 'images/feed/videos/reel_39_hemorragie_cerebrale_anticoagulants.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 39 : Hémorragie sous Anticoagulants (AOD & AVK)', desc: 'Antagonisation d\'extrême urgence : Idarucizumab (anti-IIa), Andexanet (anti-Xa) ou PPSB' },
-      { media: 'images/feed/videos/reel_40_titration_l_thyroxine_hypothyroidie.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 40 : Titration Prudente de la L-Thyroxine', desc: 'Débuter à doses minimes (12.5 µg/j) chez le coronarien âgé pour éviter la décompensation' },
-      { media: 'images/feed/videos/reel_41_cocktail_reins_triple_whammy.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 41 : Le Cocktail qui Détruit les Reins (Triple Whammy)', desc: 'Association fatale AINS + IEC/ARA2 + Diurétique : effondrement de la filtration glomérulaire et anurie aiguë' },
-      { media: 'images/feed/videos/reel_42_spcd_hallucinations_delires_alzheimer.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 42 : Hallucinations & Délires dans l\'Alzheimer (SPCD)', desc: 'Recommandations SFGG/SF3PA : éliminer une cause somatique, diversion, et recours ultra-limité à la Rispéridone' },
-      { media: 'images/feed/videos/reel_43_insomnie_sujet_age_deprescription_bzd.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 43 : Insomnie du Sujet Âgé : Éviter les Somnifères', desc: 'Hygiène du sommeil vs danger mortel des Z-drugs et benzodiazépines (chutes nocturnes et confusion)' },
-      { media: 'images/feed/videos/reel_44_urgence_hypoglycemie_resucrage_g30.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 44 : Urgence Hypoglycémie chez le Sujet Âgé', desc: 'Repérer les signes atypiques, resucrage oral 15g vs injection IV de Glucosé 30% (20 à 30 mL) en urgence' },
-      { media: 'images/feed/videos/reel_45_pneumopathie_inhalation_troubles_deglutition.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 45 : Pneumopathie d\'Inhalation & Fausses Routes', desc: 'Dépistage de la presbyphagie, eau gélifiée, position assise et antibiothérapie probabiliste ciblée' },
-      { media: 'images/feed/videos/reel_46_deprescription_protecteurs_gastriques_ipp.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 46 : Pourquoi Arrêter les Protecteurs Gastriques (IPP)', desc: 'Surprescription iatrogène, risque de Clostridioides difficile, hypomagnésémie et règles de déprescription' },
-      { media: 'images/feed/videos/reel_47_syndrome_de_glissement_urgence_geriatrique.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 47 : Le Piège du Syndrome de Glissement', desc: 'Décompensation rapide post-agression : anorexie, mutisme, adynamie et réanimation gériatrique intensive' },
-      { media: 'images/feed/videos/reel_48_fonction_renale_cockcroft_fonte_musculaire.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 48 : Fonction Rénale : Le Piège de la Fonte Musculaire', desc: 'Créatininémie faussement rassurante chez le sarcopénique : calcul systématique de la clairance (Cockcroft/CKD-EPI)' },
-      { media: 'images/feed/videos/reel_49_depistage_risque_chute_appui_unipodal_tug.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 49 : Dépister le Risque de Chute en 30 Secondes', desc: 'Tests de dépistage rapide en consultation : appui unipodal (<5s), Timed Up and Go (TUG) et lever de chaise' },
-      { media: 'images/feed/videos/reel_50_diagnostic_traitement_sarcopenie.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 50 : Diagnostiquer et Traiter la Sarcopénie', desc: 'Critères EWGSOP2 : force musculaire (grip test, lever de chaise 5x >15s), confirmation masse musculaire et apport protéique' },
-      { media: 'images/feed/videos/reel_51_traitement_douleur_piege_iatrogene.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 51 : Traitement de la Douleur : Le Piège Iatrogène', desc: 'Paliers antalgiques chez le sujet âgé : proscription des AINS, titration des opioïdes faibles/forts et coprescription de laxatifs' },
-      { media: 'images/feed/videos/reel_52_antibiotiques_voie_sous_cutanee.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 52 : Antibiotiques Sous-Cutanés : Le Danger Caché', desc: 'Voie sous-cutanée en gériatrie : indications validées (Ceftriaxone), volumes max, dilution et contre-indications formelles (aminosides)' },
-      { media: 'images/feed/videos/reel_53_oap_sujet_age_coeur_rigide_diastolique.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 53 : OAP du Sujet Âgé : Le Piège du Cœur Rigide', desc: 'Insuffisance cardiaque à FEVG préservée (IC-FEp) : dysfonction diastolique, risque d\'hypotension sous diurétiques excessifs et volémie' },
-      { media: 'images/feed/videos/reel_54_syndrome_post_chute_desadaptation_motrice.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 54 : Le Syndrome Post-Chute : La Marche Oubliée', desc: 'Désadaptation psychomotrice aiguë : rétropulsion, astasie-abasie, sidération anxieuse et verticalisation précoce dans les 24h' },
-      { media: 'images/feed/videos/reel_55_psychotropes_seniors_piege_mortel.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 55 : Le Piège Mortel des Psychotropes chez les Seniors', desc: 'Effets anticholinergiques cumulés, risque de chutes graves, confusion iatrogène et règles strictes de déprescription progressive' },
-      { media: 'images/feed/videos/reel_56_bandelette_urinaire_piege_bacteriurie.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 56 : Le Piège de la Bandelette Urinaire en Gériatrie', desc: 'Valeur prédictive négative (VPN) de la BU vs absence d\'indication de l\'ECBU en l\'absence de signes cliniques ou de sepsis urinaire' },
-      { media: 'images/feed/videos/reel_57_perfusion_evc_piege_mortel_g5.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 57 : Perfusion aux EVC : Le Piège Mortel du G5%', desc: 'Question piège typique EVC : jamais de Glucosé 5% pur sans NaCl pour corriger une déshydratation extracellulaire ou un collapsus' },
-      { media: 'images/feed/videos/reel_58_levothyrox_risque_cardiaque_fa_ischemie.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 58 : Pourquoi le Lévothyrox Menace le Cœur Âgé', desc: 'Iatrogénie endocrinienne : risque de décompensation angineuse, de fibrillation auriculaire rapide et nécessité de surveillance ECG' },
-      { media: 'images/feed/videos/reel_59_renutrition_inappropriee_hypophosphoremie.mp4', isVideo: true, chapter: 'ch14', title: 'Reel 59 : Le Piège Mortel de la Renutrition (SRI)', desc: 'Chute brutale du phosphore lors de la reprise glucidique, défaillance cardiorespiratoire aiguë et protocole de prévention systématique' },
-      { media: 'images/feed/videos/reel_60_antagonisation_urgence_hemorragie_avk.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 60 : Stopper une Hémorragie Grave sous AVK', desc: 'Procédure d\'urgence vitale : PPSB (Kaskadil/Octaplex 25 UI/kg) associé à la Vitamine K1 (10 mg IVL) avec contrôle de l\'INR à H+30 min' },
-      { media: 'images/feed/videos/reel_61_neuroleptiques_geriatrie_spcd_risperidone.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 61 : Neuroleptiques & SPCD : Règles Strictes', desc: 'Symptômes Psychologiques et Comportementaux des Démences : éliminer cause somatique, diversion, Rispéridone à dose minime et durée ≤ 6 semaines' },
-      { media: 'images/feed/videos/reel_62_antalgiques_opiaces_forts_laxatifs.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 62 : Antalgiques Opiacés Forts & Coprescription Laxatif', desc: 'Initiation prudente de la morphine chez le sujet âgé : coprescription systématique et immédiate d\'un laxatif osmotique pour prévenir le fécalome' },
-      { media: 'images/feed/videos/reel_63_gliflozines_sglt2_pleine_dose.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 63 : Gliflozines (iSGLT2) : Pas de Titration', desc: 'Cardio- et néphroprotection : pleine dose d\'emblée (Dapagliflozine 10 mg), mais alerte déshydratation, mycoses périnéales et acidocétose euglycémique' },
-      { media: 'images/feed/videos/reel_64_bisphosphonates_osteoporose_prise_stricte.mp4', isVideo: true, chapter: 'ch6', title: 'Reel 64 : Bisphosphonates : Protocole Strict de Prise', desc: 'À jeun le matin avec un grand verre d\'eau du robinet, rester en position assise ou debout 30 minutes : prévention impérative des ulcérations œsophagiennes' },
-      { media: 'images/feed/videos/reel_65_somniferes_benzodiazepines_demi_vie_longue.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 65 : Somnifères & BZD à Demi-Vie Longue : Danger', desc: 'Accumulation, sédation résiduelle diurne et chutes graves : proscrire Diazépam/Prazépam et privilégier Séresta (Oxazépam) si indication formelle' },
-      { media: 'images/feed/videos/reel_66_tramadol_seniors_syndrome_serotoninergique.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 66 : Le Piège du Tramadol chez les Seniors', desc: 'Opioïde de palier 2 piège : métabolisme hépatique variable (CYP2D6), confusion, chutes et risque de syndrome sérotoninergique si associé à un ISRS' },
-      { media: 'images/feed/videos/reel_67_alzheimer_deremboursement_anticholinesterasiques.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 67 : Traitements Alzheimer : Pourquoi le Déremboursement ?', desc: 'Donépézil, Rivastigmine, Galantamine : balance bénéfice/risque jugée défavorable par la HAS (syncopes, bradycardies sévères, troubles digestifs majeurs)' },
-      { media: 'images/feed/videos/reel_68_deprescription_statines_apres_80_ans.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 68 : Déprescription des Statines après 80 Ans', desc: 'En prévention primaire chez le sujet très âgé ou fragile : absence de bénéfice démontré sur la mortalité, risque de myalgies, asthénie et fonte musculaire' },
-      { media: 'images/feed/videos/reel_69_dopamine_ldopa_delire_sujet_age.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 69 : Dopaminergiques & Délire Gériatrique', desc: 'L-Dopa et agonistes dopaminergiques : risque majeur d\'hallucinations visuelles et d\'hypotension orthostatique ; proscription des neuroleptiques classiques' },
-      { media: 'images/feed/videos/reel_70_securiser_hbpm_anticoagulation_preventive.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 70 : Sécuriser les HBPM chez le Sujet Âgé', desc: 'Évaluation stricte de la fonction rénale : accumulation des HBPM si clairance < 30 mL/min (risque hémorragique fatal) et relais par héparine non fractionnée' },
-      { media: 'images/feed/videos/reel_71_charge_anticholinergique_medicaments_confus.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 71 : La Charge Anticholinergique : Traquer les Coupables', desc: 'Médicaments courants responsables de confusion aiguë, sécheresse buccale, constipation et rétention urinaire : neuroleptiques, antihistaminiques H1, antispasmodiques' },
-      { media: 'images/feed/videos/reel_72_securiser_betabloquants_geriatrie.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 72 : Bêtabloquants en Gériatrie : Titration & Dangers', desc: 'Start low, go slow : surveillance stricte de la FC au repos et debout, dépistage des BAV de haut degré et de l\'hypotension orthostatique iatrogène' },
-      { media: 'images/feed/videos/reel_73_iec_ara2_surveillance_toux_iatrogene.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 73 : IEC et ARA2 : Surveillance Rénale & Toux', desc: 'Contrôle ionogramme et créatininémie à J7-J15 : tolérance d\'une hausse créatinine ≤ 30% ; toux rebelle sous IEC imposant le switch vers un ARA2' },
-      { media: 'images/feed/videos/reel_74_diuretiques_anse_vs_thiazidiques_lasilix_esidrex.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 74 : Diurétiques de l\'Anse vs Thiazidiques', desc: 'Furosémide (Lasilix) efficace même en insuffisance rénale sévère vs Hydrochlorothiazide (Esidrex) inefficace si DFG < 30 mL/min et très hyponatrémiant' },
-      { media: 'images/feed/videos/reel_75_isrs_antidepresseurs_siadh_hyponatremie.mp4', isVideo: true, chapter: 'ch10', title: 'Reel 75 : Antidépresseurs ISRS : Le Piège de l\'Hyponatrémie', desc: 'Sécrétion inappropriée d\'ADH (SIADH) sous Sertraline/Escitalopram : contrôle de la natrémie à J15 ou devant toute somnolence ou confusion débutante' },
-      { media: 'images/feed/videos/reel_76_maladie_horton_urgence_vision_corticoides.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 76 : Maladie de Horton : Urgence Diagnostique & Corticoïdes', desc: 'Céphalées temporales, claudication de la mâchoire, VS/CRP élevées : corticothérapie d\'urgence immédiate (0.7 mg/kg/j) avant même la biopsie de l\'artère temporale' },
-      { media: 'images/feed/videos/reel_77_douleur_neuropathique_aine_traitement.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 77 : Douleur Neuropathique de l\'Aîné : Les Bonnes Molécules', desc: 'Score DN4 ≥ 4 : proscription des antidépresseurs tricycliques ; privilégier la Gabapentine ou Prégabaline à doses très progressives (palier rénal adapté)' },
-      { media: 'images/feed/videos/reel_78_sepsis_sur_sonde_urinaire_regle_or.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 78 : Sepsis sur Sonde Urinaire : La Règle d\'Or', desc: 'Toujours changer ou retirer la sonde urinaire avant de prélever l\'ECBU et d\'instaurer l\'antibiothérapie : éliminer le biofilm bactérien protecteur' },
-      { media: 'images/feed/videos/reel_79_gale_hyperkeratosique_institution_prurit.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 79 : Gale Hyperkératosique en EHPAD : Alerte Épidémique', desc: 'Gale norvégienne souvent sans prurit franc mais hautement contagieuse : traitement combiné Ivermectine orale + scabicide topique et isolement strict' },
-      { media: 'images/feed/videos/reel_80_escarre_profonde_soins_pansements.mp4', isVideo: true, chapter: 'ch13', title: 'Reel 80 : Escarre Profonde : Stades & Choix du Pansement', desc: 'Détersion mécanique douce, pas d\'antiseptiques cytotoxiques : hydrogel pour nécrose sèche, alginate/hydrocellulaire pour phase exsudative bourgeonnante' },
-      { media: 'images/feed/videos/reel_81_fecalome_geriatrique_constipation_severe.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 81 : Fécalome Gériatrique : Fausse Diarrhée & Débâcle', desc: 'Toucher rectal systématique devant toute diarrhée liquide chez l\'alité : évacuation manuelle après ramollissement par lavement et éviction des ralentisseurs du transit' },
-      { media: 'images/feed/videos/reel_82_dysphagie_solides_urgence_cancer_oesophage.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 82 : Dysphagie aux Solides : Alerte Lésionnelle Œsophage', desc: 'Dysphagie d\'apparition récente sélective aux solides : endoscopie digestive haute urgente pour éliminer un néoplasme de l\'œsophage avant de conclure à une presbyphagie' },
-      { media: 'images/feed/videos/reel_83_sedation_detresse_midazolam_phase_terminale.mp4', isVideo: true, chapter: 'ch17', title: 'Reel 83 : Sédation de Détresse en Phase Terminale', desc: 'Asphyxie aiguë ou hémorragie cataclysmique : bolus de Midazolam IV/SC (1 à 5 mg) répété jusqu\'au soulagement complet, procédure collégiale et traçabilité' },
-      { media: 'images/feed/videos/reel_84_urgence_hyperkaliemie_ecg_gluconate_calcium.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 84 : Urgence Hyperkaliémie : Sauver le Myocarde', desc: 'K+ > 6.5 mmol/L ou signes ECG (ondes T pointues, élargissement QRS) : Gluconate de Calcium IVD immédiat (membrane cardiotoxique), insuline-glucose et résines' },
-      { media: 'images/feed/videos/reel_85_aod_apixaban_adaptation_posologique_personne_agee.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 85 : Anticoagulants Oraux Directs (AOD) : Règle des 2/3', desc: 'Apixaban (Eliquis) : réduction à 2.5 mg x2/j si au moins 2 critères sur 3 : âge ≥ 80 ans, poids ≤ 60 kg, créatininémie ≥ 133 µmol/L' },
-      { media: 'images/feed/videos/reel_86_compression_veineuse_bas_contention_ips.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 86 : Bas de Contention : Mesurer l\'IPS avant de Prescrire', desc: 'Contre-indication formelle si Index de Pression Systolique (IPS) < 0.6 : risque de nécrose cutanée aiguë par aggravation de l\'ischémie artérielle sous-jacente' },
-      { media: 'images/feed/videos/reel_87_sevrage_ultra_lent_benzodiazepines.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 87 : Sevrage des Benzodiazépines : Protocole Ultra-Lent', desc: 'Diminution par paliers de 10 à 20% toutes les 2 à 4 semaines, switch vers une forme liquide ou demi-vie adaptée : prévenir rebond d\'anxiété, délirium et convulsions' },
-      { media: 'images/feed/videos/reel_88_vitamine_d_piege_megadoses_annuelles.mp4', isVideo: true, chapter: 'ch6', title: 'Reel 88 : Vitamine D : Halte aux Mégadoses Annuelles', desc: 'Doses massives uniques (ex: 300 000 UI ou 500 000 UI) augmentant paradoxalement le risque de chutes et fractures : privilégier 50 000 à 100 000 UI tous les 2 à 3 mois' },
-      { media: 'images/feed/videos/reel_89_goutte_sujet_age_piege_ains_colchicine.mp4', isVideo: true, chapter: 'ch7', title: 'Reel 89 : Crise de Goutte : Le Danger de la Colchicine & des AINS', desc: 'AINS contre-indiqués (rein/cœur) ; Colchicine à posologie ultra-réduite (max 1 mg à J1 puis 0.5 mg/j) avec adaptation rénale et surveillance des diarrhées aiguës' },
-      { media: 'images/feed/videos/reel_90_anemie_carentielle_secret_absorption_fer.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 90 : Anémie Ferriprive : Le Secret de l\'Absorption du Fer', desc: 'Pas de doses massives quotidiennes (stimulation hepcidine bloquant l\'absorption) : fer oral un jour sur deux ou 3 fois par semaine pour maximiser l\'assimilation et la tolérance' },
-      { media: 'images/feed/videos/reel_91_troubles_vesico_sphincteriens.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 91 : Troubles Vésico-Sphinctériens', desc: 'Urgences RAU, rétention aiguë, mictions par regorgement, globe vésical et acronyme DIAPPERS' },
-      { media: 'images/feed/videos/reel_92_soins_palliatifs_france.mp4', isVideo: true, chapter: 'ch17', title: 'Reel 92 : Soins Palliatifs & Fin de Vie', desc: 'Loi Claeys-Leonetti, refus d\'obstination déraisonnable, directives anticipées et démarche collégiale' },
-      { media: 'images/feed/videos/reel_93_prescription_geriatrique_iatrogenie.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 93 : Prescription Gériatrique & Iatrogénie', desc: 'Définitions de la iatrogénie (surutilisation, sous-utilisation, mésusage), grille STOPP-START et déprescription' },
-      { media: 'images/feed/videos/reel_94_pathologie_silencieuse_atypies.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 94 : La Pathologie Silencieuse chez l\'Aîné', desc: 'Sémiologie atypique, décompensation en cascade, absence de fièvre et dénutrition masquée' },
-      { media: 'images/feed/videos/reel_95_danger_alitement_hospitalier.mp4', isVideo: true, chapter: 'ch13', title: 'Reel 95 : Danger de l\'Alitement Hospitalier', desc: 'Cascade des complications d\'alitement, perte d\'autonomie en 48h, thrombose veineuse et prévention des escarres' },
-      { media: 'images/feed/videos/reel_96_chute_geriatrique_evc_mecanismes.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 96 : Chute Gériatrique aux EVC', desc: 'Syndrome post-chute, rhabdomyolyse après station au sol prolongée, évaluation posturale (TUG, appui unipodal)' },
-      { media: 'images/feed/videos/reel_97_syndrome_confusionnel_urgence_etiologique.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 97 : Le Syndrome Confusionnel : Urgence Vitale', desc: 'Diagnostic d\'urgence EVC : critères DSM-5, score CAM, recherche de globe/fécalome et proscription des contentions' },
-      { media: 'images/feed/videos/reel_98_depression_geriatrique_gds_pieges.mp4', isVideo: true, chapter: 'ch10', title: 'Reel 98 : Dépression Gériatrique & Pièges', desc: 'Formes masquées et pseudo-démentielles, échelle GDS, risque suicidaire (RUD) et maniement prudent des ISRS' },
-      { media: 'images/feed/videos/reel_99_plainte_mnesique_tnc_leger_vs_majeur.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 99 : Plainte Mnésique & TNC', desc: 'Différenciation TNC léger vs majeur (préservation de l\'autonomie instrumentale IADL) et bilan étiologique' },
-      { media: 'images/feed/videos/reel_100_douleur_et_iatrogenie_morphiniques.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 100 : Douleur & Iatrogénie des Morphiniques', desc: 'Sémiologie de la douleur chez le non-communicant (Algoplus), titration des morphiniques et coprescription de laxatifs' },
-      { media: 'images/feed/videos/reel_101_vieillissement_a_arthrose_pieges.mp4', isVideo: true, chapter: 'ch7', title: 'Reel 101 : Vieillissement & Arthrose : Les Pièges', desc: 'Diagnostic articulaire EVC, coxarthrose destructrice rapide et contre-indication absolue des AINS après 75 ans' },
-      { media: 'images/feed/videos/reel_102_decision_osteoporose_evc_bilan.mp4', isVideo: true, chapter: 'ch6', title: 'Reel 102 : Décision Ostéoporose aux EVC', desc: 'Fractures sévères, interprétation du T-score, bilan biologique éliminant une cause secondaire et bisphosphonates' },
-      { media: 'images/feed/videos/reel_103_vision_et_audition_evc_presbyacousie.mp4', isVideo: true, chapter: 'ch5', title: 'Reel 103 : Vision & Audition de l\'Aîné', desc: 'Presbyacousie et repli social/cognitif, appareillage précoce, dépistage DMLA, glaucome et cataracte' },
-      { media: 'images/feed/videos/reel_104_autonomie_et_dependance_grilles.mp4', isVideo: true, chapter: 'ch3', title: 'Reel 104 : Autonomie & Dépendance : Les Grilles', desc: 'Évaluation multidimensionnelle : ADL de Katz (soins personnels), IADL de Lawton (vie sociale) et grille AGGIR (GIR 1 à 6)' },
-      { media: 'images/feed/videos/reel_105_puzzle_de_la_geriatrie_polypathologie.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 105 : Le Puzzle de la Gériatrie (Polypathologie)', desc: 'Cascade gériatrique de Bouchon (1+2+3), fragilité d\'organe, polypathologie intriquée et plan personnalisé de soins' },
-      { media: 'images/feed/videos/reel_106_geriatrie_et_vieillissement_physiologie.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 106 : Gériatrie & Vieillissement Physiologique', desc: 'Biologie du vieillissement : sénescence cellulaire, diminution de la réserve homéostatique et résilience face au stress' },
+      { media: 'images/feed/videos/reel_01_vieillissement_fragilite_fried.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 1 · Fragilité et critères de Fried', desc: 'Quels éléments rechercher à l’entretien et à l’examen ?' },
+      { media: 'images/feed/videos/reel_02_autonomie_adl_iadl.mp4', isVideo: true, chapter: 'ch3', title: 'Reel 2 · Autonomie au quotidien', desc: 'Quelles tâches relèvent des ADL ou des IADL ?' },
+      { media: 'images/feed/videos/reel_03_dependance_iatrogene_hopital.mp4', isVideo: true, chapter: 'ch13', title: 'Reel 3 · Perte d’autonomie à l’hôpital', desc: 'Quelles capacités comparer à l’entrée et à la sortie ?' },
+      { media: 'images/feed/videos/reel_04_osteoporose_tscore.mp4', isVideo: true, chapter: 'ch6', title: 'Reel 4 · Ostéoporose et densitométrie', desc: 'Quand interpréter le T-score avec les antécédents de fracture ?' },
+      { media: 'images/feed/videos/reel_05_arthrose_geriatrique_pieges.mp4', isVideo: true, chapter: 'ch7', title: 'Reel 5 · Arthrose', desc: 'Quelles activités sont limitées par la douleur ?' },
+      { media: 'images/feed/videos/reel_06_douleur_invisible_algoplus_dn4.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 6 · Douleur peu exprimée', desc: 'Quand passer à une évaluation comportementale ?' },
+      { media: 'images/feed/videos/reel_07_tnc_leger_vs_majeur.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 7 · Trouble neurocognitif léger ou majeur', desc: 'Quelle aide est devenue indispensable au quotidien ?' },
+      { media: 'images/feed/videos/reel_08_depression_masquee_score_rud.mp4', isVideo: true, chapter: 'ch10', title: 'Reel 8 · Dépression masquée', desc: 'Comment explorer le risque suicidaire ?' },
+      { media: 'images/feed/videos/reel_09_syndrome_confusionnel_urgences_pieges.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 9 · Confusion aiguë', desc: 'Quels signes rechercher avec la méthode CAM ?' },
+      { media: 'images/feed/videos/reel_10_chute_risques_syndrome_post_chute.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 10 · Après une chute', desc: 'Comment reconnaître la peur de remarcher ?' },
+      { media: 'images/feed/videos/reel_11_immobilisation_escarres_4_stades.mp4', isVideo: true, chapter: 'ch13', title: 'Reel 11 · Immobilisation et escarres', desc: 'Quelles zones d’appui examiner en priorité ?' },
+      { media: 'images/feed/videos/reel_12_nouveaux_criteres_has_denutrition.mp4', isVideo: true, chapter: 'ch14', title: 'Reel 12 · Dénutrition à partir de 70 ans', desc: 'Comment associer les deux familles de critères de la HAS ?' },
+      { media: 'images/feed/videos/reel_13_incontinence_diappers_globe.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 13 · Fuites urinaires', desc: 'Quelles causes réversibles évoquer avec le mémo DIAPPERS ?' },
+      { media: 'images/feed/videos/reel_14_stopp_start_surdosage_avk.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 14 · Ordonnance et antivitamines K', desc: 'Quelles prescriptions reprendre et quel risque vérifier ?' },
+      { media: 'images/feed/videos/reel_15_lecanemab_surveillance_aria.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 15 · Lécanémab', desc: 'Quels contrôles d’imagerie vérifier dans le résumé du produit ?' },
+      { media: 'images/feed/videos/reel_16_insuffisance_cardiaque_protocole_hanon.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 16 · Insuffisance cardiaque', desc: 'Comment surveiller la tolérance d’un changement de traitement ?' },
+      { media: 'images/feed/videos/reel_17_exacerbation_bpco_choix_antibiotique.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 17 · Exacerbation de bronchopneumopathie chronique obstructive', desc: 'Quels arguments orientent la décision antibiotique ?' },
+      { media: 'images/feed/videos/reel_18_grille_aggir_evaluation_autonomie.mp4', isVideo: true, chapter: 'ch3', title: 'Reel 18 · Grille AGGIR', desc: 'Comment décrire l’aide nécessaire au quotidien ?' },
+      { media: 'images/feed/videos/reel_19_diagnostic_denutrition_geriatrique.mp4', isVideo: true, chapter: 'ch14', title: 'Reel 19 · Diagnostic nutritionnel', desc: 'À quel moment évaluer la sévérité ?' },
+      { media: 'images/feed/videos/video_20_delirium_evc_geriatrie_apercu.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 20 · Confusion aiguë en pratique', desc: 'Comment hiérarchiser les causes possibles ?' },
+      { media: 'images/feed/videos/reel_21_presbyacousie_isolement_cognitif.mp4', isVideo: true, chapter: 'ch5', title: 'Reel 21 · Presbyacousie et isolement', desc: 'Que demander à la personne et à ses proches ?' },
+      { media: 'images/feed/videos/reel_22_tutelle_curatelle_protection_juridique.mp4', isVideo: true, chapter: 'ch4', title: 'Reel 22 · Protection juridique', desc: 'Comment vérifier le périmètre de la mesure de protection ?' },
+      { media: 'images/feed/videos/reel_23_antidepresseur_confusion_hyponatremie.mp4', isVideo: true, chapter: 'ch10', title: 'Reel 23 · Antidépresseurs et confusion', desc: 'Quel changement récent rechercher sur l’ordonnance ?' },
+      { media: 'images/feed/videos/reel_24_cascade_therapeutique_iatrogene.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 24 · Cascade médicamenteuse', desc: 'Quel symptôme nouveau peut être lié au traitement ?' },
+      { media: 'images/feed/videos/reel_25_routines_soins_maltraitance_ordinaire.mp4', isVideo: true, chapter: 'ch4', title: 'Reel 25 · Bientraitance', desc: 'Quels gestes du quotidien questionner avec l’équipe ?' },
+      { media: 'images/feed/videos/reel_26_decision_sedation_profonde_continue.mp4', isVideo: true, chapter: 'ch17', title: 'Reel 26 · Sédation profonde et continue', desc: 'Quelles conditions légales faut-il vérifier ?' },
+      { media: 'images/feed/videos/reel_27_conciliation_medicamenteuse_ordonnance.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 27 · Conciliation médicamenteuse', desc: 'Quelles sources comparer pour connaître les prises réelles ?' },
+      { media: 'images/feed/videos/reel_28_calendrier_vaccinal_seniors.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 28 · Vaccination après 65 ans', desc: 'Où vérifier le calendrier en vigueur pour ce patient ?' },
+      { media: 'images/feed/videos/reel_29_cibles_hba1c_diabete_sujet_age.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 29 · Diabète et objectifs glycémiques', desc: 'Comment individualiser l’objectif d’hémoglobine glyquée ?' },
+      { media: 'images/feed/videos/reel_30_transfusion_seniors_prevention_taco.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 30 · Transfusion', desc: 'Comment repérer une surcharge circulatoire ?' },
+      { media: 'images/feed/videos/reel_31_sepsis_geriatrique_sans_fievre.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 31 · Sepsis et présentation atypique', desc: 'Quels signes de gravité rechercher au-delà de la température ?' },
+      { media: 'images/feed/videos/reel_32_danger_neuroleptiques_surmortalite.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 32 · Neuroleptiques', desc: 'Quels effets indésirables anticiper ?' },
+      { media: 'images/feed/videos/reel_33_bacteriurie_asymptomatique_piege_bu.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 33 · Bactériurie sans symptômes', desc: 'Que peut-on conclure d’une bandelette positive ?' },
+      { media: 'images/feed/videos/reel_34_causes_cachees_agitation_aigue.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 34 · Agitation aiguë', desc: 'Quelles causes rechercher à l’examen ?' },
+      { media: 'images/feed/videos/reel_35_syndrome_renutrition_inappropriee_sri.mp4', isVideo: true, chapter: 'ch14', title: 'Reel 35 · Syndrome de renutrition inappropriée', desc: 'Comment repérer les personnes à risque ?' },
+      { media: 'images/feed/videos/reel_36_rhabdomyolyse_chute_prolongee.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 36 · Chute avec séjour au sol', desc: 'Quand évoquer une atteinte musculaire ?' },
+      { media: 'images/feed/videos/reel_37_algorithme_surdosage_inr_avk.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 37 · Surdosage en antivitamines K', desc: 'Que changent la présence de saignement et la cible d’INR ?' },
+      { media: 'images/feed/videos/reel_38_glucose_5_rehydratation_pieges.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 38 · Perfusion de glucose à 5 %', desc: 'Quel est l’objectif de la perfusion ?' },
+      { media: 'images/feed/videos/reel_39_hemorragie_cerebrale_anticoagulants.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 39 · Saignement sous anticoagulant', desc: 'Quels renseignements transmettre sans délai ?' },
+      { media: 'images/feed/videos/reel_40_titration_l_thyroxine_hypothyroidie.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 40 · Lévothyroxine', desc: 'Quels éléments guident une adaptation de dose ?' },
+      { media: 'images/feed/videos/reel_41_cocktail_reins_triple_whammy.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 41 · Interactions et risque rénal', desc: 'Quelles associations rechercher sur l’ordonnance ?' },
+      { media: 'images/feed/videos/reel_42_spcd_hallucinations_delires_alzheimer.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 42 · Hallucinations et maladie d’Alzheimer', desc: 'Qu’est-ce qui a changé récemment ?' },
+      { media: 'images/feed/videos/reel_43_insomnie_sujet_age_deprescription_bzd.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 43 · Insomnie', desc: 'Comment analyser les habitudes de sommeil et les traitements ?' },
+      { media: 'images/feed/videos/reel_44_urgence_hypoglycemie_resucrage_g30.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 44 · Hypoglycémie', desc: 'Comment évaluer la gravité et le risque de récidive ?' },
+      { media: 'images/feed/videos/reel_45_pneumopathie_inhalation_troubles_deglutition.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 45 · Pneumopathie d’inhalation', desc: 'Quelles difficultés de déglutition rechercher ?' },
+      { media: 'images/feed/videos/reel_46_deprescription_protecteurs_gastriques_ipp.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 46 · Inhibiteurs de la pompe à protons', desc: 'Quelle indication justifie encore le traitement ?' },
+      { media: 'images/feed/videos/reel_47_syndrome_de_glissement_urgence_geriatrique.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 47 · Altération de l’état général', desc: 'Quelles causes rechercher devant un retrait récent ?' },
+      { media: 'images/feed/videos/reel_48_fonction_renale_cockcroft_fonte_musculaire.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 48 · Fonction rénale et masse musculaire', desc: 'Quelles limites prendre en compte pour interpréter la créatinine ?' },
+      { media: 'images/feed/videos/reel_49_depistage_risque_chute_appui_unipodal_tug.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 49 · Risque de chute en consultation', desc: 'Comment réaliser les tests de marche et d’équilibre ?' },
+      { media: 'images/feed/videos/reel_50_diagnostic_traitement_sarcopenie.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 50 · Sarcopénie', desc: 'Comment distinguer repérage, confirmation et sévérité ?' },
+      { media: 'images/feed/videos/reel_51_traitement_douleur_piege_iatrogene.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 51 · Antalgiques', desc: 'Quels risques vérifier avant de renouveler une prescription ?' },
+      { media: 'images/feed/videos/reel_52_antibiotiques_voie_sous_cutanee.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 52 · Antibiotiques et voie sous-cutanée', desc: 'Où vérifier les voies autorisées pour cette molécule ?' },
+      { media: 'images/feed/videos/reel_53_oap_sujet_age_coeur_rigide_diastolique.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 53 · Œdème aigu pulmonaire', desc: 'Quels signes de détresse reconnaître immédiatement ?' },
+      { media: 'images/feed/videos/reel_54_syndrome_post_chute_desadaptation_motrice.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 54 · Syndrome post-chute', desc: 'Comment évaluer l’équilibre et la peur de tomber ?' },
+      { media: 'images/feed/videos/reel_55_psychotropes_seniors_piege_mortel.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 55 · Psychotropes', desc: 'Quels risques rechercher en cas de cumul ?' },
+      { media: 'images/feed/videos/reel_56_bandelette_urinaire_piege_bacteriurie.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 56 · Bandelette urinaire', desc: 'Quels signes cliniques faut-il associer au résultat ?' },
+      { media: 'images/feed/videos/reel_57_perfusion_evc_piege_mortel_g5.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 57 · Choisir une perfusion', desc: 'Comment interpréter le bilan hydrique et la natrémie ?' },
+      { media: 'images/feed/videos/reel_58_levothyrox_risque_cardiaque_fa_ischemie.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 58 · Lévothyroxine et cœur', desc: 'Comment repérer une mauvaise tolérance ?' },
+      { media: 'images/feed/videos/reel_59_renutrition_inappropriee_hypophosphoremie.mp4', isVideo: true, chapter: 'ch14', title: 'Reel 59 · Renutrition', desc: 'Quels paramètres surveiller au début de la prise en charge ?' },
+      { media: 'images/feed/videos/reel_60_antagonisation_urgence_hemorragie_avk.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 60 · Hémorragie grave sous antivitamines K', desc: 'Quels éléments guident la prise en charge urgente ?' },
+      { media: 'images/feed/videos/reel_61_neuroleptiques_geriatrie_spcd_risperidone.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 61 · Troubles du comportement', desc: 'Que vérifier avant de discuter un neuroleptique ?' },
+      { media: 'images/feed/videos/reel_62_antalgiques_opiaces_forts_laxatifs.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 62 · Opioïdes et transit', desc: 'Comment anticiper la constipation et surveiller son évolution ?' },
+      { media: 'images/feed/videos/reel_63_gliflozines_sglt2_pleine_dose.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 63 · Gliflozines', desc: 'Où vérifier la dose selon la molécule et son indication ?' },
+      { media: 'images/feed/videos/reel_64_bisphosphonates_osteoporose_prise_stricte.mp4', isVideo: true, chapter: 'ch6', title: 'Reel 64 · Bisphosphonates', desc: 'Quelles modalités de prise vérifier selon le produit ?' },
+      { media: 'images/feed/videos/reel_65_somniferes_benzodiazepines_demi_vie_longue.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 65 · Benzodiazépines et sommeil', desc: 'Comment repérer une somnolence résiduelle ?' },
+      { media: 'images/feed/videos/reel_66_tramadol_seniors_syndrome_serotoninergique.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 66 · Tramadol', desc: 'Quelles interactions rechercher sur l’ordonnance ?' },
+      { media: 'images/feed/videos/reel_67_alzheimer_deremboursement_anticholinesterasiques.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 67 · Maladie d’Alzheimer et traitements symptomatiques', desc: 'Comment réévaluer les bénéfices et les risques ?' },
+      { media: 'images/feed/videos/reel_68_deprescription_statines_apres_80_ans.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 68 · Statines après 80 ans', desc: 'Quelle indication et quel objectif de prévention ?' },
+      { media: 'images/feed/videos/reel_69_dopamine_ldopa_delire_sujet_age.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 69 · Traitements dopaminergiques', desc: 'Quelle chronologie rechercher devant des hallucinations ?' },
+      { media: 'images/feed/videos/reel_70_securiser_hbpm_anticoagulation_preventive.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 70 · Héparines de bas poids moléculaire', desc: 'Que vérifier avant de choisir la dose ?' },
+      { media: 'images/feed/videos/reel_71_charge_anticholinergique_medicaments_confus.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 71 · Charge anticholinergique', desc: 'Quels symptômes rapprocher des prises médicamenteuses ?' },
+      { media: 'images/feed/videos/reel_72_securiser_betabloquants_geriatrie.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 72 · Bêtabloquants', desc: 'Comment surveiller la tolérance clinique ?' },
+      { media: 'images/feed/videos/reel_73_iec_ara2_surveillance_toux_iatrogene.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 73 · Traitements du système rénine-angiotensine', desc: 'Quels contrôles biologiques organiser ?' },
+      { media: 'images/feed/videos/reel_74_diuretiques_anse_vs_thiazidiques_lasilix_esidrex.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 74 · Diurétiques', desc: 'Quelle classe pour quelle indication ?' },
+      { media: 'images/feed/videos/reel_75_isrs_antidepresseurs_siadh_hyponatremie.mp4', isVideo: true, chapter: 'ch10', title: 'Reel 75 · Antidépresseurs et natrémie', desc: 'Quand suspecter un effet indésirable ?' },
+      { media: 'images/feed/videos/reel_76_maladie_horton_urgence_vision_corticoides.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 76 · Maladie de Horton', desc: 'Quels symptômes font craindre une complication urgente ?' },
+      { media: 'images/feed/videos/reel_77_douleur_neuropathique_aine_traitement.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 77 · Douleur neuropathique', desc: 'Quels symptômes orientent et quels risques anticiper ?' },
+      { media: 'images/feed/videos/reel_78_sepsis_sur_sonde_urinaire_regle_or.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 78 · Infection urinaire sur sonde', desc: 'Quelles données cliniques et microbiologiques recueillir ?' },
+      { media: 'images/feed/videos/reel_79_gale_hyperkeratosique_institution_prurit.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 79 · Gale en établissement', desc: 'Quelles mesures coordonner avec l’équipe ?' },
+      { media: 'images/feed/videos/reel_80_escarre_profonde_soins_pansements.mp4', isVideo: true, chapter: 'ch13', title: 'Reel 80 · Escarre profonde', desc: 'Comment décrire le lit de la plaie avant de choisir un soin ?' },
+      { media: 'images/feed/videos/reel_81_fecalome_geriatrique_constipation_severe.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 81 · Fécalome', desc: 'Quels signes rechercher devant des troubles du transit ?' },
+      { media: 'images/feed/videos/reel_82_dysphagie_solides_urgence_cancer_oesophage.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 82 · Dysphagie aux solides', desc: 'Quelles caractéristiques de la gêne préciser ?' },
+      { media: 'images/feed/videos/reel_83_sedation_detresse_midazolam_phase_terminale.mp4', isVideo: true, chapter: 'ch17', title: 'Reel 83 · Détresse en fin de vie', desc: 'Quel symptôme cherche-t-on à soulager et dans quel cadre ?' },
+      { media: 'images/feed/videos/reel_84_urgence_hyperkaliemie_ecg_gluconate_calcium.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 84 · Hyperkaliémie', desc: 'Quels signes de gravité et facteurs déclenchants rechercher ?' },
+      { media: 'images/feed/videos/reel_85_aod_apixaban_adaptation_posologique_personne_agee.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 85 · Anticoagulants oraux directs', desc: 'Pourquoi vérifier la dose pour chaque molécule et chaque indication ?' },
+      { media: 'images/feed/videos/reel_86_compression_veineuse_bas_contention_ips.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 86 · Compression veineuse', desc: 'Quel bilan vasculaire vérifier avant prescription ?' },
+      { media: 'images/feed/videos/reel_87_sevrage_ultra_lent_benzodiazepines.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 87 · Arrêt des benzodiazépines', desc: 'Comment préparer les étapes et le suivi avec le patient ?' },
+      { media: 'images/feed/videos/reel_88_vitamine_d_piege_megadoses_annuelles.mp4', isVideo: true, chapter: 'ch6', title: 'Reel 88 · Vitamine D', desc: 'Quelles prises cumulées et quelle indication vérifier ?' },
+      { media: 'images/feed/videos/reel_89_goutte_sujet_age_piege_ains_colchicine.mp4', isVideo: true, chapter: 'ch7', title: 'Reel 89 · Crise de goutte', desc: 'Quels risques et interactions vérifier avant traitement ?' },
+      { media: 'images/feed/videos/reel_90_anemie_carentielle_secret_absorption_fer.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 90 · Anémie ferriprive', desc: 'Comment rechercher la cause et surveiller la réponse ?' },
+      { media: 'images/feed/videos/reel_91_troubles_vesico_sphincteriens.mp4', isVideo: true, chapter: 'ch15', title: 'Reel 91 · Troubles vésicosphinctériens', desc: 'Quelles circonstances précisent le mécanisme des fuites ?' },
+      { media: 'images/feed/videos/reel_92_soins_palliatifs_france.mp4', isVideo: true, chapter: 'ch17', title: 'Reel 92 · Soins palliatifs', desc: 'Comment définir les priorités avec la personne et ses proches ?' },
+      { media: 'images/feed/videos/reel_93_prescription_geriatrique_iatrogenie.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 93 · Prescription en gériatrie', desc: 'Quels traitements manquent ou méritent une réévaluation ?' },
+      { media: 'images/feed/videos/reel_94_pathologie_silencieuse_atypies.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 94 · Signes atypiques', desc: 'Comment dater une rupture par rapport à l’état habituel ?' },
+      { media: 'images/feed/videos/reel_95_danger_alitement_hospitalier.mp4', isVideo: true, chapter: 'ch13', title: 'Reel 95 · Alitement hospitalier', desc: 'Comment préserver les capacités de déplacement ?' },
+      { media: 'images/feed/videos/reel_96_chute_geriatrique_evc_mecanismes.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 96 · Dossier de chute aux EVC', desc: 'Comment présenter les priorités puis la prévention ?' },
+      { media: 'images/feed/videos/reel_97_syndrome_confusionnel_urgence_etiologique.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 97 · Confusion aiguë', desc: 'Quels signes imposent une évaluation immédiate ?' },
+      { media: 'images/feed/videos/reel_98_depression_geriatrique_gds_pieges.mp4', isVideo: true, chapter: 'ch10', title: 'Reel 98 · Dépression en gériatrie', desc: 'Quels diagnostics associés explorer ?' },
+      { media: 'images/feed/videos/reel_99_plainte_mnesique_tnc_leger_vs_majeur.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 99 · Plainte de mémoire', desc: 'Comment documenter le retentissement fonctionnel ?' },
+      { media: 'images/feed/videos/reel_100_douleur_et_iatrogenie_morphiniques.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 100 · Opioïdes et douleur', desc: 'Quels effets surveiller après une adaptation du traitement ?' },
+      { media: 'images/feed/videos/reel_101_vieillissement_a_arthrose_pieges.mp4', isVideo: true, chapter: 'ch7', title: 'Reel 101 · Arthrose et vieillissement', desc: 'Quels facteurs influencent le projet de soins ?' },
+      { media: 'images/feed/videos/reel_102_decision_osteoporose_evc_bilan.mp4', isVideo: true, chapter: 'ch6', title: 'Reel 102 · Ostéoporose aux EVC', desc: 'Comment articuler bilan osseux et prévention des chutes ?' },
+      { media: 'images/feed/videos/reel_103_vision_et_audition_evc_presbyacousie.mp4', isVideo: true, chapter: 'ch5', title: 'Reel 103 · Vision et audition', desc: 'Quelles aides techniques vérifier pendant la consultation ?' },
+      { media: 'images/feed/videos/reel_104_autonomie_et_dependance_grilles.mp4', isVideo: true, chapter: 'ch3', title: 'Reel 104 · Évaluation fonctionnelle', desc: 'Quelle grille choisir selon la question posée ?' },
+      { media: 'images/feed/videos/reel_105_puzzle_de_la_geriatrie_polypathologie.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 105 · Polypathologie', desc: 'Comment hiérarchiser plusieurs problèmes actifs ?' },
+      { media: 'images/feed/videos/reel_106_geriatrie_et_vieillissement_physiologie.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 106 · Vieillissement physiologique', desc: 'Comment expliquer la diminution des réserves ?' },
 
       // Stills éducatifs et schémas complémentaires
       { media: 'images/feed/educatif/delirium-hypoactif.webp', title: 'Delirium hypoactif : le calme trompeur' },
@@ -1061,6 +1051,7 @@ const BrainFeed = (() => {
     const today = new Date().toDateString();
     if (stats.dailyDate !== today) {
       stats.dailyDone = 0;
+      stats.doneIds = [];
       stats.dailyDate = today;
       saveStats(stats);
     }
@@ -1071,6 +1062,7 @@ const BrainFeed = (() => {
     const vignette = String(card.vignette || '').replace(/\s+/g, ' ').trim();
     const prompt = String(card.prompt || '').replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/\s+/g, ' ').trim();
     const answer = String(card.diagnosis || '').replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (/\d\s*(?:mg|µg|UI)\b(?!\s*\/\s*(?:L|dL))|dénutrition.{0,30}(?:albumine basse|MNA)|GLIM/i.test(answer)) return false;
     if (vignette.length < 70 || vignette.length > 450 || prompt.length < 12 || prompt.length > 170) return false;
     if (answer.length < 70 || answer.length > 620) return false;
     if (/…|\.\.\./.test(vignette + ' ' + prompt + ' ' + answer)) return false;
@@ -1091,7 +1083,7 @@ const BrainFeed = (() => {
   function buildDailyDeck(pools) {
     const all = dedupeDeck([
       ...pools.quizFlash, ...pools.flashRecall, ...pools.memoJour, ...pools.casChoc,
-      ...pools.piegeExam, ...pools.chiffreCle, ...pools.visualExplanations
+      ...pools.piegeExam, ...pools.chiffreCle
     ]);
     const seen = new Set();
     const seenContent = new Set();
@@ -1105,7 +1097,9 @@ const BrainFeed = (() => {
         return true;
       });
       const due = available.filter(isDue).sort((a, b) => (a.srs.nextReview || 0) - (b.srs.nextReview || 0));
-      const fresh = dayPick(available.filter(card => !isDue(card)), Math.max(0, count - due.length), salt);
+      const unseen = available.filter(card => !pools.srs[card.srsKey]);
+      const later = available.filter(card => pools.srs[card.srsKey] && !isDue(card));
+      const fresh = [...dayPick(unseen,count,salt),...dayPick(later,count,salt)];
       const accepted = [...due.slice(0, count), ...fresh].slice(0, count);
       accepted.forEach(card => {
         seen.add(card.id);
@@ -1115,27 +1109,26 @@ const BrainFeed = (() => {
     };
     const strongCases = pools.casChoc.filter(isCompactFeedCase);
     const core = [
-      ...add(pools.flashRecall, 7, 'core-flash'),
+      ...add(pools.flashRecall, 6, 'core-flash'),
       ...add(pools.quizFlash, 5, 'core-quiz'),
-      ...add(strongCases, 4, 'core-cas'),
+      ...add(strongCases, 3, 'core-cas'),
       ...add(pools.memoJour, 2, 'core-memo'),
       ...add(pools.piegeExam, 3, 'core-piege'),
       ...add(pools.chiffreCle, 1, 'core-chiffre')
     ];
     if (core.length < DAILY_GOAL) core.push(...add(all, DAILY_GOAL - core.length, 'core-fill'));
     const bonus = [
-      ...add(pools.flashRecall, 8, 'bonus-flash'),
+      ...add(pools.flashRecall, 6, 'bonus-flash'),
       ...add(pools.quizFlash, 5, 'bonus-quiz'),
-      ...add(strongCases, 4, 'bonus-cas'),
+      ...add(strongCases, 3, 'bonus-cas'),
       ...add(pools.memoJour, 2, 'bonus-memo'),
       ...add(pools.piegeExam, 3, 'bonus-piege'),
       ...add(pools.chiffreCle, 1, 'bonus-chiffre')
     ];
     if (core.length + bonus.length < FEED_LENGTH) bonus.push(...add(all, FEED_LENGTH - core.length - bonus.length, 'bonus-fill'));
-    const cards = [
-      ...core.slice(0, DAILY_GOAL).map(card => ({ ...card, feedTier: 'essential' })),
-      ...bonus.map(card => ({ ...card, feedTier: 'bonus' }))
-    ];
+    // Terminer tous les essentiels avant d'intercaler les cartes bonus.
+    function alternate(selection, feedTier) {
+      const cards = selection.map(card=>({...card, feedTier}));
     // Alternance éditoriale : rappel, décision, piège et défi clinique (sans vidéos)
     const cadence = ['flash', 'quiz_flash', 'piege_exam', 'cas_choc', 'memo_jour', 'chiffre_cle'];
     const buckets = Object.fromEntries(cadence.map(type => [type, cards.filter(card => card.type === type)]));
@@ -1148,7 +1141,10 @@ const BrainFeed = (() => {
       });
       if (!moved) break;
     }
-    return ordered.slice(0, FEED_LENGTH);
+      return ordered;
+    }
+    return [...alternate(core.slice(0,DAILY_GOAL),'essential'),
+      ...alternate(bonus.slice(0,FEED_LENGTH-DAILY_GOAL),'bonus')];
   }
 
   function buildDeck() {
@@ -1218,8 +1214,8 @@ const BrainFeed = (() => {
       subBar.style.display = (activeSession === 'visual') ? 'none' : 'flex';
     }
     const labels = {
-      mix: ' Pour toi · Les essentiels du jour & révision ciblée',
-      visual: ' Reels 9:16 · Vidéos immersives plein écran'
+      mix: 'Feed',
+      visual: 'Vidéos'
     };
     let activeTab = null;
     document.querySelectorAll('#bfSessionTabs .bf-session-tab').forEach(tab => {
@@ -1236,7 +1232,7 @@ const BrainFeed = (() => {
     const subtitle = document.querySelector('#vFeed .bf-header-title span');
     if (subtitle) subtitle.textContent = labels[activeSession] || labels.mix;
     const counter = document.getElementById('bfCounter');
-    if (counter) counter.setAttribute('title', activeSession === 'mix' ? 'Séance mixte' : labels[activeSession]);
+    if (counter) counter.setAttribute('title', 'Cartes travaillées aujourd’hui');
   }
 
   function selectSession(session) {
@@ -1247,7 +1243,7 @@ const BrainFeed = (() => {
     document.querySelectorAll('#bfSubFilterBar .bf-sub-chip').forEach(b => {
       b.classList.toggle('active', b.dataset.filter === 'all');
     });
-    try { localStorage.setItem('bf_session', activeSession); } catch (_) {}
+
     if (observer) observer.disconnect();
     activeTimers.forEach(t => clearTimeout(t));
     activeTimers.clear();
@@ -1307,15 +1303,35 @@ const BrainFeed = (() => {
   let isSoundEnabled = (function() {
     try {
       const stored = localStorage.getItem('bf_sound_unmuted');
-      return stored === null ? true : stored === 'true'; // ACTIVE PAR DÉFAUT
-    } catch (_) { return true; }
+      return stored === 'true';
+    } catch (_) { return false; }
   })();
 
 
+  function onReelEnd(vid, unavailable = false) {
+    const box=vid.closest('.bf-reel-media');
+    if (!box) return;
+    box.classList.remove('is-playing','is-paused');
+    box.classList.add('bf-finished');
+    if (unavailable) {
+      vid.dataset.err='1';
+      box.classList.add('bf-media-missing');
+    }
+    const label=box.querySelector('.bf-recall-label');
+    if(label) label.textContent=unavailable?'Vidéo indisponible':'À retenir';
+  }
+
   function onReelPlay(vid) {
+    if (!vid.closest('.bf-slide-active') || !document.getElementById('vFeed')?.classList.contains('active')) {
+      vid.pause();
+      return;
+    }
+    document.getElementById('podAudioElement')?.pause?.();
     const container = vid.closest('.bf-reel-media');
     if (container) {
-      container.classList.remove('is-paused');
+      const label=container.querySelector('.bf-recall-label');
+      if(label) label.textContent=label.dataset.topic;
+      container.classList.remove('is-paused','bf-finished');
       container.classList.add('is-playing');
     }
   }
@@ -1345,7 +1361,7 @@ const BrainFeed = (() => {
     if (!container) return;
     const vid = container.querySelector('video');
     const ripple = container.querySelector('.bf-reel-ripple-icon');
-    if (!vid) return;
+    if (!vid || vid.dataset.err) return;
 
     if (vid.paused) {
       vid.muted = !isSoundEnabled;
@@ -1406,8 +1422,8 @@ const BrainFeed = (() => {
 
   function openReelChapter(e, chapId) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
-    if (typeof openCh === 'function') {
-      openCh(chapId);
+    if (typeof showCh === 'function') {
+      showCh(chapId);
     } else if (typeof sw === 'function') {
       sw('ch');
     }
@@ -1433,18 +1449,18 @@ const BrainFeed = (() => {
       b.classList.toggle('is-unmuted', isSoundEnabled);
       const icon = b.querySelector('.bf-sound-icon');
       const label = b.querySelector('.bf-sound-label');
-      if (icon) icon.textContent = isSoundEnabled ? 'VOL' : 'MUET';
-      if (label) label.textContent = isSoundEnabled ? 'Son actif' : 'Son coupé';
+      if (icon) icon.textContent = isSoundEnabled ? 'Son' : 'Muet';
+      b.setAttribute('aria-pressed',String(isSoundEnabled));
     });
 
     document.querySelectorAll('#bfFeed video').forEach(v => {
       v.muted = !isSoundEnabled;
       if (isSoundEnabled) v.volume = 1.0;
     });
-    syncSlideMedia(activeSlide(), true);
+    if (!activeSlide()?.querySelector('.bf-finished')) syncSlideMedia(activeSlide(), true);
   }
 
-      function renderVisual(card, slideIdx) {
+  function renderVisual(card, slideIdx) {
     const src = card.media || card.video || card.image || '';
     const isVid = card.isVideo || /\.mp4($|\?)/i.test(src);
     const posterSrc = card.image || (!isVid ? src : '');
@@ -1452,29 +1468,46 @@ const BrainFeed = (() => {
     const chapId = card.chapter || 'ch1';
 
     if (isVid) {
+      const n = Number(chapId.slice(2));
+      const warning = {
+        12:'HAS 2021 · À partir de 70 ans, associer un critère phénotypique et un critère étiologique. L’albumine intervient pour la sévérité.',
+        15:'Lécanémab · Vérifier les contrôles d’imagerie dans le résumé européen du produit en vigueur.',
+        19:'HAS 2021 · L’albumine seule ne permet pas de diagnostiquer une dénutrition.',
+        26:'Vérifier le cadre légal en vigueur dans le Code de la santé publique, article L. 1110-5-2.',
+        28:'Vérifier le calendrier vaccinal français en vigueur, notamment pour le pneumocoque.',
+        85:'La règle des deux critères sur trois de l’apixaban en fibrillation atriale non valvulaire ne s’applique pas à tous les anticoagulants.'
+      }[card.reelNum];
+      const topic = card.title.replace(/^Reel \d+ · /,'');
       return `
         <div class="bf-vertical-reel-container" id="bfScroll-${slideIdx}">
           <div class="bf-visual-page bf-reel-single-page">
             <div class="bf-visual-stack bf-reel-fullstack">
               
               <!-- Video Player & Interaction Surface -->
-              <div class="bf-media-container bf-reel-media" onclick="BrainFeed.toggleReelPlay(event, this)">
+              <div class="bf-media-container bf-reel-media is-paused" onclick="BrainFeed.toggleReelPlay(event, this)">
                 <video class="bf-visual-media bf-reel-video"
-                  src="${esc(src)}"
+                  aria-label="${esc(topic)}"
                   data-src="${esc(src)}"
-                  loop
-                  autoplay
                   muted
                   playsinline
                   webkit-playsinline
                   x5-playsinline
-                  preload="auto"${poster}
+                  preload="none"${poster}
                   onplay="BrainFeed.onReelPlay(this)"
                   onpause="BrainFeed.onReelPause(this)"
                   ontimeupdate="BrainFeed.onReelTimeUpdate(this)"
-                  onerror="this.dataset.err='1'; this.closest('.bf-media-container')?.classList.add('bf-media-missing');"></video>
-                
-                ${/reel_(12|28)_/.test(src) ? `<div class="reel-review-note">Contenu à actualiser : ${/reel_12_/.test(src) ? 'le diagnostic de dénutrition associe un critère phénotypique et un étiologique ; l’albumine évalue la sévérité.' : 'le calendrier pneumococcique a changé : consulter le calendrier vaccinal en vigueur.'}</div>` : ''}
+                  onended="BrainFeed.onReelEnd(this)"
+                  onerror="BrainFeed.onReelEnd(this,true)"></video>
+                <div class="bfReelCaption">
+                  <span class="bf-recall-label" data-topic="Chapitre ${n} · Vidéo ${card.reelNum}">Chapitre ${n} · Vidéo ${card.reelNum}</span>
+                  <strong>${esc(topic)}</strong>
+                  <p>${esc(card.desc)}</p>
+                  <div class="bfAfterVideo" onclick="event.stopPropagation()">
+                    <button onclick="Fiches.choose(${n})">Fiche ${n} ↗</button>
+                    ${slideIdx+1<deck.length?'<button onclick="BrainFeed.moveBy(1)">Suite →</button>':''}
+                  </div>
+                </div>
+                ${warning ? `<div class="reel-review-note">${esc(warning)}</div>` : ''}
                 <!-- Center Play/Pause Ripple Indicator -->
                 <div class="bf-reel-ripple-icon" aria-hidden="true">▶</div>
 
@@ -1488,9 +1521,9 @@ const BrainFeed = (() => {
 
                 <!-- Floating Sidebar Controls (TikTok / Reels Style) -->
                 <div class="bf-reel-actions-column" onclick="event.stopPropagation()">
-                  <button type="button" class="bf-reel-action-btn bf-sound-toggle-btn ${isSoundEnabled ? 'is-unmuted' : ''}" onclick="BrainFeed.toggleSound(event, this)" title="Activer / Couper le son">
-                    <span class="bf-act-icon bf-sound-icon">${isSoundEnabled ? 'VOL' : 'MUET'}</span>
-                    <span class="bf-act-label">${isSoundEnabled ? 'Son' : 'Muet'}</span>
+                  <button type="button" class="bf-reel-action-btn bf-sound-toggle-btn ${isSoundEnabled ? 'is-unmuted' : ''}" onclick="BrainFeed.toggleSound(event, this)" aria-pressed="${isSoundEnabled}" title="Activer / Couper le son">
+                    <span class="bf-act-icon bf-sound-icon">${isSoundEnabled ? 'Son' : 'Muet'}</span>
+
                   </button>
 
                   <button type="button" class="bf-reel-action-btn bf-speed-toggle-btn" onclick="BrainFeed.cycleReelSpeed(event, this)" title="Vitesse de lecture">
@@ -1500,7 +1533,7 @@ const BrainFeed = (() => {
 
                   <button type="button" class="bf-reel-action-btn" onclick="BrainFeed.replayReel(event, this)" title="Rejouer depuis le début">
                     <span class="bf-act-icon">↺</span>
-                    <span class="bf-act-label">Rejouer</span>
+                    <span class="bf-act-label">Revoir</span>
                   </button>
 
                   <button type="button" class="bf-reel-action-btn bf-act-chap" onclick="BrainFeed.openReelChapter(event, '${chapId}')" title="Ouvrir le chapitre complet">
@@ -1521,11 +1554,11 @@ const BrainFeed = (() => {
                   <div class="bf-reel-scrubber-fill"></div>
                 </div>
 
-                <div class="bf-media-fallback" hidden aria-hidden="true">Média indisponible</div>
+
               </div>
 
                 <!-- Floating Close Button for pure Reel immersion -->
-                <button type="button" class="bf-reel-exit-btn" onclick="sw('home')" title="Quitter le mode Reels" aria-label="Quitter le mode Reels">
+                <button type="button" class="bf-reel-exit-btn" onclick="BrainFeed.selectSession('mix')" title="Revenir aux cartes" aria-label="Revenir aux cartes">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
 
@@ -1598,6 +1631,11 @@ const BrainFeed = (() => {
     }
 
         // Social author bar removed for clean, focused card UX
+    const answerHeader=slide.querySelector('.page-2 .bf-card-hdr');
+    if(answerHeader && /^ch([1-9]|1\\d|20)$/.test(card.chapter)){
+      const n=Number(card.chapter.slice(2));
+      answerHeader.insertAdjacentHTML('beforeend',`<button class="bfReadSheet" onclick="Fiches.choose(${n})">Fiche ${n} ↗</button>`);
+    }
     slide.dataset.tier = card.feedTier || (activeSession === 'mix' && slideIdx < DAILY_GOAL ? 'essential' : 'session');
 
     bindSlideInteractions(slide, card, slideIdx);
@@ -1635,7 +1673,7 @@ const BrainFeed = (() => {
           let l = line.trim();
           if (!l) return '';
           if (l.startsWith('•') || l.startsWith('-')) l = l.slice(1).trim();
-          l = l.replace(/^\d+[\s.)-]/, '').trim();
+          l = l.replace(/^\d+[.)]\s+/, '').trim();
           return `<li style="margin-bottom: 6px;">${l}</li>`;
         }).filter(Boolean).join('') + '</ul>';
       } else {
@@ -2007,7 +2045,7 @@ const BrainFeed = (() => {
 
     slide.querySelectorAll('video').forEach(video => {
       try {
-        if (!video.getAttribute('src') && video.dataset.src) {
+        if (active && !video.getAttribute('src') && video.dataset.src) {
           video.src = video.dataset.src;
         }
       } catch (_) {}
@@ -2020,6 +2058,7 @@ const BrainFeed = (() => {
         return;
       }
 
+      if (video.dataset.err || video.ended || !motionOK()) return;
       try {
         video.playsInline = true;
         video.setAttribute('playsinline', '');
@@ -2030,7 +2069,8 @@ const BrainFeed = (() => {
         video.muted = !isSoundEnabled;
         const p = video.play();
         if (p && typeof p.catch === 'function') {
-          p.catch(() => {
+          p.catch(err => {
+            if (err?.name==='AbortError' || !slide.classList.contains('bf-slide-active') || !slide.isConnected || !document.getElementById('vFeed')?.classList.contains('active')) return;
             video.muted = true;
             video.play().catch(() => {});
           });
@@ -2050,6 +2090,7 @@ const BrainFeed = (() => {
     if (horizontalScroller) {
       let mediaFrame = 0;
       horizontalScroller.addEventListener('scroll', () => {
+        if (horizontalScroller.scrollLeft>horizontalScroller.clientWidth*.55) slide.dataset.revealed='1';
         if (mediaFrame) cancelAnimationFrame(mediaFrame);
         mediaFrame = requestAnimationFrame(() => syncSlideMedia(slide, slide.classList.contains('bf-slide-active')));
       }, { passive: true });
@@ -2111,6 +2152,8 @@ const BrainFeed = (() => {
       btn.addEventListener('click', () => {
         if (slide.dataset.quizDone === '1') return;
         const correct = btn.dataset.correct === '1';
+        const reveal = slide.querySelector('[data-bf-reveal]');
+        if(reveal) reveal.textContent = correct?'Bonne réponse · Pourquoi ?':'Voir la correction →';
         btn.classList.add(correct ? 'bf-quiz-correct' : 'bf-quiz-wrong');
         const fb = btn.querySelector('.bf-quiz-feedback');
         if (fb) fb.textContent = correct ? '✓' : '✕';
@@ -2132,7 +2175,7 @@ const BrainFeed = (() => {
   function setupDoubleTap(slide, slideIdx) {
     let lastTap = 0;
     slide.addEventListener('pointerup', (e) => {
-      if (e.target.closest('button') || e.target.closest('.bf-quiz-opt')) return;
+      if (slide.querySelector('.bf-reel-media') || e.target.closest('button') || e.target.closest('.bf-quiz-opt')) return;
       const now = Date.now();
       const delay = now - lastTap;
       if (delay < 300 && delay > 0) {
@@ -2222,6 +2265,9 @@ const BrainFeed = (() => {
   function renderSlides() {
     const feed = document.getElementById('bfFeed');
     if (!feed) return;
+    activeTimers.forEach(t=>clearTimeout(t));
+    activeTimers.clear();
+    feed.querySelectorAll('video').forEach(v=>v.pause());
     feed.innerHTML = '';
     const end = Math.min(idx + BATCH_SIZE, deck.length);
     for (let i = idx; i < end; i++) {
@@ -2388,6 +2434,8 @@ const BrainFeed = (() => {
     if (position) position.textContent = deck.length ? `${idx + 1} / ${deck.length}` : 'Aucune publication';
     const topic = document.getElementById('pulseTopic');
     if (topic) topic.textContent = getChapterName(deck[idx]?.chapter) || 'Révision transversale';
+    const prefix = document.querySelector('#vFeed .pulse-context strong');
+    if(prefix)prefix.textContent = deck[idx]?.feedTier==='bonus' ? 'Pour approfondir' : activeSubFilter==='all'?'Essentiels du jour':'Révision ciblée';
     const previous = document.getElementById('pulsePrevious');
     const next = document.getElementById('pulseNext');
     if (previous) previous.disabled = idx === 0;
@@ -2401,7 +2449,7 @@ const BrainFeed = (() => {
     const comboEl = document.getElementById('bfComboBadge');
 
     const pct = Math.min(100, (dailyDone / DAILY_GOAL) * 100);
-    if (counter) counter.textContent = `${dailyDone} / ${DAILY_GOAL}`;
+    if (counter) counter.textContent = `Objectif ${dailyDone} / ${DAILY_GOAL}`;
     if (counterGoal) counterGoal.textContent = `${dailyDone} / ${DAILY_GOAL}`;
     if (progressBar) progressBar.style.width = `${pct}%`;
     if (goalFill) {
@@ -2425,7 +2473,8 @@ const BrainFeed = (() => {
   function completeCard(card, correct, fromQuiz = false) {
     if (!card || completedCardIds.has(card.id)) return false;
     completedCardIds.add(card.id);
-    globalThis.RevisionPath?.award('carte-'+card.id,correct?2:1);
+    const earned = globalThis.RevisionPath?.award('carte-'+card.id,correct?2:1);
+    card.earned = earned;
     if (card.srsKey) updateSRS(card, correct);
 
     const today = new Date().toDateString();
@@ -2437,7 +2486,12 @@ const BrainFeed = (() => {
       stats.lastStudyDay = today;
     }
     streak = stats.streak || 1;
-    dailyDone = Math.min(DAILY_GOAL, (stats.dailyDone || 0) + 1);
+    if (!Array.isArray(stats.doneIds)) stats.doneIds=[];
+    if(!stats.doneIds.includes(card.id)){
+      stats.doneIds.push(card.id);
+      stats.dailyDone = Math.min(DAILY_GOAL, (stats.dailyDone || 0) + 1);
+    }
+    dailyDone = stats.dailyDone || 0;
     stats.dailyDone = dailyDone;
     stats.totalCards = (stats.totalCards || 0) + 1;
     stats.correctCards = (stats.correctCards || 0) + (correct ? 1 : 0);
@@ -2448,7 +2502,7 @@ const BrainFeed = (() => {
     if (correct) {
       combo++;
       if (fromQuiz) quizCombo++;
-      const bonus = 10 + Math.min(combo * 2, 24);
+      const bonus = earned ?? 2;
       points += bonus;
       playSound('ding');
       showCombo();
@@ -2458,6 +2512,7 @@ const BrainFeed = (() => {
         showToast(` COMBO x${combo} !`);
       }
     } else {
+      points += earned ?? 1;
       combo = 0;
       quizCombo = 0;
       playSound('buzz');
@@ -2494,7 +2549,7 @@ const BrainFeed = (() => {
     if (!completeCard(card, true)) return;
     activeSlide()?.classList.add('bf-feedback-success');
     haptic(14);
-    showToast(combo >= COMBO_BONUS_AT ? ` COMBO x${combo} !` : `+${10 + Math.min(combo * 2, 24)} pts`);
+    showToast(card.earned===0?'Déjà comptée aujourd’hui':`+${card.earned??2} XP`);
     scrollToNext();
   }
 
@@ -2640,6 +2695,11 @@ const BrainFeed = (() => {
       }
     }
     if (e.target?.closest?.('input,textarea,select,button,a,[contenteditable="true"]') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (activeSession==='visual' && e.key===' ') {
+      const media=activeSlide()?.querySelector('.bf-reel-media');
+      if (media) {e.preventDefault();toggleReelPlay(e,media);}
+      return;
+    }
     if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); moveBy(1); }
     else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); moveBy(-1); }
     else if (e.key === 'f') actionFav();
@@ -2724,11 +2784,12 @@ const BrainFeed = (() => {
     updateHeader();
   }
 
-  function init() {
-    try {
-      const stored = localStorage.getItem('bf_session');
-      if (['mix', 'flash', 'cas', 'pieges', 'visual'].includes(stored)) activeSession = stored;
-    } catch (_) {}
+  function init(videos = false) {
+    activeSession = videos ? 'visual' : 'mix';
+    activeSubFilter='all';
+    document.querySelectorAll('#bfSubFilterBar .bf-sub-chip').forEach(b=>b.classList.toggle('active', b.dataset.filter==='all'));
+    const stream = document.getElementById('bfFeed');
+    if(stream) stream.scrollTop = 0;
     deck = buildDeck();
     idx = 0;
     combo = 0;
@@ -2878,10 +2939,10 @@ const BrainFeed = (() => {
     contentContainer.innerHTML = filteredVideos.map(v => {
       const isCurrent = curPlayingCard && curPlayingCard.id === v.id;
       return `
-        <div class="bf-sheet-video-card ${isCurrent ? 'is-playing' : ''}" onclick="BrainFeed.jumpToReel('${v.id}')" role="button" tabindex="0">
+        <div class="bf-sheet-video-card ${isCurrent ? 'is-playing' : ''}" onclick="BrainFeed.jumpToReel('${v.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
           <div class="bf-sheet-card-num">#${v.reelNum || ''}</div>
           <div class="bf-sheet-card-info">
-            <div class="bf-sheet-card-title">${esc(v.title || '')}</div>
+            <div class="bf-sheet-card-title">${esc(v.title.replace(/^Reel \d+ · /,''))}</div>
             <div class="bf-sheet-card-desc">${esc(v.desc || '')}</div>
           </div>
           <div class="bf-sheet-card-meta">
@@ -2907,6 +2968,7 @@ const BrainFeed = (() => {
     filterSubCategory,
     toggleSound,
     toggleReelPlay,
+    onReelEnd,
     onReelPlay,
     onReelPause,
     onReelTimeUpdate,

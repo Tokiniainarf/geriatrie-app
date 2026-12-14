@@ -6,11 +6,11 @@ const AppSearch = (() => {
   let allContent = [],drugCount=0;
 
   function normalize(s) {
-    return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g,'oe').replace(/[’'–—-]/g,' ');
   }
 
   function stripHtml(s) {
-    return (s || '').replace(/<[^>]+>/g, ' ');
+    return String(s||'').replace(/<\/?[a-z][^>]*>/gi,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
   }
 
   function closeSearch() {
@@ -32,16 +32,34 @@ const AppSearch = (() => {
     card.scrollIntoView({block:'start'});
   }
 
-  function navProtoSearch(query) {
-    closeSearch();
-    if (typeof sw === 'function') sw('proto');
-    setTimeout(() => {
-      const inp = document.getElementById('protoSearch');
-      if (inp) {
-        inp.value = query || '';
-        if (typeof window.filterProto === 'function') window.filterProto();
-      }
-    }, 350);
+  function navProtoSearch(id) {
+    navView('proto');
+    const input=document.getElementById('protoSearch');
+    const row=window._protocoles?.find(p=>p.id===id);
+    if(!input||!row)return;
+    input.value=row.titre;
+    window.filterProto();
+    const card=document.getElementById('pe-'+id);
+    if(!card)return;
+    card.open=true;
+    card.querySelector('summary')?.focus({preventScroll:true});
+    card.scrollIntoView({block:'start'});
+  }
+
+  function navEpisode(pod) {
+    navView('podcasts');
+    window.Podcasts?.reset();
+    const card=document.getElementById('pod-card-'+pod.id);
+    // Afficher les notes sans interrompre une autre écoute.
+    const notes=card?.querySelector('details');
+    if(notes)notes.open=true;
+    card?.querySelector('button')?.focus({preventScroll:true});
+    card?.scrollIntoView({block:'center'});
+  }
+
+  function navSlides(id) {
+    navView('presentations');
+    if(id)window.NotebookUI?.open(id);
   }
 
   function navDictTerm(term) {
@@ -123,10 +141,14 @@ const AppSearch = (() => {
   const typeLabels = {
     chapter: { badge: '📖 Chapitre', view: 'Lecture' },
     flashcard: { badge: 'Carte', view: 'Flashcards' },
-    synthesis: { badge: '📋 Synthèse', view: 'Fiches synthèse' },
+    synthesis: { badge: 'Fiche', view: 'Révision EVC' },
     annale: { badge: '🏥 Annale', view: 'Annales EVC' },
     mega: { badge: '🏥 Cas clinique', view: 'Annales EVC' },
-    has: { badge: '📜 HAS', view: 'Synthèse' },
+    protocol: {badge:'Conduite à tenir',view:'Protocoles'},
+    podcast: {badge:'Podcast',view:'Épisodes'},
+    presentation: {badge:'Présentation',view:'Révision EVC'},
+    archive: {badge:'Diaporama original',view:'Non actualisé'},
+    route: {badge:'Accès direct',view:'Application'},
     concept: { badge: '🔗 Concept', view: 'Chapitre' },
     question_vive: { badge: '💬 Question vive', view: 'Référence EVC' },
     parole_expert: { badge: '🎓 Expert', view: 'Citations' },
@@ -199,49 +221,63 @@ const AppSearch = (() => {
       allContent.push({ type: 'flashcard', id: 'fc-' + fc.id, title: fc.question, text: fc.question + ' ' + fc.answer, view: 'flash', link: () => { closeSearch(); openStudyCard(fc) } });
     });
 
-    // Synthesis
-    if (typeof SYNTHESIS !== 'undefined') {
-      SYNTHESIS.forEach((syn, i) => {
-        const text = syn.sections ? syn.sections.map(s => s.title + ' ' + (s.content || '').replace(/<[^>]+>/g, '')).join(' ') : '';
-        allContent.push({ type: 'synthesis', id: 'syn-' + i, title: syn.title, text: text+(i===8?' MCI Mild Cognitive Impairment':''), view: 'synth', link: () => { closeSearch(); Fiches.choose(i+1); } });
-      });
+    // Les deux banques de synthèses réutilisent les mêmes fiches.
+    const sheets=typeof SYNTHESIS!=='undefined'?SYNTHESIS:[];
+    const expanded=typeof SYNTHESIS_EXPANDED!=='undefined'?SYNTHESIS_EXPANDED:[];
+    const seen=new Set();
+    for(const bank of [sheets,expanded])bank.forEach((syn,i)=>{
+      const n=Number(String(syn.id||'').match(/^syn-(\d+)$/)?.[1]||i+1);
+      if(seen.has(n)||!window.Fiches?.cards[n-1])return;
+      seen.add(n);
+      const text=(syn.sections||[]).map(s=>[s.title,...(s.points||[stripHtml(s.content)])].join(' ')).join(' ');
+      const tags=n===9?'MCI Mild Cognitive Impairment TNC trouble cognitif léger':'';
+      allContent.push({type:'synthesis',id:'syn-'+n,title:syn.title,text,
+        tags:'fiche fiches synthèse synthèses chapitre '+n+' '+tags,
+        view:'synth',link:()=>{closeSearch();Fiches.choose(n)}});
+    });
+    const addRoute=(id,title,text,tags,link)=>allContent.push({type:'route',id,title,text,tags,view:id,link});
+    addRoute('feed','Feed','Cartes du jour et révision rapide','fil du jour cartes du jour reels',()=>navView('feed'));
+    addRoute('presentations','Présentations','Révisions EVC et diaporamas d’origine','diaporamas slides notebooklm',()=>navSlides());
+    addRoute('podcasts','Podcasts','Épisodes, favoris et reprise de lecture','audio écouter',()=>navView('podcasts'));
+    addRoute('proto','Protocoles','Conduites à tenir par situation ou par médicament','cat devant',()=>navView('proto'));
+    addRoute('meds','Médicaments','Recherche par molécule ou nom commercial','dci pharmacologie',()=>navView('meds'));
+    if(typeof PODCASTS_DATA!=='undefined')for(const pod of PODCASTS_DATA){
+      const n=Number(String(pod.chapter).replace('ch',''));
+      allContent.push({type:'podcast',id:pod.id,title:pod.title,
+        text:[pod.summary,...(pod.keyPoints||[])].join(' '),
+        tags:['podcast podcasts épisode écouter audio chapitre',n,pod.chapterTitle,...(pod.tags||[])].join(' '),
+        view:'podcasts',link:()=>navEpisode(pod)});
     }
-
+    const notebook=window.NotebookUI;
+    for(const deck of [...(notebook?.revisions?.()||[]),...(notebook?.list?.()||[])]){
+      const active=!!deck.slides;
+      const section=deck.n?'Chapitre '+deck.n:'Transversal';
+      allContent.push({type:active?'presentation':'archive',id:deck.id,title:deck.title,
+        text:active?deck.guide?.objectif||section+' · '+deck.pageCount+' diapositives':'Original NotebookLM · '+section,
+        tags:['présentations diaporamas slides',section.toLowerCase(),deck.keywords].join(' '),
+        view:'presentations',link:()=>navSlides(deck.id)});
+    }
     if(typeof availableAnnales==='function')for(const a of availableAnnales()){
       const id=a._src+'-'+a.id, title=a.situation||a.cas||a.case||a.patient||a.title||'Cas clinique';
       const text=a.questions.map(q=>(q.q||q.question)+' '+(q.a||q.answer)).join(' ');
       allContent.push({type:'annale',id,title:title.slice(0,75),text:title+' '+text,view:'annales',link:()=>navAnnalesFocus(id)});
     }
-    // HAS
-    const allHas = [];
-    if (typeof HAS_RECOMMANDATIONS !== 'undefined') allHas.push(...HAS_RECOMMANDATIONS);
-    if (typeof HAS_EXPANDED !== 'undefined') allHas.push(...HAS_EXPANDED);
-    allHas.forEach(h => {
-        allContent.push({ type: 'has', id: h.id, title: h.theme, text: h.reco + ' ' + (h.details || ''), view: 'synth', link: () => navView('synth') });
-      });
+    // Les entrées cliniques doivent ouvrir la conduite elle-même, jamais une
+    // ancienne collection de recommandations sans destination.
+    const protocols=typeof PROTOCOLES_HAS_OFFICIELS!=='undefined'?[...PROTOCOLES_HAS_OFFICIELS]:[];
+    if(typeof PROTOCOLES_URGENCE!=='undefined')protocols.push(...PROTOCOLES_URGENCE.filter(p=>p.sourceUrl?.startsWith('https://')));
+    if(typeof FICHES_GARDE!=='undefined')protocols.push(...FICHES_GARDE.filter(p=>['garde-1','garde-2','garde-3'].includes(p.id)));
+    const synonyms={'proto-avc':'avc ait déficit neurologique','proto-idm':'idm douleur thoracique','proto-oap':'oap dyspnée','proto-tvp':'tvp phlébite'};
+    for(const p of protocols){
+      const text=[p.scope,...(p.steps||p.checklist||[])].join(' ');
+      const tags=['protocoles CAT devant conduite à tenir',p.kind?'HAS':'',p.category,p.keywords,synonyms[p.id],...(p.drugs||[]),...(p.tags||[])].join(' ');
+      allContent.push({type:'protocol',id:p.id,title:p.title,text,tags,view:'proto',link:()=>navProtoSearch(p.id)});
+    }
 
     // Concepts
     if (typeof CONCEPT_MAP !== 'undefined') {
       Object.entries(CONCEPT_MAP).forEach(([term, info]) => {
         allContent.push({ type: 'concept', id: 'c-' + term, title: term, text: term, view: 'ch', link: () => { closeSearch(); navigateToConcept(info.ch, info.search); } });
-      });
-    }
-
-    // MEGA_CASES
-    if (typeof MEGA_CASES !== 'undefined') {
-      MEGA_CASES.forEach(m => {
-        const qText = (m.questions || []).map(q => (q.q || '') + ' ' + (q.a || '')).join(' ');
-        const body = [m.title, m.context, m.patient, m.examen, m.biologie, m.imagerie, m.juryComment, m.pieges, m.references, qText].filter(Boolean).join(' ');
-        const detailText = body.slice(0, 4000);
-        allContent.push({
-          type: 'mega',
-          id: m.id,
-          title: (m.id ? m.id + ' — ' : '') + (m.title || 'Cas clinique'),
-          text: body,
-          detailText,
-          view: 'annales',
-          link: () => navAnnalesFocus(m.id, m.title)
-        });
       });
     }
 
@@ -272,7 +308,7 @@ const AppSearch = (() => {
           text: body,
           detailText: body,
           view: 'feed',
-          link: () => { navView('feed'); }
+          link: () => openDetailModal({type:'parole_expert',title:pe.auteur||'Citation',detailText:body})
         });
       });
     }
@@ -377,7 +413,7 @@ const AppSearch = (() => {
 
     drugCount=window.Medicaments?.records.length||0;
     if(window.Medicaments) for(const m of Medicaments.records){
-      allContent.push({type:'medicament',id:m.dci,title:m.dci+' · '+m.brand,text:[m.family,m.use,m.risk,m.names].join(' '),
+      allContent.push({type:'medicament',id:m.dci,title:m.dci+' · '+m.brand,text:[m.family,m.use,m.risk].join(' '),tags:'médicaments DCI '+m.names,alias:m.names,
         view:'meds',link:()=>{closeSearch();Medicaments.open(m.dci)}});
     }
     for(const [term,definition] of Object.entries(window.Pocket?.words||{})){
@@ -455,36 +491,45 @@ const AppSearch = (() => {
     if (!allContent.length||drugCount!==(window.Medicaments?.records.length||0)) buildIndex();
     if (!query || query.length < 2) return [];
 
-    const q = normalize(query);
-    const qWords = q.split(/\s+/).filter(w => w.length >= 2);
+    const q = normalize(query).trim();
+    const qWords = q.split(/\s+/).filter(w => w.length >= 2 || /^\d$/.test(w));
     if (!qWords.length) return [];
 
-    const results = allContent.map(item => {
-      const normalizedText = normalize(item.title + ' ' + item.text);
-      let score = item.type==='medicament'&&normalize(item.title).includes(q)?9:0;
-      if(item.type==='synthesis'&&normalize(item.title).includes(q))score+=5;
-      let matched = true;
-
-      for (const word of qWords) {
-        if (normalizedText.includes(word)) {
-          score += 1;
-          if (normalize(item.title).includes(word)) score += 3;
-          if (item.type === 'mega' || item.type === 'item_evc') score += 1;
-        } else {
-          matched = false;
-        }
+    const formats={fiche:['synthesis'],fiches:['synthesis'],synthese:['synthesis'],syntheses:['synthesis'],
+      presentation:['presentation','archive'],presentations:['presentation','archive'],
+      diaporama:['presentation','archive'],diaporamas:['presentation','archive'],slides:['presentation','archive'],
+      podcast:['podcast'],podcasts:['podcast'],audio:['podcast'],protocole:['protocol'],protocoles:['protocol'],
+      cat:['protocol'],has:['protocol'],dci:['medicament'],medicament:['medicament'],medicaments:['medicament']};
+    const preferred=formats[qWords[0]];
+    const number=q.match(/^(?:fiches?|podcasts?|presentations?|diaporamas?|chapitre)\s+(?:chapitre\s+)?(\d+)$/);
+    const results=[];
+    for(const item of allContent){
+      const title=item.normTitle??=normalize(item.title);
+      const haystack=item.normText??=normalize([item.title,item.tags,item.text].join(' '));
+      if(!qWords.every(w=>haystack.includes(w)))continue;
+      if(qWords.length>1&&Array.isArray(preferred)&&!preferred.includes(item.type)&&qWords[0]!=='has')continue;
+      let score=qWords.reduce((s,w)=>s+(title.includes(w)?4:1),0);
+      if(title===q)score+=10;
+      if(item.type==='route'&&title.startsWith(q))score+=16;
+      if(Array.isArray(preferred)&&preferred.includes(item.type))score+=8;
+      if(item.type==='medicament'&&(title.includes(q)||normalize(item.alias).includes(q)))score+=9;
+      if(item.type==='synthesis'&&(title.includes(q)||/^fiches?\b/.test(q)))score+=6;
+      if(item.type==='protocol'&&(title.includes(q)||/^(cat|protocoles?)\b/.test(q)))score+=5;
+      if(item.type==='concept'&&title===q)score+=9;
+      if(item.type==='podcast'&&/^(podcasts?|audio)\b/.test(q))score+=6;
+      if(item.type==='presentation'&&/^(presentations?|diaporamas?|slides?)\b/.test(q))score+=6;
+      if(number){
+        if(number[0].startsWith('chapitre')&&item.id==='ch'+Number(number[1]))score+=30;
+        else if(!item.tags||!(' '+item.tags+' ').includes(' chapitre '+Number(number[1])+' '))continue;
       }
-
-      if(!matched)return {matched:false};
-      if(item.type==='concept'&&normalize(item.title)===q)score+=14;
-      const snippet = makeSnippet(item.text || item.title, qWords);
-      const hit=item.type==='chapter'&&normalizedText.includes(q)&&!normalize(item.title).includes(q);
-      return { ...item, score, matched, snippet, link:hit?()=>{closeSearch();navigateToConcept(item.id,query)}:item.link };
-    }).filter(r => r.matched && r.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 30);
-
-    return results;
+      results.push({item,score});
+    }
+    results.sort((a,b)=>b.score-a.score);
+    return results.slice(0,30).map(({item,score})=>{
+      const hit=item.type==='chapter'&&item.normText.includes(q)&&!item.normTitle.includes(q);
+      const snippet=makeSnippet(item.text||item.title,qWords);
+      return {...item,score,matched:true,snippet,link:hit?()=>{closeSearch();navigateToConcept(item.id,query)}:item.link};
+    });
   }
 
   function renderResults(results, container) {
@@ -525,6 +570,7 @@ const AppSearch = (() => {
   }
 
   function go(type, id) {
+    if(!allContent.length)buildIndex();
     const item = allContent.find(c => c.type === type && String(c.id) === String(id));
     if (item && item.link) item.link();
   }

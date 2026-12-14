@@ -161,27 +161,27 @@ window.Fiches=(()=>{
  ['Lire la situation','Relever motif, état habituel, traitements et chronologie.','Isoler le danger immédiat et les éléments qui orientent le diagnostic.'],
  ['Construire la réponse','Commencer par la décision demandée.','Pour la justifier, reprendre un élément précis de la vignette.'],
  ['À chaque donnée nouvelle','Revoir la priorité et les hypothèses initiales.','Relier chaque examen à la question à trancher.','Prévoir la surveillance, la récupération fonctionnelle et les conditions du retour.'],
- 'Une liste de diagnostics sans hiérarchie laisse au correcteur le soin de deviner ton premier choix.',
- 'Comment vérifier la pertinence d’un examen proposé ?',
- 'Complète la phrase « Je recherche … parce que … et si je le trouve, je … ».'],
+ 'Après une station prolongée au sol, ne pas s’arrêter à la recherche d’une fracture.',
+ 'Trois heures au sol après une chute. Quels dosages pour rechercher une atteinte musculaire et son retentissement rénal ?',
+ 'CPK pour rechercher une rhabdomyolyse et créatinine à comparer à sa valeur antérieure. Compléter par un ionogramme avec kaliémie.'],
  [
  'Décisions cliniques clés',
  'Repérer la décision qui change la suite du cas.',
  ['Ce que tu sais','Souligner le problème central et les signes de gravité.','Distinguer ce qui est établi de ce qui reste à confirmer.'],
  ['Ce que tu dois décider','Repérer le verbe de la consigne et le nombre de réponses.','Distinguer la première mesure du bilan ou du suivi ultérieur.'],
  ['Justifier un choix','Nommer le risque que tu veux éviter.','Citer le fait clinique qui fait préférer cette option.','Préciser comment tu vérifieras son effet.'],
- 'Une proposition pertinente plus tard peut être inadaptée au moment demandé.',
- 'La consigne demande les deux actions prioritaires. Que faire d’une troisième mesure utile à distance ?',
- 'Garder uniquement les deux mesures qui répondent au risque présent et respecter le nombre demandé.'],
+ 'Ne pas attribuer une hyponatrémie au seul traitement sans apprécier d’abord sa gravité.',
+ 'Confusion aiguë et natrémie à 116 mmol/L. Quelle est la priorité ?',
+ 'Évaluation urgente sous surveillance. Rechercher une somnolence profonde ou des convulsions et comparer aux natrémies antérieures sans retarder les soins.'],
  [
  'Questions isolées',
  'Lire la consigne jusqu’au bout avant de regarder les propositions.',
  ['Réponse unique','QRU · Une seule proposition attendue.','Comparer les deux dernières options avec les mots exacts de la question.'],
  ['Réponses multiples','QRM · Évaluer chaque proposition indépendamment.','Respecter le nombre maximal si la consigne en précise un.'],
  ['Corriger pour retenir','Repérer les négations, les unités et la période de référence.','Après correction, nommer la cause de l’erreur.','Reformuler la règle en une phrase et retenter la question à distance.'],
- 'Les propositions peuvent changer de place. Mémoriser le raisonnement est plus utile que mémoriser la lettre.',
- 'Dans une question formulée « laquelle est fausse ? », que faut-il contrôler en dernier ?',
- 'Que la proposition sélectionnée est bien celle que tu rejettes et que la consigne demande une seule réponse.']
+ 'Ne pas attendre une anomalie électrique pour agir devant une hyperkaliémie menaçante.',
+ 'Kaliémie à 6,8 mmol/L et insuffisance rénale aiguë. L’ECG normal suffit-il à rassurer ?',
+ 'Non. Le risque rythmique persiste. Organiser immédiatement une prise en charge surveillée, un contrôle biologique et un traitement adapté.']
  ];
  const {gloss:g,guide,normal,esc:e,get,save}=Pocket;
  const visual={2:'2.4',5:'5.1',6:'6.1',7:'7.6',8:'8.3',9:'9.1',11:'11.2',12:'12.1',13:'13.9',14:'14.1',15:'15.2'};
@@ -213,9 +213,9 @@ window.Fiches=(()=>{
   ['Des fuites récentes avec sensation de mauvaise vidange excluent-elles une rétention ?','Non. Une rétention peut entraîner des fuites par regorgement. Rechercher un globe et évaluer le résidu après la miction.'],
   ['Le somnifère figure sur deux ordonnances. Quelle information manque ?','Reconstituer les prises réelles avec la personne, l’équipe et les documents disponibles, en précisant les horaires et les prises supplémentaires.'],
   ['Quel élément du projet de soins vérifier avant de définir un objectif de soulagement ?','Demander ce qui compte pour la personne, comme pouvoir communiquer avec ses proches, puis convenir d’un objectif et d’une réévaluation.'],
-  ['Un résultat nouveau contredit ton hypothèse initiale. Que montrer au correcteur ?','Nommer le fait nouveau, réviser les hypothèses et expliquer si la priorité ou la décision change.'],
-  ['Comment justifier une décision en une phrase ?','Relier la donnée précise de la vignette au risque à éviter et à la mesure prioritaire.'],
-  ['Une réponse est juste en général. Suffit-il de la cocher ?','Vérifier qu’elle répond à la consigne dans ce contexte précis, au bon moment et en respectant le nombre de choix.']
+  ['Une chute sous anticoagulant est rapportée. Quel détail du traumatisme faut-il préciser en priorité ?','Rechercher un choc crânien. Vérifier la conscience et rechercher un déficit neurologique pour orienter le bilan urgent.'],
+  ['Pourquoi vérifier la glycémie devant une natrémie basse ?','Une hyperglycémie importante peut abaisser la natrémie mesurée. Interpréter le résultat avec l’osmolalité plasmatique.'],
+  ['Le laboratoire signale un prélèvement hémolysé et une kaliémie élevée. Que faire ?','Contrôler rapidement la kaliémie sur un nouveau prélèvement. Évaluer la tolérance et réaliser un ECG sans retarder les soins en cas de gravité.']
  ];
  function recall(n,prompt='Sans regarder le cours',version){
    const note=globalThis.RevisionPath?.read().notes?.[n];
@@ -244,36 +244,75 @@ window.Fiches=(()=>{
   14:['Et après ?','Quantifier les prises et les difficultés à manger ou à avaler.','Rechercher les causes accessibles à une intervention. Adapter les apports et suivre le poids et la fonction.'],
   16:['Deux questions complémentaires','STOPP → existe-t-il un traitement potentiellement inapproprié dans ce contexte ?','START → manque-t-il un traitement indiqué pour cette personne ?']
  };
+ const details=n=>window.Essentiels?.[n];
+ // Le code est celui du fac-similé déjà présent, la vignette de la fiche est originale.
+ const sessions=['evcf-2023-28:auto','evcp-2012-5:renal','evcp-2024-39:auto','evcf-2024-32:eth','evcp-2013-8:sensory','evcf-2013-6:pain','evcp-2011-4:joint','evcf-2024-32:pain','evcf-2011-3:cog','evcp-2014-10:mood','evcp-2019-29:conf','evcf-2012-5:fall','evcf-2019-20:skin','evcf-2023-28:nut','evcp-2017-18:urine','evcp-2021-32:rx','evcf-2024-32:eth','evcp-2023-34:fall','evcf-2023-28:ions','evcf-2019-20:ions'];
+ const practical={8:'comfort',9:'memory',11:'agitation',12:'wardfall',14:'weight',16:'metformin',18:'floor',19:'sodium',20:'potassium'};
+ const quick=[11,14,12,13,19,20];
+ const focusTitles={18:'Chute avec station au sol',19:'Hyponatrémie',20:'Hyperkaliémie'};
+ const methods={};
+ for(const n of [18,19,20]){
+   methods[n]=cards[n-1][0];
+   cards[n-1][0]=focusTitles[n];
+ }
+ const titleFor=n=>cards[n-1][0];
+ const highlight=t=>g(t).replace(/(?:(?:[≥≤]|&[gl]t;)\s*)?\d+(?:[,.]\d+)?(?: à \d+(?:[,.]\d+)?)?\s*(?:%|kg\/m²|mmol\/L|g\/L|mmHg|m\/s|kcal\/kg\/j|g\/kg\/j|mg\/j|mL\/min|secondes?|semaines?|mois|jours?|heures?)/g,'<mark>$&</mark>');
+ function essentials(n) {
+  const x=details(n);
+  if(!x)return '';
+  return `<p class="noteKey">${g(x.objectif)}</p>
+  <div class="examLines">${x.lignes.map(([h,...points],i)=>`<section><h3><span>${i+1}</span>${g(h)}</h3><ul>${points.map(t=>`<li>${highlight(t)}</li>`).join('')}</ul></section>`).join('')}</div>`;
+ }
+ function exercise(n) {
+  const x=details(n);
+  if(!x)return '';
+  const [id,theme]=sessions[n-1].split(':');
+  return `<section class="examTransfer"><h3>À toi de répondre</h3><p>${g(x.situation)}</p>
+    <p><strong>${g(x.consigne)}</strong></p>
+    <details><summary>Voir le corrigé proposé</summary><ul>${x.correction.map(t=>`<li>${g(t)}</li>`).join('')}</ul></details>
+    <a href="?sujet=${id}&amp;theme=${theme}">Sujet associé · ${id.slice(0,4).toUpperCase()} ${id.slice(5,9)} →</a></section>`;
+ }
+ function references(n){
+   const links=details(n)?.refs||[];
+   if(!links.length)return source(n);
+   return `<details class="examSources"><summary>Sources de la fiche</summary>${links.map(([label,href])=>`<a href="${e(href)}" rel="noopener" target="_blank">${e(label)} ↗</a>`).join('')}</details>`;
+ }
+
+
  const chapters=cards.map(([title,key,a,b,c,trap,q,r],i)=>({
-   id:'syn-'+(i+1),title,sections:[['À retenir',key],a,b,c,...(extras[i+1]?[extras[i+1]]:[]),['Piège',trap],[q,r]].map(([title,...points])=>({title,points,content:points.map(e).join(' ')}))
+   id:'syn-'+(i+1),title:titleFor(i+1),sections:[['À retenir',key],...(details(i+1)?.lignes||[]),a,b,c,...(extras[i+1]?[extras[i+1]]:[]),['Piège',trap],[q,r]].map(([title,...points])=>({title,points,content:points.map(e).join(' ')}))
  }));
  // Les fiches transversales sont intégrées aux chapitres 1, 2 et 3.
  for(const list of [SYNTHESIS_EXPANDED,SYNTHESIS])list.splice(0,list.length,...chapters);
 
- const idx=cards.map((a,i)=>normal([i+1,a.flat().join(' '),aliases[i+1]||'',guide[i][1],...(extras[i+1]||[])].join(' ')));
- let current=0,query='',lastTop=0,recalling=false;
+ const idx=cards.map((a,i)=>normal([i+1,titleFor(i+1),details(i+1)?.objectif||'',details(i+1)?.lignes.flat().join(' ')||'',a.flat().join(' '),aliases[i+1]||'',guide[i][1],...(extras[i+1]||[])].join(' ')));
+ let recallDay,priorities=false,current=0,query='',lastTop=0,recalling=false;
  function assess(btn,ok){
    const area=btn.closest('.judgeNote'),n=+area.dataset.number;
-   const {delay,points}=RevisionPath.rate(n,ok,+btn.closest('.noteAsk').dataset.version);
+   const {delay,points}=RevisionPath.rate(n,ok,+btn.closest('.noteAsk').dataset.version,btn.closest('.sheetIndex')?recallDay:undefined);
    const due=RevisionPath.due();
    const label=delay===1?'demain':'dans '+delay+' jours';
-   const next=due[0];
+   const next=Number.isInteger(recallDay)?undefined:due[0];
    area.setAttribute('role','status');
-   const returnHome=btn.closest('.recallFirst')?`<button onclick="sw('home')">Ma garde →</button>`:'';
+   const returnHome=btn.closest('.recallFirst')?`<button onclick="Fiches.leaveRecall()">Ma garde →</button>`:'';
    area.innerHTML=`<span>${points?'+'+points+' XP · ':''}Rappel ${label}</span>${next?`<button onclick="Fiches.choose(${next},true)">Rappel suivant →</button>`:returnHome||`<button onclick="this.closest('details').open=false">Refermer</button>`}`;
    area.querySelector('button,a')?.focus({preventScroll:true});
  }
- function choose(n,recallOnly=false){
+ function choose(n,recallOnly=false,day){
   if(!cards[n-1])return;
-  current=n;recalling=recallOnly;save('note',n);
+  current=n;recalling=recallOnly;recallDay=day;save('note',n);
   sw('synth');
   if(recallOnly)requestAnimationFrame(()=>{
     const a=document.querySelector('#vSynth .noteAsk');
     if(a){a.scrollIntoView({block:'center',behavior:'instant'});a.querySelector('summary')?.focus({preventScroll:true})}
   });
  }
+ function leaveRecall(){
+  current=0;recalling=false;recallDay=undefined;
+  sw('home');
+ }
  function back(){
-  current=0;recalling=false;render();
+  current=0;recalling=false;recallDay=undefined;render();
   window.scrollTo({top:lastTop,behavior:'instant'});
  }
  function render(version){
@@ -293,36 +332,51 @@ window.Fiches=(()=>{
    const last=+get('note'),due=globalThis.RevisionPath?.due()||[];
    root.innerHTML=`<div class="sheetIndex"><div class="findNote"><input type="search" id="synthSearch" aria-label="Rechercher une fiche" placeholder="Notion ou sigle…" value="${e(query)}" autocomplete="off"><span>${getSynthMastered().length} / ${cards.length} maîtrisées</span></div>
     ${due.length?`<button type="button" class="dueReminder" onclick="Fiches.choose(${due[0]},true)">${due.length} rappel${due.length>1?'s':''} aujourd’hui <span>Commencer →</span></button>`:''}
-    <div class="noteGrid">${cards.map(([title],i)=>`<button type="button" data-note="${i+1}"><b>${String(i+1).padStart(2,'0')}</b><span>${e(title)}<small>${status(i+1)|| (i+1===last?'Dernière lecture · ':'')}${guide[i][0]}</small></span><i>${isSynthMastered('ch'+(i+1))?'✓':'›'}</i></button>`).join('')}</div>
+    <div class="noteFilters"><button type="button" aria-pressed="${!priorities}" data-scope="all">Les 20 fiches</button><button type="button" aria-pressed="${priorities}" data-scope="priority">Priorités EVC</button></div>
+    <p id="quickExplain" ${priorities?'':'hidden'}>Confusion, dénutrition, chutes, escarres et troubles ioniques. Sélection de révision d’après les <a href="https://prepevc.fr/evc-geriatrie-sujets-hypertombables/" target="_blank" rel="noopener">annales analysées par PrepEVC</a>.</p>
+    <div class="noteGrid">${cards.map(([title],i)=>`<button type="button" data-note="${i+1}"><b>${String(i+1).padStart(2,'0')}</b><span>${e(titleFor(i+1))}<small>${status(i+1)|| (i+1===last?'Dernière lecture · ':'')}${methods[i+1]?e(methods[i+1]):guide[i][0]}</small></span><i>${isSynthMastered('ch'+(i+1))?'✓':'›'}</i></button>`).join('')}</div>
     <p id="synthEmpty" hidden>Aucune fiche trouvée. Essaie un mot plus court.</p></div>`;
    const input=root.querySelector('input');
    const filter=()=>{
     query=input.value;const terms=normal(query.trim()).split(/\s+/);
     let count=0;
     root.querySelectorAll('[data-note]').forEach((b,i)=>{
-     b.hidden=!terms.every(t=>/^\d+$/.test(t)?Number(t)===i+1:idx[i].includes(t));if(!b.hidden)count++;
+     b.hidden=(priorities&&!quick.includes(i+1))||!terms.every(t=>Number(t)===i+1||idx[i].includes(t));
+     b.style.order=priorities?quick.indexOf(i+1):'';if(!b.hidden)count++;
      b.onclick=()=>{lastTop=scrollY;choose(i+1)};
     });
     root.querySelector('#synthEmpty').hidden=count>0;
    };
-   input.oninput=filter;filter();return;
+   const scope=on=>{
+    priorities=on;
+    root.querySelectorAll('[data-scope]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.scope==='priority')===on)));
+    root.querySelector('#quickExplain').hidden=!on;
+    filter();
+   };
+   root.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{input.value='';scope(b.dataset.scope==='priority')});
+   input.oninput=()=>scope(false);filter();return;
   }
   const [title,key,a,b,c,trap]=cards[n-1],on=isSynthMastered(ch),fig=visual[n];
   root.innerHTML=`<div class="sheetIndex${recalling?' recallFirst':''}">
    <nav class="pageActions"><button onclick="Fiches.back()">‹ Toutes les fiches</button>${recalling?'':`<button onclick="Fiches.choose(${n},true)" class="testNote">Me tester</button><button onclick="synthPrint()">Imprimer</button>`}</nav>
    <article class="studyNote" data-ch="${ch}">
-    <small>Fiche ${String(n).padStart(2,'0')} · ${n<18?'Gériatrie':'Méthode EVC'}</small><h2>${e(title)}</h2>
+    <small>Fiche ${String(n).padStart(2,'0')} · ${n<18?'Gériatrie':e(methods[n])}</small><h2>${e(titleFor(n))}</h2>
+    ${essentials(n)}
+    <aside class="noteTrap"><b>Piège à éviter</b>${g(trap)}</aside>
+    ${exercise(n)}
+    <details class="examBases" ${details(n)?'':'open'}><summary>${n===9?'Comparer les TNC · MCI et diagnostics possibles':n===14?'Revoir les seuils côte à côte':n>17?'Méthode · '+e(methods[n]):'Revoir les notions de base'}</summary>
     <p class="noteKey">${g(key)}</p>${flow(n)}
     <div class="notePair ${n===14?'joinCriteria':''}">${block(a)}${block(b)}</div>
     ${n===9?'<p class="noteAside">Dans les articles anglophones, '+g('MCI')+' signifie <em lang="en">Mild Cognitive Impairment</em> (trouble cognitif léger).</p>':''}
     ${block(c,n===14?'noteThreshold':'noteSteps')}
-    <aside class="noteTrap"><b>Piège à éviter</b>${g(trap)}</aside>
     ${extras[n]?block(extras[n],'noteExtra'):''}
+    </details>
     ${fig?`<details class="noteImage"><summary>Voir la figure · ${e(getManualFigureMeta()[fig]?.title)}</summary>${buildFigureBlock(fig,'')}</details>`:''}
-    ${recall(n,undefined,version)}
+    ${recalling||!details(n)?recall(n,undefined,version):''}
     ${recalling?' <button class="revealSheet" type="button">Revoir la fiche entière ↓</button>':''}
-    ${n<18?`<a class="sheetCase" href="neurogarde/index.html#play:${guide[n-1][3]}">Mettre en pratique en 3D <span aria-hidden="true">→</span></a>`:''}
-    <footer><button type="button" onclick="showCh('${ch}')">${n>=18?'Ouvrir les questions':'Lire le chapitre'} →</button>${n===16?'<button onclick="sw(\'meds\')">Médicaments →</button>':''}${source(n)}</footer>
+    ${(n<18||practical[n])?`<a class="sheetCase" href="neurogarde/index.html#play:${practical[n]||guide[n-1][3]}">Mettre en pratique en 3D <span aria-hidden="true">→</span></a>`:''}
+    <footer><button type="button" onclick="showCh('${ch}')">${n>=18?'Ouvrir les questions':'Lire le chapitre'} →</button>${n===16?'<button onclick="sw(\'meds\')">Médicaments →</button>':''}<button type="button" onclick="NotebookUI.open('evc-ch${n}')">Diaporama →</button></footer>
+    ${references(n)}
    </article>
    <nav class="pageActions"><button id="noteKnow" aria-pressed="${on}" onclick="toggleSynthMastered('${ch}')">${on?'✓ Maîtrisée':'Marquer comme maîtrisée'}</button>
    <button onclick="${n<20?'Fiches.choose('+(n+1)+')':'Fiches.back()'}">${n<20?'Fiche suivante →':'Toutes les fiches'}</button></nav></div>`;
@@ -333,6 +387,7 @@ window.Fiches=(()=>{
     const isOpen=check.open,judged=check.querySelector('[role=status]')?.innerHTML;
     const draft=sheet.querySelector('.recallDraft textarea').value;
     render(+check.closest('.noteAsk').dataset.version);
+    if(!root.querySelector('.recallDraft textarea'))root.querySelector('.studyNote footer').insertAdjacentHTML('beforebegin',recall(n,undefined,+check.closest('.noteAsk').dataset.version));
     root.querySelector('.recallDraft textarea').value=draft;
     const question=root.querySelector('.noteAsk details');
     if(judged){
@@ -345,5 +400,5 @@ window.Fiches=(()=>{
     window.scrollTo({top:0,behavior:'instant'})
   };
  }
- return {choose,assess,back,render,cards,source,recall,flow,get current(){return current}};
+ return {choose,assess,back,leaveRecall,render,cards,source,recall,flow,get current(){return current}};
 })();

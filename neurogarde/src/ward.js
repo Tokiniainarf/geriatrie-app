@@ -590,7 +590,7 @@ function tick(tms){
  camera.position.set(target.x+d*sin(angle)*cos(tilt),target.y+d*sin(tilt),target.z+d*cos(angle)*cos(tilt));camera.lookAt(target);camera.updateMatrixWorld();
  const frame=film?.frame(tms);drawnFilm=film;drawnFrame=frame;
  const poseTime=film?frame*5:reduced.matches?0:t;
- animatePatient(poseTime);motion(poseTime,tms,frame);clinicalMotion(film?poseTime:t,tms);
+ animatePatient(poseTime);motion(poseTime,tms,frame);clinicalMotion(film?poseTime:t,film?examStart+poseTime*1000:tms);
  if(film){
    poseSign(story,pt,frame);
    if(story==='fracture'){
@@ -643,7 +643,7 @@ function controls(){
    if(story==='stroke'){
      const side=pt.arms.findIndex(touches);
      if(side>=0)listen('arm:'+side);
-   }else if(story==='p11'&&touches(pt.body))listen('breath');
+   }else if((story==='p11'||story==='lung')&&touches(pt.body))listen('breath');
    return;
  }
  let hit=boxes.findIndex(touches);if(hit>=0)listen('pick:'+hit);else if(touches(pt.root))listen('chat');else if(touches(monitor))listen('obs')});

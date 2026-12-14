@@ -43,12 +43,12 @@ test('Les 20 fiches alternent deux questions, sans révéler le corrigé ou chan
   assert.equal(env.Fiches.recall(n),second);
  }
 });
-test('Les six défis reprennent les patients, sans créditer les dossiers complets',async()=>{
+test('Les douze défis reprennent les patients, sans créditer les dossiers complets',async()=>{
  const {signs,startSigns,scoreSign}=await import('../neurogarde/src/signs.js');
  const {ids}=await import('../neurogarde/src/programme.js');
  const db={},path=context().RevisionPath;
- assert.equal(signs.length,6);
- assert.equal(new Set(signs.map(s=>s.id)).size,6);
+ assert.equal(signs.length,12);
+ assert.equal(new Set(signs.map(s=>s.id)).size,12);
  startSigns(db);
  for(const [i,s] of signs.entries()){
   assert.ok(ids[s.id]&&s.description&&s.why);
@@ -56,13 +56,13 @@ test('Les six défis reprennent les patients, sans créditer les dossiers comple
   assert.equal(scoreSign(db,s.id,i===1?2:0,path.award).ok,i!==1);
   assert.equal(scoreSign(db,s.id,0,path.award),undefined);
  }
- assert.equal(db.signRun.xp,25);
+ assert.equal(db.signRun.xp,55);
  assert.equal(db.done,undefined);
  startSigns(db,true);
  assert.deepEqual(db.signRun.queue,['stroke']);
  scoreSign(db,'stroke',0,path.award);
  assert.deepEqual(db.signMiss,{});
- assert.equal(path.stats().total,30);
+ assert.equal(path.stats().total,60);
 });
 test('Lecture, pause, reprise et mouvements réduits partagent une horloge déterministe',async()=>{
  const {signs,makePlayback,poseSign}=await import('../neurogarde/src/signs.js');
@@ -119,4 +119,37 @@ test('La copie conserve ses choix et son échéance et ne donne aucun corrigé a
  hit('back');hit('resume');
  assert.match(dom.quizContent.innerHTML,/Temps écoulé/);
  assert.equal(draft(),null);
+});
+
+test('Le rappel suit le bon jour, les réponses anticipées ne décalent pas la prochaine révision',()=>{
+ const env=context(),path=env.RevisionPath;
+ env.clock=Date.UTC(2030,11,1,12);
+ vm.runInContext('Date=class extends Date { constructor(...args){ super(...(args.length?args:[clock])) } }',env);
+ env.localStorage.setItem('evc.garde30.1',JSON.stringify({start:path.date()-2}));
+ assert.equal(path.recalled(2),false);
+ assert.equal(path.rate(14,true,0).delay,1);
+ assert.equal(path.recalled(2),true);
+ assert.equal(path.recalled(3),false);
+ assert.equal(path.rate(14,true,1).points,0);
+ assert.equal(path.read().notes[14].nextPrompt,1);
+ for(const [delta,next] of [[1,3],[3,7],[7,14],[14,30],[30,30]]){
+  env.clock+=delta*86400000;
+  assert.deepEqual([...path.due()],[14]);
+  assert.equal(path.rate(14,true,path.read().notes[14].nextPrompt).delay,next);
+  assert.deepEqual([...path.due()],[]);
+ }
+ assert.equal(path.recalled(3),true);
+ assert.equal(path.rate(11,false,1,0).delay,1);
+ assert.equal(path.recalled(0),true);
+ assert.equal(path.recalled(7),false);
+ assert.equal(path.read().notes[11].nextPrompt,1);
+});
+test('Les cas ioniques et la station au sol conduisent aux fiches ciblées',()=>{
+ const env=context(),path=env.RevisionPath;
+ for(const f of ['data-bundle','college-layout','practice-data','college','pocket','fiches'])vm.runInContext(source(f+'.js'),env);
+ for(const [id,n,word] of [['sodium',19,/natrémie/i],['potassium',20,/kaliémie/i],['floor',18,/au sol/i]]){
+  assert.equal(path.chapter(id),n);
+  assert.match(env.Fiches.cards[n-1][0],word);
+  assert.match(env.Fiches.recall(n),word);
+ }
 });

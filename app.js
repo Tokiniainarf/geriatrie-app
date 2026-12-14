@@ -333,6 +333,7 @@ function sw(view, opts){
     
     const safe = (fn, label) => { try{ fn(); }catch(e){ console.error('[sw]', label, e); } };
 
+    if(targetView==='presentations')safe(()=>NotebookUI.renderHub(),'presentations');
     if(targetView==='synth'){
       safe(()=>{
         if(view === 'items') {if(window.Fiches?.current)Fiches.back();switchStudyMode('items');}
@@ -344,7 +345,7 @@ function sw(view, opts){
     if(targetView==='podcasts') safe(() => { if (window.Podcasts) Podcasts.init(); }, 'podcasts');
     if(targetView==='fav') safe(renderFav, 'fav');
     if(targetView==='graph'&&typeof initGraph==='function') safe(initGraph, 'graph');
-    if(targetView==='feed'&&typeof BrainFeed!=='undefined') safe(()=>BrainFeed.init(), 'feed');
+    if(targetView==='feed'&&typeof BrainFeed!=='undefined') safe(()=>BrainFeed.init(!!opts.videos), 'feed');
     if(targetView!=='feed'&&typeof BrainFeed!=='undefined'&&BrainFeed.destroy) safe(()=>BrainFeed.destroy(), 'feed-destroy');
     if(targetView==='clinique'&&typeof ClinicalAssistant!=='undefined') safe(()=>ClinicalAssistant.init(), 'clinical-assistant');
     if(targetView==='dash'&&typeof Dashboard!=='undefined') safe(()=>Dashboard.render(), 'dash');
@@ -395,38 +396,14 @@ function safeHomeRefresh(){ if(window.WorkspaceUI) window.WorkspaceUI.renderHome
 
 /** Synthèses + Notebook interactif + ITEMs */
 function switchStudyMode(mode){
-  const btnS=document.getElementById('btnSubSynth');
-  const btnN=document.getElementById('btnSubNotebook');
-  const btnI=document.getElementById('btnSubItems');
-  const tabS=document.getElementById('subTabSynth');
-  const tabN=document.getElementById('subTabNotebook');
-  const tabI=document.getElementById('subTabItems');
-  const hideAll=()=>{
-    if(tabS) tabS.style.display='none';
-    if(tabN) tabN.style.display='none';
-    if(tabI) tabI.style.display='none';
-    btnS?.classList.remove('active');
-    btnN?.classList.remove('active');
-    btnI?.classList.remove('active');
-  };
-  hideAll();
-  if(mode==='items'){
-    if(tabI) tabI.style.display='block';
-    btnI?.classList.add('active');
-    renderItems();
-  }else if(mode==='notebook'){
-    if(tabN) tabN.style.display='block';
-    btnN?.classList.add('active');
-    if(typeof NotebookUI!=='undefined') NotebookUI.renderHub();
-    else {
-      const hub=document.getElementById('notebookHub');
-      if(hub) hub.innerHTML='<div class="empty"><div class="empty-text">Module Notebook non chargé</div><div class="empty-hint">Ctrl+F5</div></div>';
-    }
-  }else{
-    if(tabS) tabS.style.display='block';
-    btnS?.classList.add('active');
-    renderSynthesis();
+  if(mode==='notebook')return sw('presentations');
+  const items=mode==='items';
+  for(const key of ['Synth','Items']){
+    const selected=(key==='Items')===items;
+    document.getElementById('subTab'+key).style.display=selected?'block':'none';
+    document.getElementById('btnSub'+key)?.classList.toggle('active',selected);
   }
+  if(items)renderItems();else renderSynthesis();
 }
 window.switchStudyMode=switchStudyMode;
 
@@ -4160,13 +4137,13 @@ function renderProto(){
       titre:p.title,
       protocole:p.steps,
       indication:p.scope,
-      categorie:'Référentiels HAS',
+      categorie:p.category,
       sourceKind:'has',
       essential:true,
       sourceLabel:`HAS · ${p.date}`
     })),'Référentiels HAS');
   }
-  addProto(typeof PROTOCOLES_URGENCE!=='undefined'?PROTOCOLES_URGENCE.map(p=>({...p,essential:true})):null,'Urgence');
+  addProto(typeof PROTOCOLES_URGENCE!=='undefined'?PROTOCOLES_URGENCE.filter(p=>p.sourceUrl?.startsWith('https://')).map(p=>({...p,essential:true})):null,'Urgence');
   addProto(typeof PROTOCOLES_COMPLETS!=='undefined'?PROTOCOLES_COMPLETS:null,'Protocoles complets');
   addProto(typeof PROTOCOLES_REANIMATION!=='undefined'?PROTOCOLES_REANIMATION:null,'Réanimation');
   addProto(typeof PROTOCOLES_COGNITIF!=='undefined'?PROTOCOLES_COGNITIF:null,'Cognitif');
@@ -4201,7 +4178,7 @@ function renderProto(){
 
   const protoRichness = (p) => {
     const steps = getProtoBodySteps(p);
-    return (steps.length * 2)
+    return (p.essential ? 10000 : 0) + (steps.length * 2)
       + (p.surveillance ? 5 : 0)
       + (p.alerte || p.alert ? 3 : 0)
       + (p.indication ? 2 : 0)
@@ -4238,7 +4215,7 @@ function renderProto(){
     const titreL = String(p.titre || p.title || '').toLowerCase();
     
     if (p.sourceKind === 'has') {
-      c = 'Référentiels HAS';
+      c = p.category;
     } else if (p.sourceKind === 'garde') {
       c = 'Garde rapide';
     } else if (lower.includes('urgence') || lower === 'rcp' || lower.includes('réanim') || lower.includes('reanim')
@@ -4316,7 +4293,7 @@ function renderProto(){
     if (dropNear.has(all[i])) continue;
     for (let j = i + 1; j < all.length; j++) {
       if (dropNear.has(all[j])) continue;
-      if (all[i].categorie !== all[j].categorie) continue;
+      if (all[i].essential || all[j].essential || all[i].categorie !== all[j].categorie) continue;
       const jv = titleJaccard(all[i].titre, all[j].titre);
       // 0.7+ = true near-clones (e.g. Code AVC vs AVC code stroke).
       // 0.6 alone would wrongly merge "Gestion X en fin de vie" variants.
@@ -4333,90 +4310,185 @@ function renderProto(){
 
   if(!all.length){el.innerHTML='<div class="empty"><div class="empty-text">Aucun protocole disponible</div></div>';return}
   
-  const customOrder = {
-    'Garde rapide': 1,
-    'Référentiels HAS': 2,
-    'Urgences & réa': 3,
-    'Infectieux': 3,
-    'Douleur & palliatif': 4,
-    'Cardio / respiratoire / rénal': 5,
-    'Neuro & cognition': 6,
-    'Métabolisme & gériatrie': 7,
-    'Rééducation': 8,
-    'Qualité & organisation': 9,
-    'Autres protocoles': 10
+  // Les raccourcis « Accueil patient » et la recherche du site renseignent encore
+  // protoSearch. Conserver les identifiants indépendamment des titres affichés.
+  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
+  const acute={
+    'proto-sepsis':['Sepsis suspecté','fièvre infection choc frissons',['Noradrénaline'],'HAS · Sepsis · 29/01/2025'],
+    'proto-avc':['Déficit brutal et suspicion d’AVC','ait aphasie paralysie hémiplégie accident vasculaire cérébral',['Altéplase','Apixaban'],'HAS · Prise en charge précoce · 28/10/2025'],
+    'proto-oap':['Œdème aigu pulmonaire','oap dyspnée insuffisance cardiaque',['Furosémide'],'NICE · CG187'],
+    'proto-hypona':['Hyponatrémie symptomatique','sodium natrémie',['Hydrochlorothiazide','Indapamide'],'Society for Endocrinology · 2022'],
+    'proto-hyperk':['Hyperkaliémie','potassium kaliémie',['Gluconate de calcium','Spironolactone','Ramipril'],'UK Kidney Association · Juillet 2026'],
+    'proto-tvp':['Suspicion de thrombose veineuse profonde','phlébite jambe gonflée tvp embolie',['Énoxaparine','Apixaban','Rivaroxaban'],'NICE · NG158'],
+    'proto-idm':['Infarctus suspecté','infarctus douleur thoracique idm sca crise cardiaque',[],'Assurance Maladie · Repérage et alerte · 05/06/2026'],
+    'proto-constipation':['Constipation et fécalome','transit selles',['Macrogol 4000','Lactulose','Morphine'],'Assurance Maladie · Quand consulter · 07/03/2025']
   };
-
-  const cats=[...new Set(all.map(p=>p.categorie))].sort((a, b) => {
-    return (customOrder[a] || 99) - (customOrder[b] || 99);
-  });
-  if(filtEl){
-    filtEl.innerHTML=`<div class="proto-filter-bar">
-      <select id="protoScopeFilter" onchange="filterProto()"><option value="essential">Essentiels</option><option value="garde">Garde rapide</option><option value="has">Références HAS</option><option value="all">Toute la bibliothèque</option></select>
-      <select id="protoCatFilter" onchange="filterProto()"><option value="">Toutes catégories</option>${cats.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
-      <input type="text" id="protoSearch" placeholder="Rechercher une situation clinique..." oninput="filterProto()">
-      <span class="proto-count" id="protoCount"></span>
-    </div>`;
+  const guard={
+    'garde-1':['Chute à domicile','Chutes et fractures',['Warfarine','Apixaban'],'has-off-chutes'],
+    'garde-2':['Confusion aiguë','Cognition et comportement',['Solifénacine','Tramadol'],'has-off-confusion'],
+    'garde-3':['Douleur aiguë','Douleur',['Paracétamol','Morphine'],'has-off-douleur-communication']
+  };
+  const byId=new Map(all.map(p=>[p.id,p]));
+  for(const p of all){
+    const row=acute[p.id],g=guard[p.id];
+    if(row){
+      const [titre,keywords,drugs,sourceLabel]=row;
+      Object.assign(p,{titre,keywords,drugs,sourceLabel,categorie:p.id==='proto-constipation'?'Digestif':'Urgences'});
+      if(p.id==='proto-avc')p.sourceUrl='https://www.has-sante.fr/jcms/c_830203/fr/accident-vasculaire-cerebral-prise-en-charge-precoce-alerte-phase-prehospitaliere-phase-hospitaliere-initiale-indications-de-la-thrombolyse-intraveineuse-et-de-la-thrombectomie-mecanique';
+      if(p.id==='proto-tvp')p.sourceUrl='https://www.nice.org.uk/guidance/ng158/resources/venous-thromboembolic-diseases-diagnosis-management-and-thrombophilia-testing-pdf-66141847001797#page=7';
+    }
+    if(g){
+      const [titre,categorie,drugs,link]=g;
+      const ref=byId.get(link);
+      Object.assign(p,{titre,categorie,drugs,keywords:[p.title,...(p.tags||[])].join(' ')});
+      if(ref)p.relatedSources=[{label:ref.titre+' · '+ref.date,url:ref.sourceUrl}];
+    }
+    p.words=norm([p.titre,p.title,p.keywords,p.id,p.categorie,p.indication,...(p.drugs||[])].join(' '));
   }
   window._protocoles=all;
-  window.filterProto=function(){
-    const pf=document.getElementById('protoScopeFilter');
-    const cf=document.getElementById('protoCatFilter');
-    const sf=document.getElementById('protoSearch');
-    const scope=pf?pf.value:'essential';
-    const cat=cf?cf.value:'';
-    const q=sf?sf.value.toLowerCase():'';
-    let filtered=window._protocoles;
-    if(scope==='essential'&&!q&&!cat)filtered=filtered.filter(p=>p.essential===true);
-    if(scope==='garde')filtered=filtered.filter(p=>p.sourceKind==='garde');
-    if(scope==='has')filtered=filtered.filter(p=>p.sourceKind==='has');
-    if(cat)filtered=filtered.filter(p=>(p.categorie||p.category||'')===cat);
-    if(q)filtered=filtered.filter(p=>(p.titre||p.title||'').toLowerCase().includes(q)||(p.indication||'').toLowerCase().includes(q));
-    renderProtoList(filtered);
+  if(!filtEl)return;
+  filtEl.innerHTML=`<div class="peModes" role="group" aria-label="Chercher par">
+      <button type="button" aria-pressed="true" data-mode="cat">CAT devant…</button>
+      <button type="button" aria-pressed="false" data-mode="drug">Par médicament</button>
+    </div>
+    <div class="peFilter">
+      <input id="protoScopeFilter" type="hidden" value="essential">
+      <input id="protoSearch" type="search" autocomplete="off">
+      <select id="protoCatFilter"></select>
+    </div>
+    <div class="peShortcuts"></div>
+    <div class="peCount"><span id="protoCount" role="status"></span><button type="button" data-clear>Réinitialiser</button></div>`;
+  const cat=filtEl.querySelector('#protoCatFilter'),scope=filtEl.querySelector('#protoScopeFilter');
+  const search=filtEl.querySelector('#protoSearch'),quick=filtEl.querySelector('.peShortcuts');
+  let drug=false;
+  const meds=()=>window.Medicaments?.records||[];
+  const options=()=>{
+    const names=drug?meds().map(m=>m.family):all.filter(p=>p.essential).map(p=>p.categorie);
+    const groups=[...new Set(names)].sort((a,b)=>a.localeCompare(b,'fr'));
+    cat.innerHTML='<option value="">'+(drug?'Toutes les familles':'Toutes les situations')+'</option>'+
+      groups.map(v=>'<option>'+esc(v)+'</option>').join('')+
+      (drug?'':'<option value="notes">Notes complémentaires</option>');
+    cat.setAttribute('aria-label',drug?'Famille de médicaments':'Domaine clinique');
   };
-  window.filterProto();
+  const reset=()=>{
+    for(const b of filtEl.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String((b.dataset.mode==='drug')===drug));
+    scope.value='essential';search.value='';
+    search.placeholder=drug?'DCI, nom commercial ou classe':'Chute, confusion, douleur, AVC…';
+    search.setAttribute('aria-label',drug?search.placeholder:'Conduite à tenir devant une situation clinique');
+    quick.innerHTML=(drug?['Apixaban','Diurétiques','Insuline','Morphine']:['Urgences','Chute','Confusion','Dénutrition']).map(v=>'<button type="button" data-query="'+v+'">'+v+'</button>').join('');
+    options();window.filterProto();
+  };
+  const score=(m,q)=>norm(m.dci)===q||norm(m.brand)===q?0:m.names.startsWith(q)?1:m.names.includes(q)?2:3;
+  window.filterProto=()=>{
+    const q=norm(search.value),words=q.split(' ');
+    const matches=s=>words.every(w=>s.includes(w));
+    const exact=all.find(p=>q&&(norm(p.id)===q||norm(p.titre)===q||norm(p.title)===q));
+    let rows;
+    if(drug){
+      const classes={
+        'Anti-infectieux':'antibiotiques atb', 'Antipsychotiques':'neuroleptiques psychotropes',
+        'Antidépresseurs':'psychotropes', 'Anxiété':'anxiolytiques psychotropes', 'Sommeil':'hypnotiques psychotropes'
+      };
+      rows=meds().filter(m=>(!cat.value||cat.value===m.family)&&matches(m.names+' '+norm([m.family,m.use,classes[m.family],/^(Lorazépam|Oxazépam|Diazépam|Alprazolam|Clonazépam|Midazolam)$/.test(m.dci)?'bzd benzodiazépines':''].join(' '))));
+      rows.sort((a,b)=>score(a,q)-score(b,q));
+    }else if(exact&&!cat.value){
+      rows=[exact];
+    }else{
+      rows=all.filter(p=>{
+        if(cat.value==='notes')return !p.essential&&matches(p.words);
+        if(cat.value&&p.categorie!==cat.value)return false;
+        if(scope.value==='garde'&&p.sourceKind!=='garde')return false;
+        if(!q&&scope.value!=='all'&&!p.essential)return false;
+        return matches(p.words);
+      });
+      // Une note ancienne sur la même situation reste accessible par son titre
+      // ou dans les notes, sans concurrencer le protocole à jour.
+      if(cat.value!=='notes'&&rows.some(p=>p.essential))rows=rows.filter(p=>p.essential);
+      rows.sort((a,b)=>Number(norm(b.titre).includes(q))-Number(norm(a.titre).includes(q))||
+        a.titre.localeCompare(b.titre,'fr'));
+    }
+    const count=filtEl.querySelector('#protoCount');
+    count.textContent=rows.length+' '+(drug?'médicament':'fiche')+(rows.length===1?'':'s')+
+      (drug?' · Choisir une molécule':' · Conduites à tenir');
+    filtEl.querySelector('[data-clear]').hidden=!q&&!cat.value;
+    renderProtoList(rows,drug,!!q);
+  };
+  filtEl.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    if(b.dataset.mode){drug=b.dataset.mode==='drug';reset();return;}
+    if(b.hasAttribute('data-clear')){reset();search.focus();return;}
+    const v=b.dataset.query;
+    if(!v)return;
+    cat.value=v==='Urgences'?v:'';
+    search.value=cat.value?'':v;
+    window.filterProto();
+  };
+  search.oninput=cat.onchange=()=>{scope.value='essential';window.filterProto();};
+  el.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    if(b.dataset.drug)window.Medicaments?.open(b.dataset.drug);
+    if(b.dataset.target){
+      drug=false;reset();
+      search.value=byId.get(b.dataset.target)?.titre||'';
+      window.filterProto();
+      el.querySelector('summary')?.focus({preventScroll:true});
+      el.scrollIntoView({block:'start'});
+    }
+    if(b.hasAttribute('data-clear')){reset();search.focus();}
+  };
+  reset();
+  const before=meds().length;
+  window.Medicaments?.ready?.then(()=>{
+    if(!filtEl.contains(cat)||meds().length===before)return;
+    if(drug){const value=cat.value;options();cat.value=value;window.filterProto();}
+  });
 }
-function renderProtoList(list){
+function renderProtoList(list,drug=false,query=false){
   const el=document.getElementById('protoContent');if(!el)return;
-  const cnt=document.getElementById('protoCount');if(cnt)cnt.textContent=list.length+' affichés · '+(window._protocoles||[]).length+' disponibles';
-  const grouped={};
-  list.forEach(p=>{const cat=p.categorie||p.category||'Autre';if(!grouped[cat])grouped[cat]=[];grouped[cat].push(p)});
-  const entries=Object.entries(grouped);
-  if(!entries.length){
-    el.innerHTML='<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Aucun protocole trouvé</div><div class="empty-hint">Modifiez la catégorie ou la recherche</div></div>';
+  const open=(query&&list.length===1)?' open':'';
+  const gloss=t=>window.Pocket?.gloss(t)||esc(t);
+  const pill=dci=>'<button type="button" data-drug="'+esc(dci)+'">'+esc(dci)+' →</button>';
+  const source=(url,label)=>url?.startsWith('https://')?'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+' →</a>':'';
+  if(!list.length){
+    el.innerHTML='<div class="peEmpty"><p>Aucun résultat pour cette recherche.</p><button type="button" data-clear>Effacer les filtres</button></div>';
     return;
   }
-  el.innerHTML=entries.map(([cat,items],ci)=>`
-    <div class="proto-cat-group${ci===0?' open':''}">
-      <button type="button" class="proto-cat-header" aria-expanded="${ci===0}" onclick="this.setAttribute('aria-expanded',this.parentElement.classList.toggle('open'))">
-        <span class="proto-cat-label">${esc(cat)}</span>
-        <span class="proto-cat-count">${items.length}</span>
-        <span class="ann-chevron">▾</span>
-      </button>
-      <div class="proto-cat-body">${items.map(p=>{
-        const steps=getProtoBodySteps(p);
-        const meta=getProtoMetaBlocks(p);
-        const icon=p.icon||'📋';
-        const hasBody=steps.length>0||meta.length>0||p.indication||p.surveillance||p.alerte||p.alert||p.contreIndications||p.effetsSecondaires;
-        const verified=p.sourceKind==='has';
-        const guard=p.sourceKind==='garde';
-        return`<details class="resource-detail proto-card${p.urgency==='high'?' proto-urgent':''}${hasBody?'':' proto-empty'}"><summary>
-          <span class="source-status ${verified?'official':guard?'guard':'unverified'}">${verified?esc(p.sourceLabel||'HAS · intégré dans l’app'):guard?esc(p.sourceLabel||'Repère de garde'):'Synthèse clinique interne'}</span>
-          <div class="proto-card-head"><div class="proto-card-title">${esc(p.titre||p.title||'')}</div></div>
-          <span class="resource-open-label">Consulter la conduite et les repères</span></summary><div class="resource-detail-body">
-          ${p.indication?`<div class="proto-indication">${esc(p.indication)}</div>`:''}
-          ${meta.map(m=>`<div class="proto-meta"><strong>${esc(m.label)} :</strong> ${esc(m.text)}</div>`).join('')}
-          ${steps.length?`<ol class="proto-steps">${steps.map(s=>`<li>${window.Pocket?.gloss(s)||esc(s)}</li>`).join('')}</ol>`:''}
-          ${!hasBody?`<div class="proto-alert">⚠️ Contenu manquant pour ce protocole</div>`:''}
-          ${p.alerte||p.alert?`<div class="proto-alert">⚠️ ${esc(p.alerte||p.alert)}</div>`:''}
-          ${p.surveillance?`<div class="proto-surveillance">📊 ${esc(p.surveillance)}</div>`:''}
-          ${p.effetsSecondaires?`<div class="proto-surveillance">⚡ EI: ${esc(p.effetsSecondaires)}</div>`:''}
-          ${p.contreIndications?`<div class="proto-ci">🚫 CI: ${esc(p.contreIndications)}</div>`:''}
-          ${p.game?`<a class="roundPlay" href="./neurogarde/index.html#play:${esc(p.game)}">S’entraîner en 3D ↗</a>`:''}
-          ${p.sourceUrl?.startsWith('https://')?`<a class="proto-source-link" target="_blank" rel="noopener noreferrer" href="${esc(p.sourceUrl)}">Consulter la référence ↗</a>`:''}
+  const meds=new Set((window.Medicaments?.records||[]).map(m=>m.dci));
+  el.innerHTML=list.map(p=>{
+    if(drug){
+      const related=window._protocoles.filter(x=>x.drugs?.includes(p.dci));
+      const links=related.length?related:window._protocoles.filter(x=>x.id==='has-off-prescription');
+      return `<details class="peCard" name="peEntry"${open}>
+        <summary><span>${esc(p.dci)} <small>${esc(p.brand)}</small></span><i>${esc(p.family)}</i></summary>
+        <div class="peBody">
+          <p><b>Risque à connaître</b> · ${gloss(p.risk)}</p>
+          <p><b>À vérifier</b> · ${gloss(p.watch)}</p>
+          <h3>${related.length?'Situations à revoir':'Démarche générale'}</h3>
+          <div class="peLinks">${links.map(x=>'<button type="button" data-target="'+esc(x.id)+'">'+esc(x.titre)+' →</button>').join('')}</div>
+          <div class="peSources"><button type="button" data-drug="${esc(p.dci)}">Fiche médicament →</button>${source(p.url,'Spécialité de référence')}</div>
         </div></details>`;
-      }).join('')}</div>
-    </div>`).join('');
+    }
+    const steps=getProtoBodySteps(p),meta=getProtoMetaBlocks(p);
+    const status=p.sourceKind==='has'?'HAS · '+p.kind+' · '+p.date:p.sourceLabel||'Référence';
+    const drugs=(p.drugs||[]).filter(dci=>meds.has(dci));
+    return `<details class="peCard" id="pe-${esc(p.id)}" name="peEntry"${open}>
+      <summary><span class="proto-card-title">${esc(p.titre)}</span><i>${esc(p.categorie)}</i></summary>
+      <div class="peBody">
+        ${p.legacy?'<p class="peWarning">Source ancienne · Vérifier les pratiques actuelles et le protocole local.</p>':''}
+        ${!p.essential?'<p class="peWarning">Note de cours non actualisée · À vérifier avant toute application clinique.</p>':''}
+        ${p.indication?'<p>'+gloss(p.indication)+'</p>':''}
+        ${meta.map(m=>'<p><b>'+esc(m.label)+'</b> · '+esc(m.text)+'</p>').join('')}
+        <ol>${steps.map(s=>'<li>'+gloss(s)+'</li>').join('')}</ol>
+        ${p.alerte||p.alert?'<p class="peWarning">'+gloss(p.alerte||p.alert)+'</p>':''}
+        ${[['Surveillance',p.surveillance],['Effets indésirables',p.effetsSecondaires],['Contre-indications',p.contreIndications]].filter(([,v])=>v).map(([k,v])=>'<p><b>'+k+'</b> · '+esc(v)+'</p>').join('')}
+        ${drugs.length?'<h3>Médicaments à connaître</h3><div class="peLinks">'+drugs.map(pill).join('')+'</div><small>Liens de révision, y compris les médicaments à risque.</small>':''}
+        ${p.game?'<a class="roundPlay" href="./neurogarde/index.html#play:'+esc(p.game)+'">S’entraîner en 3D →</a>':''}
+        <div class="peSources">${p.sourceUrl?source(p.sourceUrl,status):esc(p.sourceLabel||'Note pédagogique interne')}
+        ${(p.relatedSources||[]).map(r=>source(r.url,'HAS · '+r.label)).join('')}</div>
+      </div></details>`;
+  }).join('');
 }
 
 /* ── ITEMS ── */

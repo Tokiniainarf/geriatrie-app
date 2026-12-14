@@ -106,7 +106,7 @@ for (const asset of ['clinical-pathways.js', 'clinical-assistant.js']) {
   check(swCode.includes(`'./${asset}'`), `${asset}: absent du cache PWA`);
 }
 check(indexHtml.includes('vClinique') && indexHtml.includes("sw('clinique')"), 'Vue ou carte clinique absente');
-check(swCode.includes("geriatrie-v262"), 'Version de cache PWA non incrémentée');
+check(Number(swCode.match(/geriatrie-v(\d+)/)?.[1])>=308, 'Version de cache PWA non incrémentée');
 
 // Consultation déterministe, sans DOM : les données du patient activent les axes utiles.
 const assistantSandbox = {

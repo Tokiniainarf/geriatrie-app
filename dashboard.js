@@ -26,6 +26,7 @@ const Dashboard = (() => {
     const newCards = srsEntries.filter(e => !e.interval || e.interval === 0).length;
     const unseen = Math.max(0, totalFlash - srsEntries.length);
     const newTotal = newCards + unseen;
+    const dueSheets = globalThis.RevisionPath?.due()||[];
     const dueNow = srsEntries.filter(e => e.nextReview <= Date.now()).length;
     const errDue = typeof ErrorJournal !== 'undefined' ? ErrorJournal.countDue() : 0;
 
@@ -64,6 +65,7 @@ const Dashboard = (() => {
     const weakAreas = buildWeakAreas(read, srs, allFlash, revStats);
 
     container.innerHTML = `
+      ${dueSheets.length?`<button type="button" class="dueReminder" onclick="Fiches.choose(${dueSheets[0]},true)">Fiches à revoir · ${dueSheets.length} <span>Commencer →</span></button>`:''}
       <div class="dash-grid dash-grid-kpi">
         <div class="dash-card dash-card-streak">
           <div class="dash-card-icon">🔥</div>

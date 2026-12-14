@@ -1,0 +1,75 @@
+/* Les trois supports restent directement accessibles, y compris au clavier. */
+.directMedia{display:grid;grid-template-columns:1fr 1.22fr .85fr;gap:4px;padding:4px;border:1px solid var(--glass-border);background:var(--bg-base);border-radius:16px;margin:0 0 16px}
+.directMedia button{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;background:transparent;color:var(--text);border:0;font:700 15px/1.35 var(--display);min-height:48px;cursor:pointer;border-radius:12px}
+.directMedia button:is(:hover,:focus-visible){background:var(--accent-soft)}
+.directMedia svg{width:22px;height:22px;color:var(--accent)}
+.directMedia button:nth-child(2) svg{color:var(--note-ink)}
+.directMedia button:last-child svg{color:var(--note-rust)}
+#vHome .ws-paths{margin-bottom:10px}
+#vSynth:not(.notebook-open)>.page-hd{display:inline-block;margin-bottom:12px}
+#otherStudy{float:right}
+#otherStudy button{font:670 15px/1.3 var(--display);min-height:44px;background:transparent;border:none;color:var(--accent);cursor:pointer}
+#otherStudy button.active{display:none}
+#vSynth .sub-tab-content{clear:both}
+.noteFilters{display:flex;gap:8px;margin:0 0 15px}
+.noteFilters button{border:1px solid var(--glass-border);padding:10px 15px;border-radius:100px;font:700 15px/1.3 var(--display);color:var(--text2);background:var(--bg-base);cursor:pointer}
+.noteFilters button[aria-pressed=true]{background:var(--hard);color:white;border-color:var(--hard)}
+#quickExplain{margin:0 0 15px;font-size:15px;line-height:1.55;color:var(--text2)}
+#quickExplain a{color:var(--accent)}
+.examLines{margin:20px auto 0}
+.examLines>section{border-top:1px solid var(--glass-border-strong);padding:21px 0;display:grid;grid-template-columns:minmax(135px,26%) 1fr;gap:14px;break-inside:avoid}
+#vSynth .examLines h3{margin:0;line-height:1.35;font-size:1.03em}
+#vSynth .examLines h3 span{display:block;color:var(--accent);font:800 .85em/30px var(--display);background:var(--accent-soft);width:30px;text-align:center;border-radius:10px;margin-bottom:7px}
+#vSynth .examLines>section:nth-child(even) h3{color:var(--note-ink)}
+#vSynth .examLines>section:nth-child(even) h3 span{background:var(--note-blue);color:inherit}
+#vSynth .examLines li,#vSynth .examTransfer li{font-size:.98em;line-height:1.55;padding-left:1.02em}
+#vSynth .examLines mark{background:linear-gradient(transparent 55%,var(--pen-mark) 55%);color:inherit;font-weight:730}
+#vSynth .studyNote .examTransfer{background:var(--note-blue);border-radius:16px;padding:clamp(15px,3vw,24px)}
+#vSynth .studyNote .examTransfer h3{color:var(--note-ink)}
+#vSynth .examTransfer p{margin:0 0 10px;font:inherit;line-height:1.5}
+#vSynth .examTransfer summary,#vSynth .examBases>summary,#vSynth .examSources summary{font:720 17px/1.4 var(--display);padding:13px 0;cursor:pointer;color:var(--accent)}
+#vSynth .examTransfer summary{color:var(--note-ink)}
+#vSynth .examTransfer a,#vSynth .examSources a{display:block;color:var(--note-ink);font:650 15px/1.45 var(--display);padding:12px 0 2px}
+#vSynth .examSources a{padding:9px 0}
+#vSynth .examTransfer details[open] ul{border-block:1px solid var(--glass-border-strong);padding:14px 0}
+#vSynth .examBases{border-block:1px solid var(--glass-border);margin-bottom:15px}
+#vSynth .studyNote :is(.noteSteps,.noteExtra,.noteThreshold){margin:22px 0}
+#vSynth .studyNote footer{flex-wrap:wrap}
+#vQuiz .todayExercise{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:0 0 20px;border-radius:14px;background:var(--note-blue);color:var(--note-ink);font:700 1.15rem/1.34 var(--display);padding:14px 17px;text-decoration:none}
+#vQuiz .todayExercise small{display:block;font:600 .85rem/1.55 var(--display)}
+#vQuiz .todayExercise b{font-size:.94rem;white-space:nowrap}
+#vQuiz .launchFormat{display:grid;place-items:center;font:700 17px var(--display);text-decoration:none}
+#vQuiz select{width:100%}
+@media (max-width:740px){
+ .directMedia{margin-bottom:12px;gap:0;padding:2px}
+ .directMedia button{padding:6px 0;flex-direction:column;gap:3px;font-size:14px}
+ .directMedia svg{width:20px;height:20px}
+ .examLines{margin-top:16px}
+ .examLines>section{display:block;padding:18px 0}
+ #vSynth .examLines h3{margin:0 0 12px;font-size:1.1em}
+ #vSynth .examLines h3 span{display:inline-block;margin:0 9px 0 0}
+ #vSynth .studyNote .examTransfer{margin:17px 0}
+ #vSynth .studyNote .noteKey{font-size:1em;font-weight:650}
+ #vSynth .studyNote .examLines li+li{margin-top:10px}
+ #vSynth .studyNote .examLines li{padding-left:.88em}
+ #vSynth:not(.notebook-open)>.page-hd h1{font-size:1.5rem}
+ #otherStudy{margin-bottom:2px}
+ #otherStudy button{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .todayExercise b,.directMedia svg{transition:transform .19s ease-out}
+ .todayExercise:hover b{transform:translateX(3px)}
+ .directMedia button:hover svg{transform:translateY(-2px)}
+ .examTransfer details[open] ul,.examBases[open] .notePair,.miniPath .current b{animation:noteIn .31s ease-out both}
+ @keyframes noteIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+}
+@media print{
+ #vSynth .studyNote .examLines>section{padding:7px 0;grid-template-columns:25% 1fr}
+ #vSynth .studyNote .examLines h3 span{display:inline;background:none;margin-right:5pt}
+ #vSynth .studyNote .examLines li{font-size:9.6pt;line-height:1.28;margin-top:3px}
+ #vSynth .studyNote .examTransfer{margin:7px 0;padding:10px;break-inside:avoid}
+ #vSynth .studyNote .examTransfer p{font-size:9.6pt;line-height:1.28;margin:0 0 3px}
+ #vSynth .examSources,#vSynth .examBases:not([open]),#vSynth .examTransfer a,#vSynth .examTransfer summary{display:none}
+ #vSynth .examTransfer details::details-content{content-visibility:visible;display:block}
+ #vSynth .examTransfer details ul{display:block}
+}

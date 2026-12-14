@@ -1,0 +1,66 @@
+/* Le Collège dans le même lecteur, avec ou sans les repères de pagination. */
+#vCh #chContent.college-flow{max-width:760px;overflow-wrap:break-word}
+#chContent .evcGoal{border-inline-start:3px solid var(--accent);padding:3px 0 3px 18px;margin:0 0 16px}
+#chContent .evcGoal>small{display:block;color:var(--text2);font:600 .79em/1.5 var(--display)}
+#chContent .evcGoal>p{font:650 1.05em/1.43 var(--display);color:var(--text);margin:.35em 0;max-width:62ch}
+#chContent .evcGoal>div{position:relative;min-height:44px}
+#chContent .evcGoal>div>button,#chContent .recallHere>summary{
+  font:700 .88em/1.35 var(--display);min-height:44px;color:var(--accent);padding:10px 0;cursor:pointer;background:transparent;border:none}
+#chContent .evcGoal>div>button{position:absolute;inset:0 auto auto 0}
+#chContent .recallHere>summary{width:max-content;margin-inline-start:9.8em}
+#vCh #chContent .readPlan{margin-bottom:0;padding:7px 0 9px;background:var(--bg-base)}
+#vCh #chContent .readPlan button{min-height:42px}
+#vCh #chContent :is(.readPart,.readSegment,.readBody h3,.readMedia){scroll-margin-top:calc(var(--topbar,80px) + 67px)}
+#vCh #chContent .readPart>summary{font-size:1.16em;padding-block:21px}
+#vCh #chContent .readPart[open]>summary>span{color:var(--accent)}
+#vCh #chContent .readSegment[open]>summary{color:var(--note-ink);padding-bottom:18px}
+#vCh #chContent .readSegment:not([open])>summary{color:var(--text);font-weight:620}
+#vCh #chContent .readBody{min-width:0}
+#chContent .readBody :is(p,li){max-width:66ch;line-height:1.72}
+#chContent .readBody p+ul{margin-top:-.3em}
+#chContent .readBody li{padding-inline-start:5px}
+#chContent .readBody .readingCaption{font:750 .8em/1.45 var(--display);color:var(--accent);margin:1.5em 0 .25em}
+#chContent .readBody .readingCaption+h3{margin-top:0}
+#chContent .readBody .col-rank{font:700 .81em/1.3 var(--display);background:var(--accent-soft);color:var(--accent);padding:.12em .4em;border-radius:6px;vertical-align:.07em;margin-right:.23em}
+#chContent .readBody .readAhead{display:flex;align-items:center;gap:12px;padding:12px 0;margin-top:12px}
+#chContent .readBody .readAhead>span{font-size:.87em;padding:5px 9px;border-radius:8px;background:var(--accent-soft)}
+#chContent .readBody .readMedia{margin:1.3em 0;max-width:100%;min-width:0}
+#chContent .manualGrid{overflow:auto;max-width:100%;background:var(--bg-base);border-radius:0 0 12px 12px;border:1px solid var(--glass-border-strong);overscroll-behavior-x:contain}
+#chContent .manualGrid>table{display:table;table-layout:auto;margin:0;border:none;text-align:left;width:100%;background:transparent;color:inherit;border-spacing:0;border-collapse:separate;font:inherit;font-size:.92em;line-height:1.48}
+#chContent .manualCaption{border-radius:11px 11px 0 0;text-align:left;font:730 1em/1.37 var(--display);padding:14px 13px;color:var(--note-ink);background:var(--note-blue)}
+#chContent .manualGrid :is(td,th){border:solid var(--glass-border);border-width:1px 1px 0 0;text-align:left;text-transform:none;white-space:normal;vertical-align:top;letter-spacing:normal;color:inherit;font:inherit;min-width:9ch;overflow-wrap:anywhere;padding:10px 12px}
+#chContent .manualGrid thead th{background:var(--accent-soft);font-weight:730}
+#chContent .manualGrid tbody th{font-weight:670;background:var(--bg-deep)}
+#chContent .manualGrid tr>:last-child{border-inline-end:0}
+#chContent .manualGrid :is(td,th)>span{display:block}
+#chContent .manualGrid :is(td,th)>span+span{margin-top:.45em}
+#chContent .sourceYear{border-inline-start:3px solid var(--note-rust);background:var(--note-peach);padding:12px 16px;color:var(--note-rust);margin:1.25em 0;font-size:.9em;line-height:1.5}
+#chContent .sourceYear a{font-weight:bold;text-decoration:underline;color:inherit}
+#chContent .readDetail>summary{display:list-item}
+#chContent .readLead summary:focus-visible,#chContent .readBody summary:focus-visible,#chContent .manualGrid:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#chContent .readingRow{border-radius:7px}
+#chContent .readingRow span:empty{display:none}
+@media (max-width:680px){
+ #vCh #chContent.college-flow{padding-inline:15px}
+ #chContent .evcGoal{padding-left:12px}
+ #chContent .manualGrid :is(td,th){font-size:.99em;min-width:11ch;padding:9px}
+ #chContent .manualGrid :is(td,th):only-child{min-width:0}
+ #chContent .manualCaption{padding:10px;font-size:.96em}
+ #vCh #chContent .readPart>summary{font-size:1.08em;line-height:1.36;grid-template-columns:minmax(0,1fr) 22px}
+ #chContent .evcGoal>div>button,#chContent .recallHere>summary{font-size:15px}
+}
+@media(max-width:365px){
+ #vCh #chContent .readPlan{gap:4px}
+ #vCh #chContent .readPlan button{font-size:12px;padding:6px}
+ #vCh #chContent #passageProgress{font-size:11px}
+}
+#vCh:has(.evcGoal) .toSheet,#chContent:not(.pPages) .bookRef{display:none!important}
+#chContent .bookRef{font-size:.76em;color:var(--text2);font-weight:550;white-space:nowrap}
+#chContent .manualGrid :is(td,th)>span{overflow-wrap:normal;word-break:normal;hyphens:auto}
+#chContent .manualGrid:has(td:nth-child(3)) :is(td,th){min-width:14ch}
+#chContent .manualGrid:has(td:nth-child(3)) :is(td,th):first-child{min-width:12ch}
+#chContent .manualGrid :is(td,th):empty{min-width:auto}
+#chContent .readMedia>.readDetail{margin:8px 0}
+#chContent .readMedia .readDetail[open]>.manualGrid{margin-top:7px}
+#chContent .sourceYear+.readDetail>summary{color:var(--note-rust)}
+#chContent .readMedia .manualCaption.slideTable:after{font:600 .8em/1.35 var(--display);content:"Faire défiler horizontalement →";display:block;text-align:left;padding-top:5px;color:var(--text2)}

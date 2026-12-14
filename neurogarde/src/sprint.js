@@ -59,7 +59,27 @@ function chime(win=false){
   });
  }catch{}
 }
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(db))}catch{saved=false}};
+// Ne remplacer que les clés modifiées depuis notre dernière lecture. Les objets des
+// séances en cours restent les mêmes références pour les animations et le formulaire.
+let snapshot=JSON.parse(JSON.stringify(db));
+function reconcile(){
+ const remote=read();
+ const updated=(base,here,other,k)=>{
+   if(JSON.stringify(base[k])!==JSON.stringify(here[k])||JSON.stringify(here[k])===JSON.stringify(other[k]))return;
+   if(Object.hasOwn(other,k))here[k]=other[k];else delete here[k];
+ };
+ for(const name of new Set([...Object.keys(db),...Object.keys(remote),...Object.keys(snapshot)])){
+   if(['runs','done','sessions','miss','copies','scores','doses','pairs','signMiss','paliers'].includes(name)){
+     const a=snapshot[name]||{},b=db[name]??={},c=remote[name]||{};
+     for(const id of new Set([...Object.keys(a),...Object.keys(c)])){
+       if(name==='runs'&&state&&b[id]===state&&route.startsWith('play:'))continue;
+       updated(a,b,c,id);
+     }
+   }else updated(snapshot,db,remote,name);
+ }
+ db.start??=today();
+}
+const save=()=>{try{reconcile();const data=JSON.stringify(db);localStorage.setItem(key,data);snapshot=JSON.parse(data)}catch{saved=false}};
 save();
 const esc=v=>String(v).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const plain=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -195,9 +215,13 @@ function signsSummary(){
    ${miss?secondary('signRestart','Rejouer tous les signes','play'):''}
    <a class="eSecond recallLink" href="../index.html">Ma garde du jour</a>`)
 }
-function showSign(){
+function showSign(solo){
+ // Les exercices ciblés ne remplacent jamais une série en cours.
+ if(solo&&!Object.hasOwn(signById,solo))solo=null;
+ if(db.signRun?.queue?.length===6&&signs.slice(0,6).every((s,i)=>db.signRun.queue[i]===s.id)&&!db.signRun.retry)
+   db.signRun.queue.push(...signs.slice(6).map(s=>s.id));
  if(!db.signRun||!db.signRun.queue?.every(id=>Object.hasOwn(signById,id)))startSigns(db);
- const run=db.signRun,i=run.answers.length;
+ const run=solo?{queue:[solo],answers:[],xp:0}:db.signRun,i=run.answers.length;
  if(i>=run.queue.length)return signsSummary();
  const id=run.queue[i],sign=signById[id],patient=ids[id];
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -210,10 +234,10 @@ function showSign(){
  $('#feedback').innerHTML='';
  $('#room').innerHTML='<div class="roomtag">'+glyph('bed',17)+patient.patient+'</div>';
  $('#tools').innerHTML='';
- const tap=id==='stroke'||id==='p11';
+ const tap=id==='stroke'||sign.focus==='breath';
  $('#world').classList.toggle('signTap',tap);
  $('#world').setAttribute('aria-label',sign.label+' · scène 3D. Description disponible sous la question.');
- $('#hud').innerHTML='<div class="sceneClock"></div>'+(id==='p11'?B('countBreath','+ 1 cycle · <b aria-live="polite">0</b>','countBreath'):'');
+ $('#hud').innerHTML='<div class="sceneClock"></div>'+(sign.focus==='breath'?B('countBreath','+ 1 cycle · <b aria-live="polite">0</b>','countBreath'):'');
  const choices=mixup([0,1,2]);
  panel.innerHTML=`<div class="ePhase"><b>Observation ${i+1} / ${run.queue.length}</b><span>${run.xp} XP</span></div>
  ${progress(i,run.queue.length)}
@@ -229,13 +253,16 @@ function showSign(){
    const name=p.playing?'Pause':p.fraction===1?'Revoir':'Lecture';
    if(toggle.textContent!==name)toggle.textContent=name;
    const time=sign.seconds||sign.duration,stamp=(time*p.fraction).toFixed(2).replace('.',',');
-   const caption=sign.seconds?stamp+' s'+(id==='p11'?' · ×2':' · 4 m'):(id==='quiet'&&p.fraction>.18&&p.fraction<.6?'« Décembre… novembre… »':p.playing?'En cours':p.fraction===1?'Fin de la scène':'En pause');
+   const caption=id==='memory'?(p.fraction<.29||p.fraction>.67?'« Quel jour déjà ? »':'« Mercredi. »'):
+     id==='swallow'&&p.fraction>.21&&p.fraction<.53?'Toux':
+     id==='agitation'&&p.fraction>.27&&p.fraction<.89?'« Laissez-moi sortir ! »':
+     sign.seconds?stamp+' s'+(id==='p11'?' · ×2':id==='strength'?' · 4 m':''):(id==='quiet'&&p.fraction>.18&&p.fraction<.6?'« Décembre… novembre… »':p.playing?'En cours':p.fraction===1?'Fin de la scène':'En pause');
    seek.setAttribute('aria-valuetext',stamp+' secondes');
    if(clock.textContent!==caption)clock.textContent=caption;
  });
  player.seek(player.fraction);
  seek.oninput=()=>{player.playing=false;player.seek(+seek.value/1000)};
- signScene={player,sign,cycles:0};
+ signScene={player,sign,cycles:0,run,solo};
  setState(patient.avatar,patient.mood,patient.v);tray(null);
  bedside(id,id==='strength'?5:0,'film',sign.focus,'',0,['stroke','fracture'].includes(id),{player});
  fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;
@@ -244,32 +271,37 @@ function showSign(){
 }
 function answerSign(pick){
  if(!signScene)return;
- const {sign,player}=signScene;
- const result=scoreSign(db,sign.id,pick,globalThis.RevisionPath.award);
+ const {sign,player,run,solo}=signScene;
+ db.signMiss??={};
+ const result=scoreSign({signRun:run,signMiss:db.signMiss},sign.id,pick,globalThis.RevisionPath.award);
  if(!result)return;
  player.playing=false;player.seek(1);save();
  $('#world').classList.remove('signTap');
  $('.countBreath')?.remove();
  const {ok,xp}=result;
  if(ok){chime(true);cameraAction('success')}
- const last=db.signRun.answers.length===db.signRun.queue.length;
+ const last=run.answers.length===run.queue.length;
  $('#signTask').innerHTML=`<section class="eVerdict ${ok?'yay':'stop'}" role="status" tabindex="-1">
  <div class="eVHead"><i>${glyph(ok?'check':'alert',22)}</i><b>${ok?'Bien observé'+(xp?' · +'+xp+' XP':''):'À revoir'}</b></div>
  ${ok?'':'<p>Ton choix · '+sign.options[pick]+'</p>'}
  <b class="eGiven">${sign.options[0]}</b><p>${sign.why}</p></section>
- ${mainBtn('signNext',last?'Voir mon résultat':'Scène suivante','play')}`;
+ ${solo?mainBtn('play:'+sign.id,'Poursuivre avec '+ids[sign.id].patient.split(' ·')[0],'play')+'<a class="eSecond recallLink" href="../index.html?mode=quiz">Retour aux exercices</a>':mainBtn('signNext',last?'Voir mon résultat':'Scène suivante','play')}`;
  $('#signTask section').focus({preventScroll:true});fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;
 }
 
 
+const path=globalThis.RevisionPath;
+const reviewHref=i=>ehome+'?fiche='+path.chapters[i]+'&amp;rappel=1&amp;jour='+i;
+const reviewButton=(i,cls='ePrimary')=>`<a class="${cls} recallLink" href="${reviewHref(i)}">${glyph('book',18)} Faire le rappel</a>`;
 function home(){
  let d=clock(),next=incomplete(db,d),k=ids[db.last],resume=k&&db.runs[k.id]?k:null;
  let launch=resume?courseLink(resume,db.runs[resume.id].day):next?courseLink(next,d):'plan';
- let caption=resume?resume.title:next?next.title:'Séance terminée';
+ const review=!resume&&!next&&!path.recalled(d);
+ let caption=resume?resume.title:next?next.title:review?'Place au rappel':'Séance terminée';
  page('',`<div class="eCover">
  ${tag('Objectif EVC · Jour '+(d+1)+' / 30')}<h1>${caption}</h1>
- <p>${resume?'Reprends à la décision '+(db.runs[resume.id].i+1):next?'Aujourd’hui · '+(schedule(db,d).filter(c=>db.sessions[d+'-'+c.id]).length?'1 cas restant':'2 cas'):'Retrouve les jours à venir.'}</p>
- ${B(launch,glyph('play',18)+(resume?'Reprendre':next?'Jouer le cas':'Mon programme'),'eGo')}</div>
+ <p>${resume?'Reprends à la décision '+(db.runs[resume.id].i+1):next?'Aujourd’hui · '+(schedule(db,d).filter(c=>db.sessions[d+'-'+c.id]).length?'1 cas restant':'2 cas'):review?'Deux cas terminés. Une question pour finir ta garde.':'Retrouve les jours à venir.'}</p>
+ ${review?reviewButton(d,'eGo'):B(launch,glyph('play',18)+(resume?'Reprendre':next?'Jouer le cas':'Mon programme'),'eGo')}</div>
  ${signEntry()}<div class="eSection"><h2>Choisis un thème</h2>${B('plan','Plan 30 jours','linkish')}</div>
  <div class="eGrid">${[...groups,'psy'].map(themeTile).join('')}</div>
  <div class="eSection"><h2>Mes révisions</h2></div><div class="eDouble">${secondary('bilan','Mes erreurs · '+eCount(),'target')}${secondary('archive','Annales par année','book')}</div>
@@ -295,16 +327,18 @@ function plan(){
  const stats=globalThis.RevisionPath.stats();
  const {countdown,previous}=globalThis.RevisionPath.calendar(db);
  const pending=previous[0];
+ const record=path.read();
+ const completed=days.reduce((sum,[,a,b],i)=>sum+Number(!!db.sessions[i+'-'+a])+Number(!!db.sessions[i+'-'+b])+Number(path.recalled(i,record)),0);
  let j=clock(),exam=db.exam?new Date(db.exam*864e5).toISOString().slice(0,10):'';
- page('Thèmes',`<div class="eTitle">${tag('2 cas par jour · '+Object.keys(db.sessions).length+' / 60 passages')}<h1>Mon mois EVC${countdown?' · '+countdown:''}</h1>
- <p>Deux cas et un rappel par jour. Reprends tes erreurs à ton rythme.</p><p class="chain">${stats.total} XP${stats.streak?' · '+stats.streak+(stats.streak>1?' jours de suite':' jour actif'):''}</p>${progress(Object.keys(db.sessions).length,60)}</div>
+ page('Thèmes',`<div class="eTitle">${tag(completed+' / 90 étapes')}<h1>Mon mois EVC${countdown?' · '+countdown:''}</h1>
+ <p>Deux cas et un rappel par jour. Reprends tes erreurs à ton rythme.</p><p class="chain">${stats.total} XP${stats.streak?' · '+stats.streak+(stats.streak>1?' jours de suite':' jour actif'):''}</p>${progress(completed,90)}</div>
  <details class="eFold"><summary>${exam?'Échéance personnelle · '+exam.split('-').reverse().join('/'):'Ajuster à ma date d’examen'}</summary><p>Sans date, le programme commence à la première ouverture. La date personnelle place le jour 30 la veille de ton examen. Tous les cas restent accessibles.</p><label>Date de mon épreuve <input type="date" id="exam" value="${exam}"></label>${B('date','Enregistrer','eSecond')+B('noDate','Revenir au calendrier initial','linkish')}</details>
- ${mainBtn(incomplete(db,j)?courseLink(incomplete(db,j),j):'home',incomplete(db,j)?'Jouer · '+incomplete(db,j).title:'Autres thèmes')}
+ ${incomplete(db,j)?mainBtn(courseLink(incomplete(db,j),j),'Jouer · '+incomplete(db,j).title):path.recalled(j,record)?mainBtn('home','Autres thèmes'):reviewButton(j)}
  ${pending?secondary(courseLink(ids[pending.id],pending.day),'Rattraper · J'+(pending.day+1)+' · '+ids[pending.id].title,'time'):''}
  ${eCount()?secondary('bilan','Revoir mes erreurs · '+eCount(),'target'):''}
  <div class="dayPath">${days.map(([title],i)=>{
-  const cases=schedule(db,i),n=cases.filter(c=>db.sessions[i+'-'+c.id]).length;
-  return `<details class="eDay ${n===2?'cleared':''}" ${j===i?'open aria-current="step"':''}><summary><small>J${i+1}</small>${title}<span>${n}/2</span></summary>${cases.map(c=>caseRow(c,i)).join('')}<a class="dayRecall" href="${ehome}?fiche=${globalThis.RevisionPath.chapters[i]}&amp;rappel=1">Rappel du chapitre ${globalThis.RevisionPath.chapters[i]} →</a></details>`
+  const cases=schedule(db,i),reviewed=path.recalled(i,record),n=cases.filter(c=>db.sessions[i+'-'+c.id]).length+Number(reviewed);
+  return `<details class="eDay ${n===3?'cleared':''}" ${j===i?'open aria-current="step"':''}><summary><small>J${i+1}</small>${title}<span>${n}/3</span></summary>${cases.map(c=>caseRow(c,i)).join('')}<a class="dayRecall" href="${reviewHref(i)}">${reviewed?`✓ Rappel effectué · Revoir`:`Rappel`} · Fiche ${path.chapters[i]} →</a></details>`
  }).join('')}</div>`)
 }
 function archive(){
@@ -642,7 +676,7 @@ function finish(c,d){
  let score=db.done[c.id],next=Number.isInteger(d)?incomplete(db,d):byGroup(c.group).find(other=>!db.done[other.id]);
  let more=next?mainBtn(courseLink(next,d),'Cas suivant · '+next.title,'play'):secondary(Number.isInteger(d)?'plan':'home',Number.isInteger(d)?'Voir le plan':'Autres thèmes','list');
  const chapter=Number.isInteger(d)&&!next?globalThis.RevisionPath.chapters[d]:globalThis.RevisionPath.chapter(c.id);
- const recall=`<a class="${next?'eSecond':'ePrimary'} recallLink" href="${ehome}?fiche=${chapter}&amp;rappel=1">${glyph('book',18)} Rappel du chapitre ${chapter}</a>`;
+ const recall=`<a class="${next?'eSecond':'ePrimary'} recallLink" href="${Number.isInteger(d)&&!next?reviewHref(d):ehome+'?fiche='+chapter+'&amp;rappel=1'}">${glyph('book',18)} ${Number.isInteger(d)&&!next&&path.recalled(d)?'Revoir la fiche':'Rappel de la fiche'} ${chapter}</a>`;
  let missed=(score.missed||[]).map(i=>c.steps[i]).filter(Boolean);
  page(topics[c.group][0],`<div class="eFinish">${glyph('cup',43)}<h1>Cas validé${score.xp?' · +'+score.xp+' XP':''}</h1><p>${score.n} / ${score.total} décisions réussies sans aide au premier essai</p>${progress(score.n,score.total)}</div>
  ${next?more:recall}
@@ -697,7 +731,7 @@ function go(next,replace=false,skip=false){
  if(!skip){try{history[replace?'replaceState':'pushState']({},'',location.pathname+location.search+'#'+next)}catch{}}
  switch(cmd){
   case 'topic':if(Object.hasOwn(topics,id))return topicPage(id);break;
-  case 'signes':return showSign();
+  case 'signes':return showSign(id);
   case 'plan':return plan();
   case 'archive':return archive();
   case 'bilan':return bilan();
@@ -779,3 +813,16 @@ const routes={signes:'signes',debut:'home',cours:'topic:psy',suite:'home',fiches
 const initial=Object.hasOwn(routes,params.get('mode'))?routes[params.get('mode')]:'home';
 function boot(){let r=location.hash.slice(1);go(/^[a-zA-Z0-9:_-]+$/.test(r)?r:initial,false,true)}
 window.addEventListener('popstate',boot);boot();
+let tomorrow;
+function syncPlan(){
+ clearTimeout(tomorrow);
+ tomorrow=setTimeout(syncPlan,Math.max(1000,new Date().setHours(24,0,0,120)-Date.now()));
+ if(document.hidden||!['plan','home','bilan'].includes(route)||!saved)return;
+ reconcile();
+ snapshot=JSON.parse(JSON.stringify(db));
+ if(document.querySelector('#exam')?.closest('details')?.open)return;
+ if(route==='plan')plan();else if(route==='home')home();else bilan();
+}
+window.addEventListener('pageshow',syncPlan);
+window.addEventListener('storage',e=>{if(!e.key||e.key===key||e.key===path.slot)syncPlan()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPlan()});

@@ -5,7 +5,7 @@ const QuizMode=(()=>{
  const rich=t=>window.Pocket?.gloss(t)||escape(t);
  const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
  const match=(keys,indices)=>keys.length===indices.length&&keys.every(x=>indices.includes(x));
- let bank,deck=[],i=0,time=0,timer,marked,order=[],done=[],picked=[],mode='cas',limit=10;
+ let bank,deck=[],i=0,time=0,timer,marked,order=[],done=[],picked=[],mode='cas',limit=5;
  const groups={
   cas:['Décisions cliniques','Observer, décider et surveiller'],
   annale:['Voie interne 2025','Extrait de la session'],
@@ -100,34 +100,50 @@ const QuizMode=(()=>{
  }
 
 
+ const scenes={swallow:'Au repas · Aïcha',low:'Avant le repas · André',comfort:'Pendant le soin · Jeanne',lung:'Au bord du lit · Margot',agitation:'Après l’opération · Yvette',memory:'En consultation · Aline',p11:'Respiration · Oumar',stroke:'Motricité · Éloi',p5:'Mains · Henri',strength:'Marche · Simone',quiet:'Vigilance · Odette',fracture:'Après la chute · Berthe'};
+ const modes=[['ward','Cas cliniques 3D'],['signs','Observation 3D'],['flash','Cartes par chapitre']];
+ let format='',scene='';
  function setup(mock){
+  if(mock===true)format='';
+
   if(mock===true){deferred=true;mode='mixed'}
   destroy();bank=Training.bank();const host=$('quizConfig');if(!host)return;
   host.onclick=handle;$('quizContent').onclick=handle;host.hidden=false;host.style.display='block';
-  $('quizContent').innerHTML='';title().textContent='Ma série';
+  $('quizContent').innerHTML='';title().textContent='Mes exercices';
   const pending=loadDraft(),num=pool(mode).length;
   const duration=deferred?(minutes?minutes+' min au total':'temps libre'):(time?time+' s par question':'temps libre');
   const opts=(pairs,cur)=>pairs.map(([v,label])=>`<option value="${v}" ${v===cur?'selected':''}>${label}</option>`).join('');
   const counts=[5,10,20,40].filter(n=>n<num).map(n=>[n,n]).concat([[num,'Tout · '+num]]);
   const size=Math.min(limit,num);
+  const current=format||mode;
+  const types=[...Object.entries(groups).map(([v,[s]])=>[v,s]),...(deferred?[]:modes)];
+  if(!deferred)window.WorkspaceUI?.refreshPractice?.();
+  const next=$('ng-today');
+  const label=$('ng-title')?.textContent;
   host.innerHTML=`<div class="exPick">
+    ${!deferred&&next?`<a class="todayExercise" href="${escape(next.getAttribute('href'))}"><span><small>Ma garde du jour</small><strong>${escape(label)}</strong></span><b>${escape($('ng-start')?.textContent||'Continuer')} →</b></a>`:''}
     ${pending?btn('resume','Reprendre ma copie · '+pending.picks.filter(a=>a.length).length+' / '+pending.ids.length,'exGo'):''}
     <div class="examType">${btn('training','Entraînement','','aria-pressed="'+!deferred+'"')}${btn('mock','Examen blanc','','aria-pressed="'+deferred+'"')}</div>
-    <label>Contenu<select id="exKind">${opts(Object.entries(groups).map(([v,[s]])=>[v,s]),mode)}</select></label>
+    <label>Contenu<select id="exKind">${opts(types,current)}</select></label>
+    ${format==='ward'?'<a class="exGo launchFormat" href="neurogarde/index.html">Choisir mon patient →</a>':
+     format==='flash'?btn('flash','Choisir mon chapitre →','exGo'):
+     format==='signs'?`<label>Situation<select id="exScene">${opts([['','Les 12 scènes · avec reprise'],...Object.entries(scenes)],scene)}</select></label>
+     <a class="exGo launchFormat" href="neurogarde/index.html${scene?'#signes:'+scene:'?mode=signes'}">${scene?'Observer le patient':'Ouvrir la série'} →</a>`:`
     <p>${groups[mode][1]} · ${num} questions disponibles</p>
     <details class="readDetail"><summary>${mode==='dossier'?'Un dossier':size+' questions'} · ${duration}</summary>
     <div class="exSettings">${mode==='dossier'?'':`<label>Questions<select id="exCount">${opts(counts,size)}</select></label>`}
     ${deferred?`<label>Temps total<select id="exMinutes">${opts([[0,'Libre'],[10,'10 min'],[20,'20 min'],[30,'30 min'],[60,'1 h'],[120,'2 h']],minutes)}</select></label>`:`<label>Chronomètre<select id="exSeconds">${opts([[0,'Libre'],[30,'30 s'],[60,'60 s'],[120,'2 min']],time)}</select></label>`}</div></details>
     ${btn('go',deferred?'Commencer l’examen →':mode==='dossier'?'Commencer le dossier →':'Commencer la série →','exGo',num&&!(deferred&&pending)?'':'disabled')}
-    <small>${deferred?(pending?'Reprends la copie en cours avant de lancer un nouvel examen.':'Simulation pédagogique · Correction à la fin.'+(minutes?' Le temps continue si tu quittes.':'')):'Correction après chaque réponse.'} Un point par réponse exacte.</small></div>`;
+    <small>${deferred?(pending?'Reprends la copie en cours avant de lancer un nouvel examen.':'Simulation pédagogique · Correction à la fin.'+(minutes?' Le temps continue si tu quittes.':'')):'Correction après chaque réponse.'} Un point par réponse exacte.</small>`}</div>`;
   host.onchange=e=>{
    const id=e.target.id,v=e.target.value;
-   if(id==='exKind')mode=v;
+   if(id==='exKind'){format=modes.some(([k])=>k===v)?v:'';if(!format)mode=v}
+   if(id==='exScene')scene=Object.hasOwn(scenes,v)?v:'';
    if(id==='exCount')limit=+v;
    if(id==='exSeconds')time=+v;
    if(id==='exMinutes')minutes=+v;
    setup();
-   if(id!=='exKind')host.querySelector('details').open=true;
+   if(!format&&id!=='exKind')host.querySelector('.readDetail').open=true;
    $(id)?.focus({preventScroll:true});
   };
  }
@@ -135,7 +151,8 @@ const QuizMode=(()=>{
   const b=ev.target.closest('[data-ex]');if(!b||b.disabled)return;
   const [cmd,v]=b.dataset.ex.split(':');
   if(examClock()===0)return finishExam(true);
-  if(cmd==='training'||cmd==='mock'){deferred=cmd==='mock';setup();return}
+  if(cmd==='flash')return sw('flash');
+  if(cmd==='training'||cmd==='mock'){format='';deferred=cmd==='mock';setup();return}
   if(cmd==='resume'){
    const d=loadDraft();
    if(d)return openExam(d.ids.map(id=>bank.find(q=>q.id===id)),d);
@@ -162,7 +179,7 @@ const QuizMode=(()=>{
  }
  function startQuiz(type='mixed',count=10,seconds=0,mock=false){
   if(!$('quizConfig').onclick)setup();
-  mode=groups[type]?type:'cas';time=seconds;limit=count;
+  format='';mode=groups[type]?type:'cas';time=seconds;limit=count;
   let stack=pool(mode);
   if(mode==='dossier'){
    const v=shuffle(stack)[0]?.caseKey;stack=stack.filter(q=>q.caseKey===v);

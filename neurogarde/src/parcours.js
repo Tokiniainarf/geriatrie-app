@@ -6,7 +6,7 @@ globalThis.RevisionPath=(()=>{
  ['Malaise','low','murmur'],['Cœur et poumon','fluid','pe'],['Psychotropes et vigilance','p11','bottle'],['Douleur et os','fracture','knee'],['AVC et repas','stroke','swallow'],['Humeur et sodium','p2','p6'],['Souhaits et confort','will','comfort'],
  ['Neuroleptiques','p0','p7'],['Alertes vitales','p12','p13'],['Humeur et peau','p8','p9'],['Erreurs de traitement','anti','patch'],['Rupture de traitement','withdraw','mood'],['Prévention','sip','strength'],['Adapter le traitement','adjust','resist'],['Garde en service','wardfall','dressing'],['Vigilance et confort','mixed','pump']
 ];
- const chapters=[11,12,14,14,16,13,16,11,12,14,16,16,11,9,12,2,16,6,14,10,17,16,16,10,16,16,1,16,13,17];
+ const chapters=[11,12,14,14,16,13,19,11,12,14,16,16,11,9,16,2,16,6,14,10,17,16,16,10,16,16,1,16,13,17];
  const slot='evc.parcours.1';
  const date=(d=new Date())=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
  // Temps civil local, insensible aux changements d’heure.
@@ -63,12 +63,22 @@ globalThis.RevisionPath=(()=>{
    while(active.includes(j--))streak++;
    return {total:data.total||0,points:data.day===now?Object.values(data.keys||{}).reduce((a,b)=>a+b,0):0,streak,active,counts:data.counts||{}}
  }
- function rate(n,ok,prompt=0){
+ function recalled(day,data=read()){
+   return data.recalls?.[day]===chapters[day] && Number.isInteger(chapters[day]);
+ }
+ function rate(n,ok,prompt=0,day){
+   let db={};
+   try{db=JSON.parse(localStorage.getItem('evc.garde30.1'))||{}}catch{}
    const data=read(),today=date(),notes=data.notes??={},prev=notes[n];
    const early=ok&&prev?.ok&&prev.due>today;
    const level=early?prev.level:ok?Math.min(4,(prev?.level??-1)+1):-1;
    const due=early?prev.due:today+(ok?[1,3,7,14,30][level]:1);
-   notes[n]={day:today,ok,level,due,nextPrompt:ok?1-prompt:prompt};write(data);
+   const j=Number.isInteger(day)&&chapters[day]===n?day:calendar(db,today).j;
+   if(chapters[j]===n){
+     data.recalls??={};
+     data.recalls[j]=n;
+   }
+   notes[n]={day:today,ok,level,due,nextPrompt:early?prev.nextPrompt:ok?1-prompt:prompt};write(data);
    return {delay:due-today,points:award('rappel-'+n,ok?3:1)}
  }
  function due(){
@@ -76,7 +86,7 @@ globalThis.RevisionPath=(()=>{
  }
  function chapter(id){
    const day=days.findIndex(d=>d.slice(1).includes(id));
-   return ({frail:1,stand:12,home:3,will:4,fear:12,swallow:14,strength:1,knee:7,comfort:17,pump:17,agitation:11,weight:14,stroke:2,wardfall:12,dressing:13,footDM:13,quiet:11,metformin:16,fragileDM:3,sugar:16,p9:16})[id]||chapters[day]||2;
+   return ({frail:1,stand:12,home:3,will:4,fear:12,swallow:14,strength:1,knee:7,comfort:8,sodium:19,potassium:20,floor:18,low:16,mood:10,fluid:2,pump:17,agitation:11,weight:14,stroke:2,wardfall:12,dressing:13,footDM:13,quiet:11,metformin:16,fragileDM:3,sugar:16,p9:16})[id]||chapters[day]||2;
  }
- return {days,chapters,chapter,rate,due,stats,award,date,read,slot,calendar,parseExam}
+ return {days,chapters,chapter,rate,recalled,due,stats,award,date,read,slot,calendar,parseExam}
 })();
