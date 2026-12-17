@@ -18,7 +18,10 @@ test('Chaque choix noté a une clé unique, associée à sa question, sans image
    assert.doesNotMatch(q.source,/DP (6|17) ·|mega/i);
    assert.doesNotMatch(q.question,/Question EVC\s*:\s*(Diagnostic|Évaluation et scores)/i);
  }
- assert.equal(bank.filter(q=>q.category==='annale').length,9);
+ const adapted=bank.filter(q=>q.id.startsWith('interne-25-'));
+ assert.equal(adapted.length,9);
+ assert.ok(adapted.every(q=>q.category==='cas'&&q.source==='QCM d’entraînement · adapté de la voie interne 2025'));
+ assert.ok(!bank.some(q=>q.category==='annale'));
  assert.ok(bank.filter(q=>q.category==='cas').every(q=>q.why&&q.ref?.[1]?.startsWith('https://')));
 });
 test('Les cartes, le fil et les urgences partagent les mêmes corrections',()=>{
@@ -44,4 +47,28 @@ test('Scores nutrition, vigilance, dépendance et urgences',()=>{
  assert.equal(calc('aggir').calculer(0,[3]).total,'Incomplet');
  const att=calc('four_at');assert.match(att.fields[2].options[1],/refus/);
  assert.equal(att.calculate({at4_alert:4,at4_attn:1}).score,'5/12');
+});
+test('Le quiz distingue le moment de la correction et conserve le jeu 3D',()=>{
+ const content={},title={};
+ const dom={quizConfig:{style:{}},quizContent:content,vQuiz:{querySelector:()=>title}};
+ const env={document:{getElementById:id=>dom[id]},clearInterval(){},Training:{bank:()=>run('Training.bank()')}};
+ const quiz=vm.runInNewContext(fs.readFileSync('quiz.js','utf8')+';QuizMode',env);
+ const config=dom.quizConfig;
+ const press=cmd=>config.onclick({target:{closest:()=>({dataset:{ex:cmd}})}});
+ const select=value=>config.onchange({target:{id:'exKind',value}});
+ quiz.setup();
+ for(const mode of ['mock','training']){
+   press(mode);
+   assert.match(config.innerHTML,/Après chaque question/);
+   assert.match(config.innerHTML,/En fin de série/);
+   assert.match(config.innerHTML,new RegExp('data-ex="'+mode+'" aria-pressed="true"'));
+   assert.doesNotMatch(config.innerHTML,/todayExercise|Examen blanc|data-ex="written"|value="annale"/i);
+   assert.match(config.innerHTML,/value="ward"[^>]*>Jeu 3D/);
+   assert.match(config.innerHTML,mode==='mock'?/id="exMinutes"/:/id="exSeconds"/);
+ }
+ select('ward');
+ assert.match(config.innerHTML,/href="neurogarde\/index.html"/);
+ assert.doesNotMatch(config.innerHTML,/data-ex="mock"/);
+ select('flash');
+ assert.match(config.innerHTML,/data-ex="flash"/);
 });

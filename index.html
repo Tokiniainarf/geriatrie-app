@@ -37,14 +37,14 @@
 </style>
   <link rel="stylesheet" href="podcasts.css?v=308">
 <link rel="stylesheet" href="workspace.css?v=300">
-<link rel="stylesheet" href="pulse.css?v=309">
+<link rel="stylesheet" href="pulse.css?v=311">
 <link rel="stylesheet" href="mobile.css?v=305">
-<link rel="stylesheet" href="revision.css?v=307">
+<link rel="stylesheet" href="revision.css?v=311">
 <link rel="stylesheet" href="essentiels.css?v=309">
 <link rel="stylesheet" href="protocoles-evc.css?v=308">
 <link rel="stylesheet" href="presentations.css?v=309">
 <link rel="stylesheet" href="manuel-evc.css?v=309">
-<link rel="stylesheet" href="evc-annales.css?v=310">
+<link rel="stylesheet" href="evc-annales.css?v=311">
 <link rel="stylesheet" href="quiz-corrections.css?v=310">
 </head>
 <body>
@@ -93,21 +93,27 @@
 </header>
 
 <main class="main-content" id="mainContent" tabindex="-1">
+  <nav id="practiceNav" aria-label="Exercices" hidden>
+    <button type="button" data-practice="quiz" onclick="sw('quiz')">Quiz</button>
+    <button type="button" data-practice="annales" onclick="sw('annales')">Annales</button>
+    <button type="button" data-practice="sujets" onclick="sw('sujets')">Sujets probables</button>
+    <button type="button" data-practice="erreurs" onclick="sw('erreurs')">À revoir</button>
+  </nav>
   <!-- HOME -->
   <section class="view active" id="vHome" aria-labelledby="homeHeading">
- <div class="ws-welcome"><h1 id="homeHeading">Mes révisions <em>EVC</em></h1><span class="ws-date" id="workspaceDate"></span><button class="ws-today" type="button" onclick="sw('feed')" aria-label="Réviser les cartes du jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span id="ws-today-score">0 / 20</span></button></div>
+ <div class="ws-welcome"><h1 id="homeHeading">Mes révisions <em>EVC</em></h1><span class="ws-date" id="workspaceDate"></span></div>
  <div class="ws-home-grid"><div class="ws-home-primary">
   <div class="ws-paths">
     <button id="resumeStudy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2ZM12 6v15"/></svg>Ouvrir le manuel</button>
-    <button type="button" onclick="sw('quiz')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5v18h14V3h-3M9 2h6v4H9zM8 13l3 3 5-6"/></svg><span>Exercices</span></button>
-    <button type="button" onclick="sw('synth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 3h16v18H4zM8 9h8M8 14h6"/></svg><span>Mes fiches</span></button>
+    <button type="button" onclick="sw('annales')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v16H5zM9 3h6v4H9zM9 12h6M9 16h4"/></svg><span>Annales</span></button>
+    <button type="button" onclick="sw('sujets')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h10l6 6v12H4zM14 3v6h6M8 13h8M8 17h5"/></svg><span>Sujets probables</span></button>
   </div>
-  <nav class="directMedia" aria-label="Mes supports"><button type="button" data-media="podcasts" onclick="sw('podcasts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5c-1 0-2-1-2-2v-6Zm18 0h-4v8h2c1 0 2-1 2-2v-6Z"/></svg><span>Podcasts</span></button><button type="button" data-media="presentations" onclick="sw('presentations')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h20M4 4v13h16V4M12 17v4M8 21h8M8 12l3-3 3 2 3-3"/></svg><span>Présentations</span></button><button type="button" data-media="feed" onclick="sw('feed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM10 8l6 4-6 4Z"/></svg><span>Feed</span></button></nav>
+  <nav class="directMedia" aria-label="Autres supports"><button type="button" onclick="sw('synth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M7 3h10M8 11h8M8 15h5"/></svg><span>Fiches</span></button><button type="button" data-media="presentations" onclick="sw('presentations')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h20M4 4v13h16V4M12 17v4M8 21h8M8 12l3-3 3 2 3-3"/></svg><span>Présentations</span></button><button type="button" onclick="sw('quiz')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Quiz</span></button></nav>
   <section class="ng" aria-labelledby="ng-title">
     <div class="ng-scene">
       <img src="neurogarde/cover.webp" alt="" fetchpriority="high" width="1244" height="888">
       <div class="ng-copy">
-        <span class="ng-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg> Cas cliniques en 3D</span>
+        <span class="ng-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg> Jeu 3D</span>
         <h2 id="ng-title">La garde <span>du jour</span></h2>
         <p id="ng-lead">Deux cas par jour pendant 30 jours.</p>
         <a class="ng-play" href="neurogarde/index.html?mode=debut" id="ng-today"><svg viewBox="0 0 24 24" fill="currentColor" width="17" height="17"><path d="M6 4l13 8-13 8z"/></svg> <span id="ng-start">Jouer le cas du jour</span></a>
@@ -116,9 +122,9 @@
     </div>
     <div id="dayTrack"><a href="neurogarde/index.html?mode=plan">Plan 30 jours</a></div>
     <div class="motifs">
-      <div class="nMenu"><b>Par thème</b><a href="neurogarde/index.html?mode=suite">Tous les thèmes</a></div>
+      <div class="nMenu"><b>Cas cliniques</b><a href="neurogarde/index.html?mode=suite">Tous les thèmes →</a></div>
       <div class="nTiles"><a href="neurogarde/index.html#topic:conf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6a3 3 0 0 0-6-1 4 4 0 0 0-2 6 4 4 0 0 0 1 7 3.6 3.6 0 0 0 7 0V6a3 3 0 0 1 6-1 4 4 0 0 1 2 6 4 4 0 0 1-1 7 3.6 3.6 0 0 1-7 0M6 5q0 3 2 3m10-3q0 3-2 3m-4 6q-2-3-5-1m5 1q2-3 5-1"/></svg>Confusion</a><a href="neurogarde/index.html#topic:fall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M3 5l7 3 4 1 6-2m-7 2-4 5-6 2m6-2 5 1 3 4M3 22h18"/></svg>Chute</a><a href="neurogarde/index.html#topic:nut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 2-5 5-5 10h5m0-10v18"/></svg>Dénutrition</a><a href="neurogarde/index.html#topic:dry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10 6 4.5 10 4.5 14.3A7.5 7.5 0 0 0 19.5 14C19.5 10 14 6 12 2zM8 14a4 4 0 0 0 4 4"/></svg>Déshydratation</a><a href="neurogarde/index.html#topic:skin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v15m18 0v-6a4 4 0 0 0-4-4h-6v6M3 16h18M8.8 11a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 1 1 3.6 0Z"/></svg>Escarres</a><a href="neurogarde/index.html#topic:ions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Troubles ioniques</a></div>
-      <div class="nFoot"><a href="?mode=quiz" onclick="sw('quiz');return false">Mes exercices</a><a href="?mode=meds" onclick="sw('meds');return false">Médicaments</a><a id="ng-review" href="neurogarde/index.html?mode=bilan">Mon bilan</a></div>
+      <div class="nFoot"><a id="ng-review" href="neurogarde/index.html?mode=bilan">Mon bilan</a></div>
     </div>
   </section>
  </div><aside class="ws-home-secondary" aria-label="Votre révision du jour">
@@ -273,8 +279,7 @@
 
   <!-- FICHIER ERREURS PrEP EVC -->
   <div class="view" id="vErreurs">
-    <nav class="exNav" aria-label="Exercices"><button type="button" onclick="sw('quiz')" >Séance</button><button type="button" onclick="sw('annales')" >Annales</button><button type="button" onclick="sw('erreurs')" aria-current="page">Mes erreurs</button></nav>
-    <div class="page-hd"><h1>Mes erreurs</h1></div>
+
     <a href="neurogarde/index.html?mode=bilan" class="ng-bridge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg> <span id="ng-errors">Revoir les décisions des cas 3D</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
     <div id="evcReviewQueue"></div>
     <div id="errJournalContent" class="err-j-page"></div>
@@ -282,7 +287,6 @@
 
   <!-- QUIZ -->
   <div class="view" id="vQuiz">
-    <nav class="exNav" aria-label="Exercices"><button type="button" onclick="sw('quiz')" aria-current="page">Séance</button><button type="button" onclick="sw('annales')" >Annales</button><button type="button" onclick="sw('erreurs')" >Mes erreurs</button></nav>
     <div class="quiz-header">
       <h1>Ma série</h1>
       <div class="quiz-config" id="quizConfig">
@@ -340,12 +344,12 @@
       </div>
     </div>
     <div class="bf-session-tabs" id="bfSessionTabs" role="tablist" aria-label="Contenu du Feed">
-      <button type="button" class="bf-session-tab active" data-session="mix" onclick="BrainFeed.selectSession('mix')" role="tab" aria-selected="true"> Pour toi</button>
+      <button type="button" class="bf-session-tab active" data-session="mix" onclick="BrainFeed.selectSession('mix')" role="tab" aria-selected="true"> Cartes</button>
       <button type="button" class="bf-session-tab" data-session="visual" onclick="BrainFeed.selectSession('visual')" role="tab" aria-selected="false"> Vidéos</button>
     </div>
     <div class="bf-sub-filter-bar" id="bfSubFilterBar">
-      <button type="button" class="bf-sub-chip active" data-filter="all" onclick="BrainFeed.filterSubCategory('all', this)">Tous</button>
-      <button type="button" class="bf-sub-chip" data-filter="flash" onclick="BrainFeed.filterSubCategory('flash', this)"> Flashcards</button>
+      <button type="button" class="bf-sub-chip active" data-filter="all" onclick="BrainFeed.filterSubCategory('all', this)">Du jour</button>
+      <button type="button" class="bf-sub-chip" data-filter="flash" onclick="BrainFeed.filterSubCategory('flash', this)"> Rappels</button>
       <button type="button" class="bf-sub-chip" data-filter="piege_exam" onclick="BrainFeed.filterSubCategory('piege_exam', this)"> Pièges</button>
       <button type="button" class="bf-sub-chip" data-filter="quiz_flash" onclick="BrainFeed.filterSubCategory('quiz_flash', this)"> Quiz</button>
       <button type="button" class="bf-sub-chip" data-filter="cas_choc" onclick="BrainFeed.filterSubCategory('cas_choc', this)"> Cas</button>
@@ -378,14 +382,14 @@
 
     <!-- PLAYLIST BOTTOM SHEET (DISCRET & IMMERSIF) -->
     <div class="bf-playlist-sheet-backdrop" id="bfPlaylistBackdrop" onclick="BrainFeed.closePlaylistSheet()"></div>
-    <div class="bf-playlist-sheet" id="bfPlaylistSheet" role="dialog" aria-modal="true" aria-label="Playlists cliniques EVC">
+    <div class="bf-playlist-sheet" id="bfPlaylistSheet" role="dialog" aria-modal="true" aria-label="Vidéos par thème">
       <div class="bf-sheet-handle-bar" onclick="BrainFeed.closePlaylistSheet()">
         <div class="bf-sheet-handle"></div>
       </div>
       <div class="bf-sheet-header">
         <div class="bf-sheet-title-group">
-          <h3 class="bf-sheet-title">Playlists Cliniques EVC</h3>
-          <p class="bf-sheet-subtitle">106 vidéos classées par domaine d'épreuve</p>
+          <h3 class="bf-sheet-title">Vidéos par thème</h3>
+
         </div>
         <button type="button" class="bf-sheet-close-btn" onclick="BrainFeed.closePlaylistSheet()" aria-label="Fermer le menu des playlists">✕</button>
       </div>
@@ -407,38 +411,15 @@
     <div class="dict-list" id="dictList"></div>
   </div>
 
-  <!-- ANNALES / ENTRAÎNEMENT -->
-  <div class="view" id="vAnnales">
-    <nav class="exNav" aria-label="Exercices"><button type="button" onclick="sw('quiz')" >Séance</button><button type="button" onclick="sw('annales')" aria-current="page">Annales</button><button type="button" onclick="sw('erreurs')" >Mes erreurs</button></nav>
-    <div class="evcHeading">
-      <h1>Annales et entraînement</h1>
-      <a href="neurogarde/index.html?mode=annales">Cas 3D ↗</a>
-    </div>
-    <div id="writtenTabs" role="group" aria-label="Ressources écrites">
-      <button type="button" data-section="authentiques">Annales</button>
-      <button type="button" data-section="blancs">Blancs</button>
-      <button type="button" data-section="revision">Révisions</button>
-      <button type="button" data-section="cas">Cas</button>
-    </div>
-    <select id="annSource" aria-label="Entraînements cliniques" onchange="switchAnnalesMode(this.value)" hidden>
-      <option value="annales">Cas courts</option>
-      <option value="sujets">Dossiers pas à pas</option>
-    </select>
-    <div id="subTabAuthentiques" class="sub-tab-content" hidden>
-      <div id="annalesAuthentiquesContent"></div>
-    </div>
-    <!-- Section Cas Cliniques (Annales) -->
-    <div id="subTabAnnales" class="sub-tab-content">
-      <div class="annales-filters" id="annalesFilters"></div>
-      <div id="annalesContent"></div>
-    </div>
-
-    <!-- Section Sujets Complets -->
-    <div id="subTabSujets" class="sub-tab-content" style="display:none">
-      <div class="ann-filters" id="sujetsFilters"></div>
-      <div id="sujetsContent"></div>
-    </div>
-  </div>
+  <!-- Un seul lecteur pour tous les sujets passés. Les entraînements sont des PDF. -->
+  <section class="view" id="vAnnales" aria-label="Annales de gériatrie">
+    <div id="annalesAuthentiquesContent"></div>
+  </section>
+  <section class="view" id="vSujets" aria-label="Sujets probables">
+    <h1>Gériatrie <span>· Session 2026</span></h1>
+    <p class="paperIntro">Sujets d’entraînement avec corrigés pédagogiques. Le contenu du concours reste inconnu.</p>
+    <div id="paperList"></div>
+  </section>
 
   <!-- PROTOCOLES -->
   <div class="view" id="vProto">
@@ -498,7 +479,7 @@
         <div class="ds" style="line-height:1.55;margin-top:8px">
           <strong>Manuel</strong> · Gériatrie, 5ᵉ édition, CNEG, Elsevier Masson, 2021. Certaines transcriptions peuvent comporter des erreurs.<br>
           <strong>Fiches et cartes</strong> · Outils de révision avec références complémentaires.<br>
-          <strong>Annales</strong> · Sujets de 2009 à 2025 selon les archives disponibles, trois blancs et trois séries thématiques. Les corrigés sont pédagogiques.<br>
+          <strong>Annales</strong> · Sujets transcrits des épreuves de gériatrie. Les corrigés sont des propositions pédagogiques. Les sujets probables sont des exercices en PDF.<br>
           <strong>Médicaments et protocoles</strong> · Vérifier les indications et précautions dans les textes officiels à jour et les protocoles locaux.
         </div>
       </div>
@@ -639,39 +620,38 @@
 (function(){
   var steps = [
     { src: 'neurogarde/src/parcours.js?v=308', label: 'Parcours…' },
-    { src: 'workspace.js?v=310', label: 'Votre espace…' },
+    { src: 'workspace.js?v=311', label: 'Votre espace…' },
     { src: 'data-bundle.js?v=279', label: 'Contenu des chapitres…' },
     { src: 'college-layout.js?v=308', label: 'Mise en page…' },
     { src: 'college.js?v=310', label: 'Ordre de lecture…' },
     { src: 'practice-data.js?v=279', label: 'Entraînements structurés…' },
-    { src: 'annales-authentiques.js?v=310', label: 'Sources des annales…' },
-    { src: 'annales-texte.js?v=310', label: 'Sujets EVC recherchables…' },
-    { src: 'annales-corrections.js?v=310', label: 'Corrigés pédagogiques…' },
-    { src: 'evc-series.js?v=310', label: 'Blancs et révisions…' },
-    { src: 'evc-annales.js?v=310', label: 'Lecture des sujets…' },
+    { src: 'annales-authentiques.js?v=311', label: 'Chargement du quiz…' },
+    { src: 'annales-texte.js?v=311', label: 'Sujets EVC recherchables…' },
+    { src: 'annales-corrections.js?v=311', label: 'Réponses du quiz…' },
+    { src: 'evc-annales.js?v=311', label: 'Lecture des sujets…' },
     { src: 'protocoles-has-officiels.js?v=308', label: 'Conduites HAS…' },
     { src: 'clinical-pathways.js?v=279', label: 'Référentiel clinique…' },
     { src: 'notebook-decks-data.js?v=308', label: 'Decks NotebookLM…' },
     { src: 'podcasts-data.js?v=309', label: 'Podcasts audio…' },
-    { src: 'podcasts-app.js?v=308', label: 'Lecteur audio…' },
+    { src: 'podcasts-app.js?v=311', label: 'Lecteur audio…' },
     { src: 'notebook-interactive.js?v=309', label: 'Lecteur présentation…' },
-    { src: 'calculateurs.js?v=309', label: 'Scores & calculateurs…' },
+    { src: 'calculateurs.js?v=311', label: 'Scores & calculateurs…' },
     { src: 'clinical-assistant.js?v=279', label: 'Consultation guidée…' },
     { src: 'pocket.js?v=308', label: 'Lecture…' },
-    { src: 'editorial.js?v=310', label: 'Révision des séries…' },
+    { src: 'editorial.js?v=311', label: 'Révision des séries…' },
     { src: 'essentiels-a.js?v=308', label: 'Essentiels EVC…' },
     { src: 'essentiels-b.js?v=308', label: 'Essentiels EVC…' },
     { src: 'essentiels-c.js?v=308', label: 'Essentiels EVC…' },
-    { src: 'fiches.js?v=309', label: 'Fiches de révision…' },
+    { src: 'fiches.js?v=311', label: 'Fiches de révision…' },
     { src: 'medicaments.js?v=305', label: 'Médicaments…' },
-    { src: 'training.js?v=310', label: 'Cas cliniques…' },
-    { src: 'quiz.js?v=310', label: 'Exercices…' },
+    { src: 'training.js?v=311', label: 'Cas cliniques…' },
+    { src: 'quiz.js?v=311', label: 'Exercices…' },
     { src: 'dashboard.js?v=308', label: 'Tableau de bord…' },
-    { src: 'appsearch.js?v=310', label: 'Recherche…' },
-    { src: 'erreurs-journal.js?v=310', label: 'Fichier erreurs…' },
+    { src: 'appsearch.js?v=311', label: 'Recherche…' },
+    { src: 'erreurs-journal.js?v=311', label: 'Fichier erreurs…' },
     { src: 'graph.js?v=279', label: 'Parcours liés…' },
-    { src: 'brainfeed.js?v=310', label: 'BrainFeed…' },
-    { src: 'app.js?v=310', label: 'Interface…' }
+    { src: 'brainfeed.js?v=311', label: 'BrainFeed…' },
+    { src: 'app.js?v=311', label: 'Interface…' }
   ];
   // Fetch concurrently. Classic scripts with async=false still run in document order.
   var pl=document.getElementById('appPreloader');

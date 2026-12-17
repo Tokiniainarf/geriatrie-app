@@ -59,10 +59,15 @@ const lines={
  gal:['Maladie d’Alzheimer légère à modérément sévère · solution buvable.','4 mg matin et soir pendant 4 semaines.','Puis 8 mg matin et soir pendant au moins 4 semaines. Avant toute autre hausse, évaluer le bénéfice et la tolérance.','12 mg matin et soir, soit 24 mg/j si fonctions hépatique et rénale compatibles.','Pouls lent, malaise, amaigrissement ou intolérance digestive.']
 };
 const european={mel:'circadin',vor:'brintellix',dul:'cymbalta',ago:'valdoxan',ola:'zyprexa',ari:'abilify',prg:'lyrica',mem:'ebixa',riv:'exelon'};
-export function limitCard(m,fold=false){
+export function leafletUrl(m){
  if(!m||!Object.hasOwn(lines,m.id))return '';
- const [ind,start,adjust,max,watch]=lines[m.id],ep=european[m.id];
- const url=ep?'https://www.ema.europa.eu/fr/documents/product-information/'+ep+'-epar-product-information_fr.pdf':m.url;
+ const ep=european[m.id];
+ return ep?'https://www.ema.europa.eu/fr/documents/product-information/'+ep+'-epar-product-information_fr.pdf':m.url;
+}
+export function limitCard(m,fold=false){
+ const url=leafletUrl(m);
+ if(!url)return '';
+ const [ind,start,adjust,max,watch]=lines[m.id];
  const body=`<div class="doseGuide"><p>${ind}</p><dl>${[start,adjust,max,watch].map((x,i)=>'<div><dt>'+['Départ','Quand augmenter ?','Limite à retenir','Avant de poursuivre'][i]+'</dt><dd>'+x+'</dd></div>').join('')}</dl>
  <small>Exercice EVC · Un plafond ne constitue jamais une cible. Vérifier aussi les autres traitements, le rein et le foie.</small>
  <a href="${url}" target="_blank" rel="noopener noreferrer" class="eSrc">Résumé officiel du produit · `+m.brand+' ↗</a></div>';

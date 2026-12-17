@@ -1257,7 +1257,7 @@ Date de l\'évaluation : ${new Date().toLocaleDateString('fr-FR')}
   },
   {
     id: 'ecpa',
-    nom: 'ECPA (Échelle de Douleur chez le Patient Âgée)',
+    nom: 'ECPA (Échelle de Douleur chez le Patient âgé)',
     domaine: 'Évaluation de la Douleur',
     description: 'Évaluation comportementale de la douleur chez le sujet âgé dément. Score maximal : 32.',
     type: 'radio_group',
@@ -2814,7 +2814,34 @@ try {
 //  MOTEUR DE RENDU INTERACTIF (MEDICALCUL)
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Partagées par la liste locale et la recherche dans toute l'application.
+const SCORE_ALIASES = {
+  mms: 'MMSE', gds15: 'Yesavage', gds30: 'Yesavage',
+  cha2ds2vasc: 'CHA2DS2 VASc FA', news2: 'NEWS 2',
+  mna_sf: 'MNA court', four_at: '4 AT', wells_ep: 'EP', wells_tvp: 'TVP'
+};
+
 const Medicalcul = {
+  searchTerms(calc) {
+    return [calc.id.replace(/_/g, ' '), calc.domaine, SCORE_ALIASES[calc.id]].join(' ');
+  },
+
+  filterBySearch(tools, query) {
+    const norm = s => String(s || '').toLowerCase().normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
+    const q = norm(query);
+    if (!q) return tools;
+    // Un nom exact prime sur une mention de l'échelle dans la description d'un autre outil.
+    const exact = tools.find(c => norm(c.id).replace(/ /g, '') === q.replace(/ /g, ''));
+    if (exact) return [exact];
+    const tokens = q.split(' ');
+    return tools.filter(calc => {
+      const text = norm([calc.nom, this.searchTerms(calc), calc.description].join(' '));
+      const words = text.split(' ');
+      return tokens.every(w => /^(ep|tvp|adl|sofa|cam|fa)$/.test(w) ? words.includes(w) : text.includes(w));
+    });
+  },
+
   currentDomain: 'all',
   currentSearch: '',
   currentResultText: '',
@@ -3087,15 +3114,8 @@ const Medicalcul = {
       }
     }
 
-    // Filter by search query
     if (this.currentSearch) {
-      const q = this.currentSearch;
-      filtered = filtered.filter(c =>
-        (c.nom || '').toLowerCase().includes(q) ||
-        (c.domaine || '').toLowerCase().includes(q) ||
-        (c.description || '').toLowerCase().includes(q) ||
-        (c.id || '').toLowerCase().includes(q)
-      );
+      filtered = this.filterBySearch(filtered, this.currentSearch);
     }
 
     if (filtered.length === 0) {
@@ -3112,62 +3132,39 @@ const Medicalcul = {
     // Sort alphabetically by name
     filtered.sort((a, b) => a.nom.localeCompare(b.nom));
 
-    // Get favorites
-    let favs = [];
-    try {
-      favs = JSON.parse(localStorage.getItem('medicalcul_favorites')) || [];
-    } catch (e) {}
-
-    let html = '';
-    
-    // Show Favorites section at the top
-    if (this.currentDomain === 'all' && !this.currentSearch && favs.length > 0) {
-      const favCalcs = filtered.filter(c => favs.includes(c.id));
-      if (favCalcs.length > 0) {
-        html += `
-          <div class="calc-fav-section" style="margin-bottom:20px;">
-            <div style="font-size:0.85rem; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
-              <span>⭐ Favoris épinglés</span>
-              <span style="background:var(--accent-soft); color:var(--accent); font-size:0.75rem; padding:1px 6px; border-radius:10px;">${favCalcs.length}</span>
-            </div>
-            <div class="calc-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:12px; margin-bottom:16px;">
-              ${favCalcs.map(c => this.renderCalcCardHtml(c, true)).join('')}
-            </div>
-            <div style="border-bottom: 1px dashed var(--glass-border); margin:20px 0 16px;"></div>
+    const readIds = key => {
+      try {
+        const ids = JSON.parse(localStorage.getItem('medicalcul_' + key));
+        return Array.isArray(ids) ? [...new Set(ids)] : [];
+      } catch (_) { return []; }
+    };
+    const favorites = new Set(readIds('favorites'));
+    const sections = [];
+    const addSection = (kind, title, rows) => {
+      if (!rows.length) return;
+      sections.push(`
+        <div class="calc-${kind}-section" style="margin-bottom:20px">
+          <div class="calc-section-label"><span>${title}</span><small>${rows.length}</small></div>
+          <div class="calc-grid">
+            ${rows.map(c => this.renderCalcCardHtml(c, favorites.has(c.id))).join('')}
           </div>
-        `;
-      }
-    }
+        </div>`);
+    };
 
-    // Les derniers scores ouverts permettent de reprendre une consultation sans refaire une recherche.
     if (this.currentDomain === 'all' && !this.currentSearch) {
-      let recentIds = [];
-      try { recentIds = JSON.parse(localStorage.getItem('medicalcul_recent')) || []; } catch (_) {}
-      const recentCalcs = recentIds.map(id => filtered.find(c => c.id === id)).filter(Boolean);
-      if (recentCalcs.length) {
-        html += `
-          <div class="calc-recent-section">
-            <div class="calc-section-label"><span>Reprendre</span><small>Derniers outils ouverts</small></div>
-            <div class="calc-grid calc-recent-grid">
-              ${recentCalcs.map(c => this.renderCalcCardHtml(c, favs.includes(c.id))).join('')}
-            </div>
-          </div>`;
-      }
+      // Un seul emplacement par outil, même pour un favori consulté récemment.
+      const remaining = new Map(filtered.map(c => [c.id, c]));
+      const pinned = filtered.filter(c => favorites.has(c.id));
+      pinned.forEach(c => remaining.delete(c.id));
+      const recent = readIds('recent').map(id => remaining.get(id)).filter(Boolean);
+      recent.forEach(c => remaining.delete(c.id));
+      addSection('fav', 'Favoris', pinned);
+      addSection('recent', 'Reprendre', recent);
+      addSection('all', sections.length ? 'Autres calculateurs' : 'Tous les calculateurs', [...remaining.values()]);
+    } else {
+      addSection('all', this.currentSearch ? 'Résultats' : filtered[0].domaine, filtered);
     }
-
-    const titleText = this.currentDomain === 'all' ? 'Tous les calculateurs' : this.currentDomain;
-    html += `
-      <div class="calc-all-section">
-        <div style="font-size:0.85rem; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px;">
-          ${titleText} (${filtered.length})
-        </div>
-        <div class="calc-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:12px;">
-          ${filtered.map(c => this.renderCalcCardHtml(c, favs.includes(c.id))).join('')}
-        </div>
-      </div>
-    `;
-
-    container.innerHTML = html;
+    container.innerHTML = sections.join('');
   },
 
   showDetail(id) {

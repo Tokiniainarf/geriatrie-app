@@ -124,10 +124,9 @@ export function createPractice({db,button:B,show,save}){
  const launch=(cmd,txt,icon='play',cls='primary')=>B(cmd,I(icon,19)+txt,cls);
  const track=(i)=>`<span class="prNumber">${String(tracks.indexOf(i)+1).padStart(2,'0')}</span>`;
  const list=()=>launch('courseList','Tous les cas','list','smallLink');
- const archive=i=>sessions[practical[i][8]]?`<a class="prArchive" href="../index.html?evcp=${practical[i][8]}">Annale EVCP ${practical[i][8]} · ${({2016:'Chute et traitements',2021:'Ordonnance',2024:'Question 8'})[practical[i][8]]} ↗</a>`:'';
  function select(){
   const done=tracks.filter(i=>db.written[i]?.done).length;
-  show('Cours pratiques',`<div class="prRoute">Mini-cours <b>→</b> Patient 3D <b>→</b> Écrit EVC</div>
+  show('Cours pratiques',`<div class="prRoute">Mini-cours <b>→</b> Patient 3D <b>→</b> Réponse courte</div>
   <div class="learnTop"><strong>${done} / 14 écrits revus</strong>${launch('school','Les 20 leçons','book','smallLink')}</div>
   <div class="prGrid">${tracks.map(i=>B('practical:'+i,track(i)+`<span>${practical[i][0]}<small>${book[cases[i].id].dci} · ${book[cases[i].id].brand}</small>${db.written[i]?.done?`<small class="prMark">Écrit · ${db.written[i].n}/3</small>`:''}</span>`+I(db.written[i]?.done?'check':'play',16),'prTile')).join('')}</div>
   ${launch('lablist','Explorer les mécanismes en 3D','target','secondary')}`,'academy practice','courseList')
@@ -145,22 +144,22 @@ export function createPractice({db,button:B,show,save}){
    ${launch('writing:'+i,'M’entraîner à l’écrit','book','textBtn')}
    <details class="lex"><summary>Repères de dose et précautions</summary><p>${m.form} · Voie orale</p>${c.id==='hal'?'<p class="prRisk">Repère général du RCP. Aucune dose à donner dans ce cas.</p>':''}<p>${m.ind}</p><p><strong>${m.dose}</strong>. ${m.detail}</p><p>${m.warn}</p><a target="_blank" rel="noopener noreferrer" href="${m.url}">RCP français · ${m.brand} ↗</a></details>
    <details class="lex"><summary>Une synapse, c’est quoi ?</summary><p>C’est le point de communication entre deux neurones. L’un libère un messager. L’autre le reconnaît grâce à un récepteur.</p>${launch('practiceLab:'+i,'Voir ce mécanisme en 3D','target','secondary')}</details>
-   ${launch('lesson:'+c.id,'Approfondir la molécule','book','smallLink')}${archive(i)}`,'academy singleLesson practice','practical')
+   ${launch('lesson:'+c.id,'Approfondir la molécule','book','smallLink')}`,'academy singleLesson practice','practical')
  }
  function writing(i){
   at=i;db.lastPractice=i;save();const p=practical[i],c=cases[i];
   const answer=db.written[i]?.answer||'';
-  show('Écrit type EVC',`<div class="learnTop">${list()}<b>Cas ${tracks.indexOf(i)+1} / 14</b></div>
-   ${top('Entraînement original · réponse courte',p[0])}
+  show('Réponse courte',`<div class="learnTop">${list()}<b>Cas ${tracks.indexOf(i)+1} / 14</b></div>
+   ${top('Cas fictif',p[0])}
    <p>${c.name}, ${c.age} ans. ${c.history} ${c.chat} ${c.rx}</p><p>${c.obs} ${[0,2,3,4,6,7,8,9,10,11].includes(i)?c.after[3]:''}</p>
    <h3>${p[4]}</h3>
    ${db.written[i]?.done?`<div class="prResult">Dernier bilan · ${db.written[i].n} / 3 idées repérées</div>`:''}
    <label class="prPrompt" for="prAnswer">Ta réponse en trois lignes</label>
    <textarea rows="4" id="prAnswer" maxlength="1600" placeholder="1. Problème et signes clés&#10;2. Décision immédiate&#10;3. Surveillance et suite"></textarea>
-   <p class="caption">Cas fictif. N’inscris aucune donnée réelle de patient.</p>
+   <p class="caption">N’inscris aucune donnée réelle de patient.</p>
    ${launch('correctWriting','Comparer au corrigé','check')}
    <div id="prCheck"></div>
-   ${launch('practical:'+i,'Revoir le cours','book','smallLink')}${archive(i)}`,'academy singleLesson practice','writing');
+   ${launch('practical:'+i,'Revoir le cours','book','smallLink')}`,'academy singleLesson practice','writing');
   let field=document.getElementById('prAnswer');field.value=answer;
   field.oninput=()=>{document.querySelector('.prResult')?.remove();db.written[i]={answer:field.value,done:false};save();document.getElementById('prCheck').innerHTML=''};
  }

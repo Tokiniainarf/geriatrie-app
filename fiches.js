@@ -246,7 +246,7 @@ window.Fiches=(()=>{
  };
  const details=n=>window.Essentiels?.[n];
  // Le code est celui du fac-similé déjà présent, la vignette de la fiche est originale.
- const sessions=['evcf-2023-28:auto','evcp-2012-5:renal','evcp-2024-39:auto','evcf-2024-32:eth','evcp-2013-8:sensory','evcf-2013-6:pain','evcp-2011-4:joint','evcf-2024-32:pain','evcf-2011-3:cog','evcp-2014-10:mood','evcp-2019-29:conf','evcf-2012-5:fall','evcf-2019-20:skin','evcf-2023-28:nut','evcp-2017-18:urine','evcp-2021-32:rx','evcf-2024-32:eth','evcp-2023-34:fall','evcf-2023-28:ions','evcf-2019-20:ions'];
+ const sessions=['evcf-2023:auto','evcp-2012:renal','evcp-2024:auto','evcf-2024:eth','evcp-2013:sensory','evcf-2013:pain','evcp-2011:joint','evcf-2024:pain','evcf-2011:cog','evcp-2014:mood','evcp-2019:conf','evcf-2012:fall','evcf-2019:skin','evcf-2023:nut','evcp-2017:urine','evcp-2020:rx','evcf-2024:eth','evcp-2023:fall','evcf-2023:ions','evcf-2019:ions'];
  const practical={8:'comfort',9:'memory',11:'agitation',12:'wardfall',14:'weight',16:'metformin',18:'floor',19:'sodium',20:'potassium'};
  // Les vignettes EVC illustrent le chapitre sans remplacer son intitulé.
  const examples={18:'Chute avec station au sol',19:'Hyponatrémie',20:'Hyperkaliémie'};
@@ -280,7 +280,7 @@ window.Fiches=(()=>{
   return `<section class="examTransfer"><h3>À toi de répondre</h3><p>${g(x.situation)}</p>
     <p><strong>${g(x.consigne)}</strong></p>
     <details><summary>Voir le corrigé proposé</summary><ul>${x.correction.map(t=>`<li>${g(t)}</li>`).join('')}</ul></details>
-    <a href="?sujet=${id}&amp;theme=${theme}">Sujet associé · ${id.slice(0,4).toUpperCase()} ${id.slice(5,9)} →</a></section>`;
+    <a href="?sujet=${id}&amp;theme=${theme}">Annale ${id.slice(5)} · ${id.startsWith('evcf')?'Fondamentales':'Pratique'} →</a></section>`;
  }
  function references(n){
    const links=details(n)?.refs||[];

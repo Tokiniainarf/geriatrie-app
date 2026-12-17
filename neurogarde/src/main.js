@@ -87,7 +87,7 @@ function render(){
  foot=primary('retry','Reprendre la décision','scope')+button('card:'+C.id,'Voir la fiche et la cible','textBtn');
  }else{
  html=`<div class="won">${[0,1,2].map(n=>'<i class="'+(stars>n?'gold':'')+'">'+I('star',36)+'</i>').join('')}</div><h2>Cas terminé</h2><p>${C.why}</p>`+note(m.brand+' · '+m.dci,actions[C.id][6])+`<a class="return-book" href="../index.html?chapitre=ch${C.ch}">${I('book',19)} Ch. ${C.ch} · ${chapters[C.ch]}</a>`;
- foot=primary('writing:'+C.i,'Rédiger ma réponse EVC','book')+button('practical:'+nextIndex(C.i),'Cas suivant','secondary')+button('wardLab:'+C.id,I('target',19)+' Mission synapse 3D','textBtn')+button('lesson:'+C.id,'Cours sur la molécule','textBtn')+button('restart','Rejouer ce cas','textBtn small')
+ foot=primary('writing:'+C.i,'Rédiger ma réponse','book')+button('practical:'+nextIndex(C.i),'Cas suivant','secondary')+button('wardLab:'+C.id,I('target',19)+' Mission synapse 3D','textBtn')+button('lesson:'+C.id,'Cours sur la molécule','textBtn')+button('restart','Rejouer ce cas','textBtn small')
  }
  if(!['wrong','finished'].includes(step)&&(step!=='assess'||seen.size))top+=button('clue',I('help',15)+' Un indice','quickClue');
  panel.innerHTML=top+`<div class="bodyPanel">${html}</div><div class="foot">${foot}</div>`;
@@ -246,7 +246,7 @@ function help(){
  <li><b>Révise.</b> Ouvre « Fiches » pour comparer la transmission avec et sans médicament. Les erreurs restent disponibles en révision à J+7.</li></ol>
  ${note('Cadre pédagogique','Cas inventés pour les EVC de gériatrie. Les évolutions, les délais individuels et les constantes sont scénarisés. Les tracés du moniteur sont illustratifs. Ni prédiction pharmacocinétique, ni outil de prescription. Les situations ne remplacent pas un avis médical.')}
  <h3 class="subtitle">Sources et références</h3><p>Les repères concernent les formes orales indiquées. Chaque fiche renvoie au résumé des caractéristiques du produit (RCP) de la Base de données publique des médicaments. Consultation le 11 décembre 2026. Vérifier la version en vigueur.</p><div class="refs">${sources.map(([t,u])=>link(u,t)).join('<br>')}</div>
- <p class="caption">Renvois aux chapitres de Gériatrie App. Le jeu conserve une progression indépendante sur cet appareil. Questions d’entraînement originales, hors annales officielles.</p>${primary('close','Compris','check')}`,'','help')
+ <p class="caption">La progression de ces exercices reste sur cet appareil.</p>${primary('close','Compris','check')}`,'','help')
 }
 function closePage(){
  if(currentPage==='lab')return academy.back();
@@ -266,7 +266,7 @@ function handle(a){
  case 'record':return practice.record();
  case 'clue':{
   const [first,detail]=hints(C,step,seen,errMsg);
-  const title={assess:'Bilan clinique',decide:'Décision',dose:'Calcul de dose',effect:'Évolution',follow:'Surveillance',wrong:'Reprendre le cas',finished:'Écrit EVC'}[step];
+  const title={assess:'Bilan clinique',decide:'Décision',dose:'Calcul de dose',effect:'Évolution',follow:'Surveillance',wrong:'Reprendre le cas',finished:'Réponse courte'}[step];
   return show('Un indice · '+title,`<h3>${C.name} · ${C.title}</h3><div class="prMove"><span>Pour raisonner</span><strong>${first}</strong></div>
   <details class="lex"><summary>${step==='assess'?'Que faire ensuite ?':'Voir l’explication'}</summary><p>${detail}</p></details>
   ${primary('sim','Retour au cas','play')}${button('practical:'+C.i,'Relire le cours du cas','textBtn')}${button('help','Règles et sources','textBtn')}`,'academy singleLesson practice','clue')

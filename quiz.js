@@ -8,10 +8,9 @@ const QuizMode=(()=>{
  let bank,deck=[],i=0,time=0,timer,marked,order=[],done=[],picked=[],mode='cas',limit=5;
  const groups={
   cas:['Décisions cliniques','Observer, décider et surveiller'],
-  annale:['Voie interne 2025','Extrait de la session'],
   college:['Questions isolées','Collège de gériatrie'],
   dossier:['Dossiers progressifs','Cas du Collège, dans l’ordre'],
-  mixed:['Série mixte','Cas, extrait 2025 et Collège']
+  mixed:['Série mixte','Décisions cliniques et questions isolées']
  };
  const pool=k=>bank.filter(q=>k==='mixed'?q.category!=='dossier':k===q.category);
  const btn=(cmd,txt,cls='',attrs='')=>`<button type="button" class="${cls}" data-ex="${cmd}" ${attrs}>${txt}</button>`;
@@ -46,7 +45,7 @@ const QuizMode=(()=>{
   exam=draft||{ids:deck.map(q=>q.id),picks:deck.map(()=>[]),
     end:minutes?Date.now()+minutes*60000:0,order:deck.map(optionOrder)};
   $('quizConfig').style.display='none';
-  title().textContent='Examen blanc';
+  title().textContent='Ma série';
   keepExam();
   if(examClock()===0)return finishExam(true);
   draw();
@@ -61,9 +60,9 @@ const QuizMode=(()=>{
   const left=exam.picks.filter(a=>!a.length).length;
   $('quizContent').innerHTML=`<div class="exTop"><b>Relecture</b><span id="exClock"></span></div>
   <article class="exCard"><h2>${deck.length-left} / ${deck.length} réponses renseignées</h2>
-  <p>${left?'Les cases vides comptent pour zéro. ':''}Choisis un numéro pour vérifier ta réponse avant de rendre ta copie.</p>
+  <p>${left?'Les cases vides comptent pour zéro. ':''}Choisis un numéro pour vérifier ta réponse avant de terminer.</p>
   <div class="examGrid">${deck.map((q,n)=>btn('jump:'+n,n+1,exam.picks[n].length?'filled':'','aria-label="Question '+(n+1)+(exam.picks[n].length?', renseignée':', sans réponse')+'"')).join('')}</div>
-  ${btn('finish','Rendre ma copie','exGo')}${btn('jump:'+i,'Retour aux questions','exGo alt')}</article>`;
+  ${btn('finish','Terminer et corriger','exGo')}${btn('jump:'+i,'Retour aux questions','exGo alt')}</article>`;
   topView();tickExam();
  }
  function finishExam(expired=false){
@@ -76,7 +75,7 @@ const QuizMode=(()=>{
    return {q,ok,answer,order:sheet.order[n]};
   });
   const missing=done.filter(a=>!a.answer.length).length;
-  results((expired?'Temps écoulé · ':'')+'Examen blanc',missing);
+  results((expired?'Temps écoulé · ':'')+'Série terminée',missing);
  }
  function optionOrder(q){
   const indices=q.options.map((_,j)=>j);
@@ -120,40 +119,34 @@ const QuizMode=(()=>{
  }
 
 
- const modes=[['ward','Cas cliniques 3D'],['flash','Cartes par chapitre']];
+ const modes=[['ward','Jeu 3D'],['flash','Cartes par chapitre']];
  let format='';
  function setup(mock){
-  if(mock===true)format='';
-
-  if(mock===true){deferred=true;mode='mixed'}
+  if(mock===true){format='';deferred=true;mode='mixed'}
   destroy();bank=Training.bank();const host=$('quizConfig');if(!host)return;
   host.onclick=handle;$('quizContent').onclick=handle;host.hidden=false;host.style.display='block';
-  $('quizContent').innerHTML='';title().textContent='Mes exercices';
+  $('quizContent').innerHTML='';title().textContent='Ma série';
   const pending=loadDraft(),num=pool(mode).length;
   const duration=deferred?(minutes?minutes+' min au total':'temps libre'):(time?time+' s par question':'temps libre');
   const opts=(pairs,cur)=>pairs.map(([v,label])=>`<option value="${v}" ${v===cur?'selected':''}>${label}</option>`).join('');
   const counts=[5,10,20,40].filter(n=>n<num).map(n=>[n,n]).concat([[num,'Tout · '+num]]);
   const size=Math.min(limit,num);
   const current=format||mode;
-  const types=[...Object.entries(groups).map(([v,[s]])=>[v,s]),...(deferred?[]:modes)];
-  if(!deferred)window.WorkspaceUI?.refreshPractice?.();
-  const next=$('ng-today');
-  const label=$('ng-title')?.textContent;
+  const types=[...Object.entries(groups).map(([v,[s]])=>[v,s]),...modes];
   host.innerHTML=`<div class="exPick">
-    ${!deferred&&next?`<a class="todayExercise" href="${escape(next.getAttribute('href'))}"><span><small>Ma garde du jour</small><strong>${escape(label)}</strong></span><b>${escape($('ng-start')?.textContent||'Continuer')} →</b></a>`:''}
-    ${pending?btn('resume','Reprendre ma copie · '+pending.picks.filter(a=>a.length).length+' / '+pending.ids.length,'exGo'):''}
-    <div class="examType">${btn('training','Entraînement','','aria-pressed="'+!deferred+'"')}${btn('mock','Examen blanc','','aria-pressed="'+deferred+'"')}</div>
-    ${deferred?btn('written','Sujets blancs · Voie externe →','exGo alt'):''}
-    <label>${deferred?'Quiz à correction différée':'Contenu'}<select id="exKind">${opts(types,current)}</select></label>
+    ${pending?btn('resume','Reprendre ma série · '+pending.picks.filter(a=>a.length).length+' / '+pending.ids.length,'exGo'):''}
+    <label>Contenu<select id="exKind">${opts(types,current)}</select></label>
     ${format==='ward'?'<a class="exGo launchFormat" href="neurogarde/index.html">Choisir mon patient →</a>':
      format==='flash'?btn('flash','Choisir mon chapitre →','exGo'):
      `
     <p>${groups[mode][1]} · ${num} questions disponibles</p>
+    <strong id="exCorrectionLabel">Correction</strong>
+    <div class="examType" role="group" aria-labelledby="exCorrectionLabel">${btn('training','Après chaque question','','aria-pressed="'+!deferred+'"')}${btn('mock','En fin de série','','aria-pressed="'+deferred+'"')}</div>
     <details class="readDetail"><summary>${mode==='dossier'?'Un dossier':size+' questions'} · ${duration}</summary>
     <div class="exSettings">${mode==='dossier'?'':`<label>Questions<select id="exCount">${opts(counts,size)}</select></label>`}
     ${deferred?`<label>Temps total<select id="exMinutes">${opts([[0,'Libre'],[10,'10 min'],[20,'20 min'],[30,'30 min'],[60,'1 h'],[120,'2 h']],minutes)}</select></label>`:`<label>Chronomètre<select id="exSeconds">${opts([[0,'Libre'],[30,'30 s'],[60,'60 s'],[120,'2 min']],time)}</select></label>`}</div></details>
-    ${btn('go',deferred?'Commencer l’examen →':mode==='dossier'?'Commencer le dossier →':'Commencer la série →','exGo',num&&!(deferred&&pending)?'':'disabled')}
-    <small>${deferred?(pending?'Reprends la copie en cours avant de lancer un nouvel examen.':'Simulation pédagogique · Correction à la fin.'+(minutes?' Le temps continue si tu quittes.':'')):'Correction après chaque réponse.'} Un point par réponse exacte.</small>`}</div>`;
+    ${btn('go',mode==='dossier'?'Commencer le dossier →':'Commencer la série →','exGo',num&&!(deferred&&pending)?'':'disabled')}
+    <small>${deferred&&pending?'Termine la série enregistrée avant d’en commencer une autre dans ce mode.':'Un point par réponse exacte.'+(deferred&&minutes?' Le chronomètre continue si tu quittes la série.':'')}</small>`}</div>`;
   host.onchange=e=>{
    const id=e.target.id,v=e.target.value;
    if(id==='exKind'){format=modes.some(([k])=>k===v)?v:'';if(!format)mode=v}
@@ -169,7 +162,6 @@ const QuizMode=(()=>{
   const b=ev.target.closest('[data-ex]');if(!b||b.disabled)return;
   const [cmd,v]=b.dataset.ex.split(':');
   if(examClock()===0)return finishExam(true);
-  if(cmd==='written')return sw('annales',{section:'blancs'});
   if(cmd==='flash')return sw('flash');
   if(cmd==='training'||cmd==='mock'){format='';deferred=cmd==='mock';setup();return}
   if(cmd==='resume'){
@@ -222,12 +214,12 @@ const QuizMode=(()=>{
   order=exam?exam.order[i]:optionOrder(q);
   if(exam)picked=exam.picks[i];
   const single=q.right.length===1&&(q.category==='cas'||q.selection==='QRU');
-  $('quizContent').innerHTML=`<div class="exTop"><b>${i+1} / ${deck.length}</b><progress value="${i+1}" max="${deck.length}"></progress><span id="exClock"></span>${btn('back',exam?'Sortir':'Quitter')}</div>
+  $('quizContent').innerHTML=`<div class="exTop"><b>${i+1} / ${deck.length}</b><progress value="${i+1}" max="${deck.length}"></progress><span id="exClock"></span>${btn('back','Quitter')}</div>
   <article class="exCard"><div class="exOrigin">${escape(q.source)}</div>
   ${q.context?`<div class="exCase">${rich(q.context)}</div>`:''}<h2>${rich(q.question)}</h2>
   <p class="exLabel">${single?'Une réponse':q.max?q.max+' réponses au maximum':'Une ou plusieurs réponses'}</p><div class="exList">${order.map((n,j)=>btn('pick:'+n,'<i>'+optionLabel(q,j)+'</i><span>'+escape(q.options[n])+'</span>','','aria-pressed="'+picked.includes(n)+'"')).join('')}</div>
-  <div id="exFeedback">${exam?`<div class="examMoves">${i?btn('jump:'+(i-1),'‹ Précédente','exGo alt'):''}${i+1<deck.length?btn('jump:'+(i+1),'Suivante →','exGo'):btn('review','Relire ma copie','exGo')}</div>
-    ${i+1<deck.length?btn('review','Relire ou terminer','examReview'):''}<small>${storageWarning?'Sauvegarde indisponible. Garde cette page ouverte.':'Copie enregistrée ici.'+(exam.end?' Le temps continue si tu sors.':'')}</small>`:btn('validate','Valider ma réponse','exGo','id="exValidate" disabled')}</div></article>`;
+  <div id="exFeedback">${exam?`<div class="examMoves">${i?btn('jump:'+(i-1),'‹ Précédente','exGo alt'):''}${i+1<deck.length?btn('jump:'+(i+1),'Suivante →','exGo'):btn('review','Relire mes réponses','exGo')}</div>
+    ${i+1<deck.length?btn('review','Relire ou terminer','examReview'):''}<small>${storageWarning?'Sauvegarde indisponible. Garde cette page ouverte.':'Réponses enregistrées ici.'+(exam.end?' Le temps continue si tu sors.':'')}</small>`:btn('validate','Valider ma réponse','exGo','id="exValidate" disabled')}</div></article>`;
   topView();
   if(exam){
    if(exam.end){timer=setInterval(tickExam,250);tickExam()}

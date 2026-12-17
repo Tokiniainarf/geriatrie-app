@@ -296,12 +296,12 @@ function sw(view, opts){
     
     // Aliases & fusions (éviter vues fantômes / doublons)
     let targetView = view;
-    if(view === 'sujets') targetView = 'annales';
+    if(view==='annales'&&['blancs','revision'].includes(opts.section))targetView='sujets';
     if(view === 'items') targetView = 'synth'; // ITEMs = onglet de Synthèses
     if(view === 'garde') targetView = 'proto'; // ancien raccourci fusionné dans Pratique clinique
     
     // Pousser l'historique sauf navigation "Retour"
-    const group=v=>({annales:'quiz',erreurs:'quiz'}[v]||v);
+    const group=v=>({annales:'quiz',sujets:'quiz',erreurs:'quiz'}[v]||v);
     if(targetView==='home')viewHistory.length=0;
     else if(!opts.back && prev && group(prev)!==group(targetView)){
       viewHistory.push(prev);
@@ -324,6 +324,14 @@ function sw(view, opts){
     const navKey = targetView === 'ch' ? 'home' : targetView;
     document.querySelector(`[data-v="${navKey}"]`)?.classList.add('active');
     
+    const navigation=document.getElementById('practiceNav');
+    if(navigation){
+      navigation.hidden=group(targetView)!=='quiz';
+      navigation.querySelectorAll('button').forEach(button=>{
+        if(button.dataset.practice===targetView)button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
+      });
+    }
     S.view=targetView;
     if(window.WorkspaceUI) window.WorkspaceUI.syncNavigation(targetView);
     if(targetView==='home') safeHomeRefresh();
@@ -370,12 +378,8 @@ function sw(view, opts){
         list.innerHTML='<div class="empty"><div class="empty-text">Module scores non chargé</div><div class="empty-hint">Ctrl+F5 ou Réglages → Vider le cache PWA</div></div>';
       }
     }
-    if(targetView==='annales') {
-      safe(()=>{
-        if (view === 'sujets') switchAnnalesMode('sujets');
-        else switchAnnalesMode(opts.section||'authentiques',opts);
-      }, 'annales');
-    }
+    if(targetView==='annales')safe(()=>EvcAnnals.mount(opts),'annales');
+    if(targetView==='sujets')safe(()=>EvcAnnals.papers(opts.paper),'sujets');
     if(targetView==='proto') safe(renderProto, 'proto');
     if(targetView==='meds') safe(()=>Medicaments.render(), 'meds');
     if(targetView==='library') safe(()=>WorkspaceUI.renderHome(), 'library');
@@ -406,25 +410,6 @@ function switchStudyMode(mode){
   if(items)renderItems();else renderSynthesis();
 }
 window.switchStudyMode=switchStudyMode;
-
-function switchAnnalesMode(mode,opts={}){
-  const cases=mode==='annales'||mode==='sujets';
-  const selector=document.getElementById('annSource');
-  selector.hidden=!cases;
-  if(cases)selector.value=mode;
-  document.querySelectorAll('#writtenTabs button').forEach(button=>{
-    button.setAttribute('aria-pressed',String(button.dataset.section===(cases?'cas':mode)));
-    button.onclick=()=>switchAnnalesMode(button.dataset.section==='cas'?(selector.value||'annales'):button.dataset.section);
-  });
-  for (const [id,show] of [['subTabAuthentiques',!cases],['subTabAnnales',mode==='annales'],['subTabSujets',mode==='sujets']]){
-    const pane=document.getElementById(id);
-    pane.hidden=!show;
-    pane.style.display=show?'block':'none';
-  }
-  if(mode==='annales')renderAnnales();
-  else if(mode==='sujets')renderSujets();
-  else EvcAnnals.mount(mode,opts);
-}
 
 /* ── DAILY REVISION CARD ── */
 function renderDailyRev(){
@@ -3764,149 +3749,10 @@ function renderGarde(){
   if(firstGarde)firstGarde.classList.add('open');
 }
 
-function toggleAnnAnswer(ansId,btn){
-  const e=document.getElementById(ansId);
-  if(!e||!btn)return;
-  const hidden=e.style.display==='none'||!e.classList.contains('ann-a-visible');
-  if(hidden){
-    e.style.display='block';
-    e.classList.add('ann-a-visible');
-    btn.textContent='Masquer le corrigé';
-    btn.classList.add('ann-reveal-open');
-    btn.setAttribute('aria-expanded','true');
-  }else{
-    e.style.display='none';
-    e.classList.remove('ann-a-visible');
-    btn.textContent='Voir le corrigé';
-    btn.classList.remove('ann-reveal-open');
-    btn.setAttribute('aria-expanded','false');
-  }
-}
-window.toggleAnnAnswer=toggleAnnAnswer;
-
 function hasUnsafeGlycemiaMismatch(value){
   const text=String(value||'').replace(/,/g,'.');
   if(!/hypoglyc|sucre oral|glucose 30\s*%|\bG30\b/i.test(text))return false;
   return[...text.matchAll(/(\d+(?:\.\d+)?)\s*g\s*\/\s*l/gi)].some(m=>Number(m[1])>0.70);
-}
-
-function renderSafeTrainingAnswer(value){
-  const answer=String(value||'').trim();
-  if(!answer)return'<div class="ann-answer-missing">Réponse pédagogique non renseignée.</div>';
-  if(hasUnsafeGlycemiaMismatch(answer))return'<div class="ann-answer-warning"><strong>Réponse suspendue</strong><span>Une incohérence d’unité glycémique a été détectée dans ce corrigé reconstitué. Il n’est pas affiché tant qu’il n’a pas été validé.</span></div>';
-  return EvcAnnals.answerHTML(answer);
-}
-
-/* ── SUJETS EVC COMPLETS ── */
-function renderSujets(){return window.EvcReview.dossiers()}
-
-/* ── ANNALES EVC PAR ANNÉE ── */
-function availableAnnales(){
-  // Gather all annales
-  const all=[];
-  if(typeof ANNALES!=='undefined')all.push(...ANNALES.map(a=>({...a,_src:'base'})));
-  if(typeof ANNALES_EXPANDED!=='undefined')all.push(...ANNALES_EXPANDED.map(a=>({...a,_src:'expanded'})));
-  // ANNALES_ARCHIVE reste disponible dans le bundle pour traçabilité, mais ses
-  // 36 cas générés répètent le même gabarit de station et ne sont pas éditoriaux.
-  if(typeof ANNALES_V2!=='undefined')all.push(...ANNALES_V2.map(a=>({...a,_src:'v2'})));
-  if(typeof CAS_INTERACTIFS!=='undefined')all.push(...CAS_INTERACTIFS.map(a=>({...a,_src:'cas'})));
-  if(typeof SITUATIONS_EVC!=='undefined')all.push(...SITUATIONS_EVC.map(a=>({...a,_src:'situations'})));
-  // Les cas générés sans correspondance clinique ne sont plus proposés.
-  if(typeof CAS_EVC_2024!=='undefined')all.push(...CAS_EVC_2024.map(a=>({...a,year:a.year||2024,_src:'evc24'})));
-  if(typeof CAS_EVC_2023!=='undefined')all.push(...CAS_EVC_2023.map(a=>({...a,year:a.year||2023,_src:'evc23'})));
-  if(typeof CAS_EVC_2020_2022!=='undefined')all.push(...CAS_EVC_2020_2022.map(a=>({...a,year:a.year||(a.id.includes('20')?2020:(a.id.includes('21')?2021:2022)),_src:'evc20_22'})));
-  if(typeof CAS_EVC_2018_2019!=='undefined')all.push(...CAS_EVC_2018_2019.map(a=>({...a,year:a.year||(a.id.includes('18')?2018:2019),_src:'evc18_19'})));
-  if(typeof CAS_EVC_2015_2017!=='undefined')all.push(...CAS_EVC_2015_2017.map(a=>({...a,year:a.year||(a.id.includes('15')?2015:(a.id.includes('16')?2016:2017)),_src:'evc15_17'})));
-  if(typeof CAS_EVC_2010_2014!=='undefined')all.push(...CAS_EVC_2010_2014.map(a=>({...a,year:a.year||(a.id.includes('10')?2010:(a.id.includes('11')?2011:(a.id.includes('12')?2012:(a.id.includes('13')?2013:2014)))),_src:'evc10_14'})));
-  all.forEach(a=>{
-    const url=String(a.officialSourceUrl||a.sourceUrl||'');
-    a._official=a.official===true && /^https:\/\/(?:www\.)?(?:cng\.sante\.fr|sante\.gouv\.fr)\//i.test(url);
-    a._sourceLabel=a._official?'Sujet officiel vérifié':'Entraînement reconstitué · non officiel';
-  });
-  const questionGroups=new Map();
-  all.forEach(a=>{
-    if(!a.questions?.length)return;
-    const key=JSON.stringify(a.questions.map(q=>[q.q||q.question||'',q.a||q.answer||'']));
-    if(!questionGroups.has(key))questionGroups.set(key,[]);
-    questionGroups.get(key).push(a);
-  });
-  questionGroups.forEach(group=>group.forEach((a,i)=>{a._templateVariant=i;a._templateCount=group.length;}));
-  for(let i=all.length-1;i>=0;i--)if(all[i]._templateCount>1 || !all[i].questions?.length || all[i].questions.some(q=>!(q.q||q.question)||!(q.a||q.answer)))all.splice(i,1);
-  return all;
-}
-function renderAnnales(){
-  const el=document.getElementById('annalesContent'),filtEl=document.getElementById('annalesFilters');
-  if(!el)return;
-  const all=availableAnnales();
-  // Years available
-  const years=[...new Set(all.map(a=>a.year).filter(Boolean))].sort((a,b)=>b-a);
-  const chapters=[...new Set(all.map(a=>a.chapter).filter(Boolean))];
-  // Filters
-  if(filtEl){
-    filtEl.innerHTML=`<div class="ann-filter-bar">
-      <input type="search" id="annSearch" aria-label="Rechercher un cas clinique" placeholder="Rechercher un cas, une situation…" oninput="filterAnnales()">
-      <select id="annYearFilter" aria-label="Filtrer par style d’année" onchange="filterAnnales()"><option value="">Tous les styles</option>${years.map(y=>`<option value="${y}">Style ${y}</option>`).join('')}</select>
-      <select id="annChapFilter" onchange="filterAnnales()"><option value="">Tous les chapitres</option>${chapters.map(c=>{const ch=APP_DATA.chapters.find(x=>x.id===c);return`<option value="${c}">${c.replace('ch','')} — ${ch?ch.t:c}</option>`}).join('')}</select>
-      <span class="ann-count" id="annCount">${all.length} cas</span>
-      <label class="ann-variants-toggle" hidden><input type="checkbox" id="annShowVariants" onchange="filterAnnales()"> Variantes</label>
-    </div>`;
-  }
-  window._annales=all;
-  window._annYear='';
-  window._annChap='';
-  window.filterAnnales=function(){
-    const yf=document.getElementById('annYearFilter');
-    const cf=document.getElementById('annChapFilter');
-    window._annYear=yf?yf.value:'';
-    window._annChap=cf?cf.value:'';
-    renderAnnalesList();
-  };
-  renderAnnalesList();
-}
-function renderAnnalesList(){
-  const el=document.getElementById('annalesContent');if(!el)return;
-  let list=window._annales||[];
-  if(!document.getElementById('annShowVariants')?.checked)list=list.filter(a=>!a._templateVariant);
-  if(window._annYear)list=list.filter(a=>String(a.year)===window._annYear);
-  if(window._annChap)list=list.filter(a=>a.chapter===window._annChap);
-  const searchText=document.getElementById('annSearch')?.value.trim().toLocaleLowerCase('fr') || '';
-  if(searchText)list=list.filter(a=>[a.title,a.titre,a.situation,a.cas,a.case,a.patient,a.context].filter(Boolean).join(' ').toLocaleLowerCase('fr').includes(searchText));
-  const cnt=document.getElementById('annCount');if(cnt)cnt.textContent=list.length+' cas';
-  // Group by year
-  const groups={};
-  list.forEach(a=>{const y=a.year||'Sans année';if(!groups[y])groups[y]=[];groups[y].push(a)});
-  const sortedKeys=Object.keys(groups).sort((a,b)=>b-a);
-  if(!sortedKeys.length){
-    el.innerHTML='<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Aucun cas pour ces filtres</div><div class="empty-hint">Réinitialisez année ou chapitre</div></div>';
-    return;
-  }
-  el.innerHTML=`<div class="ann-session-notice">Cas fictifs classés par style de session. Les sujets retranscrits sont dans Annales.</div>`+sortedKeys.map((year,yi)=>{
-    const cases=groups[year];
-    const openCls=yi===0?' open':'';
-    return`<div class="ann-year-group${openCls}">
-      <button type="button" class="ann-year-header" aria-expanded="${yi===0}" onclick="this.setAttribute('aria-expanded',this.parentElement.classList.toggle('open'))">
-        <span class="ann-year-label">${year==='Sans année'?'Cas transversaux':cases.some(c=>c._official)?year:'Style '+year}</span>
-        <span class="ann-year-count">${cases.length} cas</span>
-        <span class="ann-chevron">▾</span>
-      </button>
-      <div class="ann-year-body">${cases.map(a=>{
-        const chName=APP_DATA.chapters.find(c=>c.id===a.chapter);
-        const diffBadge=a.difficulty?`<span class="rang-badge rang-${a.difficulty.toLowerCase()}">Rang ${a.difficulty}</span>`:'';
-        const questions=a.questions?a.questions.map((q,i)=>`<div class="ann-q"><div class="ann-q-text"><strong>Q${i+1}:</strong> ${window.Pocket?.gloss(q.q||q.question||'')||esc(q.q||q.question||'')}</div><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}-${i}">${renderSafeTrainingAnswer(q.a||q.answer||'')}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}-${i}" onclick="toggleAnnAnswer('ans-${a.id}-${i}',this)">Voir le corrigé</button></div>`).join(''):(a.correction||a.reponse?`<div class="ann-q"><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}">${renderSafeTrainingAnswer(a.correction||a.reponse)}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}" onclick="toggleAnnAnswer('ans-${a.id}',this)">Voir le corrigé</button></div>`:'');
-         return`<details class="ann-card resource-detail" data-case="${esc(String(a._src)+'-'+a.id)}">
-          <summary>
-           <span class="source-status ${a._official?'official':'training'}">${esc(a._sourceLabel)}</span>
-          <div class="ann-card-head">${diffBadge}<span class="ann-card-ch">${chName?chName.t:a.chapter||''}</span></div>
-          <div class="ann-card-title">${esc(a.title||a.titre||String(a.situation||a.cas||a.case||a.patient||'Cas clinique').slice(0,92))}</div>
-          ${a._templateCount>1?`<span class="resource-open-label">Questions communes à ${a._templateCount} variantes de situation</span>`:''}
-          <span class="resource-open-label">Ouvrir le cas et ses questions</span></summary><div class="resource-detail-body">
-          <div class="ann-card-situation">${window.Pocket?.gloss(a.situation||a.cas||a.case||a.patient||'')||esc(a.situation||a.cas||a.case||a.patient||'')}</div>
-          ${[['Contexte',a.context],['Examen',a.examen],['Biologie',a.biologie],['Imagerie',a.imagerie]].filter(([,value])=>value).map(([label,value])=>`<p><strong>${label} :</strong> ${esc(value)}</p>`).join('')}
-          ${questions}
-        </div></details>`;
-      }).join('')}</div>
-    </div>`;
-  }).join('');
 }
 
 /* ── PROTOCOLES ── */

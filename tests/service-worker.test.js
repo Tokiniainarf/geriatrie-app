@@ -93,7 +93,8 @@ test('NeuroGarde runtime is fully included in the shell and static build',()=>{
     assert.ok(fs.statSync(path.join(root,relative)).size>100,relative);
   }
   assert.doesNotMatch(home,/mode=signes|Observation 3D/);
-  for(const mode of ['suite','bilan','cours','debut','plan','annales'])assert.ok(home.includes('neurogarde/index.html?mode='+mode));
+  for(const mode of ['suite','bilan','cours','debut','plan'])assert.ok(home.includes('neurogarde/index.html?mode='+mode));
+  assert.ok(!home.includes('neurogarde/index.html?mode=annales'));
   for (const k of ['conf','fall','dry','nut','skin','ions'])assert.ok(home.includes('neurogarde/index.html#topic:'+k));
   for (const mode of ['fiches','doses','labo'])assert.ok(fs.readFileSync(path.join(root,'neurogarde/game.js'),'utf8').includes(mode));
 });

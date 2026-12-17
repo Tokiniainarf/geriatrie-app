@@ -3,7 +3,7 @@ const WorkspaceUI = (() => {
   let filter = 'all';
   let query = '';
   let menuReturnFocus = null;
-  const labels = {home:'Gériatrie · EVC',ch:'Le manuel',synth:'Fiches',library:'Manuel',meds:'Médicaments',podcasts:'Podcasts',flash:'Cartes',annales:'Annales EVC',dash:'Ma progression',scores:'Scores & calculateurs',proto:'Protocoles',dict:'Dictionnaire',set:'Réglages',fav:'Vos favoris',feed:'Feed',presentations:'Présentations',clinique:'Accueil patient · Consultation guidée',graph:'Parcours liés',quiz:'Exercices',erreurs:'Journal des erreurs'};
+  const labels = {home:'Gériatrie · EVC',ch:'Le manuel',synth:'Fiches',library:'Manuel',meds:'Médicaments',podcasts:'Podcasts',flash:'Cartes',annales:'Exercices',sujets:'Exercices',dash:'Ma progression',scores:'Scores & calculateurs',proto:'Protocoles',dict:'Dictionnaire',set:'Réglages',fav:'Vos favoris',feed:'Feed',presentations:'Présentations',clinique:'Accueil patient · Consultation guidée',graph:'Parcours liés',quiz:'Exercices',erreurs:'Exercices'};
   const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const readObject = key => {
@@ -42,8 +42,6 @@ const WorkspaceUI = (() => {
     const d=ongoing?stats.runs[stats.last].day:j;
     if(today)today.href='neurogarde/index.html'+(ongoing||first?'#play:'+(ongoing?stats.last:first)+(Number.isInteger(d)?':'+d:''):'?mode=plan');
     const left=days[j].filter(id=>!stats.sessions?.[j+'-'+id]).length;
-    const paired=Object.values(stats.pairs||{}).filter(row=>row?.seen&&!row.retry).length;
-    set('ng-pairs',paired?paired+' / 49 sans erreur':'Marque, DCI et indication');
     const [theme,c1,c2]=path.days[j],box=document.getElementById('dayTrack');
     const due=path.due(),ch=path.chapters[j],{streak,points}=path.stats();
     const known=path.recalled(j);
@@ -57,15 +55,9 @@ const WorkspaceUI = (() => {
       const chosen=ongoing&&!days[j].includes(stats.last);
       const short=chosen?'Cas en cours':theme;
       document.getElementById('ng-title').textContent=short;
-      set('ng-lead',chosen?'Reprends tes décisions en 3D':left===2?(known?'Deux cas en 3D · rappel fait':'Deux cas en 3D et un rappel'):left?(known?'Un dernier cas en 3D':'Un dernier cas en 3D avant le rappel'):pendingRecall?'Deux cas terminés · dernier rappel':'Garde terminée');
-      const action=ongoing||first?'Continuer':pendingRecall?'Faire le rappel':'Voir mon plan';
+      set('ng-lead',chosen?'Poursuis le scénario entamé':left===2?(known?'Deux cas · rappel fait':'Deux cas et un rappel'):left?(known?'Un dernier cas':'Un dernier cas avant le rappel'):pendingRecall?'Deux cas terminés · dernier rappel':'Garde terminée');
+      const action=ongoing?'Reprendre le jeu':first?'Jouer en 3D':pendingRecall?'Faire le rappel':'Voir mon plan';
       set('ng-start',action);
-      const link=document.querySelector('#quizConfig .todayExercise');
-      if(link&&today){
-        link.href=today.href;
-        link.querySelector('b').textContent=action+' →';
-        link.querySelector('strong').textContent=short;
-      }
       set('ng-result',points+' XP aujourd’hui'+(streak?'  ·  '+streak+(streak>1?' jours de suite':' jour actif'):''));
       const node=(n,label,href,done,current)=>`<a href="${href}" class="${done?'done':current?'current':''}" ${current?'aria-current="step"':''}><b>${done?'✓':n}</b><span>${label}</span>${done?'<span class="sr-only"> terminé</span>':''}</a>`;
       box.innerHTML=`<div class="pathMeta"><strong>${countdown?'Objectif EVC · '+countdown:'Ma garde du jour'}</strong><a href="neurogarde/index.html?mode=plan">Jour ${j+1} / 30 ›</a></div>
@@ -79,7 +71,7 @@ const WorkspaceUI = (() => {
           ${!first&&known&&previous.length?`<a href="neurogarde/index.html?mode=plan">Cas à rattraper · ${previous.length} →</a>`:''}
         </div>`;
     }
-    set('ng-review',errorsDue?errorsDue+' à revoir':'Mon bilan');
+    set('ng-review',errorsDue?errorsDue+' cas à revoir →':'Bilan des cas →');
     set('ng-errors',errorsDue?'Cas 3D · '+errorsDue+' à revoir':'Revoir les décisions des cas 3D');
 
     set('ws-error-label',n?`Mes erreurs (${n})`:'Mes erreurs');
@@ -102,7 +94,7 @@ const WorkspaceUI = (() => {
     }
     if(mode==='blanc'){
       url.searchParams.delete('mode');history.replaceState(history.state,'',url);
-      setTimeout(()=>sw('quiz',{mock:true}),0);return;
+      setTimeout(()=>sw('sujets'),0);return;
     }
     if(['meds','feed','library','podcasts','presentations','quiz','synth','scores','annales','sujets','flash','proto','erreurs'].includes(mode)){
       url.searchParams.delete('mode');history.replaceState(history.state,'',url);
@@ -116,7 +108,7 @@ const WorkspaceUI = (() => {
       const topic=url.searchParams.get('theme');
       const pattern=Object.hasOwn(patterns,topic)?patterns[topic]:({2016:'zolpidem',2021:'alprazolam',2024:'haldol'})[year];
       const index=Number(url.searchParams.get('question'));
-      if(EvcAnnals.resolve(session)){
+      if(EvcAnnals.resolve(session)||EvcAnnals.paperFor(session)||session==='interne-2025'){
         for(const param of ['sujet','theme','evcp','question'])url.searchParams.delete(param);
         history.replaceState(history.state,'',url);
         setTimeout(()=>EvcAnnals.open(session,index,pattern),0);
@@ -158,8 +150,6 @@ const WorkspaceUI = (() => {
     const today=new Date();
     const todayDone=(stats.dailyDate||stats.lastDay)===today.toDateString() ? Math.max(0,Number(stats.dailyDone)||0) : 0;
     document.getElementById('workspaceDate').textContent=today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-    document.getElementById('ws-today-score').textContent='Cartes · '+todayDone+'/20';
-    document.querySelector('.ws-today').setAttribute('aria-label','Réviser les cartes du jour, '+todayDone+' sur 20');
     document.getElementById('dailyCount').innerHTML=`${todayDone}<span>/ 20</span>`;
     document.getElementById('dailyRing').style.setProperty('--daily-progress',`${Math.min(100,todayDone/20*100)}%`);
     const streak=globalThis.RevisionPath?.stats().streak||0;
@@ -178,9 +168,8 @@ const WorkspaceUI = (() => {
     refreshPractice();
     if(typeof location!=='undefined' && location.search) openCaseChapter(chapters);
     button.onclick=()=>resume?showCh(resume.id):openLibrary();
-    button.title=resume?resume.t:'Commencer le premier chapitre';
+    button.title=resume?resume.t:'Ouvrir le manuel';
     button.closest('.ws-paths').classList.toggle('hasResume',!!resume);
-    if(resume)button.querySelector('span').textContent='Reprendre · '+resume.t;
     const input=document.getElementById('librarySearch');
     input.value=query;
     input.oninput=()=>{query=input.value;renderChapters();};
@@ -233,7 +222,7 @@ const WorkspaceUI = (() => {
     document.getElementById('workspaceTitle').textContent=labels[view]||'Gériatrie';
     document.querySelectorAll('[data-workspace-view],#bnav [data-v]').forEach(button=>{
       const key=button.dataset.workspaceView||button.dataset.v;
-      const selected=key===({ch:'library',annales:'quiz',erreurs:'quiz',flash:'quiz'}[view]||view);
+      const selected=key===({ch:'library',annales:'quiz',sujets:'quiz',erreurs:'quiz',flash:'quiz'}[view]||view);
       button.classList.toggle('active',selected);
       if(selected) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current');
     });

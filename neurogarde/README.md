@@ -1,8 +1,8 @@
 # Objectif EVC pour Gériatrie App
 
-Le jeu propose 64 cas fictifs, dont 22 sont dans l’espace Psychotropes. L’accueil montre six motifs prioritaires puis les autres thèmes. Le calendrier propose deux passages et un rappel par jour, avec rattrapage des cas manqués. L’échéance est facultative. Elle se règle dans le plan de 30 jours ou via `?evc=AAAA-MM-JJ` à la racine, sans écraser une date future déjà choisie. Les décisions manquées ou aidées sont conservées sur l’appareil, comme les copies autoévaluées. Les 26 sujets du manuel et les ressources complémentaires sont reliés à des situations proches. Les scénarios et les corrigés sont originaux.
+Le jeu propose 64 cas fictifs, dont 22 sont dans l’espace Psychotropes. L’accueil montre six motifs prioritaires puis les autres thèmes. Le calendrier propose deux passages et un rappel par jour, avec rattrapage des cas manqués. L’échéance est facultative. Elle se règle dans le plan de 30 jours ou via `?evc=AAAA-MM-JJ` à la racine, sans écraser une date future déjà choisie. Les décisions manquées ou aidées sont conservées sur l’appareil, comme les copies autoévaluées. Les scénarios et les corrigés sont originaux. Les liens de chaque cas renvoient à ses références cliniques.
 
-Le menu s’ouvre avec `neurogarde/index.html`. Les thèmes utilisent un fragment comme `#topic:conf` ou `#topic:psy`. Les raccourcis sont `?mode=cours` pour les psychotropes, `?mode=fiches`, `?mode=doses`, `?mode=bilan`, `?mode=annales` et `?mode=plan`. Le parcours avancé reste disponible via `?mode=theorie` et `?mode=labo`. Le manuel reprend le sujet sélectionné via le paramètre `sujet`.
+Le menu s’ouvre avec `neurogarde/index.html`. Les thèmes utilisent un fragment comme `#topic:conf` ou `#topic:psy`. Les raccourcis sont `?mode=cours` pour les psychotropes, `?mode=fiches`, `?mode=doses`, `?mode=bilan`, `?mode=annales` et `?mode=plan`. Le parcours avancé reste disponible via `?mode=theorie` et `?mode=labo`. Le lien Annales et les anciennes adresses `?mode=annales` ou `#archive` ouvrent directement les annales de l’application principale.
 
 Douze animations s’affichent directement dans les décisions des dossiers concernés. Le patient, les résultats et le rappel restent ceux du cas. Les anciennes adresses ciblées ouvrent le patient correspondant.
 
@@ -20,7 +20,7 @@ Le fichier compilé et les ressources sont inclus. La compilation normale de l�
 - `src/data.js` référence les formes, indications, doses, précautions, exercices et liens RCP.
 - `src/targets.js` contient les schémas animés et les explications.
 - `src/cases.js` contient les patients, les constantes, les étapes et les décisions.
-- `src/practical.js` contient les appels, les indices et les corrigés. Les liens `?evcp=2016`, `?evcp=2021` et `?evcp=2024` ouvrent les sujets du manuel.
+- `src/practical.js` contient les appels, les indices et les corrigés.
 - `src/academy.js`, `src/lessons.js` et `src/synapse.js` proposent les approfondissements.
 - `src/icons.js` fournit les icônes.
 

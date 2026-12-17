@@ -6,7 +6,7 @@ const AppSearch = (() => {
   let allContent = [],drugCount=0;
 
   function normalize(s) {
-    return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g,'oe').replace(/[’'–—-]/g,' ');
+    return String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g,'oe').replace(/[’'–—-]/g,' ');
   }
 
   function stripHtml(s) {
@@ -17,19 +17,6 @@ const AppSearch = (() => {
     document.getElementById('searchBar')?.classList.remove('open');
     const c = document.getElementById('searchResults');
     if (c) c.style.display = 'none';
-  }
-
-  function navAnnalesFocus(id) {
-    closeSearch();
-    sw('annales');
-    switchAnnalesMode('annales');
-    const card=[...document.querySelectorAll('#annalesContent [data-case]')].find(x=>x.dataset.case===String(id));
-    if(!card)return;
-    const group=card.closest('.ann-year-group');
-    group?.classList.add('open');
-    group?.querySelector('button').setAttribute('aria-expanded','true');
-    card.open=true;
-    card.scrollIntoView({block:'start'});
   }
 
   function navProtoSearch(id) {
@@ -142,8 +129,8 @@ const AppSearch = (() => {
     chapter: { badge: '📖 Chapitre', view: 'Lecture' },
     flashcard: { badge: 'Carte', view: 'Flashcards' },
     synthesis: { badge: 'Fiche', view: 'Révision EVC' },
-    annale: { badge: 'Écrit', view: 'Exercices EVC' },
-    mega: { badge: '🏥 Cas clinique', view: 'Annales EVC' },
+    annale: { badge: 'Annale', view: 'Sujet officiel' },
+    pdf: { badge: 'PDF', view: 'Sujets probables' },
     protocol: {badge:'Conduite à tenir',view:'Protocoles'},
     podcast: {badge:'Podcast',view:'Épisodes'},
     presentation: {badge:'Présentation',view:'Révision EVC'},
@@ -153,9 +140,7 @@ const AppSearch = (() => {
     question_vive: { badge: '💬 Question vive', view: 'Référence EVC' },
     parole_expert: { badge: '🎓 Expert', view: 'Citations' },
     tableau: { badge: '📊 Tableau', view: 'Synthèse' },
-    reference: { badge: '📘 Référence', view: 'Protocoles / référence' },
-    score_urgence: { badge: '⚡ Score urgence', view: 'Garde' },
-    score_geriatrie: { badge: '📏 Score gériatrie', view: 'Chapitre' },
+    calculator: { badge: 'Calculateur', view: 'Scores' },
     formule: { badge: '🔢 Formule', view: 'Calculs' },
     examen: { badge: '🧪 Examen', view: 'Bilan' },
     medicament: { badge: 'Médicament', view: 'Médicaments' },
@@ -198,28 +183,19 @@ const AppSearch = (() => {
       });
     }
 
-    // Flashcards
-    const allFlash = [];
-    if (typeof FLASHCARDS !== 'undefined') allFlash.push(...FLASHCARDS);
-    if (typeof FLASHCARDS_A !== 'undefined') allFlash.push(...FLASHCARDS_A);
-    if (typeof FLASHCARDS_B !== 'undefined') allFlash.push(...FLASHCARDS_B);
-    if (typeof FLASHCARDS_C !== 'undefined') allFlash.push(...FLASHCARDS_C);
-    if (typeof FLASHCARDS_MEMOS !== 'undefined') allFlash.push(...FLASHCARDS_MEMOS);
-    if (typeof FLASHCARDS_EXPANDED !== 'undefined') allFlash.push(...FLASHCARDS_EXPANDED);
-    if (typeof MEGA_FLASHCARDS !== 'undefined') allFlash.push(...MEGA_FLASHCARDS);
-    if (typeof MEGA_FLASHCARDS_2 !== 'undefined') allFlash.push(...MEGA_FLASHCARDS_2);
-    if (typeof MEGA_FLASHCARDS_3 !== 'undefined') allFlash.push(...MEGA_FLASHCARDS_3);
-    if (typeof MEGA_FLASHCARDS_4 !== 'undefined') allFlash.push(...MEGA_FLASHCARDS_4);
-    if (typeof MEGA_FLASHCARDS_5 !== 'undefined') allFlash.push(...MEGA_FLASHCARDS_5);
-    if (typeof MEGA_FLASHCARDS_6 !== 'undefined') allFlash.push(...MEGA_FLASHCARDS_6);
-    if (typeof MEGA_FLASHCARDS_7 !== 'undefined') allFlash.push(...MEGA_FLASHCARDS_7);
-    if (typeof MEGA_FLASHCARDS_8 !== 'undefined') allFlash.push(...MEGA_FLASHCARDS_8);
-    if (typeof MEGA_FLASHCARDS_9 !== 'undefined') allFlash.push(...MEGA_FLASHCARDS_9);
-    if (typeof MEGA_FLASHCARDS_10 !== 'undefined') allFlash.push(...MEGA_FLASHCARDS_10);
-    if (typeof EVC_FLASHCARDS !== 'undefined') allFlash.push(...EVC_FLASHCARDS);
-    allFlash.forEach(fc => {
-      allContent.push({ type: 'flashcard', id: 'fc-' + fc.id, title: fc.question, text: fc.question + ' ' + fc.answer, view: 'flash', link: () => { closeSearch(); openStudyCard(fc) } });
-    });
+    // Deux réponses différentes restent consultables, même si la question est identique.
+    const seenCards = new Set();
+    for (const fc of window.collectAllFlashcards?.() || []) {
+      if (!fc || fc._deleted) continue;
+      const title = fc.question || fc.q;
+      const answer = fc.answer || fc.a;
+      if (!title || !answer) continue;
+      const signature = [title, answer].map(s => stripHtml(s).toLowerCase().replace(/\s+/g, ' ').trim()).join('|');
+      if (seenCards.has(signature)) continue;
+      seenCards.add(signature);
+      allContent.push({ type: 'flashcard', id: 'fc-' + fc.id, title, text: answer, tags: 'cartes flashcards', view: 'flash',
+        link: () => { closeSearch(); openStudyCard(fc) } });
+    }
 
     // Les deux banques de synthèses réutilisent les mêmes fiches.
     const sheets=typeof SYNTHESIS!=='undefined'?SYNTHESIS:[];
@@ -257,16 +233,19 @@ const AppSearch = (() => {
         tags:['présentations diaporamas slides',section.toLowerCase(),deck.keywords].join(' '),
         view:'presentations',link:()=>navSlides(deck.id)});
     }
-    if(window.EvcAnnals){
-      for(const row of EvcAnnals.catalogue()){
-        allContent.push({type:'annale',id:'written-'+row.id,title:row.title,text:row.text,tags:row.tags,view:'annales',
-          link:()=>{closeSearch();EvcAnnals.open(row.session,row.index)}});
+    if (window.EvcAnnals) {
+      // Une entrée par question officielle, une par document d'entraînement.
+      for (const row of EvcAnnals.catalogue()) {
+        allContent.push({ type: 'annale', id: 'written-' + row.id, title: row.title, text: row.text,
+          tags: 'annales officielles sujets officiels EVC ' + row.tags, view: 'annales',
+          link: () => { closeSearch(); EvcAnnals.open(row.session, row.index) } });
       }
-    }
-    if(typeof availableAnnales==='function')for(const a of availableAnnales()){
-      const id=a._src+'-'+a.id, title=a.title||a.titre||a.situation||a.cas||a.case||a.patient||'Cas clinique';
-      const text=a.questions.map(q=>(q.q||q.question)+' '+(q.a||q.answer)).join(' ');
-      allContent.push({type:'annale',id,title:title.slice(0,75),text:[title,a.situation||a.cas||a.case||a.patient,text].join(' '),view:'annales',link:()=>navAnnalesFocus(id)});
+      for (const doc of EvcAnnals.documents || []) {
+        const kind = doc.id.startsWith('blanc-') ? 'examens blancs' : 'révisions';
+        allContent.push({ type: 'pdf', id: doc.id, title: doc.title, text: doc.detail, view: 'sujets',
+          tags: ['PDF sujets probables EVC gériatrie corrigés', kind, doc.id, doc.tags].join(' '),
+          link: () => { closeSearch(); sw('sujets', { paper: doc.id }) } });
+      }
     }
     // Les entrées cliniques doivent ouvrir la conduite elle-même, jamais une
     // ancienne collection de recommandations sans destination.
@@ -335,62 +314,25 @@ const AppSearch = (() => {
       });
     }
 
-    // Only the validated score cards from the legacy clinical reference are
-    // searchable. Its old dose/protocol snippets were generic, not patient-
-    // specific, and duplicated the dedicated Calculators/Protocols modules.
-    if (typeof CLINICAL_REFERENCE !== 'undefined') {
-      CLINICAL_REFERENCE.filter(cr => cr.category === 'Scores').forEach(cr => {
-        const body = [cr.category, cr.title, cr.content, (cr.tags || []).join(' ')].join(' ');
-        allContent.push({
-          type: 'reference',
-          id: cr.id,
-          title: (cr.category ? cr.category + ' — ' : '') + (cr.title || ''),
-          text: body,
-          detailText: cr.content || body,
-          view: 'reference',
-          link: () => openDetailModal(allContent.find(c => c.type === 'reference' && c.id === cr.id) || { type: 'reference', title: cr.title, text: body, detailText: cr.content })
-        });
-      });
-    }
-
-    // SCORES_URGENCE
-    if (typeof SCORES_URGENCE !== 'undefined') {
-      SCORES_URGENCE.forEach(su => {
-        const body = [su.nom, su.items, su.seuils, su.utilisation].join(' ');
-        allContent.push({
-          type: 'score_urgence',
-          id: su.id,
-          title: su.nom || su.id,
-          text: body,
-          detailText: body,
-          view: 'garde',
-          link: () => openDetailModal(allContent.find(c => c.type === 'score_urgence' && c.id === su.id) || { type: 'score_urgence', title: su.nom, text: body })
-        });
-      });
-    }
-
-    // SCORES_GERIATRIE
-    if (typeof SCORES_GERIATRIE !== 'undefined') {
-      SCORES_GERIATRIE.forEach(sg => {
-        const body = [sg.nom, sg.description, sg.items, sg.seuils, sg.duree, sg.fiabilite].join(' ');
-        allContent.push({
-          type: 'score_geriatrie',
-          id: sg.id,
-          title: sg.nom || sg.id,
-          text: body,
-          detailText: body,
-          view: 'ch',
-          link: () => (sg.chapitre ? navChapter(sg.chapitre) : openDetailModal(allContent.find(c => c.type === 'score_geriatrie' && c.id === sg.id) || { type: 'score_geriatrie', title: sg.nom, text: body }))
-        });
+    // Un résultat par calculateur actif, sans les anciennes fiches du même score.
+    const tools = window.CALCULATEURS || [];
+    for (const calc of tools) {
+      const alias = window.Medicalcul.searchTerms(calc);
+      allContent.push({
+        type: 'calculator', id: 'calc-' + calc.id, title: calc.nom,
+        text: calc.description || calc.utilite, alias, tags: 'scores calculateurs ' + alias, view: 'scores',
+        link: () => { navView('scores'); window.Medicalcul.openScore(calc.id) }
       });
     }
 
     // FORMULES_GERIATRIE
     if (typeof FORMULES_GERIATRIE !== 'undefined') {
+      const replacedBy = { 'form-9': 'frax', 'form-10': 'wells_ep' };
       FORMULES_GERIATRIE.forEach(f => {
-        const body = [f.nom, f.formule, f.utilisation, f.unites, f.seuils].join(' ');
+        if (tools.some(c => c.id === replacedBy[f.id])) return;
+        const body = [f.formule, f.utilisation, f.unites, f.seuils].filter(Boolean).join(' ');
         allContent.push({
-          type: 'formule',
+          type: 'formule', tags: 'formules',
           id: f.id,
           title: f.nom || f.id,
           text: body,
@@ -422,9 +364,39 @@ const AppSearch = (() => {
       allContent.push({type:'medicament',id:m.dci,title:m.dci+' · '+m.brand,text:[m.family,m.use,m.risk].join(' '),tags:'médicaments DCI '+m.names,alias:m.names,
         view:'meds',link:()=>{closeSearch();Medicaments.open(m.dci)}});
     }
-    for(const [term,definition] of Object.entries(window.Pocket?.words||{})){
-      if(!allContent.some(row=>row.type==='concept'&&row.title===term))
-        allContent.push({type:'concept',id:term,title:term,text:definition,view:'dict',link:()=>navDictTerm(term)});
+    // Fusionner les abréviations et le vocabulaire qui ouvrent la même définition.
+    const dictionary = new Map(Object.keys({
+      ...(typeof CONCEPT_MAP_EXPANDED !== 'undefined' ? CONCEPT_MAP_EXPANDED : {}),
+      ...(typeof CONCEPT_MAP !== 'undefined' ? CONCEPT_MAP : {}),
+      ...window.Pocket?.words
+    }).map(term => [normalize(term), term]));
+    const vocabulary = new Map();
+    const dictionaryKey = term => {
+      const key = normalize(term);
+      if ((key === 'mms' || key === 'mms/mmse') && dictionary.has('mmse')) return 'mmse';
+      if (key === 'adl/katz') return 'adl';
+      if (key === 'iadl/lawton') return 'iadl';
+      return key;
+    };
+    for (const [term, definition] of Object.entries(window.Pocket?.words || {})) {
+      const key = dictionaryKey(term);
+      if (!vocabulary.has(key) || key === normalize(term)) vocabulary.set(key, { term, definition });
+    }
+    if (typeof VOCABULAIRE_MEDICAL !== 'undefined') {
+      for (const entry of VOCABULAIRE_MEDICAL) {
+        const term = entry.fr === 'Escarrre' ? 'Escarre' : entry.fr || entry.en;
+        if (!term) continue;
+        const key = dictionaryKey(term);
+        const definition = vocabulary.get(key)?.definition || entry.definition || entry.description;
+        vocabulary.set(key, { term, definition, en: entry.en });
+      }
+    }
+    for (const [key, { term, definition, en }] of vocabulary) {
+      const target = dictionary.get(key);
+      const item = { type: 'vocabulaire', id: 'voc-' + term, title: term, text: definition, tags: en,
+        detailText: [en, definition].filter(Boolean).join(' — '), view: target ? 'dict' : '' };
+      item.link = target ? () => navDictTerm(target) : () => openDetailModal(item);
+      allContent.push(item);
     }
 
     // ITEMS_EVC
@@ -439,23 +411,6 @@ const AppSearch = (() => {
           detailText: (item.objectifs || []).join('\n• '),
           view: 'ch',
           link: () => (item.chapitre ? navChapter(item.chapitre) : navView('items'))
-        });
-      });
-    }
-
-    // VOCABULAIRE_MEDICAL
-    if (typeof VOCABULAIRE_MEDICAL !== 'undefined') {
-      VOCABULAIRE_MEDICAL.forEach((v, i) => {
-        const term = v.fr || v.en || ('term-' + i);
-        const body = [v.fr, v.en, v.definition, v.description].filter(Boolean).join(' ');
-        allContent.push({
-          type: 'vocabulaire',
-          id: 'voc-' + i + '-' + term,
-          title: (v.fr || '') + (v.en ? ' (' + v.en + ')' : ''),
-          text: body,
-          detailText: body,
-          view: 'dict',
-          link: () => navDictTerm(v.fr || term)
         });
       });
     }
@@ -501,27 +456,39 @@ const AppSearch = (() => {
     const qWords = q.split(/\s+/).filter(w => w.length >= 2 || /^\d$/.test(w));
     if (!qWords.length) return [];
 
-    const formats={annales:['annale'],annale:['annale'],blanc:['annale'],fiche:['synthesis'],fiches:['synthesis'],synthese:['synthesis'],syntheses:['synthesis'],
+    const formats={annales:['annale'],annale:['annale'],blanc:['pdf'],blancs:['pdf'],pdf:['pdf'],
+      fiche:['synthesis'],fiches:['synthesis'],synthese:['synthesis'],syntheses:['synthesis'],
       presentation:['presentation','archive'],presentations:['presentation','archive'],
       diaporama:['presentation','archive'],diaporamas:['presentation','archive'],slides:['presentation','archive'],
       podcast:['podcast'],podcasts:['podcast'],audio:['podcast'],protocole:['protocol'],protocoles:['protocol'],
+      score:['calculator'],scores:['calculator'],calculateur:['calculator'],calculateurs:['calculator'],
+      carte:['flashcard'],cartes:['flashcard'],flashcard:['flashcard'],flashcards:['flashcard'],
+      formule:['formule'],formules:['formule'],
       cat:['protocol'],has:['protocol'],dci:['medicament'],medicament:['medicament'],medicaments:['medicament']};
-    const preferred=formats[qWords[0]];
+    const paperSearch = /^(?:sujets? probables?|examens? blancs?|blancs?|pdf)(?:\s|$)/.test(q);
+    const preferred = paperSearch ? ['pdf'] : formats[qWords[0]];
+    const paperNumber = paperSearch && q.match(/(?:^|\s)([123])(?:\s|$)/)?.[1];
     const number=q.match(/^(?:fiches?|podcasts?|presentations?|diaporamas?|chapitre)\s+(?:chapitre\s+)?(\d+)$/);
+    const toolQuery = preferred?.[0] === 'calculator' ? qWords.slice(1).join(' ') : q;
+    const matches = window.Medicalcul?.filterBySearch(window.CALCULATEURS || [], toolQuery) || [];
+    const calculatorIds = new Set(matches.map(c => 'calc-' + c.id));
     const results=[];
     for(const item of allContent){
+      if (paperSearch && (item.type !== 'pdf' || (paperNumber && item.id !== 'blanc-' + paperNumber))) continue;
+      if (preferred?.[0] === 'annale' && item.type !== 'annale') continue;
       const title=item.normTitle??=normalize(item.title);
       const haystack=item.normText??=normalize([item.title,item.tags,item.text].join(' '));
-      if(!qWords.every(w=>haystack.includes(w)))continue;
+      if(item.type==='calculator' ? !calculatorIds.has(item.id) : !qWords.every(w=>haystack.includes(w)))continue;
       if(qWords.length>1&&Array.isArray(preferred)&&!preferred.includes(item.type)&&qWords[0]!=='has')continue;
       let score=qWords.reduce((s,w)=>s+(title.includes(w)?4:1),0);
       if(title===q)score+=10;
       if(item.type==='route'&&title.startsWith(q))score+=16;
       if(Array.isArray(preferred)&&preferred.includes(item.type))score+=8;
+      if(item.type==='calculator'&&(title.includes(q)||normalize(item.alias).split(' ').includes(q)))score+=24;
       if(item.type==='medicament'&&(title.includes(q)||normalize(item.alias).includes(q)))score+=9;
       if(item.type==='synthesis'&&(title.includes(q)||/^fiches?\b/.test(q)))score+=6;
       if(item.type==='protocol'&&(title.includes(q)||/^(cat|protocoles?)\b/.test(q)))score+=5;
-      if(item.type==='concept'&&title===q)score+=9;
+      if((item.type==='concept'||item.type==='vocabulaire')&&title===q)score+=9;
       if(item.type==='podcast'&&/^(podcasts?|audio)\b/.test(q))score+=6;
       if(item.type==='presentation'&&/^(presentations?|diaporamas?|slides?)\b/.test(q))score+=6;
       if(number){
@@ -533,7 +500,7 @@ const AppSearch = (() => {
     results.sort((a,b)=>b.score-a.score);
     return results.slice(0,30).map(({item,score})=>{
       const hit=item.type==='chapter'&&item.normText.includes(q)&&!item.normTitle.includes(q);
-      const snippet=makeSnippet(item.text||item.title,qWords);
+      const snippet=item.title===item.text?'':makeSnippet(item.text||'',qWords);
       return {...item,score,matched:true,snippet,link:hit?()=>{closeSearch();navigateToConcept(item.id,query)}:item.link};
     });
   }

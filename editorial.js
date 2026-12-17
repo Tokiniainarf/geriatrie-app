@@ -923,38 +923,5 @@ window.EvcReview=(()=>{
   const [title,url,game,steps,alert]=row;
   Object.assign(p,{title,sourceUrl:'https://'+url,game,steps,alert,sourceLabel:'Repère pédagogique'});
  }
- async function dossiers(){
-  const root=document.getElementById('sujetsContent'),filters=document.getElementById('sujetsFilters');
-  if(!root||!filters)return;
-  root.innerHTML='<p>Ouverture des dossiers…</p>';
-  try{
-   const [{all,groups},{topics}]=await Promise.all([import('./neurogarde/src/programme.js'),import('./neurogarde/src/circuit.js')]);
-   const rich=window.Pocket.gloss;
-   filters.innerHTML='<label>Choisir une situation <select id="studyGroup"><option value="">Tous les thèmes</option>'+['psy',...groups].map(k=>'<option value="'+k+'">'+topics[k][0]+'</option>').join('')+'</select></label>';
-   const picker=filters.querySelector('select');
-   function turn(c,i,el){
-    const s=c.steps[i],last=i===c.steps.length-1,answer=s.opts?.[0]||s.items?.slice(0,s.count).join(' · ')||s.entries?.map(e=>e[1]+' — '+e[2]).join('\n')||(s.kind==='dose'?String(s.value).replace('.',',')+' '+s.unit:'');
-    const before=s.context||s.frame?.[3]||'';
-    const result=[answer,s.why,s.event].filter(Boolean).map(t=>'<p>'+rich(t)+'</p>').join('');
-    el.innerHTML=`<div class="roundFact">${rich(c.brief)}</div><a class="roundPlay" href="./neurogarde/index.html#play:${c.id}">Jouer ce cas en 3D ↗</a>
-     <p>Étape ${i+1} sur ${c.steps.length}</p>
-     ${i?'<details><summary>Revoir les résultats précédents</summary>'+c.steps.slice(0,i).map(x=>'<p>'+rich(x.entries?.map(e=>e[2]).join(' ')||x.event||x.opts?.[0]||x.why||'')+'</p>').join('')+'</details>':''}
-     ${before?'<p>'+rich(before)+'</p>':''}<h3>${rich(s.kind==='pour'?'Comment préparer la prise ?':s.ask)}</h3>
-     <details class="roundCheck"><summary>${s.entries?'Découvrir les observations':'Comparer ma réponse'}</summary>${result}
-     ${last?'<p><b>Piège à retenir</b><br>'+rich(c.trap)+'</p>':''}
-     <button class="roundPlay" data-next>${last?'Recommencer':'Étape suivante →'}</button></details>
-     ${i?'<button class="roundBack" data-prev>← Étape précédente</button>':''}`;
-    const move=n=>{turn(c,n,el);el.parentNode.scrollIntoView({block:'start'})};
-    el.querySelector('[data-next]').onclick=()=>move(last?0:i+1);
-    const prev=el.querySelector('[data-prev]');if(prev)prev.onclick=()=>move(i-1);
-   }
-   function refresh(){
-    const items=all.filter(c=>!picker.value||c.group===picker.value);
-    root.innerHTML='<p>'+items.length+' dossiers progressifs · Entraînement original. Décide à voix haute, puis ouvre la correction.</p>'+items.map(c=>`<details class="roundStudy"><summary><strong>${c.title}</strong><small>${c.patient} · ${c.steps.length} étapes</small></summary><div></div></details>`).join('');
-    root.querySelectorAll('.roundStudy').forEach((el,i)=>el.ontoggle=()=>{if(el.open&&!el.lastElementChild.childElementCount)turn(items[i],0,el.lastElementChild)});
-   }
-   picker.onchange=refresh;refresh();
-  }catch(e){root.innerHTML='<p>Le chargement des dossiers a échoué. <a href="./neurogarde/index.html">Ouvrir les simulations</a></p>';console.error(e)}
- }
- return {dossiers,isolatedDose};
+ return {isolatedDose};
 })();

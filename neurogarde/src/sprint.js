@@ -1,12 +1,11 @@
-import {limitCard,palierSteps,dosage} from './paliers.js';
+import {limitCard,leafletUrl,palierSteps,dosage} from './paliers.js';
 import {equipment,protocol} from './instruments.js';
 import {arrows} from './arrows.js';
 import {course} from './suite.js';
 import {I} from './icons.js';
 import {book,sources} from './data.js';
 import {med,labels,cabinet,unit,fmt,shortForm} from './armoire.js';
-import {references} from './indexation.js';
-import {external,links} from './sources.js';
+import {links} from './sources.js';
 import {topics,q,pour} from './circuit.js';
 import {all,ids,groups,byGroup,read,key,today,schedule,days,dayIndex,incomplete} from './programme.js';
 import {start,setState,tray,cameraAction,bedside,replay} from './ward.js';
@@ -92,7 +91,7 @@ const mixup=arr=>{const out=arr.slice();for(let j=out.length-1;j>0;j--){let i=Ma
 const progress=(n,total)=>`<div class="eMeter" role="progressbar" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${total}"><i style="width:${n/total*100}%"></i></div>`;
 const clock=()=>dayIndex(db),number=()=>Object.keys(db.done).filter(k=>ids[k]).length;
 const eCount=()=>Object.keys(db.miss).length,homeBtn=()=>B('home',glyph('list',19)+' Thèmes','linkish');
-const ehome='../index.html';
+const ehome='../index.html',written=ehome+'?mode=annales';
 const welcome=()=>`<a href="${ehome}" class="eBrand">${glyph('logo',19)} Gériatrie</a>`;
 function header(title,up,action=homeBtn()){
  head.innerHTML=(up?B(up,`<svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg>${title}`,'eBack'):welcome())+action
@@ -105,13 +104,6 @@ function note(msg){let n=$('#toast');n.textContent=msg;n.className='toast show';
 function page(name,html,up='home',right){
  document.body.classList.remove('inPlay','mixing','hasResult');stage.hidden=true;hub.hidden=false;header(name,up,right??(up==='home'?welcome():undefined));hub.innerHTML=`<div class="ePage">${html}${saved?'':'<p class="eWarning">Stockage indisponible. Garde cette page ouverte pour conserver ta séance.</p>'}</div>`;hub.scrollTop=0
 }
-const examName=k=>external[k]?({F:'EVCF',P:'EVCP',I:'QCM interne'}[k[0]]+' 20'+k.slice(1)):k.slice(0,4).toUpperCase()+' '+(k.includes('non-date')?'sans date':k.split('-')[1]);
-function source(k,topic){
- const name=examName(k);
- if(external[k])return externalLink(external[k],name+' · Sujets de concours');
- return `<a class="eSrc" href="${ehome}?sujet=${k}&theme=${topic}">${name} · Manuel</a>`
-}
-const studyLink=(k,title)=>links[k]?externalLink(links[k],title||new URL(links[k]).hostname.replace('www.','')):'';
 const refTitles={dmGuide:'HAS · Diabète de type 2, parcours 2025',metformin:'Notice professionnelle · Metformine',avkUrgent:'HAS · Saignements sous antivitamine K',tcnice:'NICE · Surveillance neurologique',fallsGuide:'HAS · Bilan après chute',tug:'HAS 2024 · Mobilité et chute',depression:'HAS · Épisode dépressif',experts:'Avis d’experts adultes · AFPBN et FondaMental',pse:'HAS · Sédation en soins palliatifs',midRcp:'RCP · Midazolam',guidePse:'HAS · Guide de fin de vie',tnc:'HAS · Bilan cognitif',diagNut:'HAS 2021 · Critères de dénutrition',priseNut:'HAS 2007 · Prise en charge nutritionnelle',refeed:'NICE · Risque de renutrition',braden:'HUG · Échelle de Braden',dress:'Assurance Maladie · Pansements',heelCare:'VA/DoD · Lésion de pression du talon',seps:'HAS 2025 · Sepsis',smal:'Collège de psychiatrie · Syndrome malin'};
 const speaker=(r,c=caseData)=>r==='patient'?c.patient.split(' ·')[0]:r==='proche'?'Proche':r==='équipe'?'Équipe':'Examen';
 function woundSketch(){
@@ -185,13 +177,28 @@ function device(){
  return `<svg class="skinRead" viewBox="0 0 284 76" role="img" aria-label="Schéma de plaie, humidité et fond simulés"><rect width="284" height="76" rx="14" fill="${bg}"/><path d="M56 19Q86 3 114 23T139 51Q129 69 92 61T53 52Q37 33 56 19" fill="${fill}" stroke="#fff4" stroke-width="8"/>${Array.from({length:n},(_,i)=>`<path fill="#fff9" d="M${59+i*10} ${i%2?27:35}q-8 12 0 12t0 -12"/>`).join('')}<text x="177" y="41" fill="#613328" font-weight="700" font-size="12">Schéma</text></svg>`;
 }
 
-function resources(c){
- return `<details class="eFold"><summary>Annales et références</summary><p>Scénario original. Les sujets ci-dessous traitent de thèmes proches. Les corrections sont pédagogiques.</p>${c.exams.map(k=>source(k,c.group)).join('')}${studyLink(c.source,refTitles[c.source])}${(c.refs||[]).map(k=>studyLink(k,refTitles[k])).join("")}${(c.drugs||[]).map(k=>externalLink(med[k].url,"RCP · "+med[k].brand)).join("")}${['strength','fear','frail','bmi'].includes(c.id)?studyLink('consensus','Consensus européen · EWGSOP2')+studyLink('correction','Correction du seuil chez la femme'):''}${['fracture','floor'].includes(c.id)?studyLink('hip','Imagerie de hanche · NICE')+studyLink('orthoHas','Orthogériatrie · HAS'):''}${c.drug?externalLink(med[c.drug].url,'Notice et RCP · '+med[c.drug].brand):''}</details>`
+function resources(c,shownUrl=''){
+ // Les scénarios sont fictifs. Conserver les références cliniques une seule fois.
+ const refs=new Map();
+ function add(url,title){
+  if(url&&url!==shownUrl)refs.set(url,title||new URL(url).hostname.replace('www.',''));
+ }
+ for(const key of [c.source,...(c.refs||[])])add(links[key],refTitles[key]);
+ for(const id of [...(c.drugs||[]),c.drug])if(med[id])add(med[id].url,'RCP · '+med[id].brand);
+ if(['strength','fear','frail','bmi'].includes(c.id)){
+  add(links.consensus,'Consensus européen · EWGSOP2');
+  add(links.correction,'Correction du seuil chez la femme');
+ }
+ if(['fracture','floor'].includes(c.id)){
+  add(links.hip,'Imagerie de hanche · NICE');
+  add(links.orthoHas,'Orthogériatrie · HAS');
+ }
+ return refs.size?`<details class="eFold"><summary>Références cliniques</summary>${Array.from(refs,([url,title])=>externalLink(url,title)).join('')}</details>`:'';
 }
 const courseLink=(c,d,force=false)=>'play:'+c.id+(Number.isInteger(d)?':'+d:'')+(force?':new':'');
 function caseRow(c,d){
  let v=db.done[c.id],run=db.runs[c.id],isDay=Number.isInteger(d),done=isDay?db.sessions[d+'-'+c.id]:v;
- return B(courseLink(c,d),`<span class="eDisc ${done?'ok':''}">${glyph(done?'check':run?'time':'play',19)}</span><span class="eName"><b>${c.title}</b><small>${c.patient} · ${c.steps.length} étapes</small>${run?progress(run.i,c.steps.length):''}</span><small class="eBadge">${run?'Reprendre':done?'Fait':c.exams.length?examName(c.exams[0]):'Jouer'}</small>`,'eRow')
+ return B(courseLink(c,d),`<span class="eDisc ${done?'ok':''}">${glyph(done?'check':run?'time':'play',19)}</span><span class="eName"><b>${c.title}</b><small>${c.patient} · ${c.steps.length} étapes</small>${run?progress(run.i,c.steps.length):''}</span><small class="eBadge">${run?'Reprendre':done?'Fait':'Jouer'}</small>`,'eRow')
 }
 function themeTile(k){
  let [name,icon]=topics[k],rows=byGroup(k),passed=rows.filter(c=>db.done[c.id]).length;
@@ -251,15 +258,13 @@ function home(){
  ${tag('Objectif EVC · Jour '+(d+1)+' / 30')}<h1>${caption}</h1>
  <p>${resume?'Reprends à la décision '+(db.runs[resume.id].i+1):next?'Aujourd’hui · '+(schedule(db,d).filter(c=>db.sessions[d+'-'+c.id]).length?'1 cas restant':'2 cas'):review?'Deux cas terminés. Une question pour finir ta garde.':'Retrouve les jours à venir.'}</p>
  ${review?reviewButton(d,'eGo'):B(launch,glyph('play',18)+(resume?'Reprendre':next?'Jouer le cas':'Mon programme'),'eGo')}</div>
- <div class="eSection"><h2>Choisis un thème</h2>${B('plan','Plan 30 jours','linkish')}</div>
+ <div class="eSection"><h2>Choisis un thème</h2>${launch==='plan'&&!review?'':B('plan','Plan 30 jours','linkish')}</div>
  <div class="eGrid">${[...groups,'psy'].map(themeTile).join('')}</div>
- <div class="eSection"><h2>Mes révisions</h2></div><div class="eDouble">${secondary('bilan','Mes erreurs · '+eCount(),'target')}${secondary('archive','Annales par année','book')}</div>
- <p class="eInfo">${number()} / ${all.length} cas terminés · Patients fictifs · Formation EVC</p>
- ${B('method','Sources et mode d’emploi','linkish')}`,null,B('bilan',glyph('target',19)+' Bilan · '+number()+'/'+all.length,'eTop'))
+ <p class="eInfo">${number()} / ${all.length} cas fictifs terminés</p>
+ <div class="eSection">${B('method','Mode d’emploi','linkish')}<a class="linkish" href="${written}">Annales ↗</a></div>`,null,B('bilan',glyph('target',19)+(eCount()?' Bilan · '+eCount()+' à revoir':' Mon bilan'),'eTop'))
 }
 function topicPage(k){
  let [title,ic,intro]=topics[k],P=k==='psy',rows=byGroup(k);
- let years=new Set(Object.keys(references).filter(id=>references[id].includes(k)&&!id.includes('non-date')).map(id=>id.split('-')[1]));
  const cards=list=>`<div class="eRows">${list.map(c=>caseRow(c)).join('')}</div>`;
  let list=P?`<details class="eFold"><summary>Exercices de pharmacologie</summary>
  ${secondary('match','Associer marque, DCI et indication','target')}
@@ -267,9 +272,7 @@ function topicPage(k){
  ${secondary('paliers','Augmenter ou attendre ?','rx')}</details>
  <a class="eSrc" href="../index.html?mode=meds">Médicaments · toutes les familles →</a>
  ${[['Ajustement, associations et PSE',['adjust','resist','pump']],['Confusion et agitation',['haldrop','p0','p7','p12','p13']],['Anxiété, sommeil et chutes',['p4','bottle','p3','p10','p11','withdraw']],['Dépression et humeur',['mood','p2','p6','p8','p5','p9']],['Ordonnance et vigilance',['anti','patch']]].map(([label,seq])=>`<h2 class="eSub">${label}</h2>${cards(seq.map(x=>ids[x]))}`).join('')}`:cards(rows);
- let nearby=Object.keys(references).filter(id=>references[id].includes(k)).sort((a,b)=>b.slice(5,9).localeCompare(a.slice(5,9)));
  page('Thèmes',`<div class="eTitle">${tag(rows.length+' cas · '+rows.filter(c=>db.done[c.id]).length+' terminés')}<h1>${title}</h1><p>${intro}</p></div><details class="eFold eLesson"><summary>${glyph('book',19)} Leçon en 1 minute</summary>${course[k].map((t,i)=>'<p><b>'+['Reconnaître','Agir','Éviter le piège'][i]+'</b><br>'+t+'</p>').join('')}</details><div class="blindLine"><span>Réfléchir avant les choix</span>${B('blind',db.blind?'Activé':'Désactivé','toggleBlind','aria-pressed="'+!!db.blind+'"')}</div>${list}
- <details class="eFold"><summary>Retrouver les sujets du manuel</summary><p>Ce thème apparaît dans les textes de ${years.size} année${years.size>1?'s':''} du recueil. Une mention peut être secondaire.</p>${nearby.map(id=>source(id,k)).join('')}</details>
  ${P?'<details class="eFold"><summary>Approfondir si besoin</summary><p>Le parcours détaillé utilise le vocabulaire des récepteurs.</p><a class="eSrc" href="?mode=theorie">Cours de pharmacologie avancée</a><a class="eSrc" href="?mode=labo">Laboratoire 3D détaillé</a></details>':''}`,'home',B('bilan',glyph('target',19)+' Bilan','linkish'))
 }
 function plan(){
@@ -290,23 +293,15 @@ function plan(){
   return `<details class="eDay ${n===3?'cleared':''}" ${j===i?'open aria-current="step"':''}><summary><small>J${i+1}</small>${title}<span>${n}/3</span></summary>${cases.map(c=>caseRow(c,i)).join('')}<a class="dayRecall" href="${reviewHref(i)}">${reviewed?`✓ Rappel effectué · Revoir`:`Rappel`} · Fiche ${path.chapters[i]} →</a></details>`
  }).join('')}</div>`)
 }
-function archive(){
- let keys=[...Object.keys(references),...Object.keys(external)].sort((a,b)=>examName(b).split(' ').at(-1).localeCompare(examName(a).split(' ').at(-1)));
- page('Thèmes',`<div class="eTitle">${tag('2009 à 2025')}<h1>Annales</h1><p>Ouvre un sujet, puis joue un cas inspiré du même thème. Les scénarios et les corrigés sont des entraînements.</p></div>
- ${keys.map(k=>`<details class="eDay"><summary>${examName(k)}<span>${external[k]?'Ressource externe':'Manuel'}</span></summary>${source(k,'')}${all.filter(c=>c.exams.includes(k)).map(c=>caseRow(c)).join('')}</details>`).join('')}
- <p>Les années reprennent les libellés de chaque recueil. Le dossier de somnolence en EHPAD est classé 2021 dans le manuel et 2020 dans la source externe. Une section fondamentale reste sans date.</p>${studyLink('prep','Fréquences publiées par PrepEVC')}`)
-}
 function bilan(){
  let entries=Object.entries(db.miss).sort((a,b)=>a[1].due-b[1].due);
  page('Thèmes',`<div class="eTitle">${tag('Sur cet appareil')}<h1>Mon bilan</h1><p>${number()} cas terminés sur ${all.length} · ${Object.keys(db.doses).length} préparations réussies sur ${cabinet.length}.</p>${progress(number(),all.length)}</div><h2 class="eSub">À retravailler · ${entries.length}</h2>
  ${entries.length?'<p>Refais la décision sans aide pour la retirer. Après une erreur, reviens dès le lendemain.</p>'+entries.map(([key,r])=>B('review:'+key,`<span class="eName"><b>${r.title}</b><small>${r.txt}</small></span><i class="eBadge">${r.due<=today()?'À revoir':'Demain'}</i>`,'eRow')).join(''):'<p>Tu retrouveras ici les décisions manquées ou prises avec un indice.</p>'}
- <h2 class="eSub">Mes écrits</h2>${Object.keys(db.copies).filter(id=>ids[id]).map(id=>B('copy:'+id,ids[id].title+' · '+(db.copies[id].done?db.copies[id].n+'/3':'Brouillon'),'eSecond')).join('')||'<p>À la fin de chaque cas, compare ta réponse à trois idées clés.</p>'}
+ <h2 class="eSub">Mes réponses aux cas</h2>${Object.keys(db.copies).filter(id=>ids[id]).map(id=>B('copy:'+id,ids[id].title+' · '+(db.copies[id].done?db.copies[id].n+'/3':'Brouillon'),'eSecond')).join('')||'<p>À la fin de chaque cas, compare ta réponse à trois idées clés.</p>'}
  ${db.past?'<p>Ancienne version · '+db.past+' cas validés. Les nouveaux parcours sont comptés séparément.</p>':''}${secondary('plan','Plan 30 jours','time')}`)
 }
 function method(){
  show('Comment réviser ?',`<p>1. Choisis un thème, puis un patient.</p><p>2. Essaie une décision. Lis le résultat et avance à ton rythme. Le rappel ne bloque pas la suite.</p><p>3. Écris ta réponse en trois lignes. Le bilan conserve les points à retravailler sur cet appareil.</p>
- <h3>Pourquoi ces thèmes ?</h3><p>Sur 16 sessions analysées par PrepEVC, la confusion revient 8 fois, la dénutrition et les chutes 7 fois chacune, les escarres et les troubles ioniques 6 fois chacun. Ces fréquences passées ne prédisent pas le prochain sujet.</p>${studyLink('prep','Lire l’analyse PrepEVC')}
- <p>Le repérage local des 26 sujets du manuel est distinct. Il cherche des mots, même dans un antécédent. Certains textes retranscrits sont incomplets.</p>
  <h3>Cadre pédagogique</h3><p>Les patients et les mesures sont fictifs. L’animation montre une évolution possible. Ce jeu ne prédit aucun effet individuel. Les calculs ne valent pas prescription. Vérifier la présentation, l’indication, le terrain et le résumé des caractéristiques du produit (RCP) en vigueur.</p>${sources.map(([t,u])=>externalLink(u,t)).join('')}`)
 }
 
@@ -333,7 +328,7 @@ function drug(id){
  <section class="eBlock"><h3>Effet à retenir</h3><p>${m.effect}</p><div class="eWarning"><b>À surveiller</b><br>${m.risk}</div>
  <h3>${m.form}</h3>${limitCard(m)}<details class="eFold"><summary>Forme et précautions</summary><p>${m.detail}</p>${m.warn?'<p>'+m.warn+'</p>':''}</details>${shortForm(m)!==m.form?'<div class="eMath">'+shortForm(m)+'</div>':''}
  ${mainBtn('calc:'+id,'Faire le calcul','rx')}<p class="eInfo">Exemple chiffré de conversion. La dose doit toujours être individualisée.</p>
- ${externalLink(m.url,'Résumé officiel du produit · France')}</section>
+ ${leafletUrl(m)===m.url?'':externalLink(m.url,'Résumé du produit · France')}</section>
  ${related.map(c=>caseRow(c)).join('')}${book[id]?`<details class="eFold"><summary>Explication avancée facultative</summary><a class="eSrc" href="?mode=mission&molecule=${id}">Voir le mécanisme détaillé en 3D</a></details>`:''}`,'shelf')
 }
 function levels(single){
@@ -647,22 +642,28 @@ function finish(c,d){
  let more=next?mainBtn(courseLink(next,d),'Cas suivant · '+next.title,'play'):secondary(Number.isInteger(d)?'plan':'home',Number.isInteger(d)?'Voir le plan':'Autres thèmes','list');
  const chapter=Number.isInteger(d)&&!next?globalThis.RevisionPath.chapters[d]:globalThis.RevisionPath.chapter(c.id);
  const recall=`<a class="${next?'eSecond':'ePrimary'} recallLink" href="${Number.isInteger(d)&&!next?reviewHref(d):ehome+'?fiche='+chapter+'&amp;rappel=1'}">${glyph('book',18)} ${Number.isInteger(d)&&!next&&path.recalled(d)?'Revoir la fiche':'Rappel de la fiche'} ${chapter}</a>`;
- let missed=(score.missed||[]).map(i=>c.steps[i]).filter(Boolean);
+ const missed=new Set((score.missed||[]).filter(i=>c.steps[i]));
+ const doseCard=limitCard(med[c.drug],true);
+ const steps=c.steps.map((x,n)=>{
+   const answer=x.opts?.[0]||x.items?.slice(0,x.count).join(' · ')||x.entries?.map(e=>e[2]).join(' ')||(x.kind==='dose'?fmt(x.value)+' '+x.unit:'');
+   const lines=[...new Set([answer,x.why,x.event].filter(Boolean))];
+   return `<p>${missed.has(n)?'<span class="eTag">À revoir</span><br>':''}<b>${n+1}. ${x.ask}</b><br>${lines.join('<br>')}</p>`;
+ }).join('');
  page(topics[c.group][0],`<div class="eFinish">${glyph('cup',43)}<h1>Cas validé${score.xp?' · +'+score.xp+' XP':''}</h1><p>${score.n} / ${score.total} décisions réussies sans aide au premier essai</p>${progress(score.n,score.total)}</div>
  ${next?more:recall}
  <div class="eBlock">${tag('À retenir · '+c.title)}<ol class="eKeys">${c.memo.map(p=>'<li>'+p+'</li>').join('')}</ol>
- ${trapCard(c.trap)}${limitCard(med[c.drug],true)}${c.group==='psy'?secondary('paliers','Travailler les paliers et limites','rx'):''}${c.rx?`<div class="eMath"><b>Ordonnance initiale simulée · ${med[c.drug].brand} · ${med[c.drug].dci}</b><p>${c.rx}</p><p>${med[c.drug].effect}</p></div>`:''}
- ${missed.length?`<details class="eFold"><summary>Mes points à revoir · ${missed.length}</summary>${missed.map(x=>`<p><b>${x.ask}</b><br>${x.why}</p>`).join('')}</details>`:''}</div>
+ ${trapCard(c.trap)}${doseCard}${c.group==='psy'?secondary('paliers','Travailler les paliers et limites','rx'):''}${c.rx?`<div class="eMath"><b>Ordonnance initiale simulée · ${med[c.drug].brand} · ${med[c.drug].dci}</b><p>${c.rx}</p><p>${med[c.drug].effect}</p></div>`:''}
+ </div>
  ${next?(Number.isInteger(d)?'':recall):more}
- <details class="eFold"><summary>Correction étape par étape</summary>${c.steps.map((x,n)=>`<p><b>${n+1}. ${x.ask}</b><br>${x.opts?.[0]||x.items?.slice(0,x.count).join(' · ')||x.entries?.map(e=>e[2]).join(' ')||(x.kind==='dose'?fmt(x.value)+' '+x.unit:'')}<br>${x.why}${x.event?'<br>'+x.event:''}</p>`).join('')}</details>
- ${B('copy:'+c.id+(Number.isInteger(d)?':'+d:''),'Brouillon facultatif · autoévaluation','linkish wideBtn')}
- ${resources(c)}${B(courseLink(c,d,true),'Rejouer le cas','linkish wideBtn')}`,'topic:'+c.group)
+ <details class="eFold"><summary>Corrigé du cas${missed.size?' · '+missed.size+' à revoir':''}</summary>${steps}</details>
+ ${B('copy:'+c.id+(Number.isInteger(d)?':'+d:''),'Rédiger ma réponse','linkish wideBtn')}
+ ${resources(c,leafletUrl(med[c.drug]))}${B(courseLink(c,d,true),'Rejouer le cas','linkish wideBtn')}`,'topic:'+c.group)
 }
 function copy(c,d){
  const entry=db.copies[c.id]||{},frame=c.steps.find(x=>x.frame)?.frame;
- page('Retour',`<div class="eTitle">${tag('Entraînement à l’écrit · '+c.title)}<h1>À toi de répondre</h1><p>${c.patient}. ${c.brief} ${c.steps.flatMap(x=>x.entries?x.entries.map(e=>e[2]):x.event?[x.event]:[]).join(' ')} ${frame?frame[3]:''}</p></div><div class="eBlock">
+ page('Retour',`<div class="eTitle">${tag('Cas fictif · '+c.title)}<h1>À toi de répondre</h1><p>${c.patient}. ${c.brief} ${c.steps.flatMap(x=>x.entries?x.entries.map(e=>e[2]):x.event?[x.event]:[]).join(' ')} ${frame?frame[3]:''}</p></div><div class="eBlock">
  <label for="eTxt"><b>${c.question}</b></label><textarea id="eTxt" maxlength="1600" rows="5" placeholder="1. Problème et arguments&#10;2. Décision&#10;3. Surveillance"></textarea>
- <small>Cas fictif. N’inscris aucune donnée réelle. Brouillon conservé sur cet appareil.</small>${mainBtn('correct','Comparer au corrigé','check')}<div id="copyResult"></div></div>${resources(c)}`,db.done[c.id]?'finish:'+c.id+(Number.isInteger(d)?':'+d:''):'bilan');
+ <small>N’inscris aucune donnée réelle. Brouillon conservé sur cet appareil.</small>${mainBtn('correct','Comparer au corrigé','check')}<div id="copyResult"></div></div>${resources(c)}`,db.done[c.id]?'finish:'+c.id+(Number.isInteger(d)?':'+d:''):'bilan');
  $('#eTxt').value=entry.answer||'';
  $('#eTxt').oninput=e=>{db.copies[c.id]={answer:e.target.value};$('#copyResult').innerHTML='';save()};
 }
@@ -699,7 +700,7 @@ function go(next,replace=false,skip=false){
   case 'topic':if(Object.hasOwn(topics,id))return topicPage(id);break;
   case 'signes':return go(c?'play:'+id:'home',true);
   case 'plan':return plan();
-  case 'archive':return archive();
+  case 'archive':return location.replace(written); // Anciens favoris et ?mode=annales
   case 'bilan':return bilan();
   case 'play':if(c)return play(c,days[d]?.slice(1).includes(id)?d:undefined,day==='new'||restart==='new');break;
   case 'finish':if(c&&db.done[id])return finish(c,d);break;

@@ -530,8 +530,8 @@ function bank(){
   const a=ANNALES_CORRECTIONS.qcm2025[i];
   // La question sur la sauvegarde de justice reste dans le dossier complet de la voie interne.
   if(!a?.correct||i===6)return;
-  out.push({category:'annale',id:'interne-25-'+i,question:q.q,options:q.options,right:a.correct,why:a.note||'',
-    ref:a.ref?['Référence du corrigé',a.ref]:null,source:'Extrait 2025 · voie interne · Q'+(i+1)+' · correction pédagogique'});
+  out.push({category:'cas',id:'interne-25-'+i,question:q.q,options:q.options,right:a.correct,why:a.note||'',
+    ref:a.ref?['Référence du corrigé',a.ref]:null,source:'QCM d’entraînement · adapté de la voie interne 2025'});
  });
  for(const ch of ['ch18','ch19','ch20']){
   let vignette='',dossier='';

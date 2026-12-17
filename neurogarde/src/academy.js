@@ -65,7 +65,7 @@ export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
     return B((j?'lab:':'lesson:')+l.id,`<i class="learnNo">${all?I('check',22):j?I('target',22):num(lessons.indexOf(l)+1)}</i><span><b>${l.title}</b><small>${j?(l.med?l.med.brand+' · '+actions[l.id][1]:'Première mission') :l.sub}</small></span><em>${all?'Validé':j?'Jouer':part===count?'Labo 3D':part?part+'/'+count:I('play',16)}</em>`,'learnTile'+(all?' done':''))
    }).join('')}</section>`
   }).join('');
-  show('Mon parcours',`${B('courseList','← Cas pratiques et écrits EVC','prCourse')}<div class="learnSwitch">${B('school','20 leçons',!j?'on':'')}${B('lablist','13 missions 3D',j?'on':'')}</div>
+  show('Mon parcours',`${B('courseList','← Cas pratiques','prCourse')}<div class="learnSwitch">${B('school','20 leçons',!j?'on':'')}${B('lablist','13 missions 3D',j?'on':'')}</div>
   <div class="learnIntro"><span class="learnKicker">${j?'Explorer la synapse':'Du neurone au patient'}</span><h2>${j?completed+' / 13 missions':done+' / 20 leçons'}</h2>${progress(j?completed:done,j?13:20)}
   <p>${j?'Fais circuler les messagers et place la molécule sur sa cible. Chaque mission est rejouable.':'Commence par les 8 bases. Pour chaque médicament, associe sa cible à un effet, une dose et un risque chez la personne âgée.'}</p>
   ${line(j?'lab:syn':'begin',j?'Explorer la synapse':done===20?'Revoir les bases':(db.cursor?'Continuer':'Je débute')+' · '+(rec.id==='syn'?'La synapse':rec.title),'play','learnGo')}</div>

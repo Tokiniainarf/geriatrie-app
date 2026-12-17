@@ -1,12 +1,12 @@
 // A release is installed only when its complete shell is available.
-const CACHE_NAME = 'geriatrie-v310';
+const CACHE_NAME = 'geriatrie-v311';
 const CORE = [
   './evc-annales.js',
-  './evc-series.js',
   './evc-annales.css',
   './quiz-corrections.css',
+  './assets/annales/blanc-1.pdf',
   './assets/annales/blanc-2.pdf',
-  './assets/annales/ecg-blanc-2.png',
+  './assets/annales/blanc-3.pdf',
   './assets/annales/p2017-1-3.png',
   './assets/annales/p2019-1-6.png',
   './assets/annales/p2023-1-7.jpg',

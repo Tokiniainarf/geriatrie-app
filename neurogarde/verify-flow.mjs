@@ -17,6 +17,27 @@ const ctl=await import('data:text/javascript;base64,'+Buffer.from(code).toString
 const {med}=await import('./src/armoire.js');
 const action=a=>{try{ctl.handle(a)}catch(e){throw Error(a+' '+e.message)}};
 const clean=markup=>assert.ok(markup&&!/undefined|NaN|\[object Object\]/.test(markup),ctl.s?.ask);
+// Les exercices 3D ne doivent pas recréer une seconde banque d’annales.
+const noExamLabels=html=>assert.doesNotMatch(html,/EVC[FP] [0-9]|QCM interne|Annales par année|sujets-concours\.fr|[?]sujet=|[?]evcp=/);
+const distinctSources=(html,id)=>{
+ const urls=[...html.matchAll(/href="(https:[^"]+)"/g)].map(m=>m[1]);
+ assert.ok(urls.length,id);
+ assert.equal(urls.length,new Set(urls).size,id+' · même référence affichée plusieurs fois');
+};
+const target='../index.html?mode=annales';
+assert.equal(ctl.hub.innerHTML.split('href="'+target+'"').length,2);
+assert.equal((get('#head').innerHTML+ctl.hub.innerHTML).split('data-cmd="bilan"').length,2);
+let redirected='';
+location.replace=url=>{redirected=url};
+ctl.go('archive');
+assert.equal(redirected,target);
+const caseButtons=[];
+for(const group of new Set(ctl.all.map(c=>c.group))){
+ ctl.go('topic:'+group);
+ noExamLabels(ctl.hub.innerHTML);
+ caseButtons.push(...Array.from(ctl.hub.innerHTML.matchAll(/data-cmd="play:([^":]+)"/g),m=>m[1]));
+}
+assert.deepEqual(caseButtons.sort(),ctl.all.map(c=>c.id).sort());
 let count=0;
 const films=new Set();
 for(const c of ctl.all){
@@ -68,6 +89,11 @@ for(const c of ctl.all){
     count++;action('continue');
   }
   assert(ctl.db.done[c.id]);clean(ctl.hub.innerHTML);
+  const html=ctl.hub.innerHTML;
+  noExamLabels(html);distinctSources(html,c.id);
+  assert.equal(html.split('<summary>Corrigé du cas').length,2,c.id);
+  assert.doesNotMatch(html,/Mes points à revoir|Correction étape par étape/);
+  assert.equal((html.match(/<span class="eTag">À revoir/g)||[]).length,new Set(ctl.db.done[c.id].missed).size,c.id);
 }
 console.log(count,'steps completed, including recovery after incorrect laboratory orders.');
 const {dosage,palierSteps,limitCard}=await import('./src/paliers.js');
@@ -75,7 +101,7 @@ assert.equal(Object.keys(dosage).length,55);
 for(const [id,m] of Object.entries(med)){
  assert.ok(dosage[id]?.length===5&&dosage[id].every(Boolean));
  assert.ok(limitCard(m).includes('Quand augmenter'));
- ctl.go('drug:'+id);clean(ctl.hub.innerHTML);
+ ctl.go('drug:'+id);clean(ctl.hub.innerHTML);distinctSources(ctl.hub.innerHTML,id);
 }
 const answerLevel=()=>{
  const s=ctl.s;

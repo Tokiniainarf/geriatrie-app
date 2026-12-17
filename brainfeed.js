@@ -35,7 +35,7 @@ const BrainFeed = (() => {
   let feedScrollHandler = null;
 
   const PLAYLIST_DEFS = [
-    { id: 'all', label: 'Tous', icon: '🌟', badge: '106 vidéos', desc: 'Flux complet des 106 Reels & Masterclasses' },
+    { id: 'all', label: 'Tous', icon: '🌟', badge: '106 vidéos', desc: 'Choisis une vidéo ou filtre par thème.' },
     { id: 'cardio', label: 'Cardio et médecine générale', icon: '🫀', badge: 'Cardio', desc: 'Cardiologie, métabolisme, infections, os et articulations' },
     { id: 'neuro', label: 'Neuro & Cognition', icon: '🧠', badge: 'Neuro', desc: 'Confusion CAM, TNC Alzheimer/Lewy, dépression, chutes, sommeil' },
     { id: 'pharma', label: 'Pharmacologie & Iatrogénie', icon: '💊', badge: 'Pharma', desc: 'STOPP/START, anticoagulants AVK/AOD, psychotropes, morphiniques' },
@@ -52,23 +52,8 @@ const BrainFeed = (() => {
   };
 
   let activePlaylist = 'all';
+  let lastReel = '';
   let sheetSelectedPlaylist = 'all';
-
-  const TYPE_RATIO = {
-    // Le feed est une séance de révision, pas un mélange de citations,
-    // chiffres isolés ou cartes OCR. Priorité aux décisions cliniques.
-    memo_jour: 0.15,
-    cas_choc: 0.22,
-    quiz_flash: 0.32,
-    chiffre_cle: 0,
-    citation: 0,
-    piege_exam: 0.16,
-    visual: 0.22,
-    flash: 0,
-    synthesis: 0,
-    case: 0,
-    reco: 0.00
-  };
 
   const CITATIONS = [
     { text: '« Chez le sujet âgé, tout symptôme atypique doit faire évoquer une infection. »', author: 'Gériatrie clinique' },
@@ -268,16 +253,16 @@ const BrainFeed = (() => {
     return a;
   }
 
-  function pickN(pool, n) {
-    return shuffle(pool).slice(0, Math.min(n, pool.length));
-  }
-
   function hashDay(seed) {
     const d = new Date().toDateString();
     let h = 0;
     const s = d + seed;
     for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i) | 0;
-    return Math.abs(h);
+    // Les cartes ont souvent des numéros consécutifs dans un même chapitre.
+    // Mélanger les bits évite de classer ces identifiants en bloc chaque jour.
+    h = Math.imul(h ^ (h >>> 16), 0x7feb352d);
+    h = Math.imul(h ^ (h >>> 15), 0x846ca68b);
+    return (h ^ (h >>> 16)) >>> 0;
   }
 
   function motionOK() {
@@ -533,26 +518,26 @@ const BrainFeed = (() => {
       srsKey: 'memo-' + m.id, srs: srs['memo-' + m.id] || { ease: 2.5, interval: 0, nextReview: 0 }
     }));
 
-    const annales = [];
+    const clinicalCases = [];
     // Curated recent cases come first so a later duplicate never replaces the
     // richer/current version with a legacy vignette.
-    if (typeof CAS_EVC_2024 !== 'undefined') annales.push(...CAS_EVC_2024);
-    if (typeof CAS_EVC_2023 !== 'undefined') annales.push(...CAS_EVC_2023);
-    if (typeof CAS_EVC_2020_2022 !== 'undefined') annales.push(...CAS_EVC_2020_2022);
-    if (typeof CAS_EVC_2018_2019 !== 'undefined') annales.push(...CAS_EVC_2018_2019);
-    if (typeof CAS_EVC_2015_2017 !== 'undefined') annales.push(...CAS_EVC_2015_2017);
-    if (typeof CAS_EVC_2010_2014 !== 'undefined') annales.push(...CAS_EVC_2010_2014);
-    if (typeof ANNALES_V2 !== 'undefined') annales.push(...ANNALES_V2);
-    if (typeof CAS_INTERACTIFS !== 'undefined') annales.push(...CAS_INTERACTIFS);
-    if (typeof SITUATIONS_EVC !== 'undefined') annales.push(...SITUATIONS_EVC);
-    if (typeof ANNALES !== 'undefined') annales.push(...ANNALES);
-    if (typeof ANNALES_EXPANDED !== 'undefined') annales.push(...ANNALES_EXPANDED);
+    if (typeof CAS_EVC_2024 !== 'undefined') clinicalCases.push(...CAS_EVC_2024);
+    if (typeof CAS_EVC_2023 !== 'undefined') clinicalCases.push(...CAS_EVC_2023);
+    if (typeof CAS_EVC_2020_2022 !== 'undefined') clinicalCases.push(...CAS_EVC_2020_2022);
+    if (typeof CAS_EVC_2018_2019 !== 'undefined') clinicalCases.push(...CAS_EVC_2018_2019);
+    if (typeof CAS_EVC_2015_2017 !== 'undefined') clinicalCases.push(...CAS_EVC_2015_2017);
+    if (typeof CAS_EVC_2010_2014 !== 'undefined') clinicalCases.push(...CAS_EVC_2010_2014);
+    if (typeof ANNALES_V2 !== 'undefined') clinicalCases.push(...ANNALES_V2);
+    if (typeof CAS_INTERACTIFS !== 'undefined') clinicalCases.push(...CAS_INTERACTIFS);
+    if (typeof SITUATIONS_EVC !== 'undefined') clinicalCases.push(...SITUATIONS_EVC);
+    if (typeof ANNALES !== 'undefined') clinicalCases.push(...ANNALES);
+    if (typeof ANNALES_EXPANDED !== 'undefined') clinicalCases.push(...ANNALES_EXPANDED);
     // ANNALES_ARCHIVE is intentionally not injected: its 36 generated cases
     // repeat the same long station template and add no feed-level decision.
 
     const casChoc = [];
     const seenCases = [];
-    annales.forEach(a => {
+    clinicalCases.forEach(a => {
       const text = a.situation || a.cas || a.case || a.title || '';
       const nameMatch = text.match(/M(?:me|\.?Monsieur|\.)\s+([A-ZÀ-ÖØ-Þ][a-zà-öø-ÿ'-]+)/);
       const nameKey = nameMatch ? nameMatch[1] : '';
@@ -600,7 +585,7 @@ const BrainFeed = (() => {
           diagnosis: q.answer,
           juryTips: completeCaseText(a.juryTips || '', 220),
           timer: fullStem.length > 470 ? 45 : 30,
-          tags: ['Cas / CROQ d’entraînement', 'Raisonnement clinique'],
+          tags: ['Cas fictif', 'Raisonnement clinique'],
           srsKey: key,
           srs: srs[key] || { ease: 2.5, interval: 0, nextReview: 0 }
         });
@@ -700,7 +685,7 @@ const BrainFeed = (() => {
       { media: 'images/feed/videos/reel_06_douleur_invisible_algoplus_dn4.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 6 · Douleur peu exprimée', desc: 'Quand passer à une évaluation comportementale ?' },
       { media: 'images/feed/videos/reel_07_tnc_leger_vs_majeur.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 7 · Trouble neurocognitif léger ou majeur', desc: 'Quelle aide est devenue indispensable au quotidien ?' },
       { media: 'images/feed/videos/reel_08_depression_masquee_score_rud.mp4', isVideo: true, chapter: 'ch10', title: 'Reel 8 · Dépression masquée', desc: 'Comment explorer le risque suicidaire ?' },
-      { media: 'images/feed/videos/reel_09_syndrome_confusionnel_urgences_pieges.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 9 · Confusion aiguë', desc: 'Quels signes rechercher avec la méthode CAM ?' },
+      { media: 'images/feed/videos/reel_09_syndrome_confusionnel_urgences_pieges.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 9 · Repérage par la CAM', desc: 'Quels signes rechercher avec la méthode CAM ?' },
       { media: 'images/feed/videos/reel_10_chute_risques_syndrome_post_chute.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 10 · Après une chute', desc: 'Comment reconnaître la peur de remarcher ?' },
       { media: 'images/feed/videos/reel_11_immobilisation_escarres_4_stades.mp4', isVideo: true, chapter: 'ch13', title: 'Reel 11 · Immobilisation et escarres', desc: 'Quelles zones d’appui examiner en priorité ?' },
       { media: 'images/feed/videos/reel_12_nouveaux_criteres_has_denutrition.mp4', isVideo: true, chapter: 'ch14', title: 'Reel 12 · Dénutrition à partir de 70 ans', desc: 'Comment associer les deux familles de critères de la HAS ?' },
@@ -711,7 +696,7 @@ const BrainFeed = (() => {
       { media: 'images/feed/videos/reel_17_exacerbation_bpco_choix_antibiotique.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 17 · Exacerbation de bronchopneumopathie chronique obstructive', desc: 'Quels arguments orientent la décision antibiotique ?' },
       { media: 'images/feed/videos/reel_18_grille_aggir_evaluation_autonomie.mp4', isVideo: true, chapter: 'ch3', title: 'Reel 18 · Grille AGGIR', desc: 'Comment décrire l’aide nécessaire au quotidien ?' },
       { media: 'images/feed/videos/reel_19_diagnostic_denutrition_geriatrique.mp4', isVideo: true, chapter: 'ch14', title: 'Reel 19 · Diagnostic nutritionnel', desc: 'À quel moment évaluer la sévérité ?' },
-      { media: 'images/feed/videos/video_20_delirium_evc_geriatrie_apercu.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 20 · Confusion aiguë en pratique', desc: 'Comment hiérarchiser les causes possibles ?' },
+      { media: 'images/feed/videos/video_20_delirium_evc_geriatrie_apercu.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 20 · Causes de la confusion aiguë', desc: 'Comment hiérarchiser les causes possibles ?' },
       { media: 'images/feed/videos/reel_21_presbyacousie_isolement_cognitif.mp4', isVideo: true, chapter: 'ch5', title: 'Reel 21 · Presbyacousie et isolement', desc: 'Que demander à la personne et à ses proches ?' },
       { media: 'images/feed/videos/reel_22_tutelle_curatelle_protection_juridique.mp4', isVideo: true, chapter: 'ch4', title: 'Reel 22 · Protection juridique', desc: 'Comment vérifier le périmètre de la mesure de protection ?' },
       { media: 'images/feed/videos/reel_23_antidepresseur_confusion_hyponatremie.mp4', isVideo: true, chapter: 'ch10', title: 'Reel 23 · Antidépresseurs et confusion', desc: 'Quel changement récent rechercher sur l’ordonnance ?' },
@@ -787,13 +772,13 @@ const BrainFeed = (() => {
       { media: 'images/feed/videos/reel_93_prescription_geriatrique_iatrogenie.mp4', isVideo: true, chapter: 'ch16', title: 'Reel 93 · Prescription en gériatrie', desc: 'Quels traitements manquent ou méritent une réévaluation ?' },
       { media: 'images/feed/videos/reel_94_pathologie_silencieuse_atypies.mp4', isVideo: true, chapter: 'ch1', title: 'Reel 94 · Signes atypiques', desc: 'Comment dater une rupture par rapport à l’état habituel ?' },
       { media: 'images/feed/videos/reel_95_danger_alitement_hospitalier.mp4', isVideo: true, chapter: 'ch13', title: 'Reel 95 · Alitement hospitalier', desc: 'Comment préserver les capacités de déplacement ?' },
-      { media: 'images/feed/videos/reel_96_chute_geriatrique_evc_mecanismes.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 96 · Dossier de chute aux EVC', desc: 'Comment présenter les priorités puis la prévention ?' },
-      { media: 'images/feed/videos/reel_97_syndrome_confusionnel_urgence_etiologique.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 97 · Confusion aiguë', desc: 'Quels signes imposent une évaluation immédiate ?' },
+      { media: 'images/feed/videos/reel_96_chute_geriatrique_evc_mecanismes.mp4', isVideo: true, chapter: 'ch12', title: 'Reel 96 · Présenter un bilan de chute', desc: 'Comment présenter les priorités puis la prévention ?' },
+      { media: 'images/feed/videos/reel_97_syndrome_confusionnel_urgence_etiologique.mp4', isVideo: true, chapter: 'ch11', title: 'Reel 97 · Confusion et signes de gravité', desc: 'Quels signes imposent une évaluation immédiate ?' },
       { media: 'images/feed/videos/reel_98_depression_geriatrique_gds_pieges.mp4', isVideo: true, chapter: 'ch10', title: 'Reel 98 · Dépression en gériatrie', desc: 'Quels diagnostics associés explorer ?' },
       { media: 'images/feed/videos/reel_99_plainte_mnesique_tnc_leger_vs_majeur.mp4', isVideo: true, chapter: 'ch9', title: 'Reel 99 · Plainte de mémoire', desc: 'Comment documenter le retentissement fonctionnel ?' },
       { media: 'images/feed/videos/reel_100_douleur_et_iatrogenie_morphiniques.mp4', isVideo: true, chapter: 'ch8', title: 'Reel 100 · Opioïdes et douleur', desc: 'Quels effets surveiller après une adaptation du traitement ?' },
       { media: 'images/feed/videos/reel_101_vieillissement_a_arthrose_pieges.mp4', isVideo: true, chapter: 'ch7', title: 'Reel 101 · Arthrose et vieillissement', desc: 'Quels facteurs influencent le projet de soins ?' },
-      { media: 'images/feed/videos/reel_102_decision_osteoporose_evc_bilan.mp4', isVideo: true, chapter: 'ch6', title: 'Reel 102 · Ostéoporose aux EVC', desc: 'Comment articuler bilan osseux et prévention des chutes ?' },
+      { media: 'images/feed/videos/reel_102_decision_osteoporose_evc_bilan.mp4', isVideo: true, chapter: 'ch6', title: 'Reel 102 · Prévenir une nouvelle fracture', desc: 'Comment articuler bilan osseux et prévention des chutes ?' },
       { media: 'images/feed/videos/reel_103_vision_et_audition_evc_presbyacousie.mp4', isVideo: true, chapter: 'ch5', title: 'Reel 103 · Vision et audition', desc: 'Quelles aides techniques vérifier pendant la consultation ?' },
       { media: 'images/feed/videos/reel_104_autonomie_et_dependance_grilles.mp4', isVideo: true, chapter: 'ch3', title: 'Reel 104 · Évaluation fonctionnelle', desc: 'Quelle grille choisir selon la question posée ?' },
       { media: 'images/feed/videos/reel_105_puzzle_de_la_geriatrie_polypathologie.mp4', isVideo: true, chapter: 'ch2', title: 'Reel 105 · Polypathologie', desc: 'Comment hiérarchiser plusieurs problèmes actifs ?' },
@@ -853,13 +838,15 @@ const BrainFeed = (() => {
         media: v.media,
         isVideo: v.isVideo ?? /\.mp4($|\?)/i.test(v.media)
       }));
-    // Dedupe by title (one card per concept)
-    const byTitle = {};
-    visualExplanations.forEach(v => {
-      const key = String(v.question || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      if (!byTitle[key]) byTitle[key] = v;
+    // Le numéro de la vidéo ne fait pas partie du titre affiché. Dédupliquer
+    // les fichiers eux-mêmes tout en conservant les angles complémentaires.
+    const mediaSeen = new Set();
+    const uniqueVisualExplanations = visualExplanations.filter(v => {
+      const file = v.media.split(/[?#]/)[0];
+      if (mediaSeen.has(file)) return false;
+      mediaSeen.add(file);
+      return true;
     });
-    const uniqueVisualExplanations = Object.values(byTitle);
     const nativeDiagrams = EDUCATIONAL_DIAGRAMS.map(d => ({
       type: 'visual', id: 'diagram-' + d.id, chapter: d.chapter,
       question: d.question, answer: d.answer, title: d.title, diagram: d.kind,
@@ -888,110 +875,6 @@ const BrainFeed = (() => {
     return { memoJour, casChoc, quizFlash, chiffreCle, citation, piegeExam, flashRecall, visualExplanations: [...nativeDiagrams, ...uniqueVisualExplanations], allFlash, srs };
   }
 
-  function buildLegacyPools(allFlash, srs) {
-    const legacy = [];
-    allFlash.forEach(fc => {
-      if (!fc.question || !fc.answer) return;
-      const srsEntry = srs[fc.id] || { ease: 2.5, interval: 0, nextReview: 0 };
-      const now = Date.now();
-      legacy.push({
-        type: 'flash', id: 'fc-' + fc.id, chapter: fc.chapter, rang: fc.rang,
-        question: fc.question, answer: fc.answer, tags: fc.tags || [],
-        priority: srsEntry.nextReview <= now ? 1 : 0, srsKey: fc.id, srs: srsEntry
-      });
-    });
-    if (typeof SYNTHESIS !== 'undefined') {
-      SYNTHESIS.forEach((syn, i) => {
-        if (!syn.title || !syn.sections || !syn.sections.length) return;
-        legacy.push({
-          type: 'synthesis', id: 'syn-' + i, chapter: '', rang: '',
-          question: syn.title,
-          answer: syn.sections ? syn.sections.map(s => s.title).join(' · ') : '',
-          tags: [syn.title.split(' ')[0]], priority: 0, srsKey: null, srs: null
-        });
-      });
-    }
-    const annales = [];
-    if (typeof ANNALES !== 'undefined') annales.push(...ANNALES);
-    if (typeof ANNALES_EXPANDED !== 'undefined') annales.push(...ANNALES_EXPANDED);
-    // Exclure les variantes de cas génériques, comme dans le fil principal.
-    if (typeof ANNALES_V2 !== 'undefined') annales.push(...ANNALES_V2);
-    if (typeof CAS_INTERACTIFS !== 'undefined') annales.push(...CAS_INTERACTIFS);
-    if (typeof SITUATIONS_EVC !== 'undefined') annales.push(...SITUATIONS_EVC);
-    if (typeof CAS_EVC_2024 !== 'undefined') annales.push(...CAS_EVC_2024);
-    if (typeof CAS_EVC_2023 !== 'undefined') annales.push(...CAS_EVC_2023);
-    if (typeof CAS_EVC_2020_2022 !== 'undefined') annales.push(...CAS_EVC_2020_2022);
-    if (typeof CAS_EVC_2018_2019 !== 'undefined') annales.push(...CAS_EVC_2018_2019);
-    if (typeof CAS_EVC_2015_2017 !== 'undefined') annales.push(...CAS_EVC_2015_2017);
-    if (typeof CAS_EVC_2010_2014 !== 'undefined') annales.push(...CAS_EVC_2010_2014);
-
-    annales.forEach(a => {
-      let answerText = '';
-      if (a.questions && a.questions.length) {
-        answerText = a.questions.map((q, i) => `<strong>Q${i+1}: ${q.q || q.question || ''}</strong><br>➔ ${q.a || q.answer || ''} ${q.points ? `[${q.points} pts]` : ''}`).join('<br><br>');
-      } else {
-        answerText = a.correction || a.reponse || '';
-      }
-      if (!answerText) return;
-
-      legacy.push({
-        type: 'case', id: 'ann-' + a.id, chapter: a.chapter, rang: a.difficulty,
-        question: a.situation || a.cas || a.case || a.title || '',
-        answer: answerText,
-        juryTips: a.juryTips || '',
-        tags: ['Cas clinique'], priority: 0, srsKey: null, srs: null
-      });
-    });
-    const allHas = [];
-    if (typeof HAS_RECOMMANDATIONS !== 'undefined') allHas.push(...HAS_RECOMMANDATIONS);
-    if (typeof HAS_EXPANDED !== 'undefined') allHas.push(...HAS_EXPANDED);
-    allHas.forEach(h => {
-      legacy.push({
-        type: 'reco', id: h.id, chapter: h.chapter, rang: '',
-        question: h.theme + (h.objectif ? ' — ' + h.objectif : ''),
-        answer: h.recommandations ? h.recommandations.join(' · ') : (h.reco || ''),
-        tags: ['HAS'], priority: 0, srsKey: null, srs: null
-      });
-    });
-    return legacy;
-  }
-
-  function interleaveDeck(pools, targetSize = 90) {
-    const counts = {};
-    Object.keys(TYPE_RATIO).forEach(k => {
-      const r = TYPE_RATIO[k];
-      counts[k] = r > 0 ? Math.max(1, Math.round(targetSize * r)) : 0;
-    });
-    const buckets = {
-      memo_jour: pickN(pools.memoJour, counts.memo_jour),
-      cas_choc: pickN(pools.casChoc, counts.cas_choc),
-      quiz_flash: pickN(pools.quizFlash, counts.quiz_flash),
-      chiffre_cle: pickN(pools.chiffreCle, counts.chiffre_cle),
-      citation: pickN(pools.citation, counts.citation),
-      piege_exam: pickN(pools.piegeExam, counts.piege_exam),
-      visual: pickN(pools.visualExplanations, counts.visual),
-      flash: [], synthesis: [], case: [], reco: []
-    };
-    const legacy = shuffle(buildLegacyPools(pools.allFlash, pools.srs));
-    legacy.forEach(c => {
-      if (buckets[c.type] && buckets[c.type].length < counts[c.type]) buckets[c.type].push(c);
-    });
-    Object.keys(buckets).forEach(key => { buckets[key] = shuffle(buckets[key]); });
-    // Alternance éditoriale : jamais une longue série du même format.
-    const cadence = ['quiz_flash', 'cas_choc', 'memo_jour', 'visual', 'piege_exam', 'quiz_flash'];
-    const merged = [];
-    let remaining = Object.values(buckets).reduce((sum, items) => sum + items.length, 0);
-    while (remaining > 0) {
-      let moved = false;
-      cadence.forEach(type => {
-        const card = buckets[type] && buckets[type].shift();
-        if (card) { merged.push(card); remaining--; moved = true; }
-      });
-      if (!moved) break;
-    }
-    return merged;
-  }
-
   function isLowQualityCard(card) {
     if (!card) return true;
     // Always keep pure visual media cards
@@ -1013,38 +896,86 @@ const BrainFeed = (() => {
     return false;
   }
 
+  // Plusieurs formats peuvent tester exactement la même décision ou le même
+  // seuil. Les identifiants historiques restent intacts pour les favoris et le SRS.
+  const concepts = new Map();
+  for (const variants of [
+    ['qf-curated-bouchon-3', 'mj-bouchon', 'fc-9534'],
+    ['qf-curated-cam', 'fc-9002', 'fc-3991', 'fc-9540'],
+    ['qf-curated-hypoactive', 'px-delirium-hypoactif', 'fc-9010'],
+    ['qf-curated-delirium-cause', 'mj-delirium', 'fc-9004', 'fc-9545'],
+    ['qf-curated-delirium-bzd', 'fc-9007'],
+    ['qf-curated-tug', 'ck-1', 'fc-11004', 'fc-3568'],
+    ['qf-curated-tinetti', 'ck-2', 'fc-11007', 'fc-3974'],
+    ['qf-curated-fried', 'ck-0', 'fc-9535'],
+    ['qf-curated-mna', 'ck-4', 'fc-14003'],
+    ['qf-curated-ecpa', 'fc-9547', 'px-douleur'],
+    ['qf-curated-osteoporosis', 'ck-9'],
+    ['qf-curated-diappers', 'mj-diappers'],
+    ['qf-curated-gds', 'ck-3'],
+    ['qf-curated-presbyacousie', 'fc-3989'],
+    ['qf-curated-pseudodementia', 'px-depression'],
+    ['qf-curated-polypharmacy', 'ck-5'],
+    ['px-chute-symptome', 'mj-chute'],
+    ['px-albumine', 'fc-3672'],
+    ['px-mms-isole', 'fc-10034'],
+    ['px-contention', 'fc-3904', 'fc-9531'],
+    ['ck-6', 'fc-3665', 'fc-3987'],
+    ['ck-7', 'fc-3666'],
+    ['fc-9548', 'fc-3979'],
+    ['fc-9543', 'fc-14009', 'fc-4000'],
+    ['fc-3884', 'fc-3998'],
+    ['fc-3914', 'fc-3194'],
+    ['fc-3956', 'fc-3994']
+  ]) for (const id of variants) concepts.set(id,variants[0]);
+
   function cardContentSignature(card) {
-    const clean = (value) => String(value || '')
-      .replace(/<\/?[a-z][^>]*>/gi, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .toLowerCase();
-    const prompt = clean([
-      card.vignette, card.prompt, card.question, card.trap, card.line, card.text
-    ].filter(Boolean).join(' '));
-    const answer = clean([
-      card.diagnosis, card.answer, card.explain, card.detail, card.explanation
-    ].filter(Boolean).join(' '));
-    // Dans le flux quotidien, un dossier progressif ne doit apparaître
-    // qu'une fois : ses autres questions restent accessibles en session Cas.
-    if (card.type === 'cas_choc' && clean(card.vignette)) {
-      return `cas_choc|case:${clean(card.vignette).slice(0, 700)}`;
-    }
-    if (!prompt && !answer) return `${card.type || 'card'}|id:${card.id || ''}`;
-    return `${card.type || 'card'}|${prompt.slice(0, 520)}|${answer.slice(0, 520)}`;
+    if (concepts.has(card.id)) return concepts.get(card.id);
+    // Une seule question par vignette dans une série de cartes.
+    const prompt = card.vignette || card.question || card.trap || card.line || card.text;
+    return prompt ? String(prompt).toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9<>≤≥]+/g,' ').trim() : card.id;
   }
 
-  function dedupeDeck(cards) {
-    const seen = new Set();
-    const out = [];
-    for (const c of cards) {
-      if (isLowQualityCard(c)) continue;
-      const key = cardContentSignature(c);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push(c);
+  // Les filtres et le fil partagent la progression du jour. Une carte à
+  // réviser est prioritaire sur une variante neuve de la même notion.
+  function feedPicker(pools, targeted=false, review=false) {
+    const stats=loadStats();
+    const done=new Set(!review && stats.dailyDate===new Date().toDateString() && Array.isArray(stats.doneIds) ? stats.doneIds : []);
+    const seen=new Set(), scheduled=new Map(), now=Date.now();
+    const all=[...pools.flashRecall,...pools.quizFlash,...pools.memoJour,...pools.casChoc,...pools.piegeExam,...pools.chiffreCle];
+    for (const card of all) {
+      const key=cardContentSignature(card);
+      if (done.has(card.id)) seen.add(key);
+      const next=pools.srs[card.srsKey]?.nextReview;
+      if (next!=null && (!scheduled.has(key)||next<scheduled.get(key).next))
+        scheduled.set(key,{id:card.id,next});
     }
-    return out;
+    function pick(list,count,salt) {
+      const eligible=list.filter(card=>{
+        if (isLowQualityCard(card)) return false;
+        const key=cardContentSignature(card);
+        if (seen.has(key)) return false;
+        const pending=scheduled.get(key);
+        return targeted || review || !pending || (pending.next<=now && pending.id===card.id);
+      });
+      const due=card=>pools.srs[card.srsKey]?.nextReview ?? (now+1);
+      const ordered=dayPick(eligible,eligible.length,salt).sort((a,b)=>due(a)-due(b));
+      const chosen=[], chapters=new Set();
+      // Espacer les chapitres sans écarter une révision déjà due.
+      for (const varied of [true,false]) {
+        for (const card of ordered) {
+          if (chosen.length>=count) return chosen;
+          const key=cardContentSignature(card);
+          if (seen.has(key)||(varied && due(card)>now && chapters.has(card.chapter))) continue;
+          seen.add(key);
+          chapters.add(card.chapter);
+          chosen.push(card);
+        }
+      }
+      return chosen;
+    }
+    return pick;
   }
 
   function freshFeedDay(stats) {
@@ -1080,34 +1011,10 @@ const BrainFeed = (() => {
     return isHighYieldFeedCase(card) && totalPrompt.length <= 470 && answer.length <= 430;
   }
 
-  function buildDailyDeck(pools) {
-    const all = dedupeDeck([
-      ...pools.quizFlash, ...pools.flashRecall, ...pools.memoJour, ...pools.casChoc,
-      ...pools.piegeExam, ...pools.chiffreCle
-    ]);
-    const seen = new Set();
-    const seenContent = new Set();
-    const isDue = (card) => card.srsKey && Object.prototype.hasOwnProperty.call(pools.srs, card.srsKey) && pools.srs[card.srsKey].nextReview <= Date.now();
-    const add = (list, count, salt = '') => {
-      const localContent = new Set();
-      const available = list.filter(card => {
-        const signature = cardContentSignature(card);
-        if (seen.has(card.id) || seenContent.has(signature) || localContent.has(signature)) return false;
-        localContent.add(signature);
-        return true;
-      });
-      const due = available.filter(isDue).sort((a, b) => (a.srs.nextReview || 0) - (b.srs.nextReview || 0));
-      const unseen = available.filter(card => !pools.srs[card.srsKey]);
-      const later = available.filter(card => pools.srs[card.srsKey] && !isDue(card));
-      const fresh = [...dayPick(unseen,count,salt),...dayPick(later,count,salt)];
-      const accepted = [...due.slice(0, count), ...fresh].slice(0, count);
-      accepted.forEach(card => {
-        seen.add(card.id);
-        seenContent.add(cardContentSignature(card));
-      });
-      return accepted;
-    };
-    const strongCases = pools.casChoc.filter(isCompactFeedCase);
+  function buildDailyDeck(pools,review=false) {
+    const add=feedPicker(pools,false,review);
+    const strongCases=pools.casChoc.filter(isCompactFeedCase);
+    const all=[...pools.quizFlash,...pools.flashRecall,...pools.memoJour,...strongCases,...pools.piegeExam,...pools.chiffreCle];
     const core = [
       ...add(pools.flashRecall, 6, 'core-flash'),
       ...add(pools.quizFlash, 5, 'core-quiz'),
@@ -1129,79 +1036,58 @@ const BrainFeed = (() => {
     // Terminer tous les essentiels avant d'intercaler les cartes bonus.
     function alternate(selection, feedTier) {
       const cards = selection.map(card=>({...card, feedTier}));
-    // Alternance éditoriale : rappel, décision, piège et défi clinique (sans vidéos)
-    const cadence = ['flash', 'quiz_flash', 'piege_exam', 'cas_choc', 'memo_jour', 'chiffre_cle'];
-    const buckets = Object.fromEntries(cadence.map(type => [type, cards.filter(card => card.type === type)]));
-    const ordered = [];
-    while (ordered.length < cards.length) {
-      let moved = false;
-      cadence.forEach(type => {
-        const card = buckets[type]?.shift();
-        if (card) { ordered.push(card); moved = true; }
-      });
-      if (!moved) break;
-    }
+      const cadence = ['flash', 'quiz_flash', 'piege_exam', 'cas_choc', 'memo_jour', 'chiffre_cle'];
+      const ordered = [];
+      while (cards.length) {
+        const previous=cards.length;
+        for (const type of cadence) {
+          let at=cards.findIndex(c=>c.type===type && c.chapter!==ordered.at(-1)?.chapter);
+          if(at<0 && !cards.some(c=>c.chapter!==ordered.at(-1)?.chapter)) at=0;
+          if(at>=0) ordered.push(...cards.splice(at,1));
+          if(!cards.length) break;
+        }
+        if (cards.length===previous) ordered.push(cards.shift());
+      }
       return ordered;
     }
     return [...alternate(core.slice(0,DAILY_GOAL),'essential'),
       ...alternate(bonus.slice(0,FEED_LENGTH-DAILY_GOAL),'bonus')];
   }
 
-  function buildDeck() {
+  let activeSubFilter = 'all';
+  function buildDeck(review=false) {
     const stats = loadStats();
     freshFeedDay(stats);
     streak = stats.streak || 0;
     points = stats.points || 0;
     dailyDone = stats.dailyDone || 0;
-
     const pools = buildSpecialPools();
-    const mixed = buildDailyDeck(pools);
-    if (activeSession === 'pieges') {
-      const traps = dedupeDeck(pools.piegeExam);
-      return dayPick(traps, 32, 'session-pieges');
-    }
-    if (activeSession === 'cas') {
-      const cases = dedupeDeck(pools.casChoc.filter(isHighYieldFeedCase));
-      return dayPick(cases, 32, 'session-cas');
-    }
     if (activeSession === 'visual') {
-      const videoCards = pools.visualExplanations.filter(card => card.isVideo || /\.mp4($|\?)/i.test(card.media || card.video || ''));
-      const filtered = activePlaylist === 'all'
-        ? videoCards
-        : videoCards.filter(card => card.playlist === activePlaylist);
-      return filtered.length > 0 ? filtered : videoCards;
+      const videos=pools.visualExplanations.filter(card=>card.isVideo);
+      return videos.filter(card=>activePlaylist==='all'||card.playlist===activePlaylist);
     }
-    return mixed;
+    if(activeSubFilter==='all')return buildDailyDeck(pools,review);
+    const targeted={
+      flash:pools.flashRecall, piege_exam:pools.piegeExam,
+      quiz_flash:pools.quizFlash, cas_choc:pools.casChoc.filter(isHighYieldFeedCase)
+    };
+    return feedPicker(pools,true,review)(targeted[activeSubFilter],30,'sub-'+activeSubFilter);
   }
 
-  let activeSubFilter = 'all';
-
-  function filterSubCategory(subType, btn) {
-    activeSubFilter = subType || 'all';
+  function filterSubCategory(subType) {
+    if(!['all','flash','piege_exam','quiz_flash','cas_choc'].includes(subType))return;
+    if(activeSubFilter===subType && deck.length)return;
+    activeSubFilter = subType;
     document.querySelectorAll('#bfSubFilterBar .bf-sub-chip').forEach(b => {
       b.classList.toggle('active', b.dataset.filter === activeSubFilter);
     });
-    const pools = buildSpecialPools();
-    if (activeSubFilter === 'all') {
-      deck = buildDailyDeck(pools);
-    } else if (activeSubFilter === 'flash') {
-      deck = dayPick(dedupeDeck(pools.flashRecall), 30, 'sub-flash');
-    } else if (activeSubFilter === 'piege_exam') {
-      deck = dayPick(dedupeDeck(pools.piegeExam), 30, 'sub-pieges');
-    } else if (activeSubFilter === 'quiz_flash') {
-      deck = dayPick(dedupeDeck(pools.quizFlash), 30, 'sub-quiz');
-    } else if (activeSubFilter === 'cas_choc') {
-      const cases = dedupeDeck(pools.casChoc.filter(isHighYieldFeedCase));
-      deck = dayPick(cases, 30, 'sub-cas');
-    }
+    deck = buildDeck();
     idx = 0;
-    combo = 0;
-    quizCombo = 0;
+    combo = quizCombo = 0;
     completedCardIds = new Set();
     const feed = document.getElementById('bfFeed');
     if (feed) feed.scrollTop = 0;
     renderSlides();
-    updateHeader();
   }
 
   function updateSessionChrome() {
@@ -1238,17 +1124,15 @@ const BrainFeed = (() => {
   function selectSession(session) {
     if (session === 'flash') session = 'mix';
     if (!['mix', 'visual'].includes(session)) session = 'mix';
+    if (session === activeSession && deck.length) return;
+    if (activeSession === 'visual') lastReel = deck[idx]?.id || '';
     activeSession = session;
-    activeSubFilter = 'all';
-    document.querySelectorAll('#bfSubFilterBar .bf-sub-chip').forEach(b => {
-      b.classList.toggle('active', b.dataset.filter === 'all');
-    });
 
     if (observer) observer.disconnect();
     activeTimers.forEach(t => clearTimeout(t));
     activeTimers.clear();
     deck = buildDeck();
-    idx = 0;
+    idx = activeSession === 'visual' ? Math.max(0,deck.findIndex(c=>c.id === lastReel)) : 0;
     combo = 0;
     quizCombo = 0;
     completedCardIds = new Set();
@@ -1541,7 +1425,7 @@ const BrainFeed = (() => {
                     <span class="bf-act-label">${chapId.toUpperCase()}</span>
                   </button>
 
-                  <button type="button" class="bf-reel-action-btn bf-act-playlist ${activePlaylist !== 'all' ? 'is-filtered' : ''}" onclick="BrainFeed.openPlaylistSheet(event)" title="Thèmes & Playlists cliniques" aria-label="Playlists cliniques">
+                  <button type="button" class="bf-reel-action-btn bf-act-playlist ${activePlaylist !== 'all' ? 'is-filtered' : ''}" onclick="BrainFeed.openPlaylistSheet(event)" title="Vidéos par thème" aria-label="Vidéos par thème">
                     <span class="bf-act-icon">
                       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
                     </span>
@@ -1632,7 +1516,7 @@ const BrainFeed = (() => {
 
         // Social author bar removed for clean, focused card UX
     const answerHeader=slide.querySelector('.page-2 .bf-card-hdr');
-    if(answerHeader && /^ch([1-9]|1\\d|20)$/.test(card.chapter)){
+    if(answerHeader && /^ch([1-9]|1\d|20)$/.test(card.chapter)){
       const n=Number(card.chapter.slice(2));
       answerHeader.insertAdjacentHTML('beforeend',`<button class="bfReadSheet" onclick="Fiches.choose(${n})">Fiche ${n} ↗</button>`);
     }
@@ -1694,7 +1578,7 @@ const BrainFeed = (() => {
     if (expectedKeywords.length) {
       keywordsHtml = `
         <div class="bf-coach-keywords" style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 4px;">
-          <span class="bf-keyword-heading" style="font-size: 0.72rem; font-weight: bold; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;"> Mots-clés attendus</span>
+          <span class="bf-keyword-heading" style="font-size: 0.72rem; font-weight: bold; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;"> Mots-clés</span>
           <div class="bf-keyword-tags" style="display: flex; flex-wrap: wrap; gap: 4px;">
             ${expectedKeywords.map(k => `<span class="bf-keyword-tag" style="font-size: 0.72rem; background: var(--bg-body); border: 1px solid var(--border); color: var(--text); padding: 2px 7px; border-radius: 99px; font-weight: 500;">${esc(k)}</span>`).join('')}
           </div>
@@ -1706,7 +1590,7 @@ const BrainFeed = (() => {
     if (coachingTip) {
       coachingHtml = `
         <div class="bf-coach-tip-box" style="margin-top: 8px; padding: 6px 10px; background: rgba(245, 158, 11, 0.06); border-left: 3px solid #f59e0b; border-radius: 0 6px 6px 0; font-size: 0.8rem;">
-          <div class="bf-coach-tip-title" style="font-weight: 700; color: #d97706; margin-bottom: 2px; font-size: 0.75rem;"> Coaching EVC</div>
+          <div class="bf-coach-tip-title" style="font-weight: 700; color: #d97706; margin-bottom: 2px; font-size: 0.75rem;"> À retenir</div>
           <p class="bf-coach-tip-text" style="margin: 0; color: var(--text); line-height: 1.35;">${coachingTip}</p>
         </div>
       `;
@@ -1800,7 +1684,7 @@ const BrainFeed = (() => {
           <div class="bf-bg-emoji" aria-hidden="true"></div>
           <article class="bf-card-content bf-card-shell">
             <header class="bf-card-hdr">
-              <span class="bf-type-badge"> Rétention</span>
+              <span class="bf-type-badge"> Mémo</span>
             </header>
             <div class="bf-page-dots" aria-hidden="true"><span></span><span class="on"></span></div>
             <main class="bf-card-main scrollable">
@@ -1825,13 +1709,13 @@ const BrainFeed = (() => {
         <div class="bf-horiz-page page-1 bf-theme-choc">
           <article class="bf-card-content bf-card-shell bf-card-cas">
             <header class="bf-card-hdr">
-              <span class="bf-type-badge"> CAS CLINIQUE EVC</span>
-              ${card.timer ? `<span class="bf-choc-timer-chip"> ${card.timer}s</span>` : ''}
+              <span class="bf-type-badge"> CAS D’ENTRAÎNEMENT</span>
+              ${card.timer ? `<span class="bf-choc-timer-chip"><span class="bf-choc-time">${card.timer}</span> s</span>` : ''}
             </header>
             <main class="bf-card-main bf-cas-main">
               <div class="bf-cas-vignette">${esc(card.vignette)}</div>
               <div class="bf-cas-prompt">
-                <span class="bf-cas-prompt-label"> QUESTION :</span>
+                <span class="bf-cas-prompt-label"> Question</span>
                 <p class="bf-cas-prompt-text">${esc(card.prompt || 'Quelle est votre conduite diagnostique et thérapeutique ?')}</p>
               </div>
             </main>
@@ -1844,7 +1728,7 @@ const BrainFeed = (() => {
         <div class="bf-horiz-page page-2 bf-theme-choc-back">
           <article class="bf-card-content bf-card-shell bf-card-cas">
             <header class="bf-card-hdr">
-              <span class="bf-type-badge"> Conduite attendue</span>
+              <span class="bf-type-badge"> Réponse proposée</span>
             </header>
             <main class="bf-card-main bf-cas-main">
               ${formatRichAnswer(card)}
@@ -2270,6 +2154,15 @@ const BrainFeed = (() => {
     activeTimers.clear();
     feed.querySelectorAll('video').forEach(v=>v.pause());
     feed.innerHTML = '';
+    if (!deck.length && activeSession !== 'visual') {
+      observer?.disconnect();
+      renderedRange = {start:0, end:0};
+      feed.innerHTML = '<div style="height:100%;display:grid;place-content:center;text-align:center;padding:1rem"><p>Cette sélection est terminée pour aujourd’hui.</p><button class="bf-action-reveal" type="button">Revoir les cartes</button></div>';
+      const again = feed.querySelector('button');
+      if (again) again.onclick = () => { deck = buildDeck(true); idx = 0; renderSlides(); };
+      updateHeader();
+      return;
+    }
     const end = Math.min(idx + BATCH_SIZE, deck.length);
     for (let i = idx; i < end; i++) {
       const slide = renderSlide(deck[i], i);
@@ -2449,7 +2342,7 @@ const BrainFeed = (() => {
 
   function updateHeader() {
     const position = document.getElementById('pulsePosition');
-    if (position) position.textContent = deck.length ? `${idx + 1} / ${deck.length}` : 'Aucune publication';
+    if (position) position.textContent = deck.length ? `${idx + 1} / ${deck.length}` : 'Terminé';
     const topic = document.getElementById('pulseTopic');
     if (topic) topic.textContent = getChapterName(deck[idx]?.chapter) || 'Révision transversale';
     const prefix = document.querySelector('#vFeed .pulse-context strong');
@@ -2494,25 +2387,27 @@ const BrainFeed = (() => {
   function completeCard(card, correct, fromQuiz = false) {
     if (!card || completedCardIds.has(card.id)) return false;
     completedCardIds.add(card.id);
+    const stats = loadStats();
+    freshFeedDay(stats);
+    if (!Array.isArray(stats.doneIds)) stats.doneIds = [];
+    // Une relecture volontaire ne modifie ni les XP ni la prochaine échéance.
+    if (stats.doneIds.includes(card.id)) {
+      card.earned = 0;
+      return true;
+    }
     const earned = globalThis.RevisionPath?.award('carte-'+card.id,correct?2:1);
     card.earned = earned;
     if (card.srsKey) updateSRS(card, correct);
 
     const today = new Date().toDateString();
     const yesterday = new Date(Date.now() - 86400000).toDateString();
-    const stats = loadStats();
-    freshFeedDay(stats);
     if (stats.lastStudyDay !== today) {
       stats.streak = stats.lastStudyDay === yesterday ? (stats.streak || 0) + 1 : 1;
       stats.lastStudyDay = today;
     }
     streak = stats.streak || 1;
-    if (!Array.isArray(stats.doneIds)) stats.doneIds=[];
-    if(!stats.doneIds.includes(card.id)){
-      stats.doneIds.push(card.id);
-      stats.dailyDone = Math.min(DAILY_GOAL, (stats.dailyDone || 0) + 1);
-    }
-    dailyDone = stats.dailyDone || 0;
+    stats.doneIds.push(card.id);
+    dailyDone = Math.min(DAILY_GOAL, (stats.dailyDone || 0) + 1);
     stats.dailyDone = dailyDone;
     stats.totalCards = (stats.totalCards || 0) + 1;
     stats.correctCards = (stats.correctCards || 0) + (correct ? 1 : 0);
@@ -2812,7 +2707,7 @@ const BrainFeed = (() => {
     const stream = document.getElementById('bfFeed');
     if(stream) stream.scrollTop = 0;
     deck = buildDeck();
-    idx = 0;
+    idx = activeSession === 'visual' ? Math.max(0,deck.findIndex(c=>c.id === lastReel)) : 0;
     combo = 0;
     quizCombo = 0;
     completedCardIds = new Set();
@@ -2846,6 +2741,7 @@ const BrainFeed = (() => {
   }
 
   function destroy() {
+    if (activeSession === 'visual') lastReel = deck[idx]?.id || '';
     cardResize?.disconnect();
     document.querySelectorAll('#bfFeed video').forEach(video => video.pause());
     if (observer) observer.disconnect();
@@ -2885,6 +2781,7 @@ const BrainFeed = (() => {
   }
 
   function applyPlaylist(pId) {
+    if ((pId || 'all') === activePlaylist && deck.length) return closePlaylistSheet();
     activePlaylist = pId || 'all';
     deck = buildDeck();
     idx = 0;
@@ -2902,9 +2799,7 @@ const BrainFeed = (() => {
     const targetCard = allVideos.find(c => c.id === cardId);
     if (!targetCard) return;
 
-    if (activePlaylist !== 'all' && targetCard.playlist !== activePlaylist) {
-      activePlaylist = targetCard.playlist;
-    }
+    activePlaylist = sheetSelectedPlaylist === 'all' ? 'all' : targetCard.playlist;
     deck = buildDeck();
     const targetIdx = deck.findIndex(c => c.id === cardId);
     idx = targetIdx >= 0 ? targetIdx : 0;
