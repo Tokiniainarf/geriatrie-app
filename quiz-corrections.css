@@ -1,0 +1,11 @@
+/* Même présentation du corrigé dans les exercices du Collège et le bilan du quiz. */
+.qcBlock { font-size: 1rem; line-height: 1.48; white-space: normal; overflow-wrap: anywhere; }
+.qcBlock .qcTitle { margin: .8rem 0 .4rem; font-size: .85em; font-weight: 750; }
+.qcBlock .qcRows { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.qcBlock .qcRows li { display: grid; grid-template-columns: 1.65em minmax(0,1fr); align-items: baseline; gap: .6em; padding: 0; margin: 0; }
+.qcBlock .qcKey { background: #d7f0e2; color: #15533d; border-radius: .4em; text-align: center; font-weight: 800; }
+.qcBlock .qcExtra .qcKey, .qcBlock .qcMiss { color: #823409; background: #ffe4cd; }
+.qcBlock .qcMiss { display: inline-block; font-size: .8em; padding: .08em .4em; border-radius: .4em; margin-inline-start: .4em; }
+.qcBlock .qcWhy { margin-top: .8rem; border-top: 1px solid #879fa456; padding-top: .65rem; }
+.qcBlock a.qcSource { display: inline-block; color: inherit; margin-top: .7rem; font-size: .88em; font-weight: 650; text-decoration: underline; text-underline-offset: .15em; border: 0; padding: .15rem 0; }
+.qcBlock .pw { color: inherit; }

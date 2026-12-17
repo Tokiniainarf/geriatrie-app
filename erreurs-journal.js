@@ -259,7 +259,15 @@ const ErrorJournal = (() => {
     const el = document.getElementById('errJournalContent');
     if (!el) return;
 
-    const all = load().filter(e=>e.source==='qcm-304');
+    // Conserver la tentative originale et relire le corrigé actuel par son identifiant.
+    const active=new Map(typeof Training==='undefined'?[]:Training.bank().map(q=>[q.id,q]));
+    const all=load().filter(e=>e.source==='qcm-304').map(e=>{
+      const q=active.get(e.qid);
+      if(!q)return e;
+      const question=[q.context,q.question].filter(Boolean).join('\n');
+      return {...e,question,correctAnswer:q.right.map(i=>q.options[i]).join(' • '),reasonNote:q.why,
+        updated:question!==e.question||q.right.map(i=>q.options[i]).join(' • ')!==e.correctAnswer};
+    });
     const weekly = getWeeklyEntries();
     const due = getDueDeferred();
     const patterns = buildPatternStats(weekly);
@@ -293,6 +301,7 @@ const ErrorJournal = (() => {
           </div>
           <div class="err-j-card-q">${window.Pocket?.gloss(e.question)||esc(e.question)}</div>
           <details class="roundCheck"><summary>Comparer avec le corrigé</summary>
+          ${e.updated?'<p>Question révisée depuis ta tentative. Ton choix d’origine est conservé.</p>':''}
           <p>Ton choix · ${esc(e.userAnswer)}</p><p><strong>Attendu</strong> · ${esc(e.correctAnswer)}</p>
           ${e.reasonNote?'<p>'+(window.Pocket?.gloss(e.reasonNote)||esc(e.reasonNote))+'</p>':''}</details>
           <button type="button" class="roundPlay" data-retry="${index}">Refaire la question</button>
@@ -303,7 +312,7 @@ const ErrorJournal = (() => {
     el.innerHTML = `
       ${due.length?`<button type="button" class="err-j-btn err-j-primary" onclick="ErrorJournal.startDeferredQuiz()">Reprendre les questions à J+7 (${due.length}) →</button>`:''}
       <section class="err-j-panel">
-        <h3>${all.length?'Mes dernières questions':'Aucune erreur enregistrée'}</h3>
+        <h3>${all.length?'Mes derniers QCM':'Aucune erreur de QCM enregistrée'}</h3>
         <div class="err-j-list">${listItems || '<p class="err-j-empty">Après une erreur, retrouve la question ici. Tu peux la refaire tout de suite et la revoir sept jours plus tard.</p>'}</div>
       </section>
       ${all.length?`<details class="err-j-panel readDetail">

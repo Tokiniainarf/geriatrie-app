@@ -60,7 +60,8 @@
   // Existing practice records preserve the association between each question,
   // vignette and answer, even when the extracted page combined two columns.
   function practice(ch){
-    return typeof PRACTICE_DATA!=='undefined'&&Array.isArray(PRACTICE_DATA[ch])?PRACTICE_DATA[ch]:null;
+    const rows=typeof PRACTICE_DATA!=='undefined'&&Array.isArray(PRACTICE_DATA[ch])?PRACTICE_DATA[ch]:null;
+    return rows&&typeof Training!=='undefined'?Training.review(ch,rows):rows;
   }
   const sources={
     ch6:['HAS 2017 · Fracture de la hanche','https://www.has-sante.fr/jcms/c_2801173/fr/orthogeriatrie-et-fracture-de-la-hanche','Associer le bilan de la chute, la prévention secondaire de fracture et la récupération fonctionnelle.','play:fracture'],
@@ -334,7 +335,10 @@
       $('colPage').onchange=e=>draw(+e.target.value);
       cc.querySelectorAll?.('[data-move]').forEach(b=>b.onclick=()=>{draw(current+Number(b.dataset.move));scrollToEl(cc)});
       const item=bank.find(x=>x.id===ch+'-'+j),btn=cc.querySelector('.pqcm-reveal');
-      if(!item||!btn)return;
+      if(!item||!btn||typeof QuizMode==='undefined')return;
+      const body=cc.querySelector('.pqcm-answer-body');
+      if(body)body.innerHTML=QuizMode.correctionHTML(item);
+      if(q.revised)cc.querySelector('.pqcm-type')?.append(' · Adapté');
       const choices=[...cc.querySelectorAll('.pqcm-check')];
       const picked=()=>choices.flatMap((c,n)=>c.checked?[n]:[]);
       choices.forEach(c=>c.onchange=()=>btn.textContent=picked().length?'Vérifier ma réponse':'Voir la correction');

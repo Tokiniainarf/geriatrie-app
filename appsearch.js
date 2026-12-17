@@ -142,7 +142,7 @@ const AppSearch = (() => {
     chapter: { badge: '📖 Chapitre', view: 'Lecture' },
     flashcard: { badge: 'Carte', view: 'Flashcards' },
     synthesis: { badge: 'Fiche', view: 'Révision EVC' },
-    annale: { badge: '🏥 Annale', view: 'Annales EVC' },
+    annale: { badge: 'Écrit', view: 'Exercices EVC' },
     mega: { badge: '🏥 Cas clinique', view: 'Annales EVC' },
     protocol: {badge:'Conduite à tenir',view:'Protocoles'},
     podcast: {badge:'Podcast',view:'Épisodes'},
@@ -257,10 +257,16 @@ const AppSearch = (() => {
         tags:['présentations diaporamas slides',section.toLowerCase(),deck.keywords].join(' '),
         view:'presentations',link:()=>navSlides(deck.id)});
     }
+    if(window.EvcAnnals){
+      for(const row of EvcAnnals.catalogue()){
+        allContent.push({type:'annale',id:'written-'+row.id,title:row.title,text:row.text,tags:row.tags,view:'annales',
+          link:()=>{closeSearch();EvcAnnals.open(row.session,row.index)}});
+      }
+    }
     if(typeof availableAnnales==='function')for(const a of availableAnnales()){
-      const id=a._src+'-'+a.id, title=a.situation||a.cas||a.case||a.patient||a.title||'Cas clinique';
+      const id=a._src+'-'+a.id, title=a.title||a.titre||a.situation||a.cas||a.case||a.patient||'Cas clinique';
       const text=a.questions.map(q=>(q.q||q.question)+' '+(q.a||q.answer)).join(' ');
-      allContent.push({type:'annale',id,title:title.slice(0,75),text:title+' '+text,view:'annales',link:()=>navAnnalesFocus(id)});
+      allContent.push({type:'annale',id,title:title.slice(0,75),text:[title,a.situation||a.cas||a.case||a.patient,text].join(' '),view:'annales',link:()=>navAnnalesFocus(id)});
     }
     // Les entrées cliniques doivent ouvrir la conduite elle-même, jamais une
     // ancienne collection de recommandations sans destination.
@@ -495,7 +501,7 @@ const AppSearch = (() => {
     const qWords = q.split(/\s+/).filter(w => w.length >= 2 || /^\d$/.test(w));
     if (!qWords.length) return [];
 
-    const formats={fiche:['synthesis'],fiches:['synthesis'],synthese:['synthesis'],syntheses:['synthesis'],
+    const formats={annales:['annale'],annale:['annale'],blanc:['annale'],fiche:['synthesis'],fiches:['synthesis'],synthese:['synthesis'],syntheses:['synthesis'],
       presentation:['presentation','archive'],presentations:['presentation','archive'],
       diaporama:['presentation','archive'],diaporamas:['presentation','archive'],slides:['presentation','archive'],
       podcast:['podcast'],podcasts:['podcast'],audio:['podcast'],protocole:['protocol'],protocoles:['protocol'],

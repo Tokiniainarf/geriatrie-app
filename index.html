@@ -44,6 +44,8 @@
 <link rel="stylesheet" href="protocoles-evc.css?v=308">
 <link rel="stylesheet" href="presentations.css?v=309">
 <link rel="stylesheet" href="manuel-evc.css?v=309">
+<link rel="stylesheet" href="evc-annales.css?v=310">
+<link rel="stylesheet" href="quiz-corrections.css?v=310">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Aller au contenu</a>
@@ -274,6 +276,7 @@
     <nav class="exNav" aria-label="Exercices"><button type="button" onclick="sw('quiz')" >Séance</button><button type="button" onclick="sw('annales')" >Annales</button><button type="button" onclick="sw('erreurs')" aria-current="page">Mes erreurs</button></nav>
     <div class="page-hd"><h1>Mes erreurs</h1></div>
     <a href="neurogarde/index.html?mode=bilan" class="ng-bridge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/></svg> <span id="ng-errors">Revoir les décisions des cas 3D</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+    <div id="evcReviewQueue"></div>
     <div id="errJournalContent" class="err-j-page"></div>
   </div>
 
@@ -407,19 +410,23 @@
   <!-- ANNALES / ENTRAÎNEMENT -->
   <div class="view" id="vAnnales">
     <nav class="exNav" aria-label="Exercices"><button type="button" onclick="sw('quiz')" >Séance</button><button type="button" onclick="sw('annales')" aria-current="page">Annales</button><button type="button" onclick="sw('erreurs')" >Mes erreurs</button></nav>
-    <div class="page-hd">
-      <h1>Annales et cas écrits</h1>
+    <div class="evcHeading">
+      <h1>Annales et entraînement</h1>
+      <a href="neurogarde/index.html?mode=annales">Cas 3D ↗</a>
     </div>
-    <select id="annSource" aria-label="Type de dossier" onchange="switchAnnalesMode(this.value)">
-      <option value="authentiques">Annales · sujets officiels</option>
-      <option value="annales">Entraînement · cas courts</option>
-      <option value="sujets">Entraînement · cas pas à pas</option>
+    <div id="writtenTabs" role="group" aria-label="Ressources écrites">
+      <button type="button" data-section="authentiques">Annales</button>
+      <button type="button" data-section="blancs">Blancs</button>
+      <button type="button" data-section="revision">Révisions</button>
+      <button type="button" data-section="cas">Cas</button>
+    </div>
+    <select id="annSource" aria-label="Entraînements cliniques" onchange="switchAnnalesMode(this.value)" hidden>
+      <option value="annales">Cas courts</option>
+      <option value="sujets">Dossiers pas à pas</option>
     </select>
-    <div id="subTabAuthentiques" class="sub-tab-content" style="display:none">
-      <p class="annYear">Les corrigés sont pédagogiques. <a href="neurogarde/index.html?mode=annales">Cas 3D par année →</a></p>
+    <div id="subTabAuthentiques" class="sub-tab-content" hidden>
       <div id="annalesAuthentiquesContent"></div>
     </div>
-
     <!-- Section Cas Cliniques (Annales) -->
     <div id="subTabAnnales" class="sub-tab-content">
       <div class="annales-filters" id="annalesFilters"></div>
@@ -491,7 +498,7 @@
         <div class="ds" style="line-height:1.55;margin-top:8px">
           <strong>Manuel</strong> · Gériatrie, 5ᵉ édition, CNEG, Elsevier Masson, 2021. Certaines transcriptions peuvent comporter des erreurs.<br>
           <strong>Fiches et cartes</strong> · Outils de révision avec références complémentaires.<br>
-          <strong>Annales</strong> · Recueils EVCF et EVCP 2009 à 2024, extrait 2025 et exercices distincts. Les corrigés sont pédagogiques.<br>
+          <strong>Annales</strong> · Sujets de 2009 à 2025 selon les archives disponibles, trois blancs et trois séries thématiques. Les corrigés sont pédagogiques.<br>
           <strong>Médicaments et protocoles</strong> · Vérifier les indications et précautions dans les textes officiels à jour et les protocoles locaux.
         </div>
       </div>
@@ -632,14 +639,16 @@
 (function(){
   var steps = [
     { src: 'neurogarde/src/parcours.js?v=308', label: 'Parcours…' },
-    { src: 'workspace.js?v=309', label: 'Votre espace…' },
+    { src: 'workspace.js?v=310', label: 'Votre espace…' },
     { src: 'data-bundle.js?v=279', label: 'Contenu des chapitres…' },
     { src: 'college-layout.js?v=308', label: 'Mise en page…' },
-    { src: 'college.js?v=309', label: 'Ordre de lecture…' },
+    { src: 'college.js?v=310', label: 'Ordre de lecture…' },
     { src: 'practice-data.js?v=279', label: 'Entraînements structurés…' },
-    { src: 'annales-authentiques.js?v=279', label: 'Sources des annales…' },
-    { src: 'annales-texte.js?v=279', label: 'Sujets EVC recherchables…' },
-    { src: 'annales-corrections.js?v=305', label: 'Corrigés pédagogiques…' },
+    { src: 'annales-authentiques.js?v=310', label: 'Sources des annales…' },
+    { src: 'annales-texte.js?v=310', label: 'Sujets EVC recherchables…' },
+    { src: 'annales-corrections.js?v=310', label: 'Corrigés pédagogiques…' },
+    { src: 'evc-series.js?v=310', label: 'Blancs et révisions…' },
+    { src: 'evc-annales.js?v=310', label: 'Lecture des sujets…' },
     { src: 'protocoles-has-officiels.js?v=308', label: 'Conduites HAS…' },
     { src: 'clinical-pathways.js?v=279', label: 'Référentiel clinique…' },
     { src: 'notebook-decks-data.js?v=308', label: 'Decks NotebookLM…' },
@@ -649,20 +658,20 @@
     { src: 'calculateurs.js?v=309', label: 'Scores & calculateurs…' },
     { src: 'clinical-assistant.js?v=279', label: 'Consultation guidée…' },
     { src: 'pocket.js?v=308', label: 'Lecture…' },
-    { src: 'editorial.js?v=309', label: 'Révision des séries…' },
+    { src: 'editorial.js?v=310', label: 'Révision des séries…' },
     { src: 'essentiels-a.js?v=308', label: 'Essentiels EVC…' },
     { src: 'essentiels-b.js?v=308', label: 'Essentiels EVC…' },
     { src: 'essentiels-c.js?v=308', label: 'Essentiels EVC…' },
     { src: 'fiches.js?v=309', label: 'Fiches de révision…' },
     { src: 'medicaments.js?v=305', label: 'Médicaments…' },
-    { src: 'training.js?v=307', label: 'Cas cliniques…' },
-    { src: 'quiz.js?v=309', label: 'Exercices…' },
+    { src: 'training.js?v=310', label: 'Cas cliniques…' },
+    { src: 'quiz.js?v=310', label: 'Exercices…' },
     { src: 'dashboard.js?v=308', label: 'Tableau de bord…' },
-    { src: 'appsearch.js?v=308', label: 'Recherche…' },
-    { src: 'erreurs-journal.js?v=305', label: 'Fichier erreurs…' },
+    { src: 'appsearch.js?v=310', label: 'Recherche…' },
+    { src: 'erreurs-journal.js?v=310', label: 'Fichier erreurs…' },
     { src: 'graph.js?v=279', label: 'Parcours liés…' },
-    { src: 'brainfeed.js?v=309', label: 'BrainFeed…' },
-    { src: 'app.js?v=308', label: 'Interface…' }
+    { src: 'brainfeed.js?v=310', label: 'BrainFeed…' },
+    { src: 'app.js?v=310', label: 'Interface…' }
   ];
   // Fetch concurrently. Classic scripts with async=false still run in document order.
   var pl=document.getElementById('appPreloader');

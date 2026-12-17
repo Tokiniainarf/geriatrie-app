@@ -73,7 +73,7 @@ const QuizMode=(()=>{
   done=deck.map((q,n)=>{
    const answer=sheet.picks[n],ok=match(q.right,answer);
    register(q,answer,ok);
-   return {q,ok,answer};
+   return {q,ok,answer,order:sheet.order[n]};
   });
   const missing=done.filter(a=>!a.answer.length).length;
   results((expired?'Temps écoulé · ':'')+'Examen blanc',missing);
@@ -81,6 +81,26 @@ const QuizMode=(()=>{
  function optionOrder(q){
   const indices=q.options.map((_,j)=>j);
   return q.category==='cas'?shuffle(indices):indices;
+ }
+ // Garder les repères affichés au candidat, même après un mélange ou une reprise.
+ function optionLabel(q,j){
+  return escape(q.labels?.[j]??(q.options.length>7?j+1:String.fromCharCode(65+j)));
+ }
+ function correctionHTML(q,displayOrder=q.options.map((_,n)=>n),answer=null){
+  const row=(n,j,suffix='')=>`<li><span class="qcKey">${optionLabel(q,j)}</span><span>${rich(q.options[n])}${suffix}</span></li>`;
+  const expected=[],extra=[];
+  displayOrder.forEach((n,j)=>{
+   const chosen=answer?.includes(n);
+   if(q.right.includes(n))expected.push(row(n,j,answer?.length&&!chosen?'<small class="qcMiss">Non coché</small>':''));
+   else if(chosen)extra.push(row(n,j));
+  });
+  const [name,url]=q.ref||[];
+  const source=name&&/^https:\/\//.test(url)?`<a class="qcSource" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(name)} ↗</a>`:'';
+  return `<div class="qcBlock">${answer&&!answer.length?'<div class="qcMiss">Sans réponse</div>':''}
+   <div class="qcTitle">${expected.length===1?'Réponse attendue':'Réponses attendues'}</div>
+   <ul class="qcRows">${expected.join('')}</ul>
+   ${extra.length?`<div class="qcTitle">Coché en trop</div><ul class="qcRows qcExtra">${extra.join('')}</ul>`:''}
+   ${q.why?.trim()?`<div class="qcWhy">${q.supplement?'<strong>Explication pédagogique</strong><br>':''}${rich(q.why.trim())}</div>`:''}${source}</div>`;
  }
  function register(q,answer,ok){
   const text=ids=>ids.map(n=>q.options[n]).join(' • ');
@@ -123,7 +143,8 @@ const QuizMode=(()=>{
     ${!deferred&&next?`<a class="todayExercise" href="${escape(next.getAttribute('href'))}"><span><small>Ma garde du jour</small><strong>${escape(label)}</strong></span><b>${escape($('ng-start')?.textContent||'Continuer')} →</b></a>`:''}
     ${pending?btn('resume','Reprendre ma copie · '+pending.picks.filter(a=>a.length).length+' / '+pending.ids.length,'exGo'):''}
     <div class="examType">${btn('training','Entraînement','','aria-pressed="'+!deferred+'"')}${btn('mock','Examen blanc','','aria-pressed="'+deferred+'"')}</div>
-    <label>Contenu<select id="exKind">${opts(types,current)}</select></label>
+    ${deferred?btn('written','Sujets blancs · Voie externe →','exGo alt'):''}
+    <label>${deferred?'Quiz à correction différée':'Contenu'}<select id="exKind">${opts(types,current)}</select></label>
     ${format==='ward'?'<a class="exGo launchFormat" href="neurogarde/index.html">Choisir mon patient →</a>':
      format==='flash'?btn('flash','Choisir mon chapitre →','exGo'):
      `
@@ -148,6 +169,7 @@ const QuizMode=(()=>{
   const b=ev.target.closest('[data-ex]');if(!b||b.disabled)return;
   const [cmd,v]=b.dataset.ex.split(':');
   if(examClock()===0)return finishExam(true);
+  if(cmd==='written')return sw('annales',{section:'blancs'});
   if(cmd==='flash')return sw('flash');
   if(cmd==='training'||cmd==='mock'){format='';deferred=cmd==='mock';setup();return}
   if(cmd==='resume'){
@@ -203,7 +225,7 @@ const QuizMode=(()=>{
   $('quizContent').innerHTML=`<div class="exTop"><b>${i+1} / ${deck.length}</b><progress value="${i+1}" max="${deck.length}"></progress><span id="exClock"></span>${btn('back',exam?'Sortir':'Quitter')}</div>
   <article class="exCard"><div class="exOrigin">${escape(q.source)}</div>
   ${q.context?`<div class="exCase">${rich(q.context)}</div>`:''}<h2>${rich(q.question)}</h2>
-  <p class="exLabel">${single?'Une réponse':'Une ou plusieurs réponses'}</p><div class="exList">${order.map((n,j)=>btn('pick:'+n,'<i>'+(order.length>7?j+1:String.fromCharCode(65+j))+'</i><span>'+escape(q.options[n])+'</span>','','aria-pressed="'+picked.includes(n)+'"')).join('')}</div>
+  <p class="exLabel">${single?'Une réponse':q.max?q.max+' réponses au maximum':'Une ou plusieurs réponses'}</p><div class="exList">${order.map((n,j)=>btn('pick:'+n,'<i>'+optionLabel(q,j)+'</i><span>'+escape(q.options[n])+'</span>','','aria-pressed="'+picked.includes(n)+'"')).join('')}</div>
   <div id="exFeedback">${exam?`<div class="examMoves">${i?btn('jump:'+(i-1),'‹ Précédente','exGo alt'):''}${i+1<deck.length?btn('jump:'+(i+1),'Suivante →','exGo'):btn('review','Relire ma copie','exGo')}</div>
     ${i+1<deck.length?btn('review','Relire ou terminer','examReview'):''}<small>${storageWarning?'Sauvegarde indisponible. Garde cette page ouverte.':'Copie enregistrée ici.'+(exam.end?' Le temps continue si tu sors.':'')}</small>`:btn('validate','Valider ma réponse','exGo','id="exValidate" disabled')}</div></article>`;
   topView();
@@ -219,17 +241,15 @@ const QuizMode=(()=>{
  }
  function grade(expired){
   if(marked)return;marked=true;clearInterval(timer);
-  const q=deck[i],ok=!expired&&match(q.right,picked),text=ids=>ids.map(n=>q.options[n]).join(' • ');
-  done.push({q,ok,answer:picked});
+  const q=deck[i],ok=!expired&&match(q.right,picked);
+  done.push({q,ok,answer:picked,order:order.slice()});
   const xp=register(q,picked,ok);
   $('quizContent').querySelectorAll('[data-ex^="pick:"]').forEach(b=>{
    const n=+b.dataset.ex.split(':')[1],yes=q.right.includes(n),me=picked.includes(n);
    b.disabled=true;b.classList.add(yes?'isRight':me?'isFalse':'idle');
    b.insertAdjacentHTML('beforeend',yes||me?'<small>'+(yes?(me?'✓ Choisi':'✓ Attendu'):'✕ Choisi')+'</small>':'');
   });
-  const letters=order.map((n,j)=>q.right.includes(n)?order.length>7?j+1:String.fromCharCode(65+j):null).filter(Boolean);
-  const why=q.why||'Le corrigé de cette édition fournit uniquement la sélection attendue.';
-  $('exFeedback').innerHTML=`<section class="exVerdict ${ok?'good':''}" role="status" tabindex="-1"><b>${expired?'Temps écoulé':ok?'Bonne réponse':'À revoir'} · ${letters.join(' + ')}${xp?' · +'+xp+' XP':''}</b><p>${rich(text(q.right))}</p><div>${rich(why)}</div>${q.ref?`<a href="${q.ref[1]}" target="_blank" rel="noopener">${q.ref[0]} ↗</a>`:''}</section>${btn('next',i===deck.length-1?'Voir le bilan':'Question suivante →','exGo')}`;
+  $('exFeedback').innerHTML=`<section class="exVerdict ${ok?'good':''}" role="status" tabindex="-1"><b>${expired?'Temps écoulé':ok?'Bonne réponse':'À revoir'}${xp?' · +'+xp+' XP':''}</b>${correctionHTML(q,order)}</section>${btn('next',i===deck.length-1?'Voir le bilan':'Question suivante →','exGo')}`;
   const f=$('exFeedback');f.querySelector('section').focus({preventScroll:true});f.scrollIntoView({block:f.offsetHeight>innerHeight-155?'start':'nearest'});
  }
  function results(kind='Série terminée',missing=0){
@@ -238,9 +258,9 @@ const QuizMode=(()=>{
   $('quizContent').innerHTML=`<article class="exCard"><p class="exOrigin">${kind}</p><h2>${score} / ${deck.length} · ${Math.round(score*100/deck.length)} %</h2>
   ${missing?`<p>Sans réponse · ${missing}</p>`:''}<progress max="${deck.length}" value="${score}"></progress>
   ${score<deck.length?btn('again','Reprendre mes erreurs','exGo'):btn('replay','Rejouer','exGo')}${btn('back','Nouvelle série','exGo alt')}
-  ${done.map(({q,ok,answer})=>`<details><summary>${ok?'✓':'×'} ${escape(q.question)}</summary><p>${rich(q.context)}</p>${ok?'':`<p>Ton choix · ${rich(answer.map(n=>q.options[n]).join(' • ')||'Sans réponse')}</p>`}<b>Attendu · ${rich(q.right.map(n=>q.options[n]).join(' • '))}</b><p>${rich(q.why)}</p>${q.game?`<a href="neurogarde/index.html#play:${q.game}">Jouer ce thème en 3D →</a>`:''}</details>`).join('')}</article>`;
+  ${done.map(({q,ok,answer,order})=>`<details><summary>${ok?'✓':'×'} ${escape(q.question)}</summary><div class="exOrigin">${escape(q.source)}</div>${q.context?`<p>${rich(q.context)}</p>`:''}${correctionHTML(q,order,answer)}${q.game?`<a href="neurogarde/index.html#play:${q.game}">Jouer ce thème en 3D →</a>`:''}</details>`).join('')}</article>`;
   topView();
  }
  function destroy(){clearInterval(timer);timer=null;exam=null}
- return {setup,startQuiz,startCustomQuiz,destroy,match};
+ return {setup,startQuiz,startCustomQuiz,destroy,match,correctionHTML};
 })();

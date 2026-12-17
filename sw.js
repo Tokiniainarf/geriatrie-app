@@ -1,6 +1,20 @@
 // A release is installed only when its complete shell is available.
-const CACHE_NAME = 'geriatrie-v309';
+const CACHE_NAME = 'geriatrie-v310';
 const CORE = [
+  './evc-annales.js',
+  './evc-series.js',
+  './evc-annales.css',
+  './quiz-corrections.css',
+  './assets/annales/blanc-2.pdf',
+  './assets/annales/ecg-blanc-2.png',
+  './assets/annales/p2017-1-3.png',
+  './assets/annales/p2019-1-6.png',
+  './assets/annales/p2023-1-7.jpg',
+  './assets/annales/p2023-1-8.jpg',
+  './assets/annales/p2025-1-1.jpg',
+  './assets/annales/p2025-3-2.jpg',
+  './assets/annales/revisions.pdf',
+
   './essentiels-a.js','./essentiels-b.js','./essentiels-c.js','./essentiels.css',
   './manuel-evc.css','./protocoles-evc.css','./presentations.css',
   './','./index.html','./style.css','./workspace.css','./pulse.css','./mobile.css','./revision.css','./fiches.js','./medicaments.js','./college-layout.js','./pocket.js','./editorial.js','./training.js','./workspace.js','./manifest.json',

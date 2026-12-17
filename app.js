@@ -349,7 +349,7 @@ function sw(view, opts){
     if(targetView!=='feed'&&typeof BrainFeed!=='undefined'&&BrainFeed.destroy) safe(()=>BrainFeed.destroy(), 'feed-destroy');
     if(targetView==='clinique'&&typeof ClinicalAssistant!=='undefined') safe(()=>ClinicalAssistant.init(), 'clinical-assistant');
     if(targetView==='dash'&&typeof Dashboard!=='undefined') safe(()=>Dashboard.render(), 'dash');
-    if(targetView==='erreurs'&&typeof ErrorJournal!=='undefined') safe(()=>ErrorJournal.render(), 'erreurs');
+    if(targetView==='erreurs'&&typeof ErrorJournal!=='undefined') safe(()=>{ErrorJournal.render(); window.EvcAnnals?.journal()}, 'erreurs');
     if(targetView==='dict') safe(renderDict, 'dict');
     if(targetView==='scores'){
       const Mc = (typeof Medicalcul!=='undefined') ? Medicalcul
@@ -373,7 +373,7 @@ function sw(view, opts){
     if(targetView==='annales') {
       safe(()=>{
         if (view === 'sujets') switchAnnalesMode('sujets');
-        else switchAnnalesMode('authentiques');
+        else switchAnnalesMode(opts.section||'authentiques',opts);
       }, 'annales');
     }
     if(targetView==='proto') safe(renderProto, 'proto');
@@ -407,172 +407,25 @@ function switchStudyMode(mode){
 }
 window.switchStudyMode=switchStudyMode;
 
-function switchAnnalesMode(mode) {
+function switchAnnalesMode(mode,opts={}){
+  const cases=mode==='annales'||mode==='sujets';
   const selector=document.getElementById('annSource');
-  if(selector)selector.value=mode;
-  const btnAuth = document.getElementById('btnSubAuthentiques');
-  const btnAnn = document.getElementById('btnSubAnnales');
-  const btnSuj = document.getElementById('btnSubSujets');
-  const tabAuth = document.getElementById('subTabAuthentiques');
-  const tabAnn = document.getElementById('subTabAnnales');
-  const tabSuj = document.getElementById('subTabSujets');
-  
-  if (!tabAuth || !tabAnn || !tabSuj) return;
-
-  [btnAuth, btnAnn, btnSuj].forEach(btn=>btn?.classList.remove('active'));
-  [tabAuth, tabAnn, tabSuj].forEach(tab=>{ tab.style.display='none'; });
-  
-  if (mode === 'authentiques') {
-    tabAuth.style.display = 'block';
-    btnAuth?.classList.add('active');
-    renderAuthenticAnnales();
-  } else if (mode === 'annales') {
-    tabAnn.style.display = 'block';
-    btnAnn?.classList.add('active');
-    renderAnnales();
-  } else {
-    tabSuj.style.display = 'block';
-    btnSuj?.classList.add('active');
-    renderSujets();
-  }
-}
-
-function renderAuthenticAnnales(){
-  const el=document.getElementById('annalesAuthentiquesContent');
-  if(!el)return;
-  if(typeof ANNALES_AUTHENTIQUES==='undefined'){
-    el.innerHTML='<div class="empty"><div class="empty-text">Archives sourcées non chargées</div></div>';
-    return;
-  }
-  const archives=ANNALES_AUTHENTIQUES.archives||[];
-  const s25=ANNALES_AUTHENTIQUES.session2025||{};
-  const archiveHtml=archives.map(a=>`<article class="official-annal-card compact">
-    <div class="official-annal-head"><div><span class="source-status official">Sujet national reproduit · non corrigé</span><h3>${esc(a.title)}</h3></div><span class="official-annal-period">${esc(a.period)}</span></div>
-    <p>${esc(a.format)} · ${a.pages} pages</p>
-    <div class="official-annal-provenance"><strong>Provenance :</strong> ${esc(a.provenance)}</div>
-    <div class="official-annal-note">${esc(a.note)}</div>
-    <div class="official-annal-actions"><button type="button" onclick="toggleEmbeddedAnnal('${esc(a.id)}','${esc(a.file)}',this)">Ouvrir le fac-similé</button></div>
-    <div class="embedded-annal" id="embedded-${esc(a.id)}" hidden><div class="embedded-annal-bar"><strong>${esc(a.title)}</strong><span>${a.pages} pages · disponible hors ligne</span></div><iframe title="${esc(a.title)}" data-src="${esc(a.file)}#toolbar=1&navpanes=0" loading="lazy"></iframe></div>
-  </article>`).join('');
-  const internal=s25.internal||{};
-  const qcmCorrections=typeof ANNALES_CORRECTIONS!=='undefined'?(ANNALES_CORRECTIONS.qcm2025||[]):[];
-  const qcm=(internal.questions||[]).map((q,i)=>{
-    const correction=qcmCorrections[i];
-    const answerId=`official-qcm-answer-${i}`;
-    const options=q.options||[];
-    const answerHtml=correction?`<div class="official-qcm-answer-head">Réponse proposée · ${correction.correct.map(j=>String.fromCharCode(65+j)).join(", ")}</div><ul>${(correction.answer||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>${correction.note?`<p>${esc(correction.note)}</p>`:''}`:'<p>Réponse pédagogique non encore validée.</p>';
-    return`<details class="official-qcm"><summary><span>Q${i+1}</span>${esc(q.q)}</summary><ol type="A">${options.map((o,oi)=>`<li >${esc(o)}</li>`).join('')}</ol><button type="button" class="ann-reveal-btn official-answer-toggle" aria-expanded="false" aria-controls="${answerId}" onclick="toggleAnnAnswer('${answerId}',this)">Afficher la réponse</button><div class="official-correction ann-a-hidden" id="${answerId}" style="display:none">${answerHtml}<small>Corrigé pédagogique non officiel.</small></div></details>`;
-  }).join('');
-  const external=s25.external||{};
-  el.innerHTML=`<section class="official-annals-block"><div class="official-annals-title"><span>Archives intégrées</span><h2>Vrais sujets 2009-2024</h2><p>Choisissez EVCF ou EVCP et une session. Formulez votre réponse, puis utilisez « Afficher la réponse » sous chaque question.</p></div><div id="annalesTextExplorer"></div><details class="annal-facsimiles"><summary>Contrôler le fac-similé original (${archives.reduce((n,a)=>n+(a.pages||0),0)} pages, hors ligne)</summary><div class="official-annals-grid">${archiveHtml}</div></details></section>
-  <section class="official-annals-block"><div class="official-annals-title"><span>Réforme 2025</span><h2>Voie interne</h2><p>${esc(internal.format||'')} · ${esc(internal.completeness||'')}</p></div><div class="ann-session-notice"><strong>Provenance :</strong> ${esc(internal.provenance||'')}. L’énoncé disponible est intégré ci-dessous, sans sortie de l’app.</div><div class="official-qcm-list">${qcm}</div></section>
-  <section class="official-annals-block unavailable"><div class="official-annals-title"><span>Réforme 2025</span><h2>${esc(external.title||'Voie externe')}</h2><p>${esc(external.format||'')}</p></div><div class="official-annal-note"><strong>${esc(external.completeness||'')}</strong><br>${esc(external.note||'')}</div></section>`;
-  initAnnalesTextExplorer();
-}
-
-function formatOfficialCorrection(correction){
-  if(!correction)return'<p>Ce corrigé pédagogique n’est pas encore validé pour cette question ancienne. Utilisez le fac-similé et les chapitres liés plutôt qu’une réponse inventée.</p>';
-  const items=Array.isArray(correction)?correction:[String(correction)];
-  return`<ul>${items.filter(Boolean).map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`;
-}
-
-function officialCorrectionFor(sessionId,index,question){
-  if(typeof ANNALES_CORRECTIONS!=='undefined'){
-    const exact=ANNALES_CORRECTIONS.sessions?.[sessionId]?.[index];
-    if(exact)return exact;
-  }
-  return null;
-}
-
-function initAnnalesTextExplorer(){
-  const host=document.getElementById('annalesTextExplorer');
-  if(!host)return;
-  if(typeof ANNALES_TEXTE==='undefined'){
-    host.innerHTML='<div class="empty"><div class="empty-text">Texte des annales non chargé</div></div>';
-    return;
-  }
-  const previous=window._annalesTextState||{};
-  window._annalesTextState={code:previous.code||'EVCF',session:previous.session||'',query:previous.query||''};
-  renderAnnalesTextExplorer();
-}
-
-function normalizeAnnalDisplayText(text){
-  return String(text||'')
-    .replace(/Mild CognitiveImpairment/g,'Mild Cognitive Impairment')
-    .replace(/cérébro-spinal\?Précisez/gi,'cérébro-spinal ? Précisez')
-    .replace(/escarre stade Ill\b/g,'escarre stade III');
-}
-
-function renderAnnalesTextExplorer(){
-  const host=document.getElementById('annalesTextExplorer');
-  if(!host||typeof ANNALES_TEXTE==='undefined')return;
-  const state=window._annalesTextState||{code:'EVCF',session:'',query:''};
-  const collection=ANNALES_TEXTE.collections[state.code]||ANNALES_TEXTE.collections.EVCF;
-  const sessions=collection.sessions||[];
-  if(!state.session||!sessions.some(s=>s.id===state.session))state.session=(sessions[sessions.length-1]||{}).id||'';
-  const query=String(state.query||'').trim().toLowerCase();
-  const visible=query
-    ? sessions.filter(s=>s.pages.some(p=>String(p.text||'').toLowerCase().includes(query)))
-    : sessions.filter(s=>s.id===state.session);
-  const results=visible.map(s=>{
-    let questionIndex=0;
-    const seenQuestions=new Set();
-    const renderText=(text)=>normalizeAnnalDisplayText(text)
-      .replace(/(?=Question(?:s)?(?:\s+n?[°o]?\s*\d+)?\s*:)/gi,'\n\n')
-      .split(/\n\s*\n/)
-      .filter(Boolean)
-      .map(block=>{
-        const q=block.match(/^(Question(?:s)?(?:\s+n?[°o]?\s*\d+)?\s*:?)\s*(.*)$/is);
-        if(q){
-          const questionText=String(q[2]||'Énoncé à traiter').replace(/\s+/g,' ').trim();
-          const duplicateKey=questionText.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-          if(duplicateKey&&seenQuestions.has(duplicateKey))return'';
-          if(duplicateKey)seenQuestions.add(duplicateKey);
-          const currentIndex=questionIndex++;
-          const correction=officialCorrectionFor(s.id,currentIndex,questionText);
-          const answerId=`official-answer-${String(s.id).replace(/[^a-z0-9_-]/gi,'-')}-${currentIndex}`;
-          const correctionLabel=correction?'Corrigé pédagogique':'Sans corrigé validé';
-          const disclaimer=typeof ANNALES_CORRECTIONS!=='undefined'?(ANNALES_CORRECTIONS.meta?.disclaimer||'Corrigé pédagogique non officiel.'):'Corrigé pédagogique non officiel.';
-          return`<article class="annal-question-card"><div class="annal-question"><span>${esc(q[1].replace(/\s*:$/,''))}</span><p>${esc(questionText)}</p></div><button type="button" class="ann-reveal-btn official-answer-toggle" aria-expanded="false" aria-controls="${answerId}" onclick="toggleAnnAnswer('${answerId}',this)">Afficher la réponse</button><div class="official-correction ann-a-hidden" id="${answerId}" style="display:none"><div class="official-correction-label">${correctionLabel}</div>${formatOfficialCorrection(correction)}<small>${esc(disclaimer)}</small></div></article>`;
-        }
-        if(/^Sujet\b/i.test(block))return`<div class="annal-case"><strong>Cas clinique</strong><p>${esc(block.replace(/^Sujet\s*:?[ \t]*/i,''))}</p></div>`;
-        return`<p class="annal-stem">${esc(block)}</p>`;
-      }).join('');
-    const pages=s.pages.map(p=>({p,html:renderText(p.text)})).filter(({p})=>!query||String(p.text||'').toLowerCase().includes(query));
-    const coverage=typeof ANNALES_CORRECTIONS!=='undefined'&&ANNALES_CORRECTIONS.sessions?.[s.id]
-      ? '<span class="annal-coverage complete">Corrigé détaillé intégré</span>'
-      : '<span class="annal-coverage partial">Sujet sans corrigé validé</span>';
-    return`<article class="annal-session-card">
-      <header><div><span>${state.code}</span><h3>${esc(s.label)}</h3>${coverage}</div><small>Pages source ${s.pageStart}${s.pageEnd!==s.pageStart?'–'+s.pageEnd:''}</small></header>
-      ${pages.map(({html})=>`<section class="annal-page-text">${html}</section>`).join('')}
-      <aside class="annal-method"><strong>Conseil de méthode</strong><span>Répondez d’abord en mots-clés, puis affichez la trame. Les réponses sont pédagogiques et non un barème officiel du CNG.</span></aside>
-    </article>`;
-  }).join('');
-  host.innerHTML=`<div class="annal-explorer-controls">
-    <div class="annal-format-switch" role="group" aria-label="Type d'épreuve"><button class="${state.code==='EVCF'?'active':''}" onclick="setAnnalesTextCode('EVCF')">EVCF · Fondamentale</button><button class="${state.code==='EVCP'?'active':''}" onclick="setAnnalesTextCode('EVCP')">EVCP · Pratique</button></div>
-    <label><span>Session</span><select onchange="setAnnalesTextSession(this.value)">${sessions.map(s=>`<option value="${esc(s.id)}" ${s.id===state.session?'selected':''}>${esc(s.label)}</option>`).join('')}</select></label>
-    <label class="annal-search"><span>Rechercher dans ${state.code}</span><input type="search" value="${esc(state.query||'')}" placeholder="Ex. confusion, chute, Alzheimer…" oninput="setAnnalesTextQuery(this.value)"></label>
-  </div><div class="annal-results-note">${query?`${visible.length} session${visible.length>1?'s':''} contenant « ${esc(state.query)} »`:`${esc(collection.title)} · ${sessions.length} sessions présentes dans le recueil · aucune année absente reconstituée`}</div>${results||'<div class="empty"><div class="empty-text">Aucun résultat dans ce recueil</div></div>'}`;
-}
-function setAnnalesTextCode(code){window._annalesTextState={code,session:'',query:''};renderAnnalesTextExplorer()}
-function setAnnalesTextSession(session){window._annalesTextState.session=session;window._annalesTextState.query='';renderAnnalesTextExplorer()}
-function setAnnalesTextQuery(query){window._annalesTextState.query=query;renderAnnalesTextExplorer();const input=document.querySelector('#annalesTextExplorer .annal-search input');if(input){input.focus();input.setSelectionRange(query.length,query.length)}}
-
-function toggleEmbeddedAnnal(id,file,button){
-  const panel=document.getElementById('embedded-'+id);
-  if(!panel)return;
-  const opening=panel.hidden;
-  document.querySelectorAll('.embedded-annal').forEach(other=>{
-    if(other!==panel){other.hidden=true;const b=other.previousElementSibling?.querySelector('button');if(b)b.textContent='Lire directement ici';}
+  selector.hidden=!cases;
+  if(cases)selector.value=mode;
+  document.querySelectorAll('#writtenTabs button').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button.dataset.section===(cases?'cas':mode)));
+    button.onclick=()=>switchAnnalesMode(button.dataset.section==='cas'?(selector.value||'annales'):button.dataset.section);
   });
-  panel.hidden=!opening;
-  if(opening){
-    const frame=panel.querySelector('iframe');
-    if(frame&&!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src||file);
-    button.textContent='Fermer la lecture';
-    setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}),50);
-  }else button.textContent='Lire directement ici';
+  for (const [id,show] of [['subTabAuthentiques',!cases],['subTabAnnales',mode==='annales'],['subTabSujets',mode==='sujets']]){
+    const pane=document.getElementById(id);
+    pane.hidden=!show;
+    pane.style.display=show?'block':'none';
+  }
+  if(mode==='annales')renderAnnales();
+  else if(mode==='sujets')renderSujets();
+  else EvcAnnals.mount(mode,opts);
 }
+
 /* ── DAILY REVISION CARD ── */
 function renderDailyRev(){
   const el=document.getElementById('recent');if(!el)return;
@@ -1961,7 +1814,7 @@ function renderPracticeChapter(raw, chId){
   };
   const meta=titles[chId]||{ h:'Entraînement', s:'' };
   const items=(typeof PRACTICE_DATA!=='undefined'&&Array.isArray(PRACTICE_DATA[chId]))
-    ? PRACTICE_DATA[chId] : parsePracticeItems(raw, chId).items;
+    ? (window.collegeReader?.practice(chId) || PRACTICE_DATA[chId]) : parsePracticeItems(raw, chId).items;
   const intro='';
 
   if(!items.length){
@@ -3918,13 +3771,13 @@ function toggleAnnAnswer(ansId,btn){
   if(hidden){
     e.style.display='block';
     e.classList.add('ann-a-visible');
-    btn.textContent='Masquer la réponse';
+    btn.textContent='Masquer le corrigé';
     btn.classList.add('ann-reveal-open');
     btn.setAttribute('aria-expanded','true');
   }else{
     e.style.display='none';
     e.classList.remove('ann-a-visible');
-    btn.textContent='Afficher la réponse';
+    btn.textContent='Voir le corrigé';
     btn.classList.remove('ann-reveal-open');
     btn.setAttribute('aria-expanded','false');
   }
@@ -3941,7 +3794,7 @@ function renderSafeTrainingAnswer(value){
   const answer=String(value||'').trim();
   if(!answer)return'<div class="ann-answer-missing">Réponse pédagogique non renseignée.</div>';
   if(hasUnsafeGlycemiaMismatch(answer))return'<div class="ann-answer-warning"><strong>Réponse suspendue</strong><span>Une incohérence d’unité glycémique a été détectée dans ce corrigé reconstitué. Il n’est pas affiché tant qu’il n’a pas été validé.</span></div>';
-  return (window.Pocket?.gloss(answer)||esc(answer)).replace(/\n/g,'<br>');
+  return EvcAnnals.answerHTML(answer);
 }
 
 /* ── SUJETS EVC COMPLETS ── */
@@ -4027,30 +3880,29 @@ function renderAnnalesList(){
     el.innerHTML='<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Aucun cas pour ces filtres</div><div class="empty-hint">Réinitialisez année ou chapitre</div></div>';
     return;
   }
-  el.innerHTML=`<div class="ann-session-notice"><strong>Authentification :</strong> les cas actuels sont des entraînements pédagogiques. « Matin/soir » et « CROQ » sont des modes d’entraînement de l’app, pas des libellés officiels authentifiés. Pour 2025 : aucune annale de gériatrie n’est affichée sans PDF source CNG.</div>`+sortedKeys.map((year,yi)=>{
+  el.innerHTML=`<div class="ann-session-notice">Cas fictifs classés par style de session. Les sujets retranscrits sont dans Annales.</div>`+sortedKeys.map((year,yi)=>{
     const cases=groups[year];
     const openCls=yi===0?' open':'';
     return`<div class="ann-year-group${openCls}">
       <button type="button" class="ann-year-header" aria-expanded="${yi===0}" onclick="this.setAttribute('aria-expanded',this.parentElement.classList.toggle('open'))">
-        <span class="ann-year-label">${cases.some(c=>c._official)?year:'Style '+year}</span>
+        <span class="ann-year-label">${year==='Sans année'?'Cas transversaux':cases.some(c=>c._official)?year:'Style '+year}</span>
         <span class="ann-year-count">${cases.length} cas</span>
         <span class="ann-chevron">▾</span>
       </button>
       <div class="ann-year-body">${cases.map(a=>{
         const chName=APP_DATA.chapters.find(c=>c.id===a.chapter);
         const diffBadge=a.difficulty?`<span class="rang-badge rang-${a.difficulty.toLowerCase()}">Rang ${a.difficulty}</span>`:'';
-        const questions=a.questions?a.questions.map((q,i)=>`<div class="ann-q"><div class="ann-q-text"><strong>Q${i+1}:</strong> ${window.Pocket?.gloss(q.q||q.question||'')||esc(q.q||q.question||'')}</div><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}-${i}">${renderSafeTrainingAnswer(q.a||q.answer||'')}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}-${i}" onclick="toggleAnnAnswer('ans-${a.id}-${i}',this)">Voir réponse</button></div>`).join(''):(a.correction||a.reponse?`<div class="ann-q"><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}">${renderSafeTrainingAnswer(a.correction||a.reponse)}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}" onclick="toggleAnnAnswer('ans-${a.id}',this)">Voir réponse</button></div>`:'');
+        const questions=a.questions?a.questions.map((q,i)=>`<div class="ann-q"><div class="ann-q-text"><strong>Q${i+1}:</strong> ${window.Pocket?.gloss(q.q||q.question||'')||esc(q.q||q.question||'')}</div><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}-${i}">${renderSafeTrainingAnswer(q.a||q.answer||'')}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}-${i}" onclick="toggleAnnAnswer('ans-${a.id}-${i}',this)">Voir le corrigé</button></div>`).join(''):(a.correction||a.reponse?`<div class="ann-q"><div class="ann-a-text ann-a-hidden" style="display:none" id="ans-${a.id}">${renderSafeTrainingAnswer(a.correction||a.reponse)}</div><button type="button" class="ann-reveal-btn" aria-expanded="false" aria-controls="ans-${a.id}" onclick="toggleAnnAnswer('ans-${a.id}',this)">Voir le corrigé</button></div>`:'');
          return`<details class="ann-card resource-detail" data-case="${esc(String(a._src)+'-'+a.id)}">
           <summary>
            <span class="source-status ${a._official?'official':'training'}">${esc(a._sourceLabel)}</span>
           <div class="ann-card-head">${diffBadge}<span class="ann-card-ch">${chName?chName.t:a.chapter||''}</span></div>
-          <div class="ann-card-title">${esc(a._official?a.title||a.titre||'Sujet officiel':String(a.situation||a.cas||a.case||a.patient||'Cas clinique').split(/[.\n] /)[0].slice(0,92))}</div>
+          <div class="ann-card-title">${esc(a.title||a.titre||String(a.situation||a.cas||a.case||a.patient||'Cas clinique').slice(0,92))}</div>
           ${a._templateCount>1?`<span class="resource-open-label">Questions communes à ${a._templateCount} variantes de situation</span>`:''}
           <span class="resource-open-label">Ouvrir le cas et ses questions</span></summary><div class="resource-detail-body">
           <div class="ann-card-situation">${window.Pocket?.gloss(a.situation||a.cas||a.case||a.patient||'')||esc(a.situation||a.cas||a.case||a.patient||'')}</div>
           ${[['Contexte',a.context],['Examen',a.examen],['Biologie',a.biologie],['Imagerie',a.imagerie]].filter(([,value])=>value).map(([label,value])=>`<p><strong>${label} :</strong> ${esc(value)}</p>`).join('')}
           ${questions}
-          ${a.juryTips&&!hasUnsafeGlycemiaMismatch(a.juryTips)?`<div class="ann-jury-tip">💡 Jury: ${esc(a.juryTips)}</div>`:''}
         </div></details>`;
       }).join('')}</div>
     </div>`;

@@ -108,44 +108,20 @@ const WorkspaceUI = (() => {
       url.searchParams.delete('mode');history.replaceState(history.state,'',url);
       setTimeout(()=>sw(mode),0);return;
     }
-    const session=url.searchParams.get('sujet');
-    if(session&&typeof ANNALES_TEXTE!=='undefined'){
-      const code=session.slice(0,4).toUpperCase(),theme=url.searchParams.get('theme');
-      if(['EVCF','EVCP'].includes(code)&&ANNALES_TEXTE.collections[code]?.sessions.some(s=>s.id===session)){
-        const patterns={"conf": "confus|agitation|delirium", "fall": "chut|retrouve.{0,30}sol|tombe", "nut": "denutri|malnutr|nutrition|amaigrissement", "dry": "deshydrat|rehydrat|hydratation|hypernatrem", "skin": "escarr|plaie de pression", "ions": "natrem|kaliem|hyponat|hypernat|hypokali|hyperkali", "cog": "cognit|alzheimer|memoire|dementiel|demence", "heart": "cardia|orthostati|dyspn|fibrillation|malaise|aortique", "infect": "pneum|infect|fievre|febril|antibio", "renal": "renale|creatinin|urinaire|retention|globe vesical", "auto": "fragilit|autonomie|dependance|maintien a domicile", "pain": "douleur|douloure|osteoporos|fractur|arthrose", "eth": "palliat|consentement|directiv|confiance|fin de vie", "diab": "diabet|glycem|insulin", "brain": "avc|vasculaire cerebral|aphasie|deglutition|fausse route", "sensory":"cataract|surdit|auditif|vision","mood":"depress|humeur","joint":"arthrose","rx":"medicament|iatrog","urine":"incontinence","psy": "psychotrope|neurolept|haldol|hypnotiq|benzodiaz|antidepre|anxiolyti|antipsycho|zolpidem"};
-        url.searchParams.delete('sujet');url.searchParams.delete('theme');
+    // Preserve legacy links from the 3D cases. Resolve to a question before rendering.
+    const year=url.searchParams.get('evcp');
+    const session=url.searchParams.get('sujet')||(year?'evcp-'+year:'');
+    if(session&&window.EvcAnnals){
+      const patterns={"conf": "confus|agitation|delirium", "fall": "chut|retrouve.{0,30}sol|tombe", "nut": "denutri|malnutr|nutrition|amaigrissement", "dry": "deshydrat|rehydrat|hydratation|hypernatrem", "skin": "escarr|plaie de pression", "ions": "natrem|kaliem|hyponat|hypernat|hypokali|hyperkali", "cog": "cognit|alzheimer|memoire|dementiel|demence", "heart": "cardia|orthostati|dyspn|fibrillation|malaise|aortique", "infect": "pneum|infect|fievre|febril|antibio", "renal": "renale|creatinin|urinaire|retention|globe vesical", "auto": "fragilit|autonomie|dependance|maintien a domicile", "pain": "douleur|douloure|osteoporos|fractur|arthrose", "eth": "palliat|consentement|directiv|confiance|fin de vie", "diab": "diabet|glycem|insulin", "brain": "avc|vasculaire cerebral|aphasie|deglutition|fausse route", "sensory":"cataract|surdit|auditif|vision","mood":"depress|humeur","joint":"arthrose","rx":"medicament|iatrog","urine":"incontinence","psy": "psychotrope|neurolept|haldol|hypnotiq|benzodiaz|antidepre|anxiolyti|antipsycho|zolpidem"};
+      const topic=url.searchParams.get('theme');
+      const pattern=Object.hasOwn(patterns,topic)?patterns[topic]:({2016:'zolpidem',2021:'alprazolam',2024:'haldol'})[year];
+      const index=Number(url.searchParams.get('question'));
+      if(EvcAnnals.resolve(session)){
+        for(const param of ['sujet','theme','evcp','question'])url.searchParams.delete(param);
         history.replaceState(history.state,'',url);
-        setTimeout(()=>{
-          sw('annales');
-          window._annalesTextState={code,session,query:''};
-          switchAnnalesMode('authentiques');
-          const root=document.getElementById('annalesTextExplorer');
-          if(!root)return;
-          const re=Object.hasOwn(patterns,theme)?new RegExp(patterns[theme]):null;
-          const found=re&&[...root.querySelectorAll('.annal-question,.annal-case,.annal-stem')].find(el=>re.test(normalize(el.textContent)));
-          if(found)found.classList.add('ng-evcp');
-          (found||root).scrollIntoView({block:'start'});
-        },0);
+        setTimeout(()=>EvcAnnals.open(session,index,pattern),0);
         return;
       }
-    }
-    const exams={'2016':'evcp-2016-16','2021':'evcp-2021-32','2024':'evcp-2024-39'};
-    const year=url.searchParams.get('evcp');
-    if(Object.hasOwn(exams,year)){
-      url.searchParams.delete('evcp');
-      history.replaceState(history.state,'',url);
-      setTimeout(()=>{
-        sw('annales');
-        window._annalesTextState={code:'EVCP',session:exams[year],query:''};
-        switchAnnalesMode('authentiques');
-        const root=document.getElementById('annalesTextExplorer');
-        if(!root)return;
-        const target=[...root.querySelectorAll('.annal-question,.annal-case,.annal-stem')].find(el=>
-          (year==='2024'?/haldol/i:year==='2021'?/alprazolam/i:/zolpidem/i).test(el.textContent));
-        if(target)target.classList.add('ng-evcp');
-        (target||root).scrollIntoView({block:'start'});
-      },0);
-      return;
     }
     const id=url.searchParams.get('chapitre');
     if(!id||!chapters.some(ch=>ch.id===id)) return;
