@@ -8,43 +8,50 @@ window.EvcAnnals = (() => {
   const rich = s => esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
   const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const names = {F:'Fondamentales',P:'Pratique'};
-  const sessions = new Map(), positions = new Map();
-  const documents = [
-    ...[3,2,4].map((n,i)=>({
-      id:'blanc-'+(i+1),title:'Examen blanc '+(i+1),
-      detail:'35 questions fondamentales · '+n+' dossiers pratiques',
-      tags:'sujets probables blanc gériatrie 2026 fondamentales pratiques corrigé',
-      href:'assets/annales/blanc-'+(i+1)+'.pdf'
-    })),
-    {id:'revisions',title:'Social, pharmacologie et surprises',
-      detail:'3 séries de 35 questions · réponse sous chaque question',
-      tags:'sujets probables révisions sociales pharmacologie pharmaco surprises 2026 corrigé',
-      href:'assets/annales/revisions.pdf'}
-  ];
-  function paperFor(id){
-    const legacy=/^(blanc-[123])-[fp]$/.exec(id);
-    if(legacy)return legacy[1];
-    if(['social','pharmaco','surprises'].includes(id))return 'revisions';
-    return documents.find(doc=>doc.id===id)?.id;
+  const sessions = new Map();
+  const training = new Map();
+  const documents = [];
+  function registerPaper(id,title,parts,file){
+    const rows=[],cases=[];
+    for(const part of parts){
+      cases.push(...part.cases);
+      part.cases.forEach((c,d)=>c.items.forEach((item,k)=>rows.push({item,c,d,k,code:part.code})));
+    }
+    const detail=parts.length===1?'35 questions thématiques':
+      parts[0].cases[0].items.length+' fondamentales · '+parts[1].cases.length+' dossiers pratiques';
+    const instruction=parts.length===1?'':'Respecte le nombre de réponses demandé. Pour chaque dossier, utilise uniquement les données déjà présentées.';
+    const paper={id,title,detail,rows,cases,instruction,href:'assets/annales/'+file+'.pdf'};
+    training.set(id,paper);
+    documents.push(paper);
   }
-  function papers(paper){
-    const list=document.getElementById('paperList');
-    const chosen=paperFor(paper);
-    list.innerHTML=documents.map(doc=>
-      `<a href="${esc(doc.href)}" target="_blank" rel="noopener" class="paperLink${doc.id===chosen?' selected':''}">
-        <span class="paperIcon">PDF</span>
-        <span><strong>${esc(doc.title)}</strong><small>${esc(doc.detail)}</small></span>
-        <span aria-hidden="true">↗</span>
-      </a>`).join('');
-    if(chosen)list.querySelector('.selected')?.focus({preventScroll:false});
+  for(const n of [1,2,3]){
+    const id='blanc-'+n;
+    registerPaper(id,'Examen blanc '+n,EVC_SERIES.blancs.filter(s=>s.num===n),id);
+  }
+  for(const s of EVC_SERIES.revision)registerPaper(s.id,s.label,[s],'revisions');
+  function paperFor(id){
+    if(id==='revisions')return 'social';
+    const key=String(id).replace(/^(blanc-[123])-[fp]$/,'$1');
+    return training.get(key)?.id;
+  }
+  let pendingPaper;
+  function papers(id,index){
+    if(pendingPaper?.id===id&&!index)index=pendingPaper?.index;
+    pendingPaper=undefined;
+    const paper=training.get(paperFor(id)||read('evc.ecrits.paper'))||documents[0];
+    if(id?.endsWith('-p')){
+      const start=paper.rows.findIndex(r=>r.code==='P');
+      if(start>=0)index=start+(index||1);
+    }else if(id?.endsWith('-f')&&!index)index=1;
+    mount({session:paper.id,index});
   }
   const key = 'evc.ecrits.marks.v1';
   const read = k => { try {return localStorage.getItem(k)||''} catch {return ''} };
   const write = (k,v) => {try {if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)} catch {}};
   let marks = {};
   try {const saved=JSON.parse(read(key));if(saved&&typeof saved==='object'&&!Array.isArray(saved))marks=saved} catch {}
-  let current, rank, full;
-  const host = () => document.getElementById('annalesAuthentiquesContent');
+  let current, rank;
+  const host = () => document.getElementById(current.href?'paperList':'annalesAuthentiquesContent');
   const draftKey = id => 'evc.ecrits.draft.'+id;
 
   for(const code of ['F','P']){
@@ -57,18 +64,22 @@ window.EvcAnnals = (() => {
     // Identifiants historiques des deux extraits reclassés à partir des originaux.
     if(id==='evcf-non-date-24')id='evcf-2020';
     if(id==='evcp-2021-32')id='evcp-2020';
-    return sessions.get(String(id).replace(/^(evc[fp]-\d{4})-\d+$/,'$1'));
+    return training.get(id)||sessions.get(String(id).replace(/^(evc[fp]-\d{4})-\d+$/,'$1'));
   }
-  function catalogue(){
-    return Array.from(sessions.values()).flatMap(s=>s.rows.map(({item:t,c},i)=>({
-      id:t.id,session:s.id,index:i+1,title:s.title+' · Q'+(i+1)+' · '+t.q.slice(0,95),
+  function catalogue(bank=sessions){
+    return Array.from(bank.values()).flatMap(s=>s.rows.map(({item:t,c},i)=>({
+      id:t.id,session:s.id,index:i+1,title:s.title+' · '+rowLabel(s,s.rows[i])+' · '+t.q.slice(0,95),
       text:[t.q,t.before,c.intro,...(t.options||[]),...t.a,t.synthese,t.note].filter(Boolean).join(' ').replace(/\*\*/g,''),
-      tags:['annales',s.title,s.year===2025?'voie externe':'',s.id].join(' ')
+      tags:[s.href?'sujets probables entraînement':'annales',s.title,s.year===2025?'voie externe':'',s.id].join(' ')
     })));
   }
   function open(id,index,pattern){
     const paper=paperFor(id);
-    if(paper)return sw('sujets',{paper});
+    if(paper){
+      // L’ancien contrôleur ne transmet que l’identifiant du sujet.
+      pendingPaper={id,index:index||1};
+      try{return sw('sujets',{paper:id,index:index||1})}finally{pendingPaper=undefined}
+    }
     if(id==='interne-2025')return sw('quiz');
     const s=resolve(id);
     if(!s)return;
@@ -82,16 +93,20 @@ window.EvcAnnals = (() => {
     sw('annales',{session:s.id,index:index||1});
   }
   function mount(opts={}){
-    current=resolve(opts.session)||current||sessions.values().next().value;
-    if(!current)return;
-    const n=opts.index||positions.get(current.id)||1;
+    current=resolve(opts.session)||sessions.get(read('evc.ecrits.annale'))||sessions.values().next().value;
+    write(current.href?'evc.ecrits.paper':'evc.ecrits.annale',current.id);
+    const n=opts.index||Number(read('evc.ecrits.position.'+current.id));
     rank=Number.isInteger(n)&&n>=1&&n<=current.rows.length?n:1;
-    if(opts.index)positions.delete(current.id);
-    full=false;
     render();
+    globalThis.EvcPublic?.paper?.(current.id,rank);
+    if(opts.index)write('evc.ecrits.position.'+current.id,String(rank));
+    if(rank>1&&host().querySelector)go(rank);
   }
   function answerHTML(a){
     const parts=(Array.isArray(a)?a:[a]).filter(Boolean);
+    if(parts.length===1&&/^1\. .+ 2\. /.test(parts[0])){
+      return '<p>'+rich(parts[0]).replace(/ (?=\d+\. )/g,'<br>')+'</p>';
+    }
     return parts.length===1?'<p>'+rich(parts[0])+'</p>':'<ul>'+parts.map(v=>'<li>'+rich(v)+'</li>').join('')+'</ul>';
   }
   function source(t){
@@ -100,17 +115,27 @@ window.EvcAnnals = (() => {
       const url=new URL(t.ref);
       if(url.protocol!=='https:')return '';
       const name=t.label||url.hostname.replace(/^www\./,'');
-      return '<a class="wrRef" rel="noopener noreferrer" target="_blank" href="'+esc(url.href)+'">Source · '+esc(name)+' ↗</a>';
+      return '<a class="wrRef" rel="noopener noreferrer" target="_blank" href="'+esc(url.href)+'">Source · '+esc(name)+'</a>';
     }catch{return ''}
   }
+  const lessons={
+    'q2025-1-2':[1,'Vieillissement et fragilité'],
+    'b1F-1-3':[2,'Raisonnement gériatrique'],
+    'b2F-1-6':[11,'Syndrome confusionnel'],
+    'b2P-2-4':[14,'Dénutrition à partir de 70 ans'],
+    'b3F-1-19':[15,'Incontinence urinaire']
+  };
   function solution(t){
+    const lesson=lessons[t.id];
     return `<details class="wrAnswer">
       <summary><span class="wrClosed">Voir le corrigé</span><span class="wrOpen">Corrigé pédagogique</span></summary>
       <div class="wrBody">
         ${answerHTML(t.a)}
+        ${t.tip?'<p class="wrNote"><b>Astuce EVC</b> '+rich(t.tip)+'</p>':''}
         ${t.synthese?'<p class="wrConclusion">'+rich(t.synthese)+'</p>':''}
         ${t.note?'<p class="wrNote"><b>À retenir</b> '+rich(t.note)+'</p>':''}
         ${source(t)}
+        ${lesson?`<a class="wrRef wrLesson" href="?fiche=${lesson[0]}" target="_blank" rel="noopener">Revoir la fiche · ${esc(lesson[1])}</a>`:''}
         <div class="wrMark" role="group" aria-label="Autoévaluation">
           <button data-mark="retry" aria-pressed="${marks[t.id]==='retry'}">À revoir</button>
           <button data-mark="ok" aria-pressed="${marks[t.id]==='ok'}">Acquis</button>
@@ -120,25 +145,26 @@ window.EvcAnnals = (() => {
   }
   function figure(t){
     if(!t.img)return '';
-    const path='assets/annales/'+encodeURIComponent(t.img);
-    return `<a class="wrFig" href="${path}" target="_blank" rel="noopener"><img src="${path}" alt="Document de la question" loading="lazy">Agrandir le document ↗</a>`;
+    const path=globalThis.EvcPublic?'diffusion/evc-pub-ecg.png':'assets/annales/'+encodeURIComponent(t.img);
+    return `<a class="wrFig" href="${path}" target="_blank" rel="noopener"><img src="${path}" alt="${t.img==='ecg-blanc-2.png'?'ECG simulé, dérivation DII, 25 mm/s, 10 mm/mV':'Document de la question'}">Agrandir le document</a>`;
   }
-  function article({item:t,c,d,k},i){
-    const clinical=c.intro||current.cases.length>1;
-    const label=(clinical?'Dossier '+(d+1)+' · ':'')+'Question '+(k+1);
-    let context='';
-    if(!k&&c.intro)context='<div class="wrCase">'+rich(c.intro)+'</div>';
-    if(k&&!full){
-      const previous=c.items.slice(0,k).map(prev=>(prev.before?'<p>'+rich(prev.before)+'</p>':'')+figure(prev)).join('');
-      if(c.intro||previous)context=`<details class="wrCase" ${!positions.has(current.id)||c.intro.length<350?'open':''}><summary>Rappel du dossier</summary>${rich(c.intro)}${previous}</details>`;
-    }
+  function rowLabel(s,{code,d,k}){
+    const prefix=code==='F'?'Fondamentales · ':code==='P'||s.cases.length>1?'Dossier '+(d+1)+' · ':'';
+    return prefix+'Q'+(k+1);
+  }
+  function article(row,i){
+    const {item:t,c,k,code}=row;
+    const label=rowLabel(current,row);
+    const context=!k&&c.intro?'<div class="wrCase">'+rich(c.intro)+'</div>':'';
+    const section=code&&current.rows[i-1]?.code!==code?
+      '<h2 class="wrPart">'+names[code]+' · 2 h</h2>':'';
     const draft=read(draftKey(t.id));
     const input=
-      `<details class="wrDraft" ${draft?'open':''}><summary>Ma réponse</summary><textarea maxlength="5000" aria-label="Ma réponse à la question ${i+1}" placeholder="Écris les mots-clés de ta réponse…" rows="4">${esc(draft)}</textarea></details>`;
-    return `<article id="written-${t.id}" class="wrArticle" data-rank="${i+1}" tabindex="-1">
-      ${full?'<div class="wrLabel">'+label+'</div>':''}
+      `<details class="wrDraft" ${draft?'open':''}><summary>Ma réponse</summary><textarea maxlength="5000" aria-label="Ma réponse · ${label}" placeholder="Écris les mots-clés de ta réponse…" rows="4">${esc(draft)}</textarea></details>`;
+    return `${section}<article id="written-${t.id}" class="wrArticle" data-rank="${i+1}" tabindex="-1">
+      <div class="wrLabel">${t.repere?label.replace(/Q(\d+)/,'Question $1'):label}</div>
       ${context}${t.before?'<div class="wrNew">'+rich(t.before)+'</div>':''}
-      <h2>${rich(t.q)}</h2>${figure(t)}
+      ${t.repere?(t.q.includes(' · ')?'<p class="wrPrompt">'+rich(t.q.split(' · ').slice(1).join(' · '))+'</p>':''):'<h2>'+rich(t.q)+'</h2>'}${figure(t)}
       ${input}
       ${solution(t)}
     </article>`;
@@ -148,6 +174,7 @@ window.EvcAnnals = (() => {
     return `<select data-select="${kind}" aria-label="${label}">${options.map(([id,text,disabled])=>`<option value="${esc(id)}" ${id===chosen?'selected':''} ${disabled?'disabled':''}>${esc(text)}</option>`).join('')}</select>`;
   }
   function settings(s){
+    if(s.href)return select('session','Entraînement',documents.map(p=>[p.id,p.title+' · '+p.rows.length+' questions']),s.id);
     const years=ANNALES_TEXTE.collections.EVCF.sessions.map(y=>[y.year,y.year]);
     const choices=['F','P'].map(code=>{
       const id='evc'+code.toLowerCase()+'-'+s.year;
@@ -156,51 +183,74 @@ window.EvcAnnals = (() => {
     return select('year','Année',years,s.year)+select('session','Épreuve',choices,s.id);
   }
   function info(s){
+    if(globalThis.EvcPublic)return s.href?'':`<div class="wrInfo publicArchive"><a href="${esc(s.archive)}" target="_blank" rel="noopener noreferrer">Ouvrir le sujet du CNG · ${s.year}${s.archive.endsWith('.zip')?' (ZIP)':''} ↗</a><span>Énoncé et documents sur le site du CNG. Les réponses et le bilan restent sur cet appareil.</span></div>`;
+    if(s.href)return `<footer class="wrInfo"><a href="${s.href}" target="_blank" rel="noopener">PDF d’origine${s.id.startsWith('blanc')?'':' des trois séries'}</a></footer>`;
     const label=s.archive.includes('.pdf')?'Sujet CNG':'Archive CNG'+(s.archive.endsWith('.zip')?' (ZIP)':'');
-    return `<footer class="wrInfo"><a target="_blank" rel="noopener noreferrer" href="${esc(s.archive)}">${label} ↗</a>
+    return `<footer class="wrInfo"><a target="_blank" rel="noopener noreferrer" href="${esc(s.archive)}">${label}</a>
       <span>Énoncé transcrit · corrigé non officiel</span></footer>`;
   }
   function jumpOptions(){
-    const total=current.rows.length;
-    return current.rows.map(({item:t,c,d,k},i)=>{
-      const part=current.cases.length>1?'Dossier '+(d+1)+' · Q'+(k+1)+' / '+c.items.length:'Question '+(i+1)+' / '+total;
+    return current.rows.map(({item:t},i)=>{
+      const part=rowLabel(current,current.rows[i]);
       return [i+1,part+(status(t.id)?' · '+status(t.id):'')];
     });
   }
   function render(){
     const el=host(),s=current,rows=s.rows,total=rows.length;
-    const prompt=[s.warning,rank===1||full?s.instruction:''].filter(Boolean).map(x=>'<p class="wrHint">'+esc(x)+'</p>').join('');
-    el.innerHTML=`<div class="wrSettings">${settings(s)}</div>
+    const prompt=[s.warning,s.instruction].filter(Boolean).map(x=>'<p class="wrHint">'+esc(x)+'</p>').join('');
+    el.innerHTML=`<h1>${s.href?'Entraînements 2026':'Annales officielles CNG'}</h1>
+      <p class="wrHint">${s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':globalThis.EvcPublic?'Feuille de travail · Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
+      <div class="wrSettings">${settings(s)}</div>${globalThis.EvcPublic?info(s):''}
       <div class="wrTools">
         ${select('jump','Aller à la question',jumpOptions(),rank)}
-        <button data-do="full" aria-pressed="${full}">${full?'Une question':'Tout lire'}</button>
+        <button data-do="summary">Bilan</button>
+        <button data-do="top" aria-label="Haut du sujet">↑</button>
       </div>
       <progress aria-label="Position dans le sujet" value="${rank}" max="${total}"></progress>
       ${prompt}
-      <div class="wrSheet">${full?rows.map(article).join(''):article(rows[rank-1],rank-1)}</div>
-      <div class="wrNav">
-        ${full?'<button data-do="top">Haut du sujet ↑</button>':`
-          <button data-do="prev" ${rank===1?'disabled':''}>← Précédente</button>
-          ${rank<total?'<button data-do="next">Suivante →</button>':'<button data-do="summary">Bilan</button>'}`}
-      </div>
-      <div class="wrReport" hidden></div>${info(s)}`;
+      <div class="wrSheet">${rows.map(article).join('')}</div>
+      <div class="wrNav"><button data-do="top">Haut du sujet ↑</button><button data-do="summary">Mon bilan</button></div>
+      <div class="wrReport" hidden></div>${globalThis.EvcPublic?'':info(s)}`;
     el.onclick=handleAction;el.onchange=handleSelect;el.oninput=saveDraft;
   }
+  // La numérotation suit le défilement sans déplacer le focus ni écraser le brouillon.
+  let pending=false;
+  window.addEventListener?.('scroll',()=>{
+    if(!current||pending||!host().closest('.active'))return;
+    pending=true;
+    requestAnimationFrame(()=>{
+      pending=false;
+      const el=host();
+      if(!el.closest('.active'))return;
+      const tools=el.querySelector('.wrTools');
+      const offset=tools.getBoundingClientRect().bottom+44;
+      const cards=el.querySelectorAll('.wrArticle');
+      let i=window.scrollY+innerHeight>=document.documentElement.scrollHeight-1?cards.length-1:0;
+      while(i+1<cards.length&&cards[i+1].getBoundingClientRect().top<=offset)i++;
+      el.querySelector('[data-select="jump"]').value=i+1;
+      el.querySelector('progress').value=i+1;
+    });
+  },{passive:true});
   function go(n){
     if(n<1||n>current.rows.length)return;
-    rank=n;positions.set(current.id,n);
-    if(!full)render();
+    remember(n);
     const el=host(),card=el.querySelector('[data-rank="'+n+'"]');
-    el.querySelector('[data-select="jump"]').value=n;
-    el.querySelector('progress').value=n;
     card.focus({preventScroll:true});
-    const top=full?card:el.querySelector('.wrTools');
-    if(full||top.getBoundingClientRect().top<60)top.scrollIntoView({block:'start'});
+    card.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  function remember(n){
+    host().querySelector('[data-select="jump"]').value=n;
+    host().querySelector('progress').value=n;
+    if(rank===n)return;
+    rank=n;
+    globalThis.EvcPublic?.paper?.(current.id,rank);
+    write('evc.ecrits.position.'+current.id,String(n));
   }
   function saveDraft({target}){
     const card=target.closest('[data-rank]');
     if(!card)return;
-    const id=current.rows[Number(card.dataset.rank)-1].item.id;
+    remember(Number(card.dataset.rank));
+    const id=current.rows[rank-1].item.id;
     if(target.matches('textarea'))write(draftKey(id),target.value);
   }
   function handleSelect({target}){
@@ -219,9 +269,11 @@ window.EvcAnnals = (() => {
     const ok=counts('ok'),retry=counts('retry');
     box.hidden=false;
     box.innerHTML=`<h3>Mon bilan</h3><p>${ok} acquis · ${retry} à revoir · ${rows.length-ok-retry} sans évaluation</p>`+
-      rows.map(({item},i)=>marks[item.id]==='ok'?'':`<button data-go="${i+1}">Q${i+1} · ${status(item.id)||'À évaluer'}</button>`).join('');
+      rows.map(({item},i)=>marks[item.id]==='ok'?'':`<button data-go="${i+1}">${rowLabel(current,rows[i])} · ${status(item.id)||'À évaluer'}</button>`).join('');
   }
   function handleAction(event){
+    const article=event.target.closest('[data-rank]');
+    if(article)remember(Number(article.dataset.rank));
     const b=event.target.closest('button');
     if(!b)return;
     const what=b.dataset.do;
@@ -233,15 +285,13 @@ window.EvcAnnals = (() => {
       host().querySelector('[data-select="jump"]').options[n-1].textContent=jumpOptions()[n-1][1];
       if(!host().querySelector('.wrReport').hidden)report();
     }else if(b.dataset.go)go(Number(b.dataset.go));
-    else if(what==='prev'||what==='next')go(rank+(what==='next'?1:-1));
     else if(what==='summary'){report();host().querySelector('.wrReport').scrollIntoView({block:'nearest'})}
-    else if(what==='top')host().scrollIntoView({block:'start'});
-    else if(what==='full'){full=!full;render();if(full&&rank>1)go(rank)}
+    else if(what==='top'){remember(1);window.scrollTo({top:0,behavior:'instant'})}
   }
   function journal(){
     const el=document.getElementById('evcReviewQueue');
     if(!el)return;
-    const queue=catalogue().filter(row=>marks[row.id]==='retry');
+    const queue=catalogue().concat(catalogue(training)).filter(row=>marks[row.id]==='retry');
     el.innerHTML=queue.length?`<h2>Écrits à revoir · ${queue.length}</h2>`+queue.map(row=>
       `<button data-session="${row.session}" data-n="${row.index}">${esc(row.title)}</button>`).join(''):'';
     el.onclick=e=>{
@@ -249,5 +299,5 @@ window.EvcAnnals = (() => {
       if(b)open(b.dataset.session,Number(b.dataset.n));
     };
   }
-  return {mount,open,resolve,answerHTML,catalogue,journal,papers,paperFor,documents};
+  return {mount,open,resolve,answerHTML,catalogue,trainingCatalogue:()=>catalogue(training),journal,papers,paperFor,documents};
 })();

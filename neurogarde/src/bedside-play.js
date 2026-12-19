@@ -1,5 +1,5 @@
 // Objects are built once. The same meshes and 3D coordinates work with WebGL and the CPU renderer.
-export function createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,view,canvas,camera,zone,point,overlay,reduced,fire}){
+export function createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,portrait,shape,batch,view,canvas,camera,zone,point,overlay,reduced,fire}){
  const navy=0x183555,mint=0x17b39e,ice=0xf5fcff,blue=0x2765bf,sun=0xffbb33,coral=0xee6b54;
  const pi=Math.PI,clamp=T.MathUtils.clamp;
  const tools=group(props,0,0,0),models={};
@@ -54,24 +54,20 @@ export function createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,view,
  box(tablet,navy,0,0,0,1.86,2.38,.22,.153);
  box(tablet,0xade1f6,0,.05,.12,1.65,2.04,.04,.05);
  ball(tablet,mint,0,-1.065,.128,.088);
- const friend=group(tablet,0,.28,.18),neck=group(tablet,0,-.57,.14);
+ const friend=group(tablet,0,.297,.411),neck=group(tablet,0,-.591,.193);
  const face=0xc68254,hair=0x393248;
- ball(neck,blue,0,0,0,.72,.377,.28);
- cyl(neck,face,0,.233,0,.2,.29);
- ball(friend,face,0,-.018,.14,.56,.597,.465);
- ball(friend,hair,0,.31,.1,.586,.404,.46);
+ // Épaules coupées par le cadre de la tablette, col en V et blouse distincte.
+ const coat=shape(neck,'speaker',blue,[[-.374,0,0],[-.373,.667,.209],[-.286,.661,.225],[-.036,.607,.236],[.108,.537,.231],[.165,.466,.219],[.205,.34,.189],[.271,.16,.141],[.277,.035,.021]],24);
+ cyl(neck,face,0,.333,.175,.136,.284,.154);
  for(const side of [-1,1]){
-  ball(friend,face,.54*side,0,.11,.094,.149,.112);
-  ball(friend,hair,side*.44,.235,.32,.135,.205,.135);
-  ball(friend,ice,side*.214,.015,.55,.124,.138,.068);
-  ball(friend,navy,side*.214,.012,.604,.075,.09,.054);
-  ball(friend,ice,side*.21-.018,.044,.651,.023);
-  box(friend,hair,side*.214,.224,.56,.205,.049,.043,.018).rotation.z=side*-.13;
+   pipe(neck,ice,[[0,-.046,.241],[side*.132,.099,.23],[side*.184,.224,.182],[side*.139,.273,.114]],.027);
  }
- ball(friend,0xae6b49,0,-.093,.575,.082,.08,.08);
- const mouth=ball(friend,0x632e38,0,-.263,.552,.143,.05,.04);
+ friend.scale.setScalar(.806);
+ const {openLip:mouth,spots,lights}=portrait(friend,{skin:face,hair,woman:true,variant:3,older:false});
+ for(const item of [...spots,...lights])item.removeFromParent();
+ batch(friend,mouth);
  const badge=group(neck,.31,.038,.265);cross(badge,0,0,0,.25,ice);
- const badgeHair=ball(friend,hair,.34,.51,.11,.29,.25,.27);
+
  // Brief 3D contact animation. Keep a separate copy so the next control stays usable.
  const contact=group(props,0,0,0);
  const copies={};
@@ -105,8 +101,8 @@ export function createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,view,
    }
    const lastSpeaker=a?.speaker;
    tablet.visible=['équipe','proche'].includes(lastSpeaker);
-   badge.visible=lastSpeaker==='équipe';badgeHair.visible=!badge.visible;
-   neck.children[0].material=badge.visible?grip.children[1].material:chat.children[0].material;
+   badge.visible=lastSpeaker==='équipe';
+   coat.material=badge.visible?grip.children[1].material:chat.children[0].material;
  }
  function apply(i){
    if(!task||reduced.matches)return;
@@ -125,6 +121,7 @@ export function createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,view,
  // Coordinates in CSS pixels map to a plane at constant depth on the camera ray.
  const pos=new T.Vector3(),one=new T.Vector3();
  function place(obj,x,y,size,z=2.21){
+   if(task?.shot)z=Math.min(z,obj===tablet ? .82 : obj===contact ? .65 : .47);
    const w=canvas.clientWidth,h=canvas.clientHeight;
    pos.set(2*x/w-1,1-2*y/h,0).unproject(camera);
    one.set(2*(x+size)/w-1,1-2*y/h,0).unproject(camera);
@@ -136,6 +133,7 @@ export function createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,view,
  const nearest=(x,y)=>{
    let best=null,dist=43;
    for(const p of items){
+     if(p.el.disabled)continue;
      const d=Math.min(Math.hypot(p.x-x,p.y-y),Math.hypot(p.u-x,p.v-y));
      if(d<dist){dist=d;best=p}
    }
@@ -180,16 +178,20 @@ export function createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,view,
      items.push({el,x:b.left+b.width/2-r.left,y:b.top+b.height/2-r.top,u,v});
    }
    if(tablet.visible){
-     const scale=Math.min(w*.135,h*.183,105);
-     place(tablet,w-scale*1.41,h*.548+(1-ease)*scale,scale,3.8);
+     const scale=task.shot?Math.min(w*.232,h*.212,165):Math.min(w*.117,h*.131,95);
+     place(tablet,task.shot?w*.641:w-scale*1.41,(task.shot?h*.367:h*.303)+(1-ease)*scale,scale,3.8);
      tablet.rotateY(-.21);tablet.rotateZ(.03+.033*Math.sin(t*2));
      friend.rotation.set(.033*Math.cos(t*7),-.06+.068*Math.sin(t*1.9),.048*Math.sin(t*2.7));
-     mouth.scale.y=reduced.matches||ms-began>3700?.036:.069+.039*Math.cos(t*18)
+     mouth.scale.y=reduced.matches||ms-began>3700?.01:.043+.024*Math.cos(t*18)
    }
    if(tools.visible){
-     const x0=w-size-28;
-     const ys=[h*.66,h*.39,h-size-16];
-     const y0=ys.find(y=>items.every(p=>Math.hypot(p.x-x0,p.y-y)>size+39))||ys[0];
+     // La loupe peut passer à gauche si aucune position à droite ne
+     // laisse les repères accessibles (quatre cibles sur écran étroit).
+     const inset=Math.max(size+18,knob.offsetWidth/2+12);
+     const ys=[h*.66,h*.39,h-inset,Math.min(h-inset,80)];
+     const slots=[w-inset,inset,w*.5].flatMap(x=>ys.map(y=>({x,y,
+      gap:Math.min(...items.map(p=>Math.hypot(p.x-x,p.y-y)))})));
+     const {x:x0,y:y0}=slots.find(p=>p.gap>=inset+19)||slots.sort((a,b)=>b.gap-a.gap)[0];
      const x=drag?clamp(drag.x,6,w-6):x0,y=drag?clamp(drag.y,5,h-5):y0;
 
      origin={x,y};

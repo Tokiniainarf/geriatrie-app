@@ -17,7 +17,7 @@ Object.assign(window.Essentiels ||= {}, {
         'Autre signe de faiblesse selon EWGSOP2 → plus de 15 s pour cinq levers de chaise sans les bras.'],
       ['Qualifier la sarcopénie',
         'Probable si la force est basse. Vérifier si une douleur a gêné le test.',
-        'Confirmée si la masse musculaire est aussi basse en absorptiométrie (DXA) ou en impédancemétrie.',
+        'Pour confirmer, documenter aussi une masse ou une qualité musculaire basse. La DXA ou l’impédancemétrie permettent d’estimer la masse musculaire.',
         'Sévère si les performances sont aussi altérées, par exemple une vitesse de marche ≤ 0,8 m/s.'],
       ['Organiser le suivi',
         'Chercher dénutrition, sédentarité, effets médicamenteux et isolement.',

@@ -156,6 +156,9 @@ body:has(#vCh.is-college.active) #bnav{display:none!important}
 .pList button{display:flex;align-items:center;gap:11px;text-align:left;font-size:15px}
 @media(max-width:1050px){
  .pDock{left:50%;bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+/* La barre de navigation devient un tiroir à 760 px dans workspace.css. */
+@media(max-width:760px){
  #workspaceSidebar{width:min(420px,98vw);padding:calc(16px + env(safe-area-inset-top)) 13px 22px;overscroll-behavior:contain}
  #workspaceSidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
  #workspaceSidebar .ws-nav-label{grid-column:1/-1;padding:9px 6px 5px}

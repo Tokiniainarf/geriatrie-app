@@ -1,0 +1,17 @@
+{
+  "name": "Gériatrie · Révisions EVC",
+  "short_name": "Gériatrie",
+  "lang": "fr",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "theme_color": "#08786d",
+  "background_color": "#f2f7f6",
+  "icons": [
+    {
+      "src": "evc-pub-icone.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -10,9 +10,9 @@ const get=id=>{if(!ui.has(id))ui.set(id,makeNode());return ui.get(id)};
 const store=new Map();
 Object.assign(globalThis,{innerWidth:390,document:{getElementById:id=>get("#"+id),createElement:makeNode,body:makeNode(),querySelector:get,addEventListener(){}},window:{addEventListener(){}},location:{hash:'',pathname:'/',search:''},history:{pushState(){},replaceState(){}},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}});
 let code=fs.readFileSync(new URL('./src/sprint.js',import.meta.url),'utf8')
-  .replace(/^import .* from '\.\/ward\.js';$/m,'const start=()=>{},setState=start,tray=start,cameraAction=start,bedside=start,replay=start;')
+  .replace(/^import .* from '\.\/ward\.js';$/m,'const start=()=>{},setState=start,tray=start,cameraAction=start,bedside=(a,b,c,d,pins)=>document.querySelector("#pins").innerHTML=pins,replay=start;')
   .replace(/from '(\.\/.+\.js)'/g,(_,p)=>"from '"+new URL(p,new URL('./src/',import.meta.url)).href+"'");
-code+='\nexport {all,go,db,order,idx,s,reply,examStage,hub,handle,modal,seen,panel};';
+code+='\nexport {all,go,db,order,idx,s,reply,examStage,hub,handle,modal,seen,panel,caseData,visit};';
 const ctl=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')).catch(e=>{throw Error(e.message)});
 const {med}=await import('./src/armoire.js');
 const action=a=>{try{ctl.handle(a)}catch(e){throw Error(a+' '+e.message)}};
@@ -39,13 +39,63 @@ for(const group of new Set(ctl.all.map(c=>c.group))){
 }
 assert.deepEqual(caseButtons.sort(),ctl.all.map(c=>c.id).sort());
 let count=0;
+const commands={intros:0,inspect:0,interview:0,exam:0,pick:0};
+function singleCommand(key){
+ const test='data-cmd="'+key+'"';
+ assert(!ctl.panel.innerHTML.includes(test),'Le dossier redemande '+key);
+ assert.equal(get('#pins').innerHTML.split(test).length-1,1,ctl.s.ask+' · '+key);
+}
 const films=new Set();
+let visits=0,questions=0;
+const {questions:followups}=await import('./src/encounter.js');
+const {examAnswer}=await import('./src/instruments.js');
+const {synthesis}=await import('./src/transmissions.js');
+function closeVisit(){
+ const cmd=()=>ctl.panel.innerHTML.match(/data-cmd="((?:ask|overview):[^"]+)"/)?.[1];
+ visits++;
+ while(cmd()?.startsWith('ask:')){
+   const act=cmd(),v=ctl.visit();
+   const [q,a,respondent='patient']=followups(ctl.caseData.id,ctl.s,v.n)[v.k];
+   assert.equal(v.next,q);
+   // Une donnée acquise en interrogeant la personne ne figure ni dans le
+   // constat initial, ni dans le dossier avant que la question soit posée.
+   action('file');
+   assert(!(ctl.modal.innerHTML+ctl.panel.innerHTML+get('#feedback').innerHTML).includes(a),q);
+   action('close');
+   const seen=ctl.seen.slice(),oldPoints=ctl.db.runs[ctl.caseData.id]?.xp;
+   action(act);questions++;
+   assert.equal(ctl.visit().role,respondent);
+   assert(get('#feedback').innerHTML.includes(a));
+   assert.deepEqual(ctl.seen,seen);
+   assert.equal(ctl.db.runs[ctl.caseData.id]?.xp,oldPoints);
+   action('file');assert(ctl.modal.innerHTML.includes(a));action('close');
+   assert.match(get('#feedback').innerHTML,/class="speech"/);
+   const before=ctl.panel.innerHTML;
+   action(act);assert.equal(ctl.panel.innerHTML,before,'double clic de dialogue');
+ }
+ assert.ok(cmd()?.startsWith('overview:'),ctl.s.ask);
+ const out=cmd();action(out);action(out);
+}
+function noSpoiler(s){
+ const html=ctl.panel.innerHTML+get('#feedback').innerHTML;
+ assert.match(html,/data-cmd="retry"/);
+ assert.doesNotMatch(html,/data-cmd="(?:continue|clue)"|Réponse type EVC/);
+ for(const text of [s.why,s.event,s.opts?.[0],...s.evc||[]].filter(Boolean)){
+  if(text.length>9)assert.ok(!html.includes(text),text);
+ }
+ assert.equal(ctl.reply.explain,'');
+ const old=ctl.idx;
+ action('continue');assert.equal(ctl.idx,old);
+ action('clue');assert(!ctl.modal.open);
+}
+
 for(const c of ctl.all){
   ctl.go('play:'+c.id+':new');
   for(const [i,s] of c.steps.entries()){
     assert.equal(ctl.idx,i,c.id);
-    if(!i&&s.kind==='act'){
+    if(!i&&s.kind==='act'&&c.id!=='floor'){
       assert.ok(ctl.panel.innerHTML.includes('eHandover'));
+      singleCommand('intro:0');singleCommand('intro:1');commands.intros++;
       action('intro:0');action('intro:1');action('begin');
       assert.ok(!ctl.panel.innerHTML.includes('eHandover'));
     }
@@ -55,28 +105,70 @@ for(const c of ctl.all){
       assert.equal(ctl.idx,i);
     }
     clean(ctl.panel.innerHTML);action('file');clean(ctl.modal.innerHTML);action('close');
-    if(s.entries){
+    if(c.id==='floor'){
+      assert.doesNotMatch(ctl.panel.innerHTML,/data-cmd="(?:pick|observe|lab|object|collected|intro):?/);
+      const touch=n=>action('object:'+i+':'+n);
+      action('object:'+(i+1)+':0');
+      assert(!ctl.reply);
+      if(s.entries){
+       for(const n of [3,0,2,1]){
+        touch(n);
+        assert.ok(ctl.panel.innerHTML.includes(s.entries[n][2]));
+        touch(n);closeVisit();
+       }
+       assert.equal(ctl.seen.length,4);
+      }else if(s.items){
+       touch(3);touch(0);touch(1);touch(3);touch(2);
+       action('sendLabs');
+      }else touch(0);
+      assert(ctl.reply.ok);
+      assert((ctl.panel.innerHTML+get('#feedback').innerHTML).includes(s.event));
+      assert.match(ctl.panel.innerHTML,/Pourquoi et sources/);
+      const stored=JSON.stringify(ctl.db.runs.floor);
+      touch(1);action('sendLabs');action('retry');action('pick:1');
+      assert.equal(JSON.stringify(ctl.db.runs.floor),stored,'pas de deuxième décision');
+    }else if(s.entries){
+      commands[s.kind]++;
       for(const j of s.entries.keys()){
+        singleCommand('observe:'+j);
         if(!j)assert.ok(!ctl.modal.innerHTML.includes(s.entries[j][2]),c.id);
-        action('observe:'+j);assert.ok(ctl.panel.innerHTML.includes(s.entries[j][2]));
+        action('observe:'+j);assert.ok((ctl.panel.innerHTML+get('#feedback').innerHTML).includes(s.entries[j][2]));
+        const stored=JSON.stringify(ctl.db.runs[c.id]);
+        action('observe:'+j);assert.equal(JSON.stringify(ctl.db.runs[c.id]),stored);
+        assert.equal(ctl.seen.length,j+1);closeVisit();
       }
-      action('collected');
+      assert(ctl.reply?.ok,'Observation finale automatique '+c.id);
+      assert(!ctl.panel.innerHTML.includes('data-cmd="collected"'));
     }else if(s.items){
       for(let j=1;j<=s.count;j++)action('lab:'+j);
       action('sendLabs');assert.equal(ctl.reply.ok,false);assert(!ctl.panel.innerHTML.includes(s.event));
-      action('clue');clean(ctl.modal.innerHTML);action('close');action('retry');
-      for(let j=0;j<s.count;j++)action('lab:'+j);
+      noSpoiler(s);action('retry');
+      assert.equal(ctl.seen.length,s.count);action('lab:'+s.count);action('lab:0');
       action('sendLabs');assert(ctl.panel.innerHTML.includes(s.event));
     }else if(s.opts){
+      if(s.kind==='pick'){
+        commands.pick++;
+        for(const j of [0,1,2])singleCommand('pick:'+j)
+      }
       action('pick:'+ctl.order.indexOf(1));
       assert.equal(ctl.reply?.ok,false,c.id);
-      action('retry');
+      noSpoiler(s);const slots=[...ctl.order];action('retry');
+      action('pick:'+ctl.order.indexOf(1));assert(!ctl.reply);
+      assert.deepEqual(ctl.order,slots);
       action('pick:'+ctl.order.indexOf(0));
-      if(s.kind==='exam')assert.equal(ctl.examStage,1,c.id);
-      for(let n=0;!ctl.reply&&ctl.examStage&&n<10;n++)action('perform');
+      if(s.kind==='exam'){commands.exam++;assert.equal(ctl.examStage,1,c.id)}
+      for(let n=0;!ctl.reply&&ctl.examStage&&n<10;n++){
+        const end='endExam:'+ctl.idx;
+        if(ctl.panel.innerHTML.includes('data-cmd="'+end+'"')){
+          assert(get('#feedback').innerHTML.includes('speech'));
+          assert(!ctl.panel.innerHTML.includes('Réponse type EVC'));
+          action('perform');assert(!ctl.reply);
+          action(end);assert(ctl.reply?.ok);
+        }else{singleCommand('perform');action('perform')}
+      }
     }else if(s.kind==='dose'){
       get('#doseInput').value=String(s.value+1);action('submit');
-      assert.equal(ctl.reply?.ok,false);action('retry');
+      assert.equal(ctl.reply?.ok,false);noSpoiler(s);action('retry');
       get('#doseInput').value=String(s.value).replace('.',',');action('submit');
     }else if(s.kind==='pour'){
       for(let j=0;j<90&&!ctl.reply;j++){
@@ -86,6 +178,12 @@ for(const c of ctl.all){
       action('submit');
     }
     assert.ok(ctl.reply?.ok,c.id+' '+i+' '+s.ask);clean(ctl.panel.innerHTML);
+    assert.match(ctl.panel.innerHTML,/Réponse type EVC/);
+    if(s.kind==='exam'){
+     const text=examAnswer(c,s);
+     assert(text&&ctl.panel.innerHTML.includes(text),'Réponse d’examen '+c.id);
+    }
+    if(s.entries&&c.id!=='floor')assert(ctl.panel.innerHTML.includes(synthesis(c,s)),c.id);
     count++;action('continue');
   }
   assert(ctl.db.done[c.id]);clean(ctl.hub.innerHTML);
@@ -95,6 +193,61 @@ for(const c of ctl.all){
   assert.doesNotMatch(html,/Mes points à revoir|Correction étape par étape/);
   assert.equal((html.match(/<span class="eTag">À revoir/g)||[]).length,new Set(ctl.db.done[c.id].missed).size,c.id);
 }
+assert.equal(ctl.db.done.floor.n,9);
+assert.equal(Object.keys(ctl.db.done.floor.storyPath).length,10);
+const {story,sourcesFloor}=await import('./src/floor-story.js');
+const {consequence,floorView}=await import('./src/floor-play.js');
+const floor=ctl.all.find(c=>c.id==='floor');
+assert.equal(story.length,floor.steps.length);
+for(const [i,spec] of story.entries()){
+ const step=floor.steps[i];
+ const n=(step.items||step.entries||step.opts).length;
+ assert.equal(spec.labels.length,n);
+ assert(spec.refs.every(k=>new URL(sourcesFloor[k][1]).protocol==='https:'));
+ if(!step.items)assert.equal(new Set(spec.objects).size,n);
+ if(step.opts)for(const n of [1,2])assert.equal(consequence(i,{n,ok:false}),spec.risks[n-1]);
+ const view=floorView({index:i,step,answer:null,selected:[],order:[2,0,1],labOrder:[5,4,0,2,1,3],btn:(cmd,t,cls,attrs='')=>'<button data-cmd="'+cmd+'" '+attrs+'>'+t+'</button>',glyph:()=>'',progress:()=>''});
+ assert.equal((view.pins.match(/data-object=/g)||[]).length,n);
+ clean(view.pins);clean(view.html);
+}
+for(const wrong of [1,2]){
+ ctl.go('play:floor:1:new');
+ for(const [i,step] of floor.steps.entries()){
+  const touch=n=>action('object:'+i+':'+n);
+  if(step.entries)for(const n of [2,3,1,0]){touch(n);closeVisit()}
+  else if(step.items){
+   touch(2);touch(0);ctl.go('topic:fall');ctl.go('play:floor:1');
+   assert.deepEqual(ctl.seen,[2,0]);
+   touch(4);action('sendLabs');
+  }else touch(wrong);
+  assert.equal(ctl.reply.ok,!!step.entries);
+  if(!step.entries){
+    noSpoiler(step);assert.ok(ctl.db.miss['floor_'+i]);
+    const priorOrder=ctl.order.slice();
+    action('file');assert.ok(!ctl.modal.innerHTML.includes(story[i].cue));action('close');
+    ctl.go('topic:fall');ctl.go('play:floor:1');
+    assert.equal(ctl.reply.ok,false);assert.equal(ctl.idx,i);noSpoiler(step);
+    action('retry');assert.deepEqual(ctl.order,priorOrder);
+    if(step.items){touch(4);touch(1);action('sendLabs')}
+    else{
+      touch(wrong);assert(!ctl.reply);
+      touch(3-wrong);noSpoiler(step);action('retry');
+      touch(0)
+    }
+    assert.equal(ctl.reply.ok,true);
+    assert.equal(ctl.db.runs.floor.storyPath[i].error.ok,false);
+  }
+  action('continue');
+ }
+ assert.equal(ctl.db.done.floor.n,0);assert.equal(ctl.db.done.floor.best,9);
+ assert.equal(ctl.db.sessions['1-floor'],true);
+ assert.equal(ctl.db.done.floor.storyPath[7].error.n,wrong);
+ assert.equal(ctl.db.runs.floor,undefined);
+}
+ctl.go('review:floor_7');action('object:7:0');action('continue');
+assert(!ctl.db.miss.floor_7);assert.equal(ctl.db.done.floor.n,0);
+console.log('Une nuit au sol · décisions uniques, deux branches par erreur, bilan incomplet, reprise et révision contrôlés.');
+console.log(visits,'visites,',questions,'questions posées en plus des entretiens');
 console.log(count,'steps completed, including recovery after incorrect laboratory orders.');
 const {dosage,palierSteps,limitCard}=await import('./src/paliers.js');
 assert.equal(Object.keys(dosage).length,55);
@@ -150,3 +303,6 @@ ctl.go('plan');clean(ctl.hub.innerHTML);
 console.log('Study path, daily points, recall timing and review links verified.');
 
 assert.equal(films.size,12,'Douze scènes intégrées aux décisions sans exercice séparé');
+
+assert.deepEqual(commands,{intros:14,inspect:24,interview:24,exam:22,pick:7});
+console.log('Une commande dans la scène par geste, question ou boîte',commands);

@@ -10,7 +10,7 @@ const ctx=vm.createContext({
 });
 const run=code=>vm.runInContext(code,ctx);
 const load=name=>run(read(name+'.js'));
-for(const name of ['annales-authentiques','annales-corrections','annales-texte','evc-annales'])load(name);
+for(const name of ['annales-authentiques','annales-corrections','annales-texte','evc-series','evc-annales'])load(name);
 const api=ctx.window.EvcAnnals,all=api.catalogue();
 const sessions=Array.from(new Set(all.map(x=>x.session)),id=>api.resolve(id));
 const total=list=>list.reduce((n,x)=>n+x.rows.length,0);
@@ -26,27 +26,48 @@ test('Les écrits restent séparés par épreuve, session et provenance',()=>{
   assert.equal(api.resolve('evcp-2024-39').id,'evcp-2024');
   assert.equal(ext.length,sessions.length);
   for(const s of sessions)assert.equal(new URL(s.archive).hostname,'www.cng.sante.fr',s.id);
-  for(const id of ['interne-2025','blanc-1-f','social','pharmaco','surprises'])assert.equal(api.resolve(id),undefined);
+  for(const id of ['interne-2025','absent'])assert.equal(api.resolve(id),undefined);
 });
 
-test('Les anciens liens de simulation retrouvent les quatre PDF, sans gonfler les annales',()=>{
+test('Les entraînements sont intégrés, séparés des annales et accessibles par les anciens liens',()=>{
   const shell=read('index.html');
-  assert.equal((shell.match(/id="practiceNav"/g)||[]).length,1);
-  assert.doesNotMatch(shell,/writtenTabs|switchAnnalesMode|annalesContent|evc-series.js|cas corrigés|examens? corrigés?/i);
+  for(const view of ['annales','sujets'])assert.equal(shell.split('data-practice="'+view+'"').length-1,1);
+  assert.ok(shell.indexOf('evc-series.js')>0&&shell.indexOf('evc-series.js')<shell.indexOf('evc-annales.js'));
   assert.match(shell,/Jeu 3D/);
   assert.match(read('workspace.js'),/neurogarde\/index.html/);
-  api.papers();
-  assert.equal(api.documents.length,4);
-  const links=[...host.innerHTML.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(links.length,4);
-  assert.deepEqual(links,['blanc-1','blanc-2','blanc-3','revisions'].map(k=>'assets/annales/'+k+'.pdf'));
-  for(const n of [1,2,3])for(const code of ['f','p']){
-    api.open('blanc-'+n+'-'+code,7);
-    assert.deepEqual(host.opened,{view:'sujets',paper:'blanc-'+n});
+  const training=api.trainingCatalogue();
+  assert.equal(training.length,276);
+  assert.equal(new Set(all.concat(training).map(r=>r.id)).size,714);
+  assert.deepEqual(Array.from(api.documents,d=>d.rows.length),[57,55,59,35,35,35]);
+  for(const doc of api.documents){
+    api.papers(doc.id);
+    assert.equal((host.innerHTML.match(/class="wrArticle"/g)||[]).length,doc.rows.length);
+    assert.equal((host.innerHTML.match(/Voir le corrigé/g)||[]).length,doc.rows.length);
+    assert.doesNotMatch(host.innerHTML,/CNG|Tout lire|Précédente|Suivante|class="wrAnswer" open|undefined|\*\*/);
+    assert.ok(host.innerHTML.includes(doc.href));
+    for(const {item:t} of doc.rows){
+      assert.ok(t.q.trim()&&t.a.every(v=>v.trim())&&host.innerHTML.includes('written-'+t.id));
+    }
   }
+  for(const n of [1,2,3])for(const code of ['f','p']){
+    const id='blanc-'+n+'-'+code;
+    api.open(id,7);
+    assert.deepEqual(host.opened,{view:'sujets',paper:id,index:7});
+  }
+  api.papers('blanc-2-p',4);
+  assert.match(host.innerHTML,/value="39" selected/);
+  assert.match(host.innerHTML,/ecg-blanc-2.png/);
+  assert.match(host.innerHTML,/href="\?fiche=11"/);
+  assert.match(host.innerHTML,/href="\?fiche=14"/);
+  assert.match(host.innerHTML,/Astuce EVC/);
+  assert.match(read('sw.js'),/assets\/annales\/ecg-blanc-2.png/);
+  assert.match(read('sw.js'),/evc-series.js/);
+  assert.equal(api.resolve('blanc-2').rows[38].item.id,'b2P-1-4');
+  assert.equal(api.resolve('blanc-2').rows[54].item.id,'b2P-2-9');
+  assert.equal(api.resolve('blanc-2').rows[5].item.a.length,2);
   for(const id of ['social','pharmaco','surprises']){
-    api.open(id);
-    assert.deepEqual(host.opened,{view:'sujets',paper:'revisions'});
+    api.open(id,5);
+    assert.deepEqual(host.opened,{view:'sujets',paper:id,index:5});
   }
   api.open('evcp-2024',7);
   assert.deepEqual(host.opened,{view:'annales',session:'evcp-2024',index:7});
@@ -79,7 +100,7 @@ test('Chaque résultat ouvre sa propre question, avec corrigé et illustration d
     }
     api.mount({session:r.session,index:r.index});
     assert.ok(host.innerHTML.includes('id="written-'+r.id+'"'));
-    assert.equal((host.innerHTML.match(/Voir le corrigé/g)||[]).length,1);
+    assert.equal((host.innerHTML.match(/Voir le corrigé/g)||[]).length,s.rows.length);
     assert.ok(host.innerHTML.includes(s.archive));
     assert.match(host.innerHTML,/corrigé non officiel/);
     assert.doesNotMatch(host.innerHTML,/class="wrAnswer" open|data-do="show"/);

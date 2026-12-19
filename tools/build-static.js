@@ -1,4 +1,8 @@
 /* Keep classic-script URLs intact: Vite cannot discover scripts injected by the loader. */
+if(process.env.GITHUB_ACTIONS==='true'){
+  require('./build-pages.cjs');
+  return;
+}
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');

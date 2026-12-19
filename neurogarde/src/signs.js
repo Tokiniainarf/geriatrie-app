@@ -140,7 +140,10 @@ export function poseSign(id,pt,u){
    arms.forEach((arm,j)=>{
      const shake=id==='p5'?Math.sin(24*Math.PI*u+Math.PI*j)*lift:0;
      const drop=id==='stroke'&&!j?drift:0;
-     arm.rotation.set(.48-lift*.91+1.24*drop+.145*shake,(j?1:-1)*.19,.06*shake);
+     const shoulder=id==='stroke'?1.38*lift*(1-.95*drop):0;
+     pt.shoulders[j].rotation.x=-shoulder;
+     const elbow=id==='stroke'?shoulder+.31-lift*.45+.41*drop:.48-lift*.91+.145*shake;
+     arm.rotation.set(elbow,(j?1:-1)*.19,.06*shake);
    });
  }else if(id==='swallow'){
    const pulse=(t,w)=>Math.exp(-Math.pow((u-t)/w,2));

@@ -1,3 +1,4 @@
+import {enrichFloor} from "./floor-story.js";
 import './parcours.js';
 import {followUp} from './paliers.js';
 import {roundChecks} from './round-checks.js';
@@ -10,7 +11,7 @@ import {deepen} from './evolution.js';
 import {strength} from './strength.js';
 import {consult,extras} from './consult.js';
 import {additions,bedsideCase} from './bedside-cases.js';
-export const all=[...[...clinical,...annals.map(timeline)].map(revise).map(deepen),strength,...extras].map(consult).map(bedsideCase).concat(additions).map(roundChecks).map(followUp);
+export const all=[...[...clinical,...annals.map(timeline)].map(revise).map(deepen),strength,...extras].map(consult).map(bedsideCase).concat(additions).map(roundChecks).map(followUp).map(enrichFloor);
 export const ids=Object.fromEntries(all.map(c=>[c.id,c]));
 export const byGroup=k=>all.filter(c=>c.group===k);
 export const groups=Object.keys(topics).filter(k=>k!=='psy');

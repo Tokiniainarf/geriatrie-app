@@ -71,7 +71,7 @@ const mixed=episode('mixed','conf','Elle ne reconnaît plus sa chambre','Louise 
  q('Pour la méthode CAM, quelle combinaison est requise ?','Début aigu ou fluctuation + inattention + pensée désorganisée ou vigilance altérée','Désorientation + oubli ancien, même si attention normale','Trouble de mémoire + perte d’autonomie obligatoires','Il faut les critères 1 et 2, puis le 3 ou le 4. La CAM repère le syndrome sans en donner la cause.','Deux critères sont indispensables, puis un troisième parmi deux.'),
  look('Recherche les causes accessibles au lit.',[
  ['head','Visage et parole','Pas d’asymétrie nouvelle ni de trace de choc. Attention fluctuante.'],
- ['mouth','Bouche et apports','Muqueuses sèches. Le verre est presque plein depuis le matin.'],
+ ['mouth','Bouche et apports','Les muqueuses sont sèches. Le verre est presque plein.'],
  ['belly','Abdomen','Ventre souple. Pas de globe à l’échographie vésicale.'],
  ['pulse','Pouls et perfusion','Pouls régulier à 95/min. Pas de marbrures.']
  ],'L’examen recherche notamment urgence neurologique, douleur, globe, fécalome, déshydratation et foyer infectieux.'),
@@ -83,9 +83,9 @@ const mixed=episode('mixed','conf','Elle ne reconnaît plus sa chambre','Louise 
 
 const wardfall=episode('wardfall','fall','Troisième chute en six mois','Marcel · 82 ans','Chute ce matin en allant à la salle de bains. Les secours ont écarté une détresse vitale. Diabète sous insuline et hypertension traitée. Glycémie immédiate à 1,16 g/L.',1,'dizzy',[81,136,82,97,36.8],'falls',[
  look('Que retrouves-tu à l’examen initial ?',[
- ['head','Tête et parole','Pas de plaie ni d’impact rapporté. Parole et motricité du visage habituelles.'],
- ['pulse','Pouls et thorax','Pouls régulier, respiration libre, pas de douleur thoracique.'],
- ['hip','Bassin et hanches','Pas de douleur spontanée ni de déformation. Pas de mobilisation forcée.'],
+ ['head','Tête et parole','Pas de plaie visible. Parole et motricité du visage habituelles.'],
+ ['pulse','Pouls et thorax','Pouls régulier et respiration libre.'],
+ ['hip','Bassin et hanches','Pas de déformation visible. Examen réalisé sans mobilisation forcée.'],
  ['foot','Pieds et chaussures','Sensibilité plantaire diminuée. Chaussons ouverts au talon.']
  ],'Complète l’examen neurologique et traumatique avant un test de marche.'),
  talk('Précise les circonstances et le terrain.',[
@@ -117,11 +117,11 @@ const dressing=episode('dressing','skin','Lors du changement de pansement','Gis�
 export const extras=[adjust,resist,pump,wardfall,dressing,mixed];
 
 const afterFall=()=>look('Sans mobilisation forcée, complète ton inspection.',[
- ['head','Tête et parole','Elle répond. Aucun impact visible. Vérifier le récit, la notion de perte de connaissance et les anticoagulants.'],
+ ['head','Tête et visage','Elle ouvre les yeux spontanément. Pas de plaie ni d’hématome visible sur les zones accessibles.'],
  ['pulse','Thorax et pouls','Respiration libre et pouls radial présent.'],
- ['hip','Bassin et hanches','Douleur de l’aine droite, membre droit plus court. Ne pas solliciter la hanche.'],
- ['foot','Pieds et circulation','Pied droit tourné vers l’extérieur. Chaleur, pouls distal et sensibilité conservés.']
-],'Documenter aussi l’état vasculonerveux distal. Ces signes orientent, l’imagerie confirme.');
+ ['hip','Bassin et hanches','Au repos, le membre inférieur droit paraît plus court que le gauche.'],
+ ['foot','Pieds et circulation','Le pied droit est tourné vers l’extérieur. Les deux pieds sont chauds, les pouls distaux sont perçus.']
+],'Rapporter le raccourcissement et la rotation externe à droite, la douleur inguinale et l’état vasculonerveux distal conservé. Un examen cutané normal ne suffit pas à exclure un traumatisme crânien.');
 const acuteLabs=()=>order('Après les contrôles vitaux et la glycémie, quel bilan biologique initial complète l’examen ?', ['Ionogramme, urée et créatinine','Hémogramme et CRP','Calcémie et protides'],['Immunologie de démence','Bilan de thrombophilie','Marqueurs tumoraux'],'Na 139 et K 4,1 mmol/L. Créatinine inchangée à 78 µmol/L. NFS, CRP et calcémie corrigée sans alerte.','Des résultats rassurants ne dispensent pas de chercher douleur, rétention, constipation, hypoxie, changement de traitement ou autre cause. Compléter par ECG et évaluation urinaire selon le contexte.','Pense aux causes métaboliques et inflammatoires rapidement accessibles.');
 const noInflam=q('Le bilan sanguin initial est rassurant. Peut-on clore l’enquête ?','Non, reprendre l’examen clinique et l’historique des traitements','Oui, la biologie exclut une cause somatique','Oui, si elle n’a pas de fièvre','Plusieurs facteurs peuvent coexister, même sans inflammation.','Qu’est-ce qu’une prise de sang ne détecte pas ?');
 const fluidLoss=()=>order('En parallèle des soins, quels examens sanguins apprécient les pertes et leur retentissement ?',['Sodium et potassium','Urée et créatinine'],['Urates isolés','Vitamine B12 et folates','Anticorps antinucléaires'],'Na 145 mmol/L, K 3,2 mmol/L. Créatinine 146 µmol/L contre 80.','Surveiller diurèse, électrolytes, perfusion et évolution de la fonction rénale. La clinique conditionne l’urgence.','Distingue les effets sur les ions de ceux sur la filtration rénale.');

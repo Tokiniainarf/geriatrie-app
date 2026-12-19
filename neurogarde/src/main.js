@@ -1,6 +1,7 @@
 import {med as cabinet30} from './armoire.js';
 import {createPractice,hints,practical,nextIndex,tracks} from './practical.js';
 import {createAcademy} from './academy.js';
+import {speech} from './encounter.js';
 import {start,markers,setState,tray,cameraAction} from './ward.js';
 import {book,drills,families,sources} from './data.js';
 import {cases,chapters,interim} from './cases.js';
@@ -38,40 +39,73 @@ function ding(kind='click'){
 }
 let tid;function toast(s){let t=$('#toast');t.textContent=s;t.className='toast show';clearTimeout(tid);tid=setTimeout(()=>t.className='toast',2800)}
 let historyFrames=[],frameN=0;
+const rejected=new Set();
+const rejectedAt=(kind,n)=>rejected.has(kind+':'+n);
+const blocked=(kind,n)=>rejectedAt(kind,n)?' disabled':'';
 let C,step,seen,openSpot,errors,order,choice,followOrder,outcome,errMsg,retry,issue,stars,rxChoice,topic,under='sim',currentPage='',cardId,cardOrigin='shelf',quiz,filter=-1,query='',activeQuiz=null;
 const spots={chat:['Interroger','Parole du patient','Entretien'],obs:['Examiner','Examen et bilan','Examen'],rx:['Traitements','Traitements en cours','Ordonnance']};
 const names={agit:'Agitation',panic:'Anxiété',sad:'Humeur basse',sick:'Alerte clinique',tremor:'Tremblements',calm:'Calme',well:'Apaisement',rash:'Éruption',sleep:'Sommeil',dizzy:'Somnolence'};
 const practice=createPractice({db,button,show,save});
 const academy=createAcademy({db,button,show,save,ding,shuffle,toast,go:handle});
+const questions=[
+ 'Que ressentez-vous quand on s’approche de vous ?',
+ 'Où avez-vous mal ?',
+ 'Prenez-vous encore plaisir à voir vos proches ?',
+ 'Qu’est-ce qui vous inquiète pour cette nuit ?',
+ 'Comment vous sentez-vous le matin ?',
+ 'Qu’avez-vous ressenti et pris ces derniers jours ?',
+ 'Comment vont votre appétit et votre énergie ?',
+ 'Que se passe-t-il le soir ?',
+ 'Depuis quand vous sentez-vous ainsi ?',
+ 'Qu’attendez-vous du traitement ?',
+ 'Qu’aimeriez-vous pour cette nuit ?',
+ 'Comment se passe la journée ?',
+ 'Votre père était-il déjà aussi raide ?',
+ 'Qu’est-ce qui pourrait vous rassurer ?'
+];
 function header(){
  $('#head').innerHTML=`<a class="brand" href="../index.html" aria-label="Retour à Gériatrie"><div class="logo"><svg width="23" height="23" stroke="currentColor" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5l-7 7 7 7m-7-7h16"/></svg></div><div>Neuro<span>Garde</span><small>Retour à Gériatrie</small></div></a><nav>${[['courseList','book','Cours'],['sim','scope','Garde'],['shelf','pill','Fiches'],['train','brain','Défis']].map(([a,k,t])=>button(a,I(k,21)+t,under===a?'active':'')).join('')}</nav><div class="toolbar">${button('progress',I('star',20)+'<b>'+db.xp+' XP</b>','xp','aria-label="Progression, '+db.xp+' XP"')}${icon('sound',db.quiet?'mute':'bell',db.quiet?'Activer le son':'Couper le son')}${icon('clue','help','Aide de cette étape')}</div>`
 }
 function reset(i){
- C=cases[i]||cases[0];db.last=C.i;save();step='assess';openSpot='';seen=new Set();errors=0;stars=0;errMsg='';order=shuffle([0,1,2]);followOrder=shuffle([0,1,2]);outcome=null;rxChoice=null;cameraAction('home');hide();render()
+ rejected.clear();C=cases[i]||cases[0];db.last=C.i;save();step='assess';openSpot='';seen=new Set();errors=0;stars=0;errMsg='';order=shuffle([0,1,2]);followOrder=shuffle([0,1,2]);outcome=null;rxChoice=null;cameraAction('home');hide();render()
 }
 function hud(){
  const v=outcome?outcome[2]:C.v;
  $('#room').innerHTML=`<div class="roomtag">${I('bed',22)} Chambre ${C.i+101}<em></em><span>${I('time',17)}${outcome?outcome[0]:'Arrivée'}</span></div>`;
  $('#tools').innerHTML=icon('cam:out','out','Dézoomer')+icon('cam:home','cam','Recentrer la vue 3D')+icon('cam:in','in','Zoomer');
  $('#hud').innerHTML=[['heart','FC',v[0],'bpm'],['pulse','TA',v[1]+'/'+v[2],'mmHg'],['oxygen','SpO₂',v[3],'%'],['temp','Temp.',Number(v[4]).toFixed(1).replace('.',','),'°C']].map(([ic,k,val,u],j)=>`<div class="val v${j}"><span>${I(ic,17)} ${k}</span><b>${val}</b> <small>${u}</small></div>`).join('');
- markers(step==='assess'?['obs','chat','rx'].map(s=>button('spot:'+s,I(seen.has(s)?'check':s,23),'pin '+s+(seen.has(s)?' done':''),`title="${spots[s][0]}" aria-label="${spots[s][0]} en 3D"`)).join(''):'');
+ const choosing=step==='decide'&&!!C.dose;
+ const talking=step==='assess'&&openSpot==='chat';
+ const statement=C.chat.match(/« (.+?) »/);
+ $('#view').classList.toggle('advancedChat',talking);
+ $('#view').classList.toggle('speaking',talking);
+ $('#view').classList.toggle('packView',choosing);
+ markers(step==='assess'?['obs','chat','rx'].map(s=>button('spot:'+s,I(seen.has(s)?'check':s,23),
+  'pin '+s+(seen.has(s)?' done':''),`title="${spots[s][0]}" aria-label="${spots[s][0]} en 3D"${seen.has(s)?' disabled':''}`)).join(''):
+  choosing?order.map((n,j)=>button('pick:'+j,book[C.choices[n]].brand,'packPin','data-pack="'+j+'"'+blocked('decide',n))).join(''):'',talking?(statement?'patient':'proche'):'',step==='assess'?openSpot:'');
  setState(C.i,outcome?outcome[1]:C.mood,v);
  tray(step==='decide'&&C.dose?order.map(i=>book[C.choices[i]]):step==='dose'?[book[C.id]]:null);
- $('#feedback').innerHTML=outcome?`<div class="effect ${step==='wrong'?'risk':''}">${I('pulse')} ${names[outcome[1]]}</div>`:''
+ $('#feedback').innerHTML=talking?speech(statement?C.name.split(' ')[0]:'Sa fille',statement?.[1]||'Cette raideur est nouvelle.') :outcome?`<div class="effect ${step==='wrong'?'risk':''}">${I('pulse')} ${names[outcome[1]]}</div>`:''
 }
 function render(){
  header();hud();
  let m=book[C.id],html='',foot='',pct=step==='assess'?seen.size:step==='decide'?3:step==='dose'?4:step==='finished'?6:5;
  let top=`<div class="casebar">${button('cases',I('list',16)+' Cas '+pad(tracks.indexOf(C.i)+1)+' <span>/ '+cases.length+'</span>','caselink','title="Choisir un cas"')}<div class="steps" aria-label="Avancement">${[0,1,2,3,4,5].map(i=>'<i class="'+(i<pct?'on':i===pct?'now':'')+'"></i>').join('')}</div></div>`;
  const title=`<h1>${C.name} <span>${C.age} ans</span></h1>`;
- if(step==='assess'){
+ if(step==='assess'&&openSpot==='chat'){
+ const extra=C.chat.replace(/^« .+? » |^Sa fille dit que cette raideur est nouvelle. /,'');
+ html='<div class="label">'+(C.i===12?'Question à sa fille':'Question à '+C.name.split(' ')[0])+'</div><h2>'+questions[C.i].replace(' ?',' ?')+'</h2>'+
+   (extra?'<section class="readFact expanded"><b>Observation</b><p>'+extra+'</p></section>':'');
+ foot=primary('overview','Revenir dans la chambre','cam');
+ }else if(step==='assess'){
  html=(!seen.size?`<div class="beginLine">${button('practical:'+C.i,I('book',18)+'Cours du cas')}${button('clue',I('help',18)+'Un indice')}</div>`:'')+title+`<div class="status">${I('pulse',16)}${C.title}</div><p class="history">${C.history}</p>
  <div class="sectionLabel"><h3>Bilan clinique</h3><span>${seen.size}/3</span></div>
- <div class="exams">${Object.entries(spots).map(([s,[t,label]])=>`<div class="exam ${openSpot===s?'expanded':''}">${button('spot:'+s,`<i class="tile ${s}">${I(s,21)}</i><b>${t}</b><span class="dot ${seen.has(s)?'yes':''}">${seen.has(s)?I('check',15):''}</span>`,'row',`aria-expanded="${s===openSpot}"`)}${s===openSpot?'<p>'+C[s]+'</p>':''}</div>`).join('')}</div>`;
+ <div class="clinicalFacts" aria-live="polite">${[...seen].reverse().map(s=>`<section class="readFact${s===openSpot?' expanded':''}"><b>${s==='chat'&&C.i===12?'Sa fille':spots[s][1]}</b><p>${C[s]}</p></section>`).join('')}</div>
+ ${seen.size<3?'<p class="meta">Dans la scène · '+Object.keys(spots).filter(s=>!seen.has(s)).map(s=>spots[s][0]).join(' · ')+'</p>':''}`;
  foot=primary('decide','Choisir la prise en charge','case')+`<div class="sub">${I('shield',15)} Simulation pédagogique · Patient fictif</div>`
  }else if(step==='decide'){
- html=title+`<p>${C.task}</p>`+options(C.choices,order,'pick',!!C.dose);
- foot=button('assess','Revoir le bilan','secondary')+`<div class="sub">${C.dose?'Sélectionne la boîte en 3D ou son nom.':'Une seule décision prioritaire.'}</div>`
+ html=title+`<p>${C.task}</p>`+(C.dose?'':options(C.choices,order,'pick'));
+ foot=button('assess','Revoir le bilan','secondary')+`<div class="sub">${C.dose?'Choisis la boîte sur le plateau ou au clavier.':'Une seule décision prioritaire.'}</div>`
  }else if(step==='dose'){
  html=`<div class="label">PRÉPARATION · VOIE ORALE</div><h2>${m.brand}</h2><p class="meta">${m.dci} · ${m.form}</p><p><strong>${C.dose[0]}</strong></p><form id="dosage"><label class="amount"><input id="amount" type="text" inputmode="decimal" maxlength="7" placeholder="0,00" autocomplete="off" aria-label="Quantité en ${C.dose[2]}"><b>${C.dose[2]}</b></label><div class="qtyButtons">${[.25,.5,1,5,10].map(n=>button('add:'+n,'+'+fmt(n))).join('')}${button('clear','Effacer')}</div><span role="alert" id="inputMsg"></span></form>`;
  html+=`<label class="wardGuide"><input id="guided" type="checkbox" ${(db.guided??false)?'checked':''}><span>Passer par la synapse 3D avant de voir l’évolution</span></label>`;
@@ -83,22 +117,28 @@ function render(){
  html=`<div class="label">SURVEILLANCE · ${outcome[0]}</div><h2>Quelle suite donner ?</h2><p>${outcome[3]}</p>`+options(C.follow,followOrder,'followPick');
  foot=button('effect','Revoir l’évolution','secondary')
  }else if(step==='wrong'){
- html=`<div class="label red">${I('alert',18)} ${issue}</div><h2>${outcome&&retry!=='follow'?'Risque à anticiper':'Décision à revoir'}</h2>`+(outcome&&retry!=='follow'?`<p>${outcome[3]}</p>`:'')+note('Pourquoi ?',errMsg,'redNote')+`<p class="meta">L’erreur est enregistrée pour la révision à J+7.</p>`;
- foot=primary('retry','Reprendre la décision','scope')+button('card:'+C.id,'Voir la fiche et la cible','textBtn');
+ const message=outcome&&retry!=='follow'?outcome[3]:retry==='dose'?'Le calcul est incorrect. Reprends la quantité par prise et vérifie l’unité.':retry==='follow'?'Cette proposition de surveillance est inadaptée. Essaie une autre conduite.':'La proposition est écartée avant la prise. Essaie une autre boîte.';
+ html='<div class="label red">'+I('alert',18)+' '+issue+'</div><h2>Choix incorrect</h2><p role="status">'+message+'</p>';
+ foot=primary('retry','Réessayer','scope');
  }else{
- html=`<div class="won">${[0,1,2].map(n=>'<i class="'+(stars>n?'gold':'')+'">'+I('star',36)+'</i>').join('')}</div><h2>Cas terminé</h2><p>${C.why}</p>`+note(m.brand+' · '+m.dci,actions[C.id][6])+`<a class="return-book" href="../index.html?chapitre=ch${C.ch}">${I('book',19)} Ch. ${C.ch} · ${chapters[C.ch]}</a>`;
+ html=`<div class="won">${[0,1,2].map(n=>'<i class="'+(stars>n?'gold':'')+'">'+I('star',36)+'</i>').join('')}</div><h2>Cas terminé</h2>${note('Réponse type EVC','<b>Décision</b> · '+(C.dose?m.dci+' ('+m.brand+'), '+fmt(C.dose[1])+' '+C.dose[2]+' dans ce cas fictif':C.choices[0])+'<br><b>Surveillance</b> · '+C.follow[0])}<p>${C.why}</p><p>${link(m.url,'RCP · '+m.brand)}</p>`+note(m.brand+' · '+m.dci,actions[C.id][6])+`<a class="return-book" href="../index.html?chapitre=ch${C.ch}">${I('book',19)} Ch. ${C.ch} · ${chapters[C.ch]}</a>`;
  foot=primary('writing:'+C.i,'Rédiger ma réponse','book')+button('practical:'+nextIndex(C.i),'Cas suivant','secondary')+button('wardLab:'+C.id,I('target',19)+' Mission synapse 3D','textBtn')+button('lesson:'+C.id,'Cours sur la molécule','textBtn')+button('restart','Rejouer ce cas','textBtn small')
  }
- if(!['wrong','finished'].includes(step)&&(step!=='assess'||seen.size))top+=button('clue',I('help',15)+' Un indice','quickClue');
+ if(openSpot!=='chat'&&!['wrong','finished'].includes(step)&&!(errors&&['decide','dose','follow'].includes(step))&&(step!=='assess'||seen.size))top+=button('clue',I('help',15)+' Un indice','quickClue');
  panel.innerHTML=top+`<div class="bodyPanel">${html}</div><div class="foot">${foot}</div>`;
  panel.scrollTop=0;$('#drawer').scrollTop=0;
- if(openSpot&&step==='assess'){let e=$('.expanded');if(e&&panel.scrollHeight>panel.clientHeight)panel.scrollTop=innerWidth<=850?panel.scrollHeight:Math.max(0,e.offsetTop-56)}
+ if(openSpot&&step==='assess'){
+   $('.readFact.expanded')?.scrollIntoView({block:'nearest'});
+   $(openSpot==='chat'?'#panel [data-a="overview"]':'#pins button:not(:disabled), #panel [data-a="decide"]')?.focus({preventScroll:true});
+ }
+ if(step==='wrong')$('#panel [data-a="retry"]')?.focus({preventScroll:true});
+ if(step==='decide'&&C.dose){$('#world').tabIndex=-1;$('#world').focus({preventScroll:true})}
 }
 function vitalDelta(a,b){
  let pair=v=>[v[0],v[1]+'/'+v[2],v[3]+' %',fmt(v[4])+' °C'];
  return `<div class="delta" aria-label="Comparaison des constantes"><div class="rowLabel"><small>Temps</small><s>Arrivée</s><b>${outcome[0]}</b></div>${[0,1,2,3].map((j)=>`<div><small>${['FC','TA','SpO₂','T°'][j]}</small><s>${pair(a)[j]}</s><b>${pair(b)[j]}</b></div>`).join('')}</div>`
 }
-function options(list,ord,prefix,isMed=false){return '<div class="opts">'+ord.map((n,j)=>{let m=book[list[n]];return button(prefix+':'+j,isMed?`<i class="boxicon" style="--med:${m.color}"></i><b>${m.brand}</b>`:`<i class="letter">${'ABC'[j]}</i><b>${list[n]}</b>`,'opt')}).join('')+'</div>'}
+function options(list,ord,prefix,isMed=false){return '<div class="opts">'+ord.map((n,j)=>{let m=book[list[n]];return button(prefix+':'+j,isMed?`<i class="boxicon" style="--med:${m.color}"></i><b>${m.brand}</b>`:`<i class="letter">${'ABC'[j]}</i><b>${list[n]}</b>`,'opt',blocked(prefix==='followPick'?'follow':'decide',n))}).join('')+'</div>'}
 function mistake(k,data){db.mistakes[k]={...data,due:Date.now()+week};save()}
 function fail(type,msg,back,adverse=null){
  errors++;issue=type;errMsg=msg;retry=back;step='wrong';
@@ -106,10 +146,11 @@ function fail(type,msg,back,adverse=null){
  mistake('cas'+C.i,{i:C.i,id:C.id,label:C.title,what:type});ding('warn');cameraAction('home');render()
 }
 function consider(j){
- if(step!=='decide'||order[j]===undefined)return;let n=order[j];
+ if(step!=='decide'||order[j]===undefined||rejectedAt('decide',order[j]))return;let n=order[j];
+ if(n)rejected.add('decide:'+n);
  if(n===0){cameraAction('home');if(C.dose){step='dose';render()}else advance();return}
  if(C.dose){
- let other=book[C.choices[n]],chosen=book[C.id];fail('Confusion de spécialité',other.brand+' correspond à la DCI '+other.dci.toLowerCase()+'. La molécule demandée est '+chosen.dci.toLowerCase()+' ('+chosen.brand+'). La substitution est interceptée avant la prise.','decide')
+ fail('Confusion de spécialité','Cette spécialité ne correspond pas à la demande.','decide')
  }else{
  let state=C.i===4&&n===1?'panic':C.i===1&&n===1?'tremor':C.i===1||C.i===4?'dizzy':C.i===5?'sick':C.mood;
  let risks={
@@ -133,10 +174,14 @@ function give(){
  if(+val===goal){advance();if(guided)academy.openLab(C.id,'ward');return}
  let high=+val>goal,sedative=['clo','zol','zop','ris','oxa'].includes(C.id);
  let alt=high&&sedative&&C.id!=='oxa'?['Risque possible','dizzy',C.v,'Une dose de départ trop forte peut entraîner une sédation excessive. Les constantes restent celles du bilan initial.']:null;
- fail('Dose à vérifier','Ta réponse de '+fmt(+val)+' '+C.dose[2]+' ne correspond pas au repère demandé. '+C.dose[4]+' '+C.dose[3],'dose',alt)
+ fail('Dose à vérifier','Reprendre la quantité par prise et son unité.','dose',alt)
 }
 function finish(j){
- if(step!=='follow')return;if(followOrder[j]!==0)return fail('Surveillance','Tu as proposé « '+C.follow[followOrder[j]]+' ». '+practical[C.i][7]+' '+C.why,'follow');
+ if(step!=='follow'||followOrder[j]===undefined||rejectedAt('follow',followOrder[j]))return;
+ if(followOrder[j]!==0){
+   rejected.add('follow:'+followOrder[j]);
+   return fail('Surveillance','Cette proposition ne convient pas à l’évolution observée.','follow')
+ }
  step='finished';stars=Math.max(1,3-errors);
  let best=db.stars[C.i]||0,bonus=Math.max(0,stars-best)*10;db.stars[C.i]=Math.max(best,stars);db.xp+=bonus;
  if(!errors&&db.mistakes['cas'+C.i]?.due<=Date.now())delete db.mistakes['cas'+C.i];
@@ -144,12 +189,14 @@ function finish(j){
 }
 function interact(s){
  if(s.startsWith('pick:')){consider(+s.split(':')[1]);return}
- if(step!=='assess')return;
- if(openSpot===s){openSpot='';cameraAction('home')}else{seen.add(s);openSpot=s;cameraAction(s==='rx'?'home':s)}render()
+ if(step!=='assess'||openSpot==='chat')return;
+ if(!Object.hasOwn(spots,s)||seen.has(s))return;
+ clearTimeout(tid);$('#toast').className='toast';$('#toast').textContent='';
+ seen.add(s);openSpot=s;cameraAction(s==='rx'?'home':s);render()
 }
 function decide(){if(seen.size!==3){
  let missing=['chat','obs','rx'].find(s=>!seen.has(s));
- let b=panel.querySelector('[data-a="spot:'+missing+'"]');b.focus();b.scrollIntoView({block:'nearest'});
+ $('#pins [data-a="spot:'+missing+'"]')?.focus({preventScroll:true});
  toast('Ouvre « '+spots[missing][0]+' » pour compléter le bilan.');return
  }step='decide';openSpot='';cameraAction('home');render()}
 function show(title,html,cls='',kind=''){
@@ -216,26 +263,42 @@ function createQuestion(k,id){
 }
 function startQuiz(type,single=null){
  const ids=shuffle(all.map(m=>m.id));let list=single?[createQuestion(single.k,single.id)]:ids.slice(0,type==='mix'?10:12).map((id,i)=>createQuestion(type==='mix'?['targets','names','brand','safety','number'][i%5]:type==='names'&&i%2?'brand':type,id));
- quiz={list,i:0,correct:0,type,selected:null};renderQuiz()
+ quiz={list,i:0,correct:0,type,selected:null,failed:[]};renderQuiz()
 }
 function renderQuiz(){
- under='train';let {list,i,correct,selected}=quiz,q=list[i];
- if(!q){show('Défi terminé',`<div class="won gold">${I('cup',59)}</div><h2 class="center">${correct} / ${list.length}</h2><p class="center">${correct===list.length?'Toutes les réponses sont justes.':'Retrouve les questions manquées dans ton fichier d’erreurs.'}</p>${primary('train','Retour aux révisions','brain')}${button('close','Reprendre la garde','textBtn')}`,'','end');return}
- let answered=selected!==null;
- if(q.k==='number'){
- let ok=answered&&q.correct===selected;
- let content=answered?note(ok?'Exact · +5 XP':'À revoir · '+fmt(q.correct)+' '+q.unit,q.why,ok?'':'redNote')+`<div class="bottomBtns">${button('card:'+q.id,'Fiche animée','secondary')}${primary('nextq',i===list.length-1?'Voir le résultat':'Question suivante','play')}</div>`:
- `<form id="numerical"><label class="amount"><input type="text" inputmode="decimal" id="numAnswer" maxlength="6" placeholder="0,00" autocomplete="off" aria-label="Réponse en ${q.unit}"><b>${q.unit}</b></label><p id="inputMsg" role="alert"></p>${primary('confirmNumber','Vérifier ma réponse')}</form>${button('train','Quitter le défi','textBtn')}`;
- show(q.kind,`<div class="label">QUESTION ${i+1} / ${list.length}</div><h3 class="question">${q.desc}</h3><div style="height:16px"></div>${content}`,'','quiz');return
+ under='train';let {list,i,correct,selected,failed}=quiz,q=list[i];
+ if(!q){
+  show('Défi terminé','<div class="won gold">'+I('cup',59)+'</div><h2 class="center">'+correct+' / '+list.length+' au premier essai</h2><p class="center">'+(correct===list.length?'Toutes les réponses sont justes.':'Retrouve les questions manquées dans ton fichier d’erreurs.')+'</p>'+primary('train','Retour aux révisions','brain')+button('close','Reprendre la garde','textBtn'),'','end');
+  return;
  }
- show(q.kind,`<div class="label">QUESTION ${i+1} / ${list.length} · ${correct} JUSTE${correct>1?'S':''}</div><h3 class="question">${q.desc}</h3>
- <div class="opts">${q.choices.map((s,j)=>button('answer:'+j,`<i class="letter">${'ABCD'[j]}</i><b>${s}</b>`,'opt '+(answered?(s===q.correct?'correct':selected===j?'incorrect':''):''),answered?'disabled':'')).join('')}</div>${answered?note(q.choices[selected]===q.correct?'Exact · +5 XP':'À revoir · '+q.correct,q.why,q.choices[selected]===q.correct?'':'redNote')+`<div class="bottomBtns">${button('card:'+q.id,'Fiche animée','secondary')}${primary('nextq',i===list.length-1?'Voir le résultat':'Question suivante','play')}</div>`:button('train','Quitter le défi','textBtn')}`,'','quiz')
+ const answered=selected!==null,number=q.k==='number';
+ const heading='<div class="label">QUESTION '+(i+1)+' / '+list.length+'</div><h3 class="question">'+q.desc+'</h3>';
+ const input='<form id="numerical"><label class="amount"><input type="text" inputmode="decimal" id="numAnswer" maxlength="6" placeholder="0,00" autocomplete="off" aria-label="Réponse en '+q.unit+'"><b>'+q.unit+'</b></label><p id="inputMsg" role="alert"></p>'+primary('confirmNumber','Vérifier ma réponse')+'</form>';
+ const choices=number?(answered?'':input):'<div class="opts">'+q.choices.map((s,j)=>
+  button('answer:'+j,'<i class="letter">'+'ABCD'[j]+'</i><b>'+s+'</b>','opt '+(failed.includes(j)?'incorrect':selected===j?'correct':''),answered||failed.includes(j)?'disabled':'')).join('')+'</div>';
+ const mark=failed.length?'Validé après reprise':'Exact · +5 XP';
+ const explanation=answered?note(mark,(number?fmt(q.correct)+' '+q.unit+' · ':'')+q.why)+
+   '<div class="bottomBtns">'+button('card:'+q.id,'Fiche animée','secondary')+primary('nextq',i===list.length-1?'Voir le résultat':'Question suivante','play')+'</div>':
+   (failed.length?'<p role="status" class="quizRetry">'+(number?'Valeur incorrecte. Reprends le calcul et vérifie l’unité.':'Réponse incorrecte. Essaie une autre proposition.')+'</p>':'')+button('train','Quitter le défi','textBtn');
+ show(q.kind,heading+choices+explanation,'','quiz');
+ if(!answered&&failed.length)$('#modal #numAnswer, #modal .opt:not(:disabled)')?.focus({preventScroll:true});
 }
 function answer(n){
- if(quiz.selected!==null)return;quiz.selected=n;let q=quiz.list[quiz.i];db.quiz++;
+ const q=quiz.list[quiz.i];
+ if(!q||quiz.selected!==null||q.k!=='number'&&(!q.choices[n]||quiz.failed.includes(n)))return;
+ const first=!quiz.failed.length;
+ if(first)db.quiz++;
  if((q.k==='number'?n:q.choices[n])===q.correct){
- db.xp+=5;db.correct++;quiz.correct++;if(db.mistakes[q.key]?.due<=Date.now())delete db.mistakes[q.key];ding('ok')
- }else{mistake(q.key,{id:q.id,k:q.k,label:book[q.id].dci,what:q.kind});ding('warn')}
+   quiz.selected=n;
+   if(first){
+     db.xp+=5;db.correct++;quiz.correct++;
+     if(db.mistakes[q.key]?.due<=Date.now())delete db.mistakes[q.key]
+   }
+   ding('ok');
+ }else{
+   if(first)mistake(q.key,{id:q.id,k:q.k,label:book[q.id].dci,what:q.kind});
+   quiz.failed.push(n);ding('warn')
+ }
  save();renderQuiz()
 }
 function help(){
@@ -285,18 +348,23 @@ function handle(a){
  case 'goto':if(+v===C.i&&step!=='finished')return hide();return reset(+v);
  case 'cam':return cameraAction(v);
  case 'spot':return interact(v);
+ case 'overview':if(step!=='assess'||openSpot!=='chat')return;openSpot='';cameraAction('home');render();$('#pins button:not(:disabled), #panel [data-a="decide"]')?.focus({preventScroll:true});return;
  case 'assess':step='assess';openSpot='';cameraAction('home');return render();
  case 'decide':return decide();
  case 'pick':return consider(+v);
  case 'add':{let input=$('#amount'),x=Number(input.value.replace(',','.'));input.value=fmt(Math.round(((isFinite(x)?x:0)+Number(v))*100)/100);return}
  case 'clear':$('#amount').value='';return;
- case 'give':return give();
+ case 'give':if(step==='dose')return give();return;
  case 'frame':frameN=+v;outcome=historyFrames[frameN];return render();
  case 'effect':case 'follow':frameN=historyFrames.length-1;outcome=C.after;step=cmd;return render();
  case 'followPick':return finish(+v);
 
  case 'restart':return reset(C.i);
- case 'retry':step=retry;if(step!=='follow')outcome=null;return render();
+ case 'retry':if(step!=='wrong')return;
+  step=retry;if(step!=='follow')outcome=null;render();
+  if(step==='dose')$('#amount')?.focus();
+  else if(!C.dose||step==='follow')$('#panel .opt:not(:disabled)')?.focus();
+  return;
  case 'card':return card(v);
  case 'mode':return card(cardId,'mech',v==='1');
  case 'part':return card(cardId,v);
@@ -304,7 +372,7 @@ function handle(a){
  if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(val)||+val<=0){$('#inputMsg').textContent='Saisis un nombre positif.';return}return answer(+val)}
  case 'quiz':if(v==='errors'){let first=Object.entries(db.mistakes).sort((a,b)=>a[1].due-b[1].due)[0];if(first)return handle('review:'+first[0]);return train(true)}return startQuiz(v);
  case 'answer':return answer(+v);
- case 'nextq':quiz.i++;quiz.selected=null;return renderQuiz();
+ case 'nextq':if(quiz.selected===null)return;quiz.i++;quiz.selected=null;quiz.failed=[];return renderQuiz();
  case 'review':{let e=db.mistakes[v];if(e?.lesson)return academy.review(e);if(e.k)return startQuiz('single',e);return reset(e.i)}
  default:under='school';return academy.act(cmd,v)
  }

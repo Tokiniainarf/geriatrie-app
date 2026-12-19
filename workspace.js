@@ -166,7 +166,7 @@ const WorkspaceUI = (() => {
     const button=document.getElementById('resumeStudy');
     button.innerHTML=icon('<path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2ZM12 6v15"/>')+'<span>'+(resume?'Reprendre · Ch. '+escape(resume.id.slice(2)):'Ouvrir le manuel')+'</span>';
     refreshPractice();
-    if(typeof location!=='undefined' && location.search) openCaseChapter(chapters);
+    if(!globalThis.EvcPublic && typeof location!=='undefined' && location.search) openCaseChapter(chapters);
     button.onclick=()=>resume?showCh(resume.id):openLibrary();
     button.title=resume?resume.t:'Ouvrir le manuel';
     button.closest('.ws-paths').classList.toggle('hasResume',!!resume);
@@ -220,6 +220,19 @@ const WorkspaceUI = (() => {
 
   function syncNavigation(view, focus=true) {
     document.getElementById('workspaceTitle').textContent=labels[view]||'Gériatrie';
+    // Un seul bouton par catalogue. Déplacer les boutons existants entre
+    // l’accueil et la navigation des épreuves, y compris dans l’édition locale.
+    const tabs=document.getElementById('practiceNav'),paths=document.querySelector('#vHome .ws-paths');
+    if(tabs&&paths){
+      tabs.hidden=!['quiz','annales','sujets','erreurs'].includes(view);
+      const buttons=document.querySelectorAll('[data-practice="annales"],[data-practice="sujets"]');
+      if(tabs.hidden&&buttons[0]?.parentElement!==paths)paths.append(...buttons);
+      if(!tabs.hidden&&buttons[0]?.parentElement!==tabs)tabs.querySelector('[data-practice="erreurs"]')?.before(...buttons);
+      document.querySelectorAll('[data-practice]').forEach(button=>{
+        if(button.dataset.practice===view)button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
+      });
+    }
     document.querySelectorAll('[data-workspace-view],#bnav [data-v]').forEach(button=>{
       const key=button.dataset.workspaceView||button.dataset.v;
       const selected=key===({ch:'library',annales:'quiz',sujets:'quiz',erreurs:'quiz',flash:'quiz'}[view]||view);
@@ -244,6 +257,9 @@ const WorkspaceUI = (() => {
     }
   }
   function openLibrary() { sw('library'); }
+  globalThis.matchMedia?.('(max-width:760px)')?.addEventListener?.('change',e=>{
+    if(!e.matches&&document.body.classList.contains('ws-menu-open'))toggleMenu(false,false);
+  });
   document.addEventListener('keydown',event=>{
     const editing=event.target.matches('input,textarea,select,[contenteditable="true"]');
     if(event.key==='/'&&!editing&&!event.ctrlKey&&!event.metaKey){event.preventDefault();toggleSearch();return;}

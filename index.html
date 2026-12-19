@@ -40,11 +40,11 @@
 <link rel="stylesheet" href="pulse.css?v=311">
 <link rel="stylesheet" href="mobile.css?v=305">
 <link rel="stylesheet" href="revision.css?v=311">
-<link rel="stylesheet" href="essentiels.css?v=309">
+<link rel="stylesheet" href="essentiels.css?v=313">
 <link rel="stylesheet" href="protocoles-evc.css?v=308">
 <link rel="stylesheet" href="presentations.css?v=309">
 <link rel="stylesheet" href="manuel-evc.css?v=309">
-<link rel="stylesheet" href="evc-annales.css?v=311">
+<link rel="stylesheet" href="evc-annales.css?v=312">
 <link rel="stylesheet" href="quiz-corrections.css?v=310">
 </head>
 <body>
@@ -95,8 +95,6 @@
 <main class="main-content" id="mainContent" tabindex="-1">
   <nav id="practiceNav" aria-label="Exercices" hidden>
     <button type="button" data-practice="quiz" onclick="sw('quiz')">Quiz</button>
-    <button type="button" data-practice="annales" onclick="sw('annales')">Annales</button>
-    <button type="button" data-practice="sujets" onclick="sw('sujets')">Sujets probables</button>
     <button type="button" data-practice="erreurs" onclick="sw('erreurs')">À revoir</button>
   </nav>
   <!-- HOME -->
@@ -105,8 +103,8 @@
  <div class="ws-home-grid"><div class="ws-home-primary">
   <div class="ws-paths">
     <button id="resumeStudy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2ZM12 6v15"/></svg>Ouvrir le manuel</button>
-    <button type="button" onclick="sw('annales')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v16H5zM9 3h6v4H9zM9 12h6M9 16h4"/></svg><span>Annales</span></button>
-    <button type="button" onclick="sw('sujets')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h10l6 6v12H4zM14 3v6h6M8 13h8M8 17h5"/></svg><span>Sujets probables</span></button>
+    <button type="button" data-practice="annales" onclick="sw('annales')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v16H5zM9 3h6v4H9zM9 12h6M9 16h4"/></svg><span>Annales</span></button>
+    <button type="button" data-practice="sujets" onclick="sw('sujets')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h10l6 6v12H4zM14 3v6h6M8 13h8M8 17h5"/></svg><span>Sujets probables</span></button>
   </div>
   <nav class="directMedia" aria-label="Autres supports"><button type="button" onclick="sw('synth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M7 3h10M8 11h8M8 15h5"/></svg><span>Fiches</span></button><button type="button" data-media="presentations" onclick="sw('presentations')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h20M4 4v13h16V4M12 17v4M8 21h8M8 12l3-3 3 2 3-3"/></svg><span>Présentations</span></button><button type="button" onclick="sw('quiz')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Quiz</span></button></nav>
   <section class="ng" aria-labelledby="ng-title">
@@ -411,13 +409,11 @@
     <div class="dict-list" id="dictList"></div>
   </div>
 
-  <!-- Un seul lecteur pour tous les sujets passés. Les entraînements sont des PDF. -->
+  <!-- Lecteur commun, catalogues distincts. -->
   <section class="view" id="vAnnales" aria-label="Annales de gériatrie">
     <div id="annalesAuthentiquesContent"></div>
   </section>
   <section class="view" id="vSujets" aria-label="Sujets probables">
-    <h1>Gériatrie <span>· Session 2026</span></h1>
-    <p class="paperIntro">Sujets d’entraînement avec corrigés pédagogiques. Le contenu du concours reste inconnu.</p>
     <div id="paperList"></div>
   </section>
 
@@ -479,7 +475,7 @@
         <div class="ds" style="line-height:1.55;margin-top:8px">
           <strong>Manuel</strong> · Gériatrie, 5ᵉ édition, CNEG, Elsevier Masson, 2021. Certaines transcriptions peuvent comporter des erreurs.<br>
           <strong>Fiches et cartes</strong> · Outils de révision avec références complémentaires.<br>
-          <strong>Annales</strong> · Sujets transcrits des épreuves de gériatrie. Les corrigés sont des propositions pédagogiques. Les sujets probables sont des exercices en PDF.<br>
+          <strong>Annales</strong> · Sujets transcrits des épreuves de gériatrie. Les corrigés sont des propositions pédagogiques. Les sujets probables sont des entraînements originaux.<br>
           <strong>Médicaments et protocoles</strong> · Vérifier les indications et précautions dans les textes officiels à jour et les protocoles locaux.
         </div>
       </div>
@@ -620,7 +616,7 @@
 (function(){
   var steps = [
     { src: 'neurogarde/src/parcours.js?v=308', label: 'Parcours…' },
-    { src: 'workspace.js?v=311', label: 'Votre espace…' },
+    { src: 'workspace.js?v=312', label: 'Votre espace…' },
     { src: 'data-bundle.js?v=279', label: 'Contenu des chapitres…' },
     { src: 'college-layout.js?v=308', label: 'Mise en page…' },
     { src: 'college.js?v=310', label: 'Ordre de lecture…' },
@@ -628,30 +624,31 @@
     { src: 'annales-authentiques.js?v=311', label: 'Chargement du quiz…' },
     { src: 'annales-texte.js?v=311', label: 'Sujets EVC recherchables…' },
     { src: 'annales-corrections.js?v=311', label: 'Réponses du quiz…' },
-    { src: 'evc-annales.js?v=311', label: 'Lecture des sujets…' },
+    { src: 'evc-series.js?v=312', label: 'Examens blancs et révisions…' },
+    { src: 'evc-annales.js?v=312', label: 'Lecture des sujets…' },
     { src: 'protocoles-has-officiels.js?v=308', label: 'Conduites HAS…' },
     { src: 'clinical-pathways.js?v=279', label: 'Référentiel clinique…' },
     { src: 'notebook-decks-data.js?v=308', label: 'Decks NotebookLM…' },
     { src: 'podcasts-data.js?v=309', label: 'Podcasts audio…' },
-    { src: 'podcasts-app.js?v=311', label: 'Lecteur audio…' },
+    { src: 'podcasts-app.js?v=312', label: 'Lecteur audio…' },
     { src: 'notebook-interactive.js?v=309', label: 'Lecteur présentation…' },
     { src: 'calculateurs.js?v=311', label: 'Scores & calculateurs…' },
     { src: 'clinical-assistant.js?v=279', label: 'Consultation guidée…' },
     { src: 'pocket.js?v=308', label: 'Lecture…' },
     { src: 'editorial.js?v=311', label: 'Révision des séries…' },
-    { src: 'essentiels-a.js?v=308', label: 'Essentiels EVC…' },
-    { src: 'essentiels-b.js?v=308', label: 'Essentiels EVC…' },
+    { src: 'essentiels-a.js?v=313', label: 'Essentiels EVC…' },
+    { src: 'essentiels-b.js?v=313', label: 'Essentiels EVC…' },
     { src: 'essentiels-c.js?v=308', label: 'Essentiels EVC…' },
-    { src: 'fiches.js?v=311', label: 'Fiches de révision…' },
+    { src: 'fiches.js?v=313', label: 'Fiches de révision…' },
     { src: 'medicaments.js?v=305', label: 'Médicaments…' },
     { src: 'training.js?v=311', label: 'Cas cliniques…' },
     { src: 'quiz.js?v=311', label: 'Exercices…' },
     { src: 'dashboard.js?v=308', label: 'Tableau de bord…' },
-    { src: 'appsearch.js?v=311', label: 'Recherche…' },
+    { src: 'appsearch.js?v=312', label: 'Recherche…' },
     { src: 'erreurs-journal.js?v=311', label: 'Fichier erreurs…' },
     { src: 'graph.js?v=279', label: 'Parcours liés…' },
     { src: 'brainfeed.js?v=311', label: 'BrainFeed…' },
-    { src: 'app.js?v=311', label: 'Interface…' }
+    { src: 'app.js?v=312', label: 'Interface…' }
   ];
   // Fetch concurrently. Classic scripts with async=false still run in document order.
   var pl=document.getElementById('appPreloader');

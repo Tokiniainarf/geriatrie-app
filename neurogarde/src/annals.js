@@ -109,7 +109,7 @@ Le tracé est initialement normal. Que faire ?|Maintenir la prise en charge urge
 En parallèle, que rechercher ?|Médicaments favorisant le potassium élevé et obstacle urinaire|Seulement un repas riche en sel|Un trouble isolé du sommeil|Rechercher cause rénale et facteurs médicamenteux, contrôler de nouveau le potassium après traitement.|Pourquoi le potassium n’est-il plus éliminé ?
 
 fluid heart F16,F17 2 sick heart|Lina, 87 ans|Elle dort assise
-Elle a pris 3 kg en quatre jours, ses chevilles gonflent et elle ne peut plus respirer allongée.
+Elle a pris 3 kg en quatre jours. Ses chevilles gonflent et elle est très essoufflée.
 Quel diagnostic prioritaire ?|Décompensation cardiaque|Prise de masse musculaire|Simple insomnie|Dyspnée couchée, prise rapide de poids et œdèmes suggèrent une congestion. Évaluer immédiatement la gravité respiratoire.|Associe le poids et la position.
 Quel bilan initial ?|Saturation, tracé cardiaque, rein, ions et imagerie adaptée|Un test de marche seul malgré la dyspnée|Une densitométrie|Évaluer l’oxygénation et rechercher le déclencheur. Les peptides natriurétiques et l’échographie aident selon le contexte.|Examine à la fois cœur, poumons et rein.
 Pendant le traitement, que suivre ?|Respiration, poids, diurèse, tension et bilan rénal|Œdèmes seulement|Pouls une fois à la sortie|La disparition de l’essoufflement ne suffit pas. Rechercher infection, arythmie ou changement de traitement.|Évalue bénéfice et tolérance.
@@ -163,7 +163,7 @@ Quelle conduite ?|Soulager, organiser l’imagerie et l’avis orthopédique urg
 Après la phase aiguë, que prévenir ?|Nouvelle chute et fracture de fragilité|Uniquement le retour de la douleur|Toute marche future|Rechercher ostéoporose et facteurs de chute, organiser mobilisation et prévention secondaire.|Une fracture après faible traumatisme est un signal.
 
 low diab P13,F21 7 tremor hypo|André, 83 ans|Malaise avant le repas
-Sous insuline, il tremble, transpire et a failli tomber. Il est conscient et peut avaler.
+Sous insuline, il tremble, transpire et a failli tomber. Il est conscient.
 Quelle mesure immédiate ?|Glycémie capillaire|Hémoglobine glyquée seule|Test de marche|La glycémie capillaire vérifie la situation actuelle. Une hypoglycémie peut expliquer la chute.|Quel effet de l’insuline peut survenir avant un repas ?
 Glycémie à 0,52 g/L. Quelle action ici ?|15 g de sucre rapide par voie orale|Une dose supplémentaire d’insuline|Attendre le prochain repas|La personne est consciente et avale sans risque. En cas de perte de conscience, rien par la bouche et secours immédiats.|Vérifie d’abord la déglutition.
 Quand vérifier à nouveau ?|Après 15 minutes|Dans une semaine|Seulement si une chute survient|Contrôler à 15 minutes, resucrer si nécessaire et rechercher l’origine du déséquilibre. Alerter si aggravation ou persistance.|Le resucrage nécessite un contrôle rapide.

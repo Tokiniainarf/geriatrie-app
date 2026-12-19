@@ -1,0 +1,114 @@
+/* GitHub Pages processes the repository root with Jekyll. This is a second build
+   target for Gériatrie App. Never glob data, media, or the private static build. */
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {createHash}=require('node:crypto'),{execFileSync}=require('node:child_process');
+const root=path.join(__dirname,'..');
+process.chdir(root);
+const check=process.argv.includes('--check');
+const read=f=>fs.readFileSync(f,'utf8');
+const write=(f,data)=>{
+  if(check){
+    if(!fs.existsSync(f)||!Buffer.from(data).equals(fs.readFileSync(f)))throw Error('Régénérer avec node tools/prepare-pages.cjs · '+f);
+  }else if(!fs.existsSync(f)||!Buffer.from(data).equals(fs.readFileSync(f)))fs.writeFileSync(f,data);
+};
+const dir='diffusion/evc-pub-';
+const routes={accueil:'index.html',jeu:'neurogarde/index.html',cache:'sw.js',maj:'actualiser.html'};
+function page(name,html){
+  if(/\{\{|\{%/.test(html))throw Error('Le gabarit doit rester statique · '+name);
+  const target=routes[name];
+  write(dir+name+path.extname(target),'---\nlayout: null\npermalink: /'+target+'\n---\n'+html.trim()+'\n');
+}
+const css=['style.css','workspace.css','pulse.css','mobile.css','revision.css','essentiels.css','protocoles-evc.css','manuel-evc.css','evc-annales.css',dir+'lecture.css'];
+const scripts=['neurogarde/src/parcours.js',dir+'reperes.js',dir+'manuel.js',dir+'base.js',
+  'essentiels-a.js','essentiels-b.js','essentiels-c.js','fiches.js',dir+'annales.js','evc-series.js','evc-annales.js',
+  'protocoles-has-officiels.js','clinical-pathways.js','clinical-assistant.js',dir+'pharmacie.js','workspace.js',dir+'application.js'];
+const media=[dir+'edition.js',dir+'ecg.png',dir+'icone.svg',dir+'app.webmanifest'];
+const shared=['style.css','game.js','scene.jpg','outfit.woff2','nunito.woff2','outfit-LICENSE.txt','nunito-LICENSE.txt','three-LICENSE.txt'].map(f=>'neurogarde/'+f);
+const staticFiles=[...css,...scripts,...media,...shared].sort();
+const templates=Object.keys(routes).map(k=>dir+k+path.extname(routes[k]));
+const allow=[...staticFiles,...templates];
+const hash=data=>createHash('sha256').update(data).digest('hex');
+const fingerprint=f=>hash(fs.readFileSync(f)).slice(0,12);
+function annales(){
+  // Factual identifiers preserve existing drafts. Only the application's own
+  // teaching notes and references are exported. No exam text, patients or scans.
+  const source=vm.runInNewContext(read('annales-texte.js')+';ANNALES_TEXTE.collections',Object.create(null),{timeout:1000});
+  const collections={};
+  for(const key of ['EVCF','EVCP']){
+    collections[key]={sessions:source[key].sessions.map(({id,year,archive,cases})=>{
+      if(!/^https:\/\/www\.cng\.sante\.fr\//.test(archive)||!/^evc[fp]-\d{4}$/.test(id))throw Error(id);
+      return {id,year,archive,cases:cases.map(({items})=>({items:items.map(({id,a,tip,synthese,note,ref,label,img},i)=>{
+        if(!Array.isArray(a)||!ref?.startsWith('https://')||!/^[a-z0-9-]+$/.test(id))throw Error(id);
+        return {id,repere:true,q:'Question '+(i+1)+(img?' · Document à consulter dans le sujet CNG.':''),a,tip,synthese,note,ref,label};
+      })}))};
+    })};
+  }
+  write(dir+'annales.js','/* Grille et commentaires pédagogiques de révision. Aucun énoncé ni document du CNG. */\nconst ANNALES_TEXTE='+JSON.stringify({collections}).replaceAll('{"id":"', '\n{"id":"')+';\n');
+}
+function pharmacy(){
+  const {buildSync}=require('../neurogarde/node_modules/esbuild');
+  const output=buildSync({entryPoints:['medicaments.js'],bundle:true,format:'iife',minify:true,write:false,metafile:true});
+  for(const f of Object.keys(output.metafile.inputs)){
+    if(f!=='medicaments.js'&&!/^neurogarde\/src\/[a-z-]+\.js$/.test(f))throw Error('Unexpected dependency '+f);
+  }
+  write(dir+'pharmacie.js',output.outputFiles[0].contents);
+}
+function accueil(){
+  const source=read('index.html');
+  function between(a,b){
+    const from=source.indexOf(a),to=source.indexOf(b,from+1);
+    if(from<0||to<0)throw Error(a+' → '+b);
+    return source.slice(from,to);
+  }
+  const main=between('<body>','  <!-- PARCOURS LIES -->')
+    .replace('neurogarde/cover.webp','neurogarde/scene.jpg')
+    .replace('MANUEL CNEG · 5ᵉ ÉDITION','MANUEL ILLUSTRÉ · EVC')
+    .replace('CNEG · 5e édition · 2021','Édition publique · EVC')
+    .replace('Un thème, un item…','Un thème, une notion…')
+    .replace('class="ws-library-tools"','id="publicTools" class="ws-library-tools"')
+    .replace('<div class="ws-welcome">','<div id="updateStatus" role="status" hidden></div><div class="ws-welcome">');
+  const bottom=source.match(/<nav class="bottom-nav".*?<\/nav>/)[0];
+  const extras=['Quiz','Erreurs','Ch','Presentations','Podcasts','Scores','Dash','Dict','Feed','Set','Fav','Graph','Flash'].map(v=>
+    '<div class="view" id="v'+v+'">'+(v==='Erreurs'?'<h1>À revoir</h1><div id="evcReviewQueue"></div>':'')+'</div>');
+  const head=between('<!DOCTYPE html>','<meta name="description"')+
+    '<title>Gériatrie · Révisions EVC</title>\n<meta name="description" content="Réviser la gériatrie avec des chapitres illustrés, des dossiers EVC et des cas cliniques interactifs.">\n'+
+    '<link rel="icon" href="'+dir+'icone.svg"><link rel="manifest" href="'+dir+'app.webmanifest">\n'+
+    between('<link rel="preload" href="neurogarde/outfit','<link rel="preload" href="data-')+
+    between('<style>','</style>')+'</style>\n'+css.map(f=>'<link rel="stylesheet" href="'+f+'?v='+fingerprint(f)+'">').join('\n')+'\n</head>\n';
+  page('accueil',head+main+
+    '<div class="view" id="vSynth"><div class="page-hd"><h1>Fiches par chapitre</h1></div><div id="synthGrid" class="synth-grid"></div></div>\n'+
+    between('  <!-- Lecteur commun','  <!-- SETTINGS -->')+extras.join('\n')+'\n</main>\n'+bottom+
+    '\n<noscript>Active JavaScript pour ouvrir les outils de révision.</noscript>\n'+
+    scripts.map(f=>'<script src="'+f+'?v='+fingerprint(f)+'"></script>').join('\n')+'\n</body></html>');
+}
+function compile(){
+  annales();pharmacy();accueil();
+  page('jeu',read('neurogarde/index.html').replace(/(game\.js|style\.css)\?v=\d+/g,(_,f)=>f+'?v='+fingerprint('neurogarde/'+f)));
+  page('maj',read('tools/maj-public.html'));
+  const files=Object.fromEntries(staticFiles.map(f=>[f,hash(fs.readFileSync(f))]));
+  for(const [key,file] of Object.entries(routes)){
+    if(key!=='cache')files[file]=hash(read(dir+key+'.html').split('\n').slice(4).join('\n'));
+  }
+  const worker=read('tools/cache-public.js');
+  const version=hash(JSON.stringify(files)+worker).slice(0,16);
+  page('cache',worker.replace("'VERSION_PUBLIC'",JSON.stringify(version)).replace('/* ASSETS */{}',JSON.stringify(files,null,2)));
+  // Jekyll 3.10 matches 'include' by entry basename even for nested files.
+  // Never opt into a generic index.html or data.js name anywhere in the tree.
+  const included=[...new Set(allow.flatMap(f=>f.split('/')))].sort();
+  const alwaysExclude=['*','**/*','images','assets','icons','audio','dist','data.js','data-bundle.js','sw.js','app.js','index.html','annales-texte.js','notebook-decks-data.js','podcasts-data.js','tests','tools','node_modules'];
+  write('_config.yml','# Generated by tools/prepare-pages.cjs. Default deny. No private edition assets.\n'+
+    'title: Gériatrie · Révisions EVC\ntheme: null\nexclude: '+JSON.stringify(alwaysExclude)+'\ninclude: '+JSON.stringify(included)+'\n');
+  const listed=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{maxBuffer:24e6}).toString().split('\0').filter(Boolean);
+  if(listed.some(f=>/(^|\/)\.nojekyll$/.test(f)))throw Error('Jekyll must be enabled');
+  for(const f of listed){
+    if(f.split('/').every(part=>included.some(name=>part.startsWith(name)))&&!allow.includes(f))throw Error('Ambiguous public filename · '+f);
+  }
+  for(const f of allow){
+    if(!listed.includes(f)||!fs.lstatSync(f).isFile())throw Error('Missing public file · '+f);
+    if(/\.(?:js|html|css)$/.test(f)&&/(drive\.google\.com|docs\.google\.com|[a-z0-9.-]+\.preview\.chatgpt\.site|(?:src|href)=["'](?:images|assets|audio)\/)/i.test(read(f)))throw Error('Unexpected media or private destination · '+f);
+  }
+  console.log('Pages '+version+' · '+Object.keys(files).length+' fichiers hors ligne');
+}
+if(require.main===module)compile();
+module.exports={staticFiles,templates,routes,allow};

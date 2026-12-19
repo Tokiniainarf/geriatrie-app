@@ -107,13 +107,13 @@ export function hints(c,step,seen,issue){
  const p=practical[c.i],m=book[c.id];
  if(step==='assess'){
   const gaps=[['chat','Interroger','Repère le début des symptômes et ce qui a changé.'],['obs','Examiner','Vérifie les signes de gravité et les résultats du bilan.'],['rx','Traitements','Repère les médicaments déjà pris, les ajouts et les arrêts récents.']].filter(([key])=>!seen.has(key));
-  return gaps.length?[gaps[0][2],'Touche « '+gaps[0][1]+' » dans le dossier. Il reste '+gaps.length+' élément'+(gaps.length>1?'s':'')+' à consulter.']:['Tu as les trois éléments du bilan.',p[6]+' Touche « Choisir la prise en charge ».']
+  return gaps.length?[gaps[0][2],'Touche « '+gaps[0][1]+' » dans la scène. Il reste '+gaps.length+' élément'+(gaps.length>1?'s':'')+' à consulter.']:['Tu as les trois éléments du bilan.',p[6]+' Touche « Choisir la prise en charge ».']
  }
- if(step==='decide')return [p[6],c.dose?m.dci+' correspond à '+m.brand+'. Sélectionne cette boîte.':c.choices[0]+'. '+c.trap];
- if(step==='dose')return [doseClues[c.i],c.dose[3]+' Entre '+String(c.dose[1]).replace('.',',')+' dans le champ en '+c.dose[2]+'.'];
+ if(step==='decide')return [p[6],c.dose?'Repère le nom de la substance active et la forme demandée.':'Classe les risques immédiats avant de choisir la conduite à tenir.'];
+ if(step==='dose')return [doseClues[c.i],'Vérifie l’unité demandée ('+c.dose[2]+') et distingue quantité par prise et dose journalière.'];
  if(step==='effect')return ['Compare l’état d’arrivée et le dernier temps du suivi. Lis le ressenti du patient et regarde les constantes.',p[7]];
- if(step==='follow')return [p[7],c.follow[0]+'. '+c.why];
- if(step==='wrong')return ['Relis la raison de l’erreur, puis touche « Reprendre la décision ». Tu peux réessayer.',issue];
+ if(step==='follow')return [p[7],'Compare les nouvelles observations aux signes présents à l’arrivée.'];
+ if(step==='wrong')return ['Tiens compte de la conséquence observée puis touche « Réessayer ».',issue];
  return ['Résume le problème, ta décision et la surveillance en trois lignes.',p[4]]
 }
 

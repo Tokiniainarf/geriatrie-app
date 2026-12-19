@@ -263,15 +263,15 @@ window.Fiches=(()=>{
    const chapter=APP_DATA.chapters?.find(c=>c.id==='ch'+(i+1));
    if(chapter?.t)card[0]=chapter.t;
  });
- // Le même repère sert sur la fiche et dans le diaporama. Les autres points restent dans le rappel.
- const keyRows=[[1],[],[1],[2],[2],[0],[2],[0],[2,3],[0],[1],[2,3],[0],[4],[4],[3],[1],[],[],[]];
- const core=n=>(details(n)?.lignes||[]).filter((_,i)=>keyRows[n-1].includes(i));
+ // Les critères déjà exposés dans les comparaisons ne sont pas réimprimés.
+ const covered={6:[3],14:[0,1,2],16:[0],20:[0]};
+ const rowsFor=n=>(details(n)?.lignes||[]).filter((_,i)=>!covered[n]?.includes(i));
  const titleFor=n=>cards[n-1][0];
  const highlight=t=>g(t).replace(/(?:(?:[≥≤]|&[gl]t;)\s*)?\d+(?:[,.]\d+)?(?: à \d+(?:[,.]\d+)?)?\s*(?:%|kg\/m²|mmol\/L|g\/L|mmHg|m\/s|kcal\/kg\/j|g\/kg\/j|mg\/j|mL\/min|secondes?|semaines?|mois|jours?|heures?)/g,'<mark>$&</mark>');
  function essentials(n) {
   const x=details(n);
   if(!x)return '';
-  return `<div class="examLines">${x.lignes.filter((_,i)=>!keyRows[n-1].includes(i)).map(([h,...points],i)=>`<section><h3><span>${i+1}</span>${g(h)}</h3><ul>${points.map(t=>`<li>${highlight(t)}</li>`).join('')}</ul></section>`).join('')}</div>`;
+  return `<div class="examLines">${rowsFor(n).map(([h,...points],i)=>`<section><h3><span>${i+1}</span>${g(h)}</h3><ul>${points.map(t=>`<li>${highlight(t)}</li>`).join('')}</ul></section>`).join('')}</div>`;
  }
  function exercise(n) {
   const x=details(n);
@@ -290,7 +290,7 @@ window.Fiches=(()=>{
 
 
  const chapters=cards.map(([title,key,a,b,c,trap,q,r],i)=>({
-   id:'syn-'+(i+1),title:titleFor(i+1),sections:[['À retenir',key],a,b,c,...(extras[i+1]?[extras[i+1]]:[]),['Piège',trap],...(details(i+1)?.lignes||[]),[q,r]].map(([title,...points])=>({title,points,content:points.map(e).join(' ')}))
+   id:'syn-'+(i+1),title:titleFor(i+1),sections:[['À retenir',key],a,b,c,...(extras[i+1]?[extras[i+1]]:[]),['Piège',trap],...rowsFor(i+1),[q,r]].map(([title,...points])=>({title,points,content:points.map(e).join(' ')}))
  }));
  // Les fiches transversales sont intégrées aux chapitres 1, 2 et 3.
  for(const list of [SYNTHESIS_EXPANDED,SYNTHESIS])list.splice(0,list.length,...chapters);
@@ -308,10 +308,19 @@ window.Fiches=(()=>{
    area.innerHTML=`<span>${points?'+'+points+' XP · ':''}Rappel ${label}</span>${next?`<button onclick="Fiches.choose(${next},true)">Rappel suivant →</button>`:returnHome||`<button onclick="this.closest('details').open=false">Refermer</button>`}`;
    area.querySelector('button,a')?.focus({preventScroll:true});
  }
+ function jump(id){
+   const section=document.getElementById(id);
+   if(!section)return;
+   if(section.tagName==='DETAILS')section.open=true;
+   const heading=section.querySelector('summary,h3');
+   heading.tabIndex=-1;
+   heading.focus({preventScroll:true});
+   section.scrollIntoView({block:'start',behavior:'instant'});
+ }
  function choose(n,recallOnly=false,day){
   if(!cards[n-1])return;
   current=n;recalling=recallOnly;recallDay=day;save('note',n);
-  sw('synth');
+  sw('synth',{fiche:n,recall:recallOnly,day});
   if(recallOnly)requestAnimationFrame(()=>{
     const a=document.querySelector('#vSynth .noteAsk');
     if(a){a.scrollIntoView({block:'center',behavior:'instant'});a.querySelector('summary')?.focus({preventScroll:true})}
@@ -322,8 +331,30 @@ window.Fiches=(()=>{
   sw('home');
  }
  function back(){
+  const previous=current;
+  globalThis.EvcPublic?.onIndex?.();
   current=0;recalling=false;recallDay=undefined;render();
+  document.querySelector('[data-note="'+previous+'"]')?.focus({preventScroll:true});
   window.scrollTo({top:lastTop,behavior:'instant'});
+ }
+ async function showIllustration(container,id){
+   const html=buildFigureBlock(id,'');
+   if(!html){container.hidden=true;return}
+   if(globalThis.navigator?.onLine===false&&html.includes('<img')){
+     // Une illustration non consultée peut être absente du cache hors ligne.
+     const template=document.createElement('template');
+     template.innerHTML=html;
+     const images=[...template.content.querySelectorAll('img')];
+     const available=await Promise.all(images.map(async image=>{
+       try{return !!await caches.match(new URL(image.getAttribute('src'),document.baseURI))}
+       catch{return false}
+     }));
+     if(available.includes(false)){
+       container.textContent='Illustration indisponible hors ligne. Rouvre la fiche une fois connecté.';
+       return;
+     }
+   }
+   container.innerHTML=html;
  }
  function render(version){
   const root=document.getElementById('synthGrid');if(!root)return;
@@ -340,7 +371,7 @@ window.Fiches=(()=>{
     return delta<=0?'À revoir · ':delta===1?'Rappel demain · ':'Rappel dans '+delta+' j · ';
    }
    const last=+get('note'),due=globalThis.RevisionPath?.due()||[];
-   root.innerHTML=`<div class="sheetIndex"><div class="findNote"><input type="search" id="synthSearch" aria-label="Rechercher une fiche" placeholder="Notion ou sigle…" value="${e(query)}" autocomplete="off"><span>${getSynthMastered().length} / ${cards.length} maîtrisées</span></div>
+   root.innerHTML=`<div class="sheetIndex"><div class="findNote"><input type="search" id="synthSearch" aria-label="Rechercher une fiche" placeholder="N° de chapitre, notion ou sigle…" value="${e(query)}" autocomplete="off"><span>${getSynthMastered().length} / ${cards.length} maîtrisées</span></div>
     ${due.length?`<button type="button" class="dueReminder" onclick="Fiches.choose(${due[0]},true)">${due.length} rappel${due.length>1?'s':''} aujourd’hui <span>Commencer →</span></button>`:''}
     <div class="noteGrid">${cards.map(([title],i)=>`<button type="button" data-note="${i+1}"><b>${String(i+1).padStart(2,'0')}</b><span>${e(titleFor(i+1))}<small>${status(i+1)|| (i+1===last?'Dernière lecture · ':'')}${e(topics[i])}</small></span><i>${isSynthMastered('ch'+(i+1))?'✓':'›'}</i></button>`).join('')}</div>
     <p id="synthEmpty" hidden>Aucune fiche trouvée. Essaie un mot plus court.</p></div>`;
@@ -349,7 +380,7 @@ window.Fiches=(()=>{
     query=input.value;const terms=normal(query.trim()).split(/\s+/);
     let count=0;
     root.querySelectorAll('[data-note]').forEach((b,i)=>{
-     b.hidden=!terms.every(t=>Number(t)===i+1||idx[i].includes(t));
+     b.hidden=!terms.every(t=>/^\d+$/.test(t)?Number(t)===i+1:idx[i].includes(t));
      if(!b.hidden)count++;
      b.onclick=()=>{lastTop=scrollY;choose(i+1)};
     });
@@ -359,28 +390,33 @@ window.Fiches=(()=>{
   }
   const [title,key,a,b,c,trap]=cards[n-1],on=isSynthMastered(ch),fig=visual[n];
   root.innerHTML=`<div class="sheetIndex${recalling?' recallFirst':''}">
-   <nav class="pageActions"><button onclick="Fiches.back()">‹ Toutes les fiches</button>${recalling?'':`<button onclick="synthPrint()">Imprimer</button>`}</nav>
+   <nav class="pageActions chapterNav" aria-label="Navigation des fiches"><button onclick="Fiches.back()">Sommaire</button>
+     ${recalling?'':`<select aria-label="Changer de chapitre" onchange="Fiches.choose(+this.value)">${cards.map(([name],i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>${i+1} · ${e(name)}</option>`).join('')}</select>`}
+   </nav>
    <article class="studyNote" data-ch="${ch}">
     <small>Chapitre ${String(n).padStart(2,'0')} · L’essentiel</small><h2>${e(titleFor(n))}</h2>
+    ${!recalling&&details(n)?`<nav class="sheetShortcuts" aria-label="Dans la fiche"><button onclick="Fiches.jump('chapterPoints')">Repères</button><button onclick="Fiches.jump('examCase')">Cas EVC</button><button onclick="Fiches.choose(${n},true)">Me tester</button></nav>`:''}
     <p class="noteKey">${g(key)}</p>${flow(n)}
     <div class="notePair ${n===14?'joinCriteria':''}">${block(a)}${block(b)}</div>
     ${n===9?'<p class="noteAside">Dans les articles anglophones, '+g('MCI')+' signifie <em lang="en">Mild Cognitive Impairment</em> (trouble cognitif léger).</p>':''}
     ${block(c,n===14?'noteThreshold':'noteSteps')}
-    ${extras[n]?block(extras[n],'noteExtra'):''}
-    ${core(n).map(row=>block(row,'noteFocus')).join('')}
+    ${extras[n]&&(!details(n)||![1,14].includes(n))?block(extras[n],'noteExtra'):''}
+    ${n===14?'<p class="noteFormula"><b>Perte de poids (%)</b> = (poids de référence − poids actuel) × 100 / poids de référence.</p>':''}
     <aside class="noteTrap"><b>Piège à éviter</b>${g(trap)}</aside>
-    ${fig?`<div class="noteImage">${buildFigureBlock(fig,'')}</div>`:''}
-    ${details(n)?`<details class="examBases"><summary>Rappel EVC${examples[n]?' · '+e(examples[n]):''}</summary>
-      ${essentials(n)}${exercise(n)}
+    ${details(n)?`<section class="chapterPoints" id="chapterPoints"><h3>${examples[n]?'Application · '+e(examples[n]):'Repères pratiques'}</h3>${essentials(n)}</section>`:''}
+    ${fig?'<div class="noteImage"></div>':''}
+    ${details(n)?`<details class="examBases" id="examCase"><summary>Cas EVC · S’entraîner</summary>
+      ${exercise(n)}
       ${practical[n]?`<a class="sheetCase" href="neurogarde/index.html#play:${practical[n]}">Cas clinique associé <span aria-hidden="true">→</span></a>`:''}
     </details>`:''}
     ${recalling||!details(n)?recall(n,undefined,version):''}
     ${recalling?' <button class="revealSheet" type="button">Revoir la fiche entière ↓</button>':''}
-    <footer>${!recalling?`<button type="button" onclick="Fiches.choose(${n},true)" class="testNote">Me tester</button>`:''}<button type="button" onclick="showCh('${ch}')">${n>=18?'Ouvrir les questions':'Lire le chapitre'} →</button>${n===16?'<button onclick="sw(\'meds\')">Médicaments →</button>':''}<button type="button" onclick="NotebookUI.open('evc-ch${n}')">Diaporama →</button></footer>
+    <footer>${!recalling?`<button type="button" onclick="synthPrint()" class="testNote">Imprimer</button>`:''}<button type="button" onclick="showCh('${ch}')">${n>=18?'Ouvrir les questions':'Lire le chapitre'} →</button>${n===16?'<button onclick="sw(\'meds\')">Médicaments →</button>':''}<button type="button" onclick="NotebookUI.open('evc-ch${n}')">Diaporama →</button></footer>
     ${references(n)}
    </article>
-   <nav class="pageActions"><button id="noteKnow" aria-pressed="${on}" onclick="toggleSynthMastered('${ch}')">${on?'✓ Maîtrisée':'Marquer comme maîtrisée'}</button>
+   <nav class="pageActions chapterEnd">${n>1?`<button onclick="Fiches.choose(${n-1})">Précédente</button>`:''}<button id="noteKnow" aria-pressed="${on}" onclick="toggleSynthMastered('${ch}')">${on?'✓ Maîtrisée':'Marquer comme maîtrisée'}</button>
    <button onclick="${n<20?'Fiches.choose('+(n+1)+')':'Fiches.back()'}">${n<20?'Fiche suivante →':'Toutes les fiches'}</button></nav></div>`;
+  if(fig)showIllustration(root.querySelector('.noteImage'),fig);
   if(recalling)root.querySelector('.revealSheet').onclick=()=>{
     recalling=false;
     const sheet=root.querySelector('.sheetIndex');sheet.classList.remove('recallFirst');
@@ -401,5 +437,5 @@ window.Fiches=(()=>{
     window.scrollTo({top:0,behavior:'instant'})
   };
  }
- return {choose,assess,back,leaveRecall,render,cards,source,recall,flow,get current(){return current}};
+ return {jump,choose,assess,back,leaveRecall,render,cards,source,recall,flow,get current(){return current}};
 })();

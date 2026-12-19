@@ -1,7 +1,8 @@
 // A release is installed only when its complete shell is available.
-const CACHE_NAME = 'geriatrie-v311';
+const CACHE_NAME = 'geriatrie-v315';
 const CORE = [
-  './evc-annales.js',
+  './evc-series.js', './evc-annales.js',
+  './assets/annales/ecg-blanc-2.png',
   './evc-annales.css',
   './quiz-corrections.css',
   './assets/annales/blanc-1.pdf',
@@ -20,7 +21,7 @@ const CORE = [
   './','./index.html','./style.css','./workspace.css','./pulse.css','./mobile.css','./revision.css','./fiches.js','./medicaments.js','./college-layout.js','./pocket.js','./editorial.js','./training.js','./workspace.js','./manifest.json',
   './neurogarde/index.html',
   './neurogarde/game.js',
-  './neurogarde/src/programme.js','./neurogarde/src/parcours.js',
+  './neurogarde/src/programme.js','./neurogarde/src/floor-story.js','./neurogarde/src/parcours.js',
   './neurogarde/src/paliers.js',
   './neurogarde/src/round-checks.js',
   './neurogarde/src/suite.js',
@@ -41,7 +42,7 @@ const CORE = [
   './neurogarde/src/icons.js',
 
   './neurogarde/style.css',
-  './neurogarde/cover.webp',
+  './neurogarde/cover.webp', './neurogarde/scene.jpg',
   './neurogarde/outfit.woff2',
   './neurogarde/nunito.woff2',
   './neurogarde/outfit-LICENSE.txt',

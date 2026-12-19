@@ -30,6 +30,7 @@ const lexicon=[
 ];
 export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
  db.study??={};db.labs??={};
+ const discarded=new Set();
  let active,idx,answerList,correct=false,tries=0,scene=null,phase=0,applied=false,won=false,from='map',quizOrder,completedNow=false;
  const line=(a,t,ic='play',c='primary')=>B(a,I(ic,20)+t,c);
  const pathBtn=()=>line('school','Parcours','list','smallLink');
@@ -100,7 +101,7 @@ export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
   db.mistakes[k]={lesson:active.id,page:idx,lab:isLab,label:active.title,what:isLab?'Mission 3D':'Leçon · '+active.pages[idx][0],due:Date.now()+7*864e5};save()
  }
  function guess(n){
-  if(correct)return;
+  if(correct||answerList&&document.querySelectorAll('.learnAnswer')[n]?.disabled)return;
   const l=active,p=l.pages[idx],result=$('.learnResult'),k=key(l,idx),answer=answerList?p[5][0]:p[7][1];
   let value=answerList?answerList[n]:$('#learnNum').value.trim().replace(',','.');
   if(!answerList){
@@ -115,13 +116,13 @@ export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
   }else if(correct){$('#learnNum').disabled=true;$('#learnCalc button').disabled=true}
   if(!correct){
    ding('warn');errorRecord('study-'+k,false);
-   result.innerHTML=`<div class="learnBad"><b>Essaie encore.</b> ${p[6]}${!answerList&&tries>1?' Réponse attendue ⟶ '+fmt(answer)+' '+p[7][2]+'.':''}</div>`
+   result.innerHTML='<div class="learnBad"><b>Réponse incorrecte.</b> '+(answerList?'Essaie une autre proposition.':'Reprends le calcul et vérifie l’unité.')+'</div>'
   }else{
    const fresh=!db.study[k];
-   if(fresh){db.xp+=5;db.study[k]=1}
+   if(fresh){if(tries===1)db.xp+=5;db.study[k]=1}
    if(db.mistakes['study-'+k]?.due<=Date.now()&&tries===1)delete db.mistakes['study-'+k];
    save();ding('ok');
-   result.innerHTML=`<div class="learnGood"><b>Bien vu ! ${fresh?'+5 XP':''}</b> ${p[6]}</div>${line('pageNext',idx<l.pages.length-1?'Étape suivante':labFor(l)&&!db.labs[l.id]?'Mission 3D':'Voir mon bilan')}`
+   result.innerHTML=`<div class="learnGood"><b>Réponse validée ${fresh&&tries===1?'+5 XP':tries>1?'après reprise':''}</b> ${p[6]}</div>${line('pageNext',idx<l.pages.length-1?'Étape suivante':labFor(l)&&!db.labs[l.id]?'Mission 3D':'Voir mon bilan')}`
   }
   result.scrollIntoView({block:'nearest'});
  }
@@ -141,7 +142,7 @@ export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
  }
  function patientLinks(id){return cases.filter(c=>c.id===id).map(c=>line('goto:'+c.i,'Chambre '+(101+c.i)+' · '+c.title,'bed','secondary')).join('')}
  function lab(id,origin='map'){
-  active=get(id);from=origin;phase=0;applied=false;won=false;tries=0;completedNow=false;
+  discarded.clear();active=get(id);from=origin;phase=0;applied=false;won=false;tries=0;completedNow=false;
   const m=model(id),med=active.med;
   const pinButtons=m.sites.map((v,j)=>B('site:'+j,v,'synPin','aria-label="'+v+'"')).join('');
   const ctl=(cmd,icon,title)=>B('view:'+cmd,I(icon,19),'','aria-label="'+title+'" title="'+title+'"');
@@ -159,13 +160,19 @@ export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
   const note=m.notes[phase],after=phase===3;
   const controls=after?`<div class="learnSwitch">${B('compare:0',intro?'Sans recapture':'Sans traitement',!applied?'on':'')}${B('compare:1',intro?'Avec recapture':'Avec traitement',applied?'on':'')}</div>`:'';
   $('.synDrug').hidden=phase!==2||intro;
-  document.querySelectorAll('.synPin').forEach((b,j)=>{b.classList.toggle('shine',phase===0&&j===0||after&&m.target===j&&applied);b.disabled=after});
+  document.querySelectorAll('.synPin').forEach((b,j)=>{b.classList.toggle('shine',after&&m.target===j&&applied);b.disabled=after});
   const prompt=phase===2&&!intro?`<p class="dragguide">Glisse le jeton rose ${molecule.brand} sur sa cible ou touche son nom dans la scène.</p>`:'';
-  let last=after&&!won?`<h3>${m.q[0].replace(/ \?$/,' ?')}</h3><div class="learnChoices">${quizOrder.map((v,j)=>B('predict:'+j,v,'learnAnswer')).join('')}</div>`:'';
-  if(won)last=`<div class="learnGood"><strong>Mission réussie ${completedNow?'+15 XP':''}</strong><br>${intro?'Libérer, reconnaître, récupérer. Tu connais maintenant le trajet de la sérotonine.':actions[l.id][5]}</div>${line('labback',from==='lesson'?'Reprendre la leçon':from==='end'?'Valider la leçon':from==='card'?'Revoir la fiche':from==='ward'?'Voir le patient':from.startsWith('practical:')?'Retour au cours pratique':'Voir les missions','check')}${molecule&&from!=='ward'?patientLinks(l.id):''}${line('lesson:'+l.id,'Ouvrir le cours','book','secondary')}`;
+  let last=after&&!won?`<h3>${m.q[0].replace(/ \?$/,' ?')}</h3><div class="learnChoices">${quizOrder.map((v,j)=>B('predict:'+j,v,discarded.has(j)?'learnAnswer wrong':'learnAnswer',discarded.has(j)?'disabled':'')).join('')}</div>`:'';
+  const challenge=[
+   'À quel endroit le neurone émetteur stocke-t-il le messager avant sa libération ?',
+   'Où le messager se fixe-t-il pour transmettre le signal à la cellule suivante ?',
+   intro?'Quel transporteur récupère le messager libéré ?':'Repère la cible illustrée pour cette molécule.',
+   'Compare les deux états. Observe le déplacement des billes, puis choisis une proposition.'
+  ];
+  if(won)last=`<div class="learnGood"><strong>Mission réussie ${completedNow&&!tries?'+15 XP':tries?'avec aide ou reprise':''}</strong><br>${intro?'Libérer, reconnaître, récupérer. Tu connais maintenant le trajet de la sérotonine.':actions[l.id][5]}</div>${line('labback',from==='lesson'?'Reprendre la leçon':from==='end'?'Valider la leçon':from==='card'?'Revoir la fiche':from==='ward'?'Voir le patient':from.startsWith('practical:')?'Retour au cours pratique':'Voir les missions','check')}${molecule&&from!=='ward'?patientLinks(l.id):''}${line('lesson:'+l.id,'Ouvrir le cours','book','secondary')}`;
   $('.labTask').innerHTML=`<div class="learnTop"><span class="learnKicker">${won?'Défi terminé':'Mission · '+(phase+1)+' / 4'}</span>${B('lablist','Missions','smallLink')}</div>
-   ${progress(won?4:phase,4)}<h2>${after?(applied?m.result:'État de départ'):note[0]}</h2>
-   ${controls}${after?B('view:travel',I('cam',19)+'Suivre une bille','flightBtn'):''}<p>${after&&!applied?(intro?'Dans cette comparaison, la sérotonine reste disponible dans la fente.':actions[l.id][3]):note[1]}</p>${prompt}
+   ${progress(won?4:phase,4)}<h2>${after?(won&&applied?m.result:note[0]):note[0]}</h2>
+   ${controls}${after?B('view:travel',I('cam',19)+'Suivre une bille','flightBtn'):''}<p>${won?(!applied?(intro?'Sans recapture, le messager reste dans la fente.':actions[l.id][3]):note[1]):challenge[phase]}</p>${prompt}
    <div class="synHint" role="status"></div>${last}
    ${!after?line('hint','Un indice','help','secondary'):''}
    <div class="learnTop">${line('labback',from==='lesson'||from==='end'?'Cours':from==='ward'?'Patient':from==='card'?'Fiche':from.startsWith('practical:')?'Cours pratique':'Missions','book','smallLink')}${B('repeatlab','Recommencer','smallLink')}</div>
@@ -176,6 +183,7 @@ export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
  function hint(text=''){
    const m=model(active.id),target=phase===2?m.target:phase;
    if(phase<3){
+    if(!tries)tries++;
     document.querySelectorAll('.synPin').forEach((el,j)=>el.classList.toggle('shine',j===target));
     const key='« '+m.sites[target]+' »';
     const next=phase===0?'Touche « Vésicule » en haut pour libérer les billes jaunes.':phase===1?'Les billes doivent être reconnues. Touche '+key+' sur le neurone du bas.':target===1?'Pour simuler le médicament, touche une deuxième fois '+key+' sur le neurone du bas.':'Touche '+key+' sur le neurone du haut. '+m.notes[2][1];
@@ -186,23 +194,24 @@ export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
  function site(j){
   if(phase===3)return;
   const m=model(active.id),goal=phase===2?m.target:phase;
-  if(j===-1)return hint('Le jeton est tombé à côté.');
+  if(j===-1){$('.synHint').textContent='Le jeton est tombé à côté. Reprends-le.';return}
   if(goal!==j){
+   document.querySelectorAll('.synPin').forEach(el=>el.classList.remove('shine'));
    ding('warn');tries++;
-   const why=['La vésicule contient le messager avant sa libération.','Le récepteur du bas reconnaît le messager.',({alpha:'Ce frein contrôle la libération.',sodium:'Le canal module les décharges électriques.',lith:'Ces relais se trouvent dans la cellule.'})[m.type]||'Ce transporteur récupère le messager.'];
-   return hint(why[j])
+   $('.synHint').textContent='Ce site ne convient pas à cette étape. Essaie une autre cible.';
+   return
   }
   phase++;applied=phase===3;ding('ok');updateLab()
  }
  function predict(j){
-  if(won||phase!==3)return;
+  if(won||phase!==3||discarded.has(j))return;
   const m=model(active.id),k='lab-'+active.id;
   if(quizOrder[j]!==m.q[1]){
-    tries++;ding('warn');errorRecord(k,true);
+    discarded.add(j);tries++;ding('warn');errorRecord(k,true);
     let b=document.querySelectorAll('.labTask .learnAnswer')[j];b.disabled=true;b.classList.add('wrong');
-    return hint(active.med?m.explain+' '+actions[active.id][5]:'Recapturer, c’est retirer du messager de la fente. Compare les deux états.')
+    return hint('Réponse incorrecte. Compare les deux états et essaie une autre proposition.')
   }
-  won=true;completedNow=!db.labs[active.id];if(completedNow)db.xp+=15;db.labs[active.id]=1;
+  won=true;completedNow=!db.labs[active.id];if(completedNow&&!tries)db.xp+=15;db.labs[active.id]=1;
   if(!tries&&db.mistakes[k]?.due<=Date.now())delete db.mistakes[k];
   ding('ok');save();applied=true;updateLab()
  }

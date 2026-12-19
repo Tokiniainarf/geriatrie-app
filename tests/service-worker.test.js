@@ -4,6 +4,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
+const isPublic=process.env.GITHUB_ACTIONS==='true'||process.env.PUBLIC_PAGES==='1';
+const artifact=isPublic?'dist-public':'dist';
 const currentCache=source.match(/const CACHE_NAME = '([^']+)'/)[1];
 async function asyncOffline(){throw Error('offline');}
 function setup({failInstall=false,lookup,online,put,scope='https://example.test/geriatrie/'}={}){
@@ -67,10 +69,14 @@ test('Illustrations du manuel consultées hors ligne, sans enregistrer les répo
 });
 test('all dynamically loaded scripts are present in the production output',()=>{
   const root=path.join(__dirname,'..');
-  const html=fs.readFileSync(path.join(root,'dist/index.html'),'utf8');
+  const html=fs.readFileSync(path.join(root,artifact,'index.html'),'utf8');
   const scripts=[...html.matchAll(/src: '([^']+)'/g)].map(m=>m[1].split('?')[0]);
-  assert.ok(scripts.length>=20);
-  for(const file of [...scripts,'sw.js','workspace.css']) assert.ok(fs.existsSync(path.join(root,'dist',file)),file);
+  if(isPublic){
+    scripts.push(...Array.from(html.matchAll(/<script src="([^"]+)"/g),m=>m[1].split('?')[0]));
+    assert.deepEqual([...scripts].sort(),require('../tools/prepare-pages.cjs').staticFiles.filter(f=>f.endsWith('.js')&&!f.endsWith('-edition.js')&&!f.endsWith('/game.js')).sort());
+    assert.doesNotMatch(html,/data-bundle|assets\/|images\/|drive\.google/);
+  }else assert.ok(scripts.length>=20);
+  for(const file of [...scripts,'sw.js','workspace.css']) assert.ok(fs.existsSync(path.join(root,artifact,file)),file);
 });
 
 test('NeuroGarde opens its own document for each offline entry point', async()=>{
@@ -85,9 +91,9 @@ test('NeuroGarde opens its own document for each offline entry point', async()=>
 });
 test('NeuroGarde runtime is fully included in the shell and static build',()=>{
   const core=vm.runInNewContext(source.slice(0,source.indexOf('const coreURLs'))+';CORE');
-  const root=path.join(__dirname,'..','dist');
+  const root=path.join(__dirname,'..',artifact);
   const home=fs.readFileSync(path.join(root,'index.html'),'utf8');
-  for(const name of ['index.html','game.js','style.css','outfit.woff2','nunito.woff2','cover.webp']){
+  for(const name of ['index.html','game.js','style.css','outfit.woff2','nunito.woff2',isPublic?'scene.jpg':'cover.webp']){
     const relative='./neurogarde/'+name;
     assert.ok(core.includes(relative),relative);
     assert.ok(fs.statSync(path.join(root,relative)).size>100,relative);

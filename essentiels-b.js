@@ -75,7 +75,9 @@ Object.assign(window.Essentiels ||= {}, {
     lignes: [
       ['Tester l’attention au lit',
         'Faire réciter les mois à rebours à partir de décembre, après avoir vérifié l’audition et la compréhension.',
-        'Le 4AT explore vigilance, orientation, attention et changement aigu ou fluctuant. Un total ≥ 4 fait suspecter une confusion.'],
+        'Le 4AT explore vigilance, orientation, attention et changement aigu ou fluctuant.',
+        '4 points ou plus sur 12 évoquent une confusion, avec ou sans trouble cognitif préexistant. Confirmer cliniquement.',
+        'De 1 à 3 points, un trouble cognitif est possible. Un score nul ne suffit pas à écarter une confusion si les informations sont incomplètes.'],
       ['Chercher une cause réversible',
         'Mesurer d’emblée saturation, fréquence respiratoire, glycémie capillaire, température, pouls et pression artérielle.',
         'Si rétention suspectée, rechercher un globe par échographie vésicale au lit.',
@@ -101,6 +103,7 @@ Object.assign(window.Essentiels ||= {}, {
     refs: [
       ['HAS · Confusion et agitation · 2009', 'https://www.has-sante.fr/upload/docs/application/pdf/2009-07/confusion_aigue_chez_la_personne_agee_-_recommandations_2009-07-08_16-58-24_661.pdf#page=11'],
       ['SFMU et SFAR · Traumatisme crânien léger · 2022', 'https://www.sfmu.org/upload/consensus/RPP-TCL-2022.pdf'],
+      ['4AT · Interprétation du score', 'https://www.the4at.com/4at-faq'],
       ['MacLullich et coll. · 4AT · 2014', 'https://www.the4at.com/4at-francais']
     ]
   },
@@ -199,8 +202,9 @@ Object.assign(window.Essentiels ||= {}, {
         'Reprendre progressivement, donner de la vitamine B1 et surveiller phosphatémie, kaliémie et magnésémie.'],
       ['Vérifier la réponse',
         'Suivre le poids, les quantités réellement consommées, la tolérance et la force musculaire.',
-        'À l’hôpital, contrôler à l’entrée, au moins chaque semaine et à la sortie.',
-        'En EHPAD, au moins chaque mois. Passer à un suivi au moins hebdomadaire si maladie aiguë ou baisse des prises.']
+        'À domicile, peser chaque mois et à chaque consultation.',
+        'En court séjour ou en réadaptation, peser à l’entrée, au moins chaque semaine et à la sortie.',
+        'En EHPAD ou en soins de longue durée, peser à l’entrée, au moins chaque mois et à la sortie. Rapprocher les contrôles en cas de maladie aiguë ou de baisse des prises.']
     ],
     situation: 'À 76 ans, une femme passe de 90 à 81 kg en 1 mois. Son IMC actuel est de 31 kg/m² et son albuminémie de 34 g/L. Elle mange les deux tiers de ses portions depuis 3 semaines et avale sans difficulté.',
     consigne: 'Calculer la perte pondérale, conclure sur la gravité et proposer le premier contrôle.',

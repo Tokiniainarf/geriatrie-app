@@ -1,19 +1,34 @@
 // Signes, chronologie et données inventés pour ces dossiers de formation.
-const inspect=(ask,...entries)=>({kind:'inspect',ask,entries,why:'Ces constatations sont maintenant datées dans le dossier. Utilise-les pour la décision suivante.',hint:'Compare les signes et leur évolution. Le dossier garde les résultats déjà obtenus.'});
+const inspect=(ask,...entries)=>({kind:'inspect',ask,entries,hint:'Compare les signes et leur évolution. Le dossier garde les résultats déjà obtenus.'});
+const reasoning={
+ p12:'Associer la température mesurée à l’état de conscience et aux constantes. Une mesure isolée ne traduit pas l’instabilité de la pression artérielle.',
+ trauma:'Dater séparément l’ouverture des yeux, la parole et la meilleure réponse motrice. Décrire aussi le diamètre et la réactivité de chaque pupille et la symétrie des mouvements.',
+ fluid:'Préciser la position tolérée, le retentissement sur la parole et les signes de congestion. Ne pas imposer le décubitus pour reproduire la gêne.',
+ pe:'Une pression artérielle conservée ne suffit pas à rassurer devant une dyspnée aiguë avec tachycardie. Préciser le côté et le caractère récent de l’asymétrie des mollets.',
+ lung:'Décrire la durée du comptage, l’effort, la parole et le côté des signes auscultatoires. La gêne respiratoire se juge aussi cliniquement.',
+ sugar:'Dater la glycémie par rapport au malaise. La vigilance et la déglutition doivent être évaluées séparément avant toute prise par la bouche.',
+ metformin:'Confronter les prises réelles aux pertes digestives et à la baisse de la diurèse. L’ordonnance seule ne précise pas la dernière dose prise.',
+ fragileDM:'Le chiffre du jour ne résume pas les épisodes matinaux. Rapprocher les valeurs basses de l’horaire des repas et des symptômes.',
+ footDM:'Décrire la plaie même indolore, les signes d’infection et la perfusion. Des pouls perçus ne suffisent pas à exclure une artériopathie.'
+};
+function explain(id,steps){
+ for(const s of steps)if(s.entries&&!s.why)s.why=reasoning[id];
+ return steps;
+}
 const interview=(...entries)=>({...inspect('Que veux-tu préciser ?',...entries),kind:'interview'});
 const choose=(ask,good,other,last,why,hint,event)=>({kind:'act',ask,opts:[good,other,last],why,hint,event});
 const tests=(ask,items,event,why,hint)=>({kind:'order',ask,items,count:2,event,why,hint});
 const calc=(ask,value,unit,why,hint)=>({kind:'dose',custom:true,ask,value,unit,why,hint});
 const patient=(id,title,name,v,source,steps,brief,memo,trap,avatar=1,group='diab')=>({
- id,group,patient:name,title,brief,avatar,mood:id==='sugar'?'tremor':'sick',v,steps,source,exams:group==='fall'?['evcp-2023-34']:['evcp-2023-34'],memo,trap,
+ id,group,patient:name,title,brief,avatar,mood:id==='sugar'?'tremor':'sick',v,steps:explain(id,steps),source,exams:['evcp-2023-34'],memo,trap,
  intro:'Évalue la gravité, choisis les examens utiles et adapte ta conduite aux résultats.',
  question:'Quels éléments as-tu retrouvés ? Précise la décision, les risques et le suivi.'
 });
 const sugar=patient('sugar','Le déjeuner est en retard','Alice · 81 ans',[103,125,70,97,36.8],'hypo',[
  inspect('Au domicile, pendant le malaise, que constates-tu ?',
- ['talk','Contact et déglutition','Elle répond clairement. Elle gère ses sécrétions et peut avaler normalement.'],
+ ['talk','Contact et déglutition','Elle est bien éveillée, répond clairement et gère ses sécrétions.'],
  ['sugar','Glycémie au doigt','Le lecteur affiche 0,54 g/L.'],
- ['skin','Peau et mains','Front humide, tremblements et faim brutale.']),
+ ['skin','Peau et mains','Front humide et tremblements des mains.']),
  choose('Quelle première action à domicile ?','La mettre au repos et donner du sucre rapide par la bouche','Attendre le taux de sucre du laboratoire','Donner seulement un biscuit gras et la laisser partir','Une glycémie basse chez une personne consciente qui avale permet un resucrage oral immédiat.','La vigilance détermine si elle peut avaler sans danger.'),
  calc('Combien de grammes de sucre rapide donner pour le premier resucrage oral standard chez cette adulte ?',15,'g','Donner 15 g de sucre rapide. Vérifier la teneur de la présentation disponible.','Cherche le repère du premier resucrage chez un adulte conscient.'),
  calc('Le sachet contient 5 g de sucre. Combien de sachets prépares-tu ?',3,'sachets','15 g ÷ 5 g par sachet = 3 sachets.','Divise la quantité choisie par le poids d’un sachet.'),
@@ -41,7 +56,7 @@ const fragile=patient('fragileDM','Des réveils difficiles','Mireille · 86 ans'
 const foot=patient('footDM','Une trace sur la chaussette','Léon · 76 ans',[82,139,72,97,36.7],'dmGuide',[
  inspect('Il ne se plaint pas. Que retrouves-tu en retirant les chaussures ?',['foot','Peau et points d’appui','Sous l’avant-pied droit, petite plaie sous une callosité. Pas de pus ni de rougeur diffuse.'],['knee','Perfusion des membres','Pied chaud. Pouls du pied perceptibles. Pas de nécrose visible.'],['hip','Chaussage et appuis','Semelle déformée sous l’avant-pied. Anciennes chaussures trop étroites.']),
  choose('Quelle exploration cible une perte de sensibilité protectrice ?','Test au monofilament de 10 g sur peau saine selon procédure','Score de marche uniquement','Pression directe du monofilament au fond de la plaie','La neuropathie peut rendre la plaie indolore. Compléter l’examen vasculaire, cutané et mécanique des deux pieds.','Ne pas tester sur une ulcération.','Il ne sent pas plusieurs contacts au monofilament sur les zones testées.'),
- choose('Quelle décision immédiate ?','Décharger la zone, protéger la plaie et organiser un avis spécialisé rapide','Attendre que la plaie devienne douloureuse','Encourager la marche en appui sur la plaie','Une plaie de pied diabétique requiert une prise en charge rapide. Évaluer profondeur, infection et perfusion.','La douleur est un signal peu fiable chez lui.'),
+ choose('Quelle décision immédiate ?','Décharger le pied, protéger la plaie et organiser un avis spécialisé sous 24 à 48 h','Attendre que la plaie devienne douloureuse','Encourager la marche en appui sur la plaie','Évaluation médicale immédiate, suppression de l’appui et recherche d’infection ou d’ischémie. Ici, organiser un avis multidisciplinaire sous 24 à 48 h. En cas de signe de gravité, adresser directement aux urgences.','La douleur est un signal peu fiable chez lui.'),
  choose('Sans argument clinique d’infection, quel principe retenir ?','Soins locaux et décharge, sans antibiotique systématique','Antibiotique systématique jusqu’à fermeture','Désinfection seule en maintenant les mêmes appuis','Une plaie n’est pas nécessairement infectée. Réévaluer régulièrement sa profondeur et son évolution.','Distingue présence d’une plaie et infection clinique.'),
  choose('Le soir, un pied froid et pâle apparaît. Quelle priorité ?','Évaluation vasculaire en urgence','Prochain rendez-vous habituel','Contrôle après un essai de marche prolongée','Une ischémie aiguë doit être exclue immédiatement, même en l’absence de douleur.','L’évolution de la perfusion prime sur la taille de la plaie.'),
  choose('Après cicatrisation et prise en charge spécialisée, quel plan de prévention ?','Inspection quotidienne des pieds, chaussage adapté, suivi podologique et aide si besoin','Inspection seulement en cas de douleur','Marche pieds nus pour tester le sol','Prévenir la récidive en examinant les pieds et l’intérieur des chaussures. Vérifier que le patient ou un proche peut le faire.','La neuropathie persiste après cicatrisation.')
@@ -49,15 +64,20 @@ const foot=patient('footDM','Une trace sur la chaussette','Léon · 76 ans',[82,
 export const additions=[sugar,renal,fragile,foot];
 
 // Preserve step identifiers on existing cases so saved copies remain available.
-const neuro=(later=false)=>inspect(later?'Équipe alertée. Pendant la stabilisation, compare l’examen de 08 h 30 au précédent.':'08 h 10 · Après le contrôle des fonctions vitales, examine Joseph.',
- ['talk','Parole et orientation',later?'Il parle mais confond la date et le lieu. Réponse verbale confuse.':'Il donne son nom, la date et le lieu. Parole adaptée.'],
- ['pupils','Éclairer les pupilles',later?'À droite, pupille large et peu réactive. À gauche, elle se resserre à la lumière.':'Les deux pupilles ont la même taille et se resserrent à la lumière.'],
- ['arms','Comparer les bras',later?'Il obéit à la consigne mais le bras gauche retombe.':'Il lève ses deux bras à la demande et les maintient.'],
- ['head','Ouverture des yeux',later?'Il ouvre les yeux uniquement quand on l’appelle.':'Ses yeux s’ouvrent spontanément.']);
+const neuro=(later=false)=>({
+ ...inspect(later?'Mardi 9 mars, 8 h 30 aux urgences. Équipe alertée. Compare l’examen au précédent pendant la stabilisation.':'Mardi 9 mars, 8 h 10 à domicile. Après contrôle des fonctions vitales, examine Joseph.',
+ ['talk','Parole et orientation',later?'Il réagit quand on lui parle. Il commence une phrase, puis s’arrête.':'Il se tourne vers toi et te salue spontanément.'],
+ ['pupils','Réaction des pupilles à la lumière',later?'À droite, pupille large et peu réactive. À gauche, elle se resserre à la lumière.':'Les deux pupilles ont la même taille et se resserrent à la lumière.'],
+ ['arms','Motricité des deux bras',later?'Il obéit à la consigne mais le bras gauche retombe.':'Il lève ses deux bras à la demande et les maintient.'],
+ ['head','Ouverture des yeux',later?'Il ouvre les yeux uniquement quand on l’appelle.':'Ses yeux s’ouvrent spontanément.']),
+ followup:{talk:[['Comment vous appelez-vous ? Où sommes-nous et quel jour est-on ?',later?
+  'Joseph… Je suis toujours chez moi, non ? On est dimanche, je crois.':
+  'Je m’appelle Joseph. Chez moi, ce mardi 9 mars.']]}
+});
 export function bedsideCase(c){
  const a=c.steps;
  if(c.id==='trauma'){
-  c.brief='Appelé à domicile après un choc crânien, tu as alerté les secours. Joseph prend un antivitamine K. Respiration et circulation stables. La surveillance commence sur place.';
+  c.brief='Appelé à domicile après un choc crânien, tu as alerté les secours. Nous sommes le mardi 9 mars. Joseph prend un antivitamine K. Respiration et circulation stables. La surveillance commence sur place.';
   c.refs=['tcnice','avkUrgent'];
   c.memo=['Comparer les trois réponses de Glasgow, les pupilles et les mouvements.','Organiser un scanner urgent et le bilan de coagulation sans délai.','Si hémorragie sous antivitamine K, suspendre, réverser en urgence et contrôler.'];
   a.splice(0,a.length,neuro(),
@@ -79,21 +99,21 @@ export function bedsideCase(c){
   a[j+2].context='Aux urgences, après transport sécurisé et analgésie. Les résultats de terrain figurent dans le dossier.';
  }
  if(c.id==='fluid')a[0]=inspect('L’alerte est donnée. Examine la patiente pendant la prise en charge.',
-  ['breath','Écouter les bases','Crépitants aux deux bases. Fréquence respiratoire de 24 par minute.'],
-  ['edema','Examiner les chevilles','Œdèmes symétriques. Une empreinte persiste après pression douce.'],
-  ['talk','Évaluer la parole et la position','Elle ne finit pas ses phrases et ne peut pas rester allongée.']);
+  ['breath','Auscultation des bases','Crépitants aux deux bases. Fréquence respiratoire de 24 par minute.'],
+  ['edema','Chevilles et signe du godet','Œdèmes symétriques. Une empreinte persiste après pression douce.'],
+  ['talk','Parole et tolérance du décubitus','Elle reste assise et reprend son souffle au milieu des phrases.']);
  if(c.id==='pe')a[0]=inspect('L’alerte est donnée. Compare les signes sans masser les jambes.',
-  ['breath','Observer et écouter','Dyspnée récente avec douleur à l’inspiration.'],
-  ['edema','Comparer les mollets','Mollet gauche plus volumineux.'],
-  ['pulse','Vérifier la circulation','Tachycardie à 116 par minute. La pression est encore conservée.']);
+  ['breath','Respiration et douleur','Respiration rapide et superficielle, avec une grimace à l’inspiration.'],
+  ['edema','Volume des deux mollets','Mollet gauche plus volumineux.'],
+  ['pulse','Pouls et pression artérielle','Tachycardie à 116 par minute. La pression est encore conservée.']);
  if(c.id==='p12')a[3]=inspect('L’alerte est donnée. Précise les signes sous neuroleptique.',
-  ['skin','Examiner la peau','Front et cou couverts de sueur.'],
-  ['pulse','Contrôler le pouls et la pression','Pouls à 129 par minute et pression fluctuante.'],
+  ['skin','Peau du visage et du cou','Front et cou couverts de sueur.'],
+  ['pulse','Pouls et pression artérielle','Pouls à 129 par minute et pression fluctuante.'],
   ['head','Température et contact','Température mesurée à 39,6 °C, contact altéré.']);
  if(c.id==='lung')a[1]=inspect('Pendant les soins, précise les signes respiratoires.',
-  ['breath','Compter les cycles respiratoires','Seize inspirations en trente secondes, avec effort visible.'],
-  ['talk','Tester la parole','Elle répond par mots isolés, essoufflée.'],
-  ['ecg','Comparer les deux bases','Crépitants localisés à droite. Imagerie ensuite en faveur d’une opacité basale droite.']);
+  ['breath','Respiration sur 30 secondes','Seize inspirations en trente secondes, avec effort visible.'],
+  ['talk','Parole','Margot est essoufflée au repos. L’équipe poursuit les soins.'],
+  ['ecg','Auscultation pulmonaire','Des crépitants sont localisés à la base droite.']);
  if(c.id==='lung')a[2].context='Le prélèvement confirme la grippe. La surveillance respiratoire continue.';
  if(c.id==='p0')a.find(s=>s.kind==='regimen').ask='Dans cette indication, quel rythme et quelle durée limite retenir ?';
  // Quantité préparée et dose écrite sont deux décisions. La conversion n’apparaît qu’après la seconde.
@@ -110,5 +130,6 @@ export function bedsideCase(c){
   if(x.kind==='exam'&&x.why==='Le résultat est consigné dans le dossier.')x.why='Compare ces constatations au motif de consultation et aux constantes.';
   if(x.kind==='pour')x.challenge=true;
  }
+ explain(c.id,a);
  return c;
 }

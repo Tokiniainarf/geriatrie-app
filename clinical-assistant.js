@@ -548,7 +548,7 @@
       <div class="clinical-score-card-head"><span>${saved ? '✓' : '∑'}</span><div><strong>${e(calc ? calc.nom : id)}</strong><small>${e(calc ? calc.domaine : 'Score clinique')}</small></div></div>
       ${saved ? `<div class="clinical-score-result"><strong>${e(saved.score || saved.text || '')}</strong><span>${e(saved.interpretation || '')}</span></div>` : ''}
       <div class="clinical-score-actions">
-        <button type="button" onclick="ClinicalAssistant.openScore('${id}')">${saved ? 'Recalculer' : 'Ouvrir le calculateur'}</button>
+        ${window.EvcPublic && !calc?.automatic ? '' : `<button type="button" onclick="ClinicalAssistant.openScore('${id}')">${saved ? 'Recalculer' : 'Ouvrir le calculateur'}</button>`}
         <label><span class="sr-only">Saisir le résultat de ${e(calc ? calc.nom : id)}</span><input type="text" value="${e(saved && saved.manual ? saved.score : '')}" placeholder="Résultat manuel" onkeydown="if(event.key==='Enter'){ClinicalAssistant.importManualScore('${id}',this.value)}"><button type="button" onclick="ClinicalAssistant.importManualScore('${id}',this.previousElementSibling.value)">Ajouter</button></label>
       </div>
     </article>`;
@@ -892,7 +892,7 @@
   function importManualScore(id, value) {
     const text = String(value || '').trim();
     if (!text || !state.session) return;
-    importScore(id, { score: text, interpretation: 'Résultat saisi manuellement — interprétation à vérifier dans le calculateur.', manual: true });
+    importScore(id, { score: text, interpretation: 'Résultat saisi manuellement. Vérifier l’interprétation avec la grille de référence.', manual: true });
     renderCurrentStep();
   }
 

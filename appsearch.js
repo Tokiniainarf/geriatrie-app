@@ -130,7 +130,8 @@ const AppSearch = (() => {
     flashcard: { badge: 'Carte', view: 'Flashcards' },
     synthesis: { badge: 'Fiche', view: 'Révision EVC' },
     annale: { badge: 'Annale', view: 'Sujet officiel' },
-    pdf: { badge: 'PDF', view: 'Sujets probables' },
+    paper: { badge: 'Entraînement', view: 'Sujets probables' },
+    exercise: { badge: 'Question', view: 'Entraînement' },
     protocol: {badge:'Conduite à tenir',view:'Protocoles'},
     podcast: {badge:'Podcast',view:'Épisodes'},
     presentation: {badge:'Présentation',view:'Révision EVC'},
@@ -234,7 +235,11 @@ const AppSearch = (() => {
         view:'presentations',link:()=>navSlides(deck.id)});
     }
     if (window.EvcAnnals) {
-      // Une entrée par question officielle, une par document d'entraînement.
+      for(const row of EvcAnnals.trainingCatalogue()){
+        allContent.push({type:'exercise',id:'written-'+row.id, title:row.title,text:row.text,
+          paper:row.session,tags:row.tags,view:'sujets',
+          link:()=>{closeSearch();EvcAnnals.open(row.session,row.index)}});
+      }
       for (const row of EvcAnnals.catalogue()) {
         allContent.push({ type: 'annale', id: 'written-' + row.id, title: row.title, text: row.text,
           tags: 'annales officielles sujets officiels EVC ' + row.tags, view: 'annales',
@@ -242,9 +247,9 @@ const AppSearch = (() => {
       }
       for (const doc of EvcAnnals.documents || []) {
         const kind = doc.id.startsWith('blanc-') ? 'examens blancs' : 'révisions';
-        allContent.push({ type: 'pdf', id: doc.id, title: doc.title, text: doc.detail, view: 'sujets',
-          tags: ['PDF sujets probables EVC gériatrie corrigés', kind, doc.id, doc.tags].join(' '),
-          link: () => { closeSearch(); sw('sujets', { paper: doc.id }) } });
+        allContent.push({ type: 'paper', id: doc.id, title: doc.title, text: doc.detail, view: 'sujets',
+          tags: ['PDF sujets probables EVC gériatrie corrigés', kind, doc.id, '2026'].join(' '),
+          link: () => { closeSearch(); EvcAnnals.open(doc.id,1) } });
       }
     }
     // Les entrées cliniques doivent ouvrir la conduite elle-même, jamais une
@@ -456,7 +461,7 @@ const AppSearch = (() => {
     const qWords = q.split(/\s+/).filter(w => w.length >= 2 || /^\d$/.test(w));
     if (!qWords.length) return [];
 
-    const formats={annales:['annale'],annale:['annale'],blanc:['pdf'],blancs:['pdf'],pdf:['pdf'],
+    const formats={annales:['annale'],annale:['annale'],
       fiche:['synthesis'],fiches:['synthesis'],synthese:['synthesis'],syntheses:['synthesis'],
       presentation:['presentation','archive'],presentations:['presentation','archive'],
       diaporama:['presentation','archive'],diaporamas:['presentation','archive'],slides:['presentation','archive'],
@@ -466,7 +471,7 @@ const AppSearch = (() => {
       formule:['formule'],formules:['formule'],
       cat:['protocol'],has:['protocol'],dci:['medicament'],medicament:['medicament'],medicaments:['medicament']};
     const paperSearch = /^(?:sujets? probables?|examens? blancs?|blancs?|pdf)(?:\s|$)/.test(q);
-    const preferred = paperSearch ? ['pdf'] : formats[qWords[0]];
+    const preferred = paperSearch ? ['paper','exercise'] : formats[qWords[0]];
     const paperNumber = paperSearch && q.match(/(?:^|\s)([123])(?:\s|$)/)?.[1];
     const number=q.match(/^(?:fiches?|podcasts?|presentations?|diaporamas?|chapitre)\s+(?:chapitre\s+)?(\d+)$/);
     const toolQuery = preferred?.[0] === 'calculator' ? qWords.slice(1).join(' ') : q;
@@ -474,7 +479,8 @@ const AppSearch = (() => {
     const calculatorIds = new Set(matches.map(c => 'calc-' + c.id));
     const results=[];
     for(const item of allContent){
-      if (paperSearch && (item.type !== 'pdf' || (paperNumber && item.id !== 'blanc-' + paperNumber))) continue;
+      if (paperSearch && (!preferred.includes(item.type) || (paperNumber && (item.paper||item.id) !== 'blanc-' + paperNumber))) continue;
+      if(item.type==='exercise'&&/^(?:sujets? probables?|examens? blancs?|blancs?|pdf)(?:\s+[123])?$/.test(q))continue;
       if (preferred?.[0] === 'annale' && item.type !== 'annale') continue;
       const title=item.normTitle??=normalize(item.title);
       const haystack=item.normText??=normalize([item.title,item.tags,item.text].join(' '));

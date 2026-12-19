@@ -153,3 +153,29 @@ test('Les exemples cliniques restent dans le rappel sans renommer le chapitre',(
   assert.match(env.Fiches.recall(n),word);
  }
 });
+
+test('Les fiches montrent les repères hors du cas facultatif et gardent l’ordre des 20 chapitres',()=>{
+ const env=context();
+ const root={querySelector:()=>({})},view={classList:{toggle(){}}};
+ env.document={getElementById:id=>id==='synthGrid'?root:id==='vSynth'?view:null};
+ env.sw=()=>env.Fiches.render();
+ env.isSynthMastered=()=>false;
+ env.buildFigureBlock=()=>'<figure></figure>';
+ for(const f of ['data-bundle','college-layout','practice-data','college','pocket','essentiels-a','essentiels-b','essentiels-c','fiches'])vm.runInContext(source(f+'.js'),env);
+ for(let n=1;n<=20;n++){
+  env.Fiches.choose(n);
+  const [sheet,exercise]=root.innerHTML.split('<details class="examBases" id="examCase">');
+  assert.ok(exercise&&exercise.includes('Voir le corrigé proposé'));
+  assert.equal((sheet.match(/class="chapterPoints"/g)||[]).length,1);
+  assert.match(sheet,/Changer de chapitre/);
+  assert.match(sheet,/Piège à éviter/);
+  assert.doesNotMatch(sheet,/undefined|NaN|\[object Object\]/);
+  assert.equal(env.Fiches.cards[n-1][0],vm.runInContext('APP_DATA.chapters['+(n-1)+'].t',env));
+  assert.doesNotMatch(exercise,/class="examLines"/);
+  if(n===11)assert.match(sheet,/4 points ou plus sur 12/);
+  if(n===14){
+   assert.match(sheet,/chaque mois et à chaque consultation/);
+   assert.equal((sheet.match(/22 kg\/m²/g)||[]).length,1);
+  }
+ }
+});
