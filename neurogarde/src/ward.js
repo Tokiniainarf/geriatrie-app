@@ -1,3 +1,4 @@
+import {createCareTray} from './care-tray.js';
 import {tissueModel} from './tissue-model.js';
 import {makeExamProps} from './exam-props.js';
 import {createSculptor} from './portrait.js';
@@ -6,7 +7,7 @@ import {createFallSet,createHomeInterior} from './fall-set.js';
 let fallSet,homeInterior,scene=null;
 import {createActivity} from './bedside-play.js';
 import {poseSign} from './signs.js';
-let activity,lastTrace=-1,film=null;
+let activity,lastTrace=-1,film=null,cart;
 import * as T from "three";
 import {RoundedBoxGeometry} from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 // The projected size of a face, a rail and a shirt button is very different.
@@ -540,7 +541,13 @@ function closeUp(now){
  camera.quaternion.slerpQuaternions(entryRotation,rotation,move);
  camera.updateMatrixWorld();
 }
+export function showCare(config){
+ if(!cart)cart=createCareTray({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,paint,batch,shade,canvas,overlay,reduced,fire:listen});
+ activity?.enter(null);prepareShot(null);scene=film=pdown=null;pins=[];
+ cart.enter(config);requestResize();
+}
 export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
+ cart?.exit();
  if(task?.shot&&!task.shot.spoken){
   const alt={dressing:{hip:'section',skin:'gauze'},kidney:{hip:'scan',pulse:'chart'},anti:{hip:'scan'},mixed:{belly:'scan',mouth:'sips'},footDM:{hip:'shoe'},murmur:{head:'neck'},loss:{belly:'chart'},heat:{mouth:'talk'}};
   const actual=alt[id]?.[focus];
@@ -912,6 +919,10 @@ function tick(tms){
  // la même image, y compris au retour du panneau de correction sur mobile.
  const requested=sizePending;
  if(requested)resize();sizePending=false;
+ if(cart?.active){
+   if(cart.frame(tms,requested,engine.isWebGLRenderer))engine.render(cart.scene,cart.camera);
+   return
+ }
  // Stop rasterizing identical frames on the pause screen and while reading corrections.
  if(film&&!film.playing&&film===drawnFilm&&drawnFrame===film.fraction&&!activity?.active)return;
  const direct=pdown||activity?.dragging;
@@ -1010,8 +1021,8 @@ function tick(tms){
 }
 function controls(){
  let az,el;
- canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pdown=[e.clientX,e.clientY];dragged=false;az=shot?pan:aim;el=shot?pitch:aimY;focus=0});
- canvas.addEventListener('pointermove',e=>{if(!pdown)return;let x=e.clientX-pdown[0],y=e.clientY-pdown[1];dragged||=Math.abs(x)+Math.abs(y)>6;if(film)return;
+ canvas.addEventListener('pointerdown',e=>{if(cart?.pointer('down',e))return;canvas.setPointerCapture(e.pointerId);pdown=[e.clientX,e.clientY];dragged=false;az=shot?pan:aim;el=shot?pitch:aimY;focus=0});
+ canvas.addEventListener('pointermove',e=>{if(cart?.pointer('move',e)||!pdown)return;let x=e.clientX-pdown[0],y=e.clientY-pdown[1];dragged||=Math.abs(x)+Math.abs(y)>6;if(film)return;
  if(shot){
    shot.drag=true;pan=clamp(az-x*.008,-1.13,1.13);pitch=clamp(el+y*.005,-.51,.49);
    return
@@ -1021,8 +1032,9 @@ function controls(){
    return
  }
  aim=clamp(az-x*.004,-.85,1.19);aimY=clamp(el+y*.003,.067,onFloor()?1.46:.72)});
- canvas.addEventListener('lostpointercapture',()=>pdown=null);
- canvas.addEventListener('pointerup',e=>{pdown=null;if(dragged||!listen||shot&&!shot.protocol)return;
+ canvas.addEventListener('lostpointercapture',e=>{cart?.pointer('cancel',e);pdown=null});
+ canvas.addEventListener('pointercancel',e=>cart?.pointer('cancel',e));
+ canvas.addEventListener('pointerup',e=>{pdown=null;if(cart?.pointer('up',e))return;if(dragged||!listen||shot&&!shot.protocol)return;
  let R=canvas.getBoundingClientRect();if(activity?.touch(e.clientX-R.left,e.clientY-R.top)||shot)return;let ray=new T.Raycaster();ray.setFromCamera({x:2*(e.clientX-R.left)/R.width-1,y:1-(e.clientY-R.top)*2/R.height},camera);
  if(scene)return fallSet.hit(ray,e.clientX-R.left,e.clientY-R.top);
  const touches=root=>ray.intersectObject(root).some(({object})=>{
@@ -1037,12 +1049,13 @@ function controls(){
    return;
  }
  let hit=boxes.findIndex(touches);if(hit>=0)listen('pick:'+hit);else if(touches(pt.root))listen('chat');else if(touches(monitor))listen('obs')});
- canvas.addEventListener('wheel',e=>{if(film||scene||shot)return;e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.84,1.51)},{passive:false});
+ canvas.addEventListener('wheel',e=>{if(cart?.active||film||scene||shot)return;e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.84,1.51)},{passive:false});
  new ResizeObserver(requestResize).observe(view);
  window.addEventListener('resize',requestResize)
 }
 export function cameraAction(which){
  requestResize();
+ if(cart?.active)return cart.adjust(which);
  if(shot&&which==='sweep'){
    sweepBegan=performance.now();shot.drag=false;pan=pitch=0;
    return
@@ -1058,6 +1071,7 @@ export function cameraAction(which){
  if(which==='home'){aim=onFloor()?.23:.503;aimY=onFloor()?.82:.321;zoom=1;focus=0}else if(which==='in'||which==='out')zoom=clamp(zoom+(which==='in'?.17:-.17),.84,1.51);else if(which==='chat'){aim=.295;zoom=1.27;aimY=.232;focus=0;actUntil=performance.now()+3400}else if(which==='obs'){aim=.34;zoom=1.12;focus=1;aimY=.256}}
 export function setState(i,m,v){requestResize();if(!pt||i!==current)changePatient(i);mood=m;vitals=v}
 export function markers(html,speaker='',spot=''){
+ cart?.exit();
  requestResize();propsExam.enter('',null,0);tissue.enter('',null);
  const task=speaker?{speaker,shot:{spot:'talk',spoken:true,role:speaker}}:null;
  if(speaker==='proche'&&!activity)activity=createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,portrait,shape,batch,view,canvas,camera,zone,point,overlay,reduced,fire:listen});
@@ -1095,6 +1109,7 @@ export function start(onLook){
 function software(canvas){
  const ctx=canvas.getContext('2d',{alpha:false}),clip=new T.Matrix4(),vp=new T.Matrix4(),nm=new T.Matrix3(),frustum=new T.Frustum();
  let W,H,img,pixels,zbuf,cacheZ,cacheRGB,last='',ao,soft,SS;
+ let careRendering=false;
  let vertices=new Float32Array(150000),depth=new Float32Array(18000);
  // Les très grands plans du sol et des murs peuvent traverser la caméra
  // pendant une inspection. Découper à la profondeur du plan proche avant
@@ -1132,7 +1147,7 @@ function software(canvas){
  if(tex){v[j+6]=uv[u]*(tw-1)*inv;v[j+7]=(1-uv[u+1])*(th-1)*inv;continue}
  x=norm[i];y=norm[i+1];z=norm[i+2];let a=N[0]*x+N[3]*y+N[6]*z,b=N[1]*x+N[4]*y+N[7]*z,c=N[2]*x+N[5]*y+N[8]*z;let s=1/Math.sqrt(a*a+b*b+c*c);a*=s;b*=s;c*=s;
  let l=Math.max(0,-a*.565+b*.697+c*.439),f=Math.max(0,.84*a+.18*b-.51*c);
- let bright=.805+b*.088+l*.274+f*.092,glow=24*f**4,ff=clamp((d-10)*.056,0,.7),bri=bright*(1-ff);
+ let bright=.805+b*.088+l*.274+f*.092,glow=24*f**4,ff=careRendering?0:clamp((d-10)*.056,0,.7),bri=bright*(1-ff);
  v[j+3]=Math.min(255,R*(bri-.053*(1-l))+glow+ff*222+l*12);
  v[j+4]=Math.min(255,G*bri+glow+ff*244+4);
  v[j+5]=Math.min(255,B*(bri+.079*(1-l))+glow+ff*255+7);
@@ -1183,6 +1198,13 @@ function software(canvas){
  }}
  function render(scene,cam){
  scene.updateMatrixWorld();vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
+ careRendering=!!scene.userData.care;
+ if(careRendering){
+   const shade=[];
+   pixels.fill(0xffe7e6cd);zbuf.fill(0);
+   scene.traverseVisible(o=>o.isMesh&&o.material.transparent?shade.push(o):draw(o));shade.forEach(draw);
+   occlude(0,0,W-1,H-1);ctx.putImageData(img,0,0);last='';return
+ }
  let key=[+staticRoom.visible,+sideTable.visible,storyStep,angle,tilt,scale,look,+bedSet.visible,+mat.visible,+chair.visible,+cane.visible,cam.position.x,cam.position.y,cam.position.z,cam.quaternion.x,cam.quaternion.y].map(x=>Math.round(x*1200)).join(',');
  let change=last!==key;if(change){last=key;pixels.fill(0xffffedcc);zbuf.fill(0);let shadows=[];staticRoom.traverseVisible(o=>{if(o.isMesh&&o.material!==screenTex){if(o.material.transparent)shadows.push(o);else draw(o)}});shadows.forEach(draw);cacheZ.set(zbuf);cacheRGB.set(pixels)}
  else{pixels.set(cacheRGB);zbuf.set(cacheZ)}

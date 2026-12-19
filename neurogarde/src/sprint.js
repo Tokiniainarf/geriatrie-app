@@ -12,7 +12,8 @@ import {med,labels,cabinet,unit,fmt,shortForm} from './armoire.js';
 import {links} from './sources.js';
 import {topics,q,pour} from './circuit.js';
 import {all,ids,groups,byGroup,read,key,today,schedule,days,dayIndex,incomplete} from './programme.js';
-import {start,setState,tray,cameraAction,bedside,replay} from './ward.js';
+import {cartFor} from './bedside-tools.js';
+import {start,setState,tray,cameraAction,bedside,replay,showCare} from './ward.js';
 import {signById,makePlayback} from './signs.js';
 import {mixer} from './measure.js';
 const $=s=>document.querySelector(s),head=$('#head'),panel=$('#panel'),modal=$('#modal'),stage=$('#stage');
@@ -108,7 +109,7 @@ function note(msg){let n=$('#toast');n.textContent=msg;n.className='toast show';
 function page(name,html,up='home',right){
  document.body.classList.remove('inPlay','mixing','hasResult');stage.hidden=true;hub.hidden=false;header(name,up,right??(up==='home'?welcome():undefined));hub.innerHTML=`<div class="ePage">${html}${saved?'':'<p class="eWarning">Stockage indisponible. Garde cette page ouverte pour conserver ta séance.</p>'}</div>`;hub.scrollTop=0
 }
-const refTitles={dmGuide:'HAS · Diabète de type 2, parcours 2025',metformin:'Notice professionnelle · Metformine',avkUrgent:'HAS · Saignements sous antivitamine K',tcnice:'NICE · Surveillance neurologique',fallsGuide:'HAS · Bilan après chute',tug:'HAS 2024 · Mobilité et chute',depression:'HAS · Épisode dépressif',experts:'Avis d’experts adultes · AFPBN et FondaMental',pse:'HAS · Sédation en soins palliatifs',midRcp:'RCP · Midazolam',guidePse:'HAS · Guide de fin de vie',tnc:'HAS · Bilan cognitif',diagNut:'HAS 2021 · Critères de dénutrition',priseNut:'HAS 2007 · Prise en charge nutritionnelle',refeed:'NICE · Risque de renutrition',braden:'HUG · Échelle de Braden',dress:'Assurance Maladie · Pansements',heelCare:'VA/DoD · Lésion de pression du talon',seps:'HAS 2025 · Sepsis',smal:'Collège de psychiatrie · Syndrome malin'};
+const refTitles={globe:'Collège d’urologie · Rétention aiguë et levée d’obstacle',hypo:'Assurance Maladie · Repérer et corriger une hypoglycémie',dmGuide:'HAS · Diabète de type 2, parcours 2025',metformin:'Notice professionnelle · Metformine',avkUrgent:'HAS · Saignements sous antivitamine K',tcnice:'NICE · Surveillance neurologique',fallsGuide:'HAS · Bilan après chute',tug:'HAS 2024 · Mobilité et chute',depression:'HAS · Épisode dépressif',experts:'Avis d’experts adultes · AFPBN et FondaMental',pse:'HAS · Sédation en soins palliatifs',midRcp:'RCP · Midazolam',guidePse:'HAS · Guide de fin de vie',tnc:'HAS · Bilan cognitif',diagNut:'HAS 2021 · Critères de dénutrition',priseNut:'HAS 2007 · Prise en charge nutritionnelle',refeed:'NICE · Risque de renutrition',braden:'HUG · Échelle de Braden',dress:'Assurance Maladie · Pansements',heelCare:'VA/DoD · Lésion de pression du talon',seps:'HAS 2025 · Sepsis',smal:'Collège de psychiatrie · Syndrome malin'};
 const speaker=(r,c=caseData)=>r==='patient'?c.patient.split(' ·')[0]:r==='proche'?'Proche':r==='équipe'?'Équipe':'Examen';
 function visit(){
  if(!reply&&examStage&&state.gesture?.spoken)return testimony(caseData,s);
@@ -253,6 +254,28 @@ function resources(c,shownUrl=''){
  }
  if(['fracture','trauma','wardfall'].includes(c.id)){
    for(const [title,url] of [sourcesFloor.tcl,sourcesFloor.tete])add(url,title);
+ }
+ if(['dressing','heel'].includes(c.id)){
+   add('https://www.internationalguideline.com/heels','International Guideline 2025 · Mise en décharge des talons');
+ }
+ if(c.id==='dressing'){
+   add('https://www.has-sante.fr/upload/docs/evamed/CNEDIMTS-7852_URGOTUL_07%20octobre%202025_7852_avis.pdf#page=9','HAS, CNEDiMTS 2025 · Familles de pansements selon la plaie');
+   add('https://pmc.ncbi.nlm.nih.gov/articles/PMC11403384/','WHS · Plaque talonnière sèche et stable, recommandation 3.9');
+ }
+ if(['heel','sacrum'].includes(c.id)){
+   add('https://www.nice.org.uk/guidance/cg179/chapter/recommendations','NICE CG179 · Positionnement, massage et signes d’infection');
+ }
+ if(['heat','sip','weight','plate'].includes(c.id)){
+   add('https://www.espen.org/files/ESPEN-Guidelines/ESPEN_practical_guideline_Clinical_nutrition_and_hydration_in_geriatrics.pdf#page=23','ESPEN 2022 · Nutrition, aide à la prise de boissons et hydratation');
+ }
+ if(['plate','swallow'].includes(c.id)){
+   add('https://www.has-sante.fr/upload/docs/application/pdf/2025-10/dir2/avc_-_guide_du_parcours_de_sante.pdf#page=40','HAS 2025 · Déglutition et reprise orale après AVC');
+ }
+ if(c.id==='swallow'){
+   add('https://www.omedit-normandie.fr/media-files/7508/plaquette_comprimes_ecrases.pdf#page=2','OMéDIT Normandie · Formes à libération modifiée et écrasement');
+ }
+ if(['sugar','low'].includes(c.id)){
+   add('https://doi.org/10.2337/db20261-29','American Diabetes Association 2026 · Resucrage et contrôle glycémique');
  }
  if(c.id==='footDM'){
    add('https://iwgdfguidelines.org/wp-content/uploads/2023/07/IWGDF-Guidelines-2023.pdf#page=18','IWGDF · Plaie, sensibilité et décharge du pied');
@@ -448,6 +471,7 @@ function onScene(key){
    return;
  }
  if(!document.body.classList.contains('inPlay')||caseData.training||reply||modal.open)return;
+ if(key.startsWith('care:'))return careChoice(key);
  if(key==='missedSpot')return note('Vise un repère ou touche-le directement.');
  if(key.startsWith('pick:')&&s.kind==='pick')return choose(+key.split(':')[1]);
  if(['chat','obs','rx'].includes(key))return dossier(key)
@@ -499,9 +523,14 @@ function step(n,resuming=false){
    else if(!reply&&['floor','fracture'].includes(caseData.id)&&seen.includes(0)&&
      (state.asked?.[n]?.[0]||0)<questions(caseData.id,s,0).length)looking=0;
  }
+ const care=cartFor(caseData,idx);
+ if(care&&resuming&&state.tray?.step===idx&&Array.isArray(state.tray.order)&&state.tray.order.slice().sort().join()==='0,1,2'){
+   order=state.tray.order.slice();
+ }
  if(retrying()){
    order=[...state.attempt.order];labOrder=[...state.attempt.labOrder];unmasked=true;trial=1;
  }
+ if(care)state.tray={step:idx,order:order.slice()};
  // Une partie de la version précédente peut déjà avoir une réponse,
  // sans l'indice de l'objet 3D. Ne jamais rejouer la décision ni créditer son XP.
  if(inStory()&&reply&&s.opts&&!Number.isInteger(reply.n)){
@@ -515,7 +544,7 @@ function step(n,resuming=false){
 function badge(){
  let c=caseData,total=c.steps.length,n=reply?.ok?idx+1:idx;
  const label={interview:'Interroger',inspect:'Examiner',order:'Bilan',act:s.frame?'Surveiller':s.extension?'Réévaluer':idx===0?'Évaluer':'Décider',exam:examStage?'Au lit du patient':'Examiner',decide:'Indication',select:'Choisir la molécule',regimen:'Prescrire',pick:'Trouver la boîte',dose:s.custom?'Calculer':'Écrire la dose',pour:'Préparer',name:'Retenir'}[s.kind];
- return `<div class="ePhase"><b>${master?'Révision · '+label:(idx+1)+' / '+total+' · '+label}</b>${!reply&&!examStage&&!retrying()&&!s.entries?B('clue',glyph('help',17)+' Rappel','eHint'):''}</div>${progress(n,total)}`
+ return `<div class="ePhase"><b>${master?'Révision · '+label:(idx+1)+' / '+total+' · '+label}</b>${!reply&&!examStage&&!retrying()&&!s.entries&&!cartFor(c,idx)?B('clue',glyph('help',17)+' Rappel','eHint'):''}</div>${progress(n,total)}`
 }
 function situation(film){
  // La mesure se fait dans la scène. La description fournit la même information sans animation.
@@ -659,6 +688,44 @@ function renderStory(c){
    $('#world').focus({preventScroll:true});
  }
 }
+// Une seule commande pour un objet touché, déposé sur la maquette ou
+// activé au clavier. Une commande d’une ancienne étape est sans effet.
+function careChoice(key){
+ const [,id,i,j]=key.split(':');
+ if(!caseData||id!==caseData.id||+i!==idx||reply||examStage||modal.open||
+   !document.body.classList.contains('inPlay')||db.blind&&!unmasked||
+   !cartFor(caseData,idx)||!['0','1','2'].includes(j))return;
+ choose(+j)
+}
+function renderCare(c,data){
+ const blind=!!(db.blind&&!unmasked&&!reply),id='care:'+c.id+':'+idx;
+ const chosen=reply?order.indexOf(reply.n??s.opts.indexOf(reply.choice)):-1;
+ const blocked=order.map((n,j)=>excluded().includes(n)?j:-1).filter(j=>j>=0);
+ const buttons=blind||reply?.ok?'':'<div class="careDock">'+order.map((n,j)=>{
+   const item=data.options[n];
+   const state=reply&&j===chosen||blocked.includes(j)?' rejected':'';
+   const label=item.label;
+   return B(id+':'+j,esc(label),'carePick'+state,(reply||blocked.includes(j)?'disabled ':'')+
+    'aria-label="'+esc(label+(state?' · déjà essayé':''))+'"');
+ }).join('')+'</div>';
+ const room=$('#room');
+ room.innerHTML='<span class="roomtag">'+esc(data.caption)+'</span>'+
+   (reply?B('cam:sweep',glyph('play',16)+' Revoir','careAgain','aria-label="Revoir le geste sans le recompter"'):'');
+ $('#hud').innerHTML=$('#feedback').innerHTML=$('#tools').innerHTML='';
+ $('#view').classList.remove('examActive','atNight');
+ const prompt=blind?'<p>Formule ta réponse avant de regarder le matériel.</p>'+secondary('unmask','Afficher le plateau','list'):
+   '<p class="careHint">Touche le matériel ou glisse-le vers la zone de soin.</p>';
+ $('#world').setAttribute('aria-label',data.caption+'. '+data.context+' '+(reply?'Résultat du geste.':data.question));
+ $('#world').tabIndex=-1;
+ panel.innerHTML=badge()+(reply?result(data):
+  '<section class="eStep careTask"><small>'+esc(c.patient)+' · Cas fictif</small><p class="eBrief">'+esc(data.context)+'</p><h1>'+
+  esc(data.question)+'</h1>'+prompt+'</section>');
+ showCare({id,buttons,data,order,blocked,chosen,done:!!reply,ok:!!reply?.ok,blind});
+ panel.scrollTop=0;$('#drawer').scrollTop=0;fitScene();
+ if(reply)$('#verdict')?.focus({preventScroll:true});
+ else $('#world').focus({preventScroll:true});
+}
+
 function render(){
  endFilm();
  let c=caseData;
@@ -673,6 +740,10 @@ function render(){
  $('#view').classList.toggle('talkView',!v&&s.kind==='interview'&&!reply&&seen.length<s.entries.length);
  $('#view').classList.toggle('packView',s.kind==='pick'&&!reply);
  $('#view').classList.toggle('storyView',inStory());panel.classList.toggle('storyPanel',inStory());
+ const care=!v&&!examStage&&!(s.kind==='exam'&&reply?.ok)&&cartFor(c,idx);
+ $('#view').classList.toggle('careView',!!care);
+ $('#view').classList.toggle('careDone',!!(care&&reply?.ok));
+ if(care)return renderCare(c,care);
  if(v)return renderVisit(c,v);
  if(inStory())return renderStory(c);
  $('#world').setAttribute('aria-label','Chambre 3D, faire glisser pour tourner la vue');
@@ -725,10 +796,11 @@ function question(film){
  return `<div class="eStep">${situation(film)}${device()}<h1>${title}</h1>${opts}</div>`
 }
 const trapCard=t=>'<div class="trap"><b>Piège EVC</b> '+t+'</div>';
-function result(){
+function result(care=null){
  const a=reply,c=caseData,last=idx===c.steps.length-1;
  if(!a.ok){
-   const msg=s.items?'Ce bilan ne correspond pas à la demande. Modifie ta sélection.':
+   const wrong=care?.options[a.n??s.opts.indexOf(a.choice)];
+   const msg=wrong?esc(wrong.observation):s.items?'Ce bilan ne correspond pas à la demande. Modifie ta sélection.':
     s.kind==='dose'?'Cette valeur est incorrecte. Reprends le calcul et vérifie l’unité.':
     s.kind==='pour'?'La quantité préparée est incorrecte. Ajuste-la avant de valider.':
     'Ce choix ne convient pas à la situation. Essaie une autre proposition.';
@@ -737,15 +809,16 @@ function result(){
  }
  const title=s.entries?(s.kind==='interview'?'Entretien terminé':'Examen terminé'):'Réponse validée';
  const heading=s.items?'Résultats du bilan':s.kind==='exam'?'Résultat de l’examen':s.kind==='pour'&&c.rx?'Ordonnance simulée':'Évolution';
- const response=s.items?'<ol class="evcLines">'+s.items.slice(0,s.count).map(t=>'<li>'+t+'</li>').join('')+'</ol>':
+ const response=care?'<p class="eGiven">'+esc(care.answer)+'</p>':s.items?'<ol class="evcLines">'+s.items.slice(0,s.count).map(t=>'<li>'+t+'</li>').join('')+'</ol>':
   s.entries?'<p>'+synthesis(c,s)+'</p>':'<p class="eGiven">'+(examAnswer(c,s)||s.opts?.[0]||a.choice)+'</p>';
  // The short answer follows the requested verb and number of elements. The
  // rationale, clinical course and references have separate roles.
+ const observed=s.event||care?.options[0].observation;
  const why=s.why&&s.why!==(s.opts?.[0]||a.choice)?
    '<details class="eFold"><summary>Explication</summary><p>'+s.why+'</p>'+(s.trap?trapCard(s.trap):'')+'</details>':'';
  return '<section class="eVerdict yay" role="status" id="verdict" tabindex="-1">'+
-   '<div class="eVHead"><i>'+glyph('check',22)+'</i><b>'+title+'</b></div>'+
-   (s.event?'<div class="eMath readout"><small>'+heading+'</small>'+s.event+'</div>':'')+
+   '<div class="eVHead"><i>'+glyph('check',22)+'</i><b>'+(care?esc(care.options[0].label):title)+'</b></div>'+
+   (observed?'<div class="eMath readout"><small>'+heading+'</small>'+observed+'</div>':'')+
    '<h2>Réponse type EVC</h2>'+response+
    (s.level!=null?limitCard(med[s.drug],true):'')+'</section>'+
    mainBtn('continue',master?'Retour au bilan':last?'Voir mon résultat':'Étape suivante','check')+why+
@@ -817,7 +890,7 @@ function clue(){
 function advance(){
  const c=caseData;
  if(master)return go('bilan');
- state.helped=false;state.answer=null;delete state.gesture;delete state.attempt;
+ state.helped=false;state.answer=null;delete state.gesture;delete state.attempt;delete state.tray;
  if(idx+1<c.steps.length)return step(idx+1);
  if(c.training){
    if(c.id==='paliers')return page('Psychotropes',`<div class="eFinish">${glyph('cup',48)}<h1>${state.correct} / ${c.steps.length} sans aide</h1><p>${Object.keys(db.paliers||{}).length} sur ${palierSteps.length} décisions acquises sur cet appareil.</p></div>${mainBtn('paliers','Rejouer · 6 décisions','rx')}${secondary('bilan','Revoir mes erreurs','target')}<h2 class="eSub">Relire les repères</h2>${[...new Set(c.steps.map(x=>x.drug))].map(id=>limitCard(med[id],true)).join('')}`,'topic:psy');
@@ -848,10 +921,11 @@ function finish(c,d){
  const missed=new Set((score.missed||[]).filter(i=>c.steps[i]));
  const doseCard=limitCard(med[c.drug],true);
  const steps=c.steps.map((x,n)=>{
-   const answer=x.evc?.join('<br>')||examAnswer(c,x)||x.opts?.[0]||x.items?.slice(0,x.count).join(' · ')||synthesis(c,x)||(x.kind==='dose'?fmt(x.value)+' '+x.unit:'');
+   const care=cartFor(c,n);
+   const answer=x.evc?.join('<br>')||examAnswer(c,x)||care?.answer||x.opts?.[0]||x.items?.slice(0,x.count).join(' · ')||synthesis(c,x)||(x.kind==='dose'?fmt(x.value)+' '+x.unit:'');
    const lines=[...new Set([answer,x.why,x.event].filter(Boolean))];
    if(c.id==='floor'&&(score.storyPath?.[n]?.ok===false||score.storyPath?.[n]?.error))lines.unshift('<span class="gRisk">'+consequence(n,score.storyPath[n])+'</span>');
-   return `<p>${missed.has(n)?'<span class="eTag">À revoir</span><br>':''}<b>${n+1}. ${x.ask}</b><br>${lines.join('<br>')}</p>`;
+   return `<p>${missed.has(n)?'<span class="eTag">À revoir</span><br>':''}<b>${n+1}. ${care?.question||x.ask}</b><br>${lines.join('<br>')}</p>`;
  }).join('');
  page(topics[c.group][0],`<div class="eFinish">${glyph('cup',43)}<h1>${c.id==='floor'?'Fin de la garde':'Cas validé'}${score.xp?' · +'+score.xp+' XP':''}</h1><p>${score.n} / ${score.total} décisions réussies sans aide au premier essai</p>${progress(score.n,score.total)}</div>
  ${next?more:recall}
@@ -956,6 +1030,7 @@ function handle(action){
   case 'unmask':unmasked=true;return render();
   case 'blind':db.blind=!db.blind;save();return topicPage(id);
   case 'cam':return cameraAction(v);
+  case 'care':return careChoice(action);
   case 'pick':return choose(+v);
   case 'clue':return clue();
   case 'submit':return submit();
@@ -977,7 +1052,7 @@ let lastCommand='';
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-cmd]');if(!b||b.disabled)return;
 
- if(e.detail>1&&lastCommand===b.dataset.cmd&&['pick','sendLabs','collected','continue','retry','submit','perform','unmask','signPick','signNext'].includes(b.dataset.cmd.split(':')[0]))return;
+ if(e.detail>1&&lastCommand===b.dataset.cmd&&['care','pick','sendLabs','collected','continue','retry','submit','perform','unmask','signPick','signNext'].includes(b.dataset.cmd.split(':')[0]))return;
  lastCommand=b.dataset.cmd;
  handle(b.dataset.cmd);
  // Le bouton suivant peut se retrouver sous le même doigt. Intercepter la

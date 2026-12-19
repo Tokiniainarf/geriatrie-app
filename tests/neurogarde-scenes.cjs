@@ -92,7 +92,11 @@ async function run(browser){
     await loc('#pins .packPin').filter({hasText:s.opts[0]}).first().tap();
     await loc('#verdict.yay').waitFor();
    }else if(kind==='exam'){
-    await loc('#panel .eChoice').filter({hasText:s.opts[0]}).first().tap();
+    const care=(await import('../neurogarde/src/bedside-tools.js')).cartFor(c,i);
+    if(care){
+      assert.equal(await loc('#panel .eChoice').count(),0);
+      await loc('#pins .carePick').filter({hasText:care.options[0].label}).tap();
+    }else await loc('#panel .eChoice').filter({hasText:s.opts[0]}).first().tap();
     for(let n=0;n<10&&!await loc('#verdict').count();n++){
      await assertLayout();
      if(await loc(cmd('endExam:'+i)).count()){

@@ -10,7 +10,7 @@ const get=id=>{if(!ui.has(id))ui.set(id,makeNode());return ui.get(id)};
 const store=new Map();
 Object.assign(globalThis,{innerWidth:390,document:{getElementById:id=>get("#"+id),createElement:makeNode,body:makeNode(),querySelector:get,addEventListener(){}},window:{addEventListener(){}},location:{hash:'',pathname:'/',search:''},history:{pushState(){},replaceState(){}},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}});
 let code=fs.readFileSync(new URL('./src/sprint.js',import.meta.url),'utf8')
-  .replace(/^import .* from '\.\/ward\.js';$/m,'const start=()=>{},setState=start,tray=start,cameraAction=start,bedside=(a,b,c,d,pins)=>document.querySelector("#pins").innerHTML=pins,replay=start;')
+  .replace(/^import .* from '\.\/ward\.js';$/m,'const start=()=>{},setState=start,tray=start,cameraAction=start,showCare=x=>document.querySelector("#pins").innerHTML=x.buttons,bedside=(a,b,c,d,pins)=>document.querySelector("#pins").innerHTML=pins,replay=start;')
   .replace(/from '(\.\/.+\.js)'/g,(_,p)=>"from '"+new URL(p,new URL('./src/',import.meta.url)).href+"'");
 code+='\nexport {all,go,db,order,idx,s,reply,examStage,hub,handle,modal,seen,panel,caseData,visit};';
 const ctl=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')).catch(e=>{throw Error(e.message)});
@@ -46,6 +46,9 @@ function singleCommand(key){
  assert.equal(get('#pins').innerHTML.split(test).length-1,1,ctl.s.ask+' · '+key);
 }
 const films=new Set();
+const {cartFor,cartSteps}=await import('./src/bedside-tools.js');
+const careSteps=Object.values(cartSteps).flatMap(Object.values);
+const trays=new Set();
 let visits=0,questions=0;
 const {questions:followups}=await import('./src/encounter.js');
 const {examAnswer}=await import('./src/instruments.js');
@@ -146,16 +149,46 @@ for(const c of ctl.all){
       assert.equal(ctl.seen.length,s.count);action('lab:'+s.count);action('lab:0');
       action('sendLabs');assert(ctl.panel.innerHTML.includes(s.event));
     }else if(s.opts){
+      const care=cartFor(c,i);
+      if(care){
+       trays.add(care);
+       assert.equal(care.options.length,3);
+       assert.equal(new Set(care.options.map(k=>k.label)).size,3);
+       assert(!ctl.panel.innerHTML.includes('eChoice'));
+       for(const n of [0,1,2])singleCommand('care:'+c.id+':'+i+':'+n);
+       action('care:'+c.id+':'+(i+1)+':0');assert(!ctl.reply);
+       action('care:autre:'+i+':0');assert(!ctl.reply);
+      }
+      const select=n=>action((care?'care:'+c.id+':'+i+':':'pick:')+ctl.order.indexOf(n));
       if(s.kind==='pick'){
         commands.pick++;
         for(const j of [0,1,2])singleCommand('pick:'+j)
       }
-      action('pick:'+ctl.order.indexOf(1));
+      select(1);
       assert.equal(ctl.reply?.ok,false,c.id);
+      if(care){
+       assert(ctl.panel.innerHTML.includes(care.options[1].observation));
+       assert(!ctl.panel.innerHTML.includes(care.answer));
+       assert(!ctl.panel.innerHTML.includes(care.options[0].observation));
+       select(0);assert.equal(ctl.reply?.ok,false);
+      }
       noSpoiler(s);const slots=[...ctl.order];action('retry');
-      action('pick:'+ctl.order.indexOf(1));assert(!ctl.reply);
+      select(1);assert(!ctl.reply);
       assert.deepEqual(ctl.order,slots);
-      action('pick:'+ctl.order.indexOf(0));
+      if(care){
+       select(2);noSpoiler(s);
+       assert(ctl.panel.innerHTML.includes(care.options[2].observation));
+       action('retry');select(1);select(2);assert(!ctl.reply);
+       assert.deepEqual(ctl.order,slots);
+      }
+      select(0);
+      if(care&&s.kind!=='exam'){
+        assert.equal(ctl.reply?.ok,true);
+        const first=ctl.reply;
+        select(0);assert.equal(ctl.reply,first);
+        assert(ctl.panel.innerHTML.includes(care.answer));
+        assert(!get('#pins').innerHTML.includes('carePick'));
+      }
       if(s.kind==='exam'){commands.exam++;assert.equal(ctl.examStage,1,c.id)}
       for(let n=0;!ctl.reply&&ctl.examStage&&n<10;n++){
         const end='endExam:'+ctl.idx;
@@ -248,6 +281,8 @@ ctl.go('review:floor_7');action('object:7:0');action('continue');
 assert(!ctl.db.miss.floor_7);assert.equal(ctl.db.done.floor.n,0);
 console.log('Une nuit au sol · décisions uniques, deux branches par erreur, bilan incomplet, reprise et révision contrôlés.');
 console.log(visits,'visites,',questions,'questions posées en plus des entretiens');
+assert.equal(trays.size,careSteps.length);
+console.log(trays.size,'gestes de soin dans',Object.keys(cartSteps).length,'cas, deux erreurs puis correction sans doublons.');
 console.log(count,'steps completed, including recovery after incorrect laboratory orders.');
 const {dosage,palierSteps,limitCard}=await import('./src/paliers.js');
 assert.equal(Object.keys(dosage).length,55);
