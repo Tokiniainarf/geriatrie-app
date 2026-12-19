@@ -807,3 +807,16 @@ body:not(.sprint) #pins .pin{min-width:44px;min-height:44px}
  .sprint #stage:has(.careView) .eVerdict.stop{padding:10px 12px;margin:6px 0}
  .sprint #stage:has(.careView) .eVerdict.stop p{font-size:.97rem}
 }
+/* Le gros plan utilise la même scène et ne valide aucun soin. */
+.sprint .careView #room .careLens{
+  min-height:44px;background:#133e58;color:white;padding:7px 12px;border-radius:22px;
+  font:650 .96rem Outfit,sans-serif;gap:6px;flex-shrink:0
+}
+.sprint .careView #room .careLens[aria-pressed=true]{background:#006c68}
+.sprint .careView .careLens[aria-pressed=true] svg:first-of-type,
+.sprint .careView .careLens[aria-pressed=false] svg:last-of-type{display:none}
+.sprint .careDetail #pins .careDock{display:none}
+.sprint .careDetail #tools{display:flex;bottom:9px;top:auto;right:auto;left:10px;overflow:visible}
+.sprint .careDetail:has(.careSole) #tools{left:auto;right:calc(100% - var(--bench-width,100%) + 9px)}
+.sprint .careDetail #tools .ico{width:45px;height:44px;font:600 1.65rem Outfit,sans-serif}
+.sprint .careView :is(.careLens,#tools button):focus-visible{outline:3px solid #ffab20;outline-offset:2px}

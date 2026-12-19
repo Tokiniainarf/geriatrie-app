@@ -1,4 +1,5 @@
 import {careModels} from './care-models.js';
+const isHeel=name=>['heelRed','heelBlister','eschar'].includes(name);
 
 // La caméra et les maquettes du plateau emploient le moteur déjà ouvert dans
 // la chambre. Aucune deuxième surface WebGL, même lors d’une reprise hors ligne.
@@ -38,10 +39,24 @@ export function createCareTray(deps){
  let cfg,hero,gadgets=[],press,layout,repaint=false,t0=0,last=0,tilt=0,turn=0;
  const clamp=T.MathUtils.clamp;
  const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+ let detail=false,lensStart=0;
+ function setLens(active){
+   const b=document.querySelector('#room .careLens');
+   if(!b||detail===active)return;
+   detail=active;turn=tilt=0;layout=null;repaint=true;
+   lensStart=reduced.matches?0:performance.now();
+   canvas.closest('#view').classList.toggle('careDetail',detail);
+   b.setAttribute('aria-pressed',String(detail));
+   b.setAttribute('aria-label',detail?'Revenir au matériel de soin':'Examiner la peau de près');
+   b.querySelector('span').textContent=detail?'Retour':'Zoom';
+   const hint=document.querySelector('.careHint');
+   if(hint)hint.textContent=detail?'Glisse sur le pied pour le tourner. Reviens au matériel pour choisir ton geste.':'Touche le matériel ou glisse-le vers la zone de soin.';
+   pads.forEach(p=>p.visible=!detail);rail.visible=!detail;
+ }
  function findModel(subject){
    if(!models.has(subject)){
-     const root=group(scene),show=library.patient(root,subject);
-     const under=shade(root,.021,-.11,-.54,4.07,1.94,.39,true);
+     const root=group(scene),show=library.patient(root,subject,cfg.skin);
+     const under=shade(root,.021,-.11,isHeel(subject)?-3.1:-1.56,4.07,1.94,.39,true);
      models.set(subject,{root,show,under});
    }
    return models.get(subject)
@@ -58,9 +73,11 @@ export function createCareTray(deps){
  function exit(){
    if(!cfg)return;
    cfg=null;press=null;layout=null;repaint=false;
+   detail=false;lensStart=0;canvas.closest('#view').classList.remove('careDetail');
    hero.root.visible=false;gadgets.forEach(x=>x.visible=false);
    overlay.classList.remove('careDragging');
    overlay.style.removeProperty('--bench-width');
+   document.getElementById('tools').style.removeProperty('--bench-width');
    canvas.style.cursor=''
  }
  function enter(next){
@@ -84,11 +101,12 @@ export function createCareTray(deps){
    const W=w-(innerWidth>850&&w>=innerWidth-5?drawer.offsetWidth+16:0);
    const area=Math.min(W,935);
    overlay.style.setProperty('--bench-width',W+'px');
+   document.getElementById('tools').style.setProperty('--bench-width',W+'px');
    const dock=overlay.querySelector('.careDock');
    const top=(document.getElementById('room').offsetHeight||35)+12;
-   const bottom=cfg.blind||cfg.ok?10:(dock?.offsetHeight||54)+14;
+   const bottom=cfg.blind||cfg.ok||detail?10:(dock?.offsetHeight||54)+14;
    const h=Math.max(68,H-top-bottom);
-   const onlySubject=cfg.blind||cfg.ok;
+   const onlySubject=cfg.blind||cfg.ok||detail;
    const unit=Math.min(area/4.08,h/(onlySubject?1.98:2.96),228);
    const lane=onlySubject?0:Math.min(.369*h,1.17*unit);
    const centreY=top+(h-lane)*.5,toolsY=top+h-lane*.485;
@@ -96,14 +114,17 @@ export function createCareTray(deps){
    camera.setViewOffset(W,H,0,0,w,H);
    camera.updateProjectionMatrix();camera.updateMatrixWorld();
    const worldY=y=>(H*.5-y)/unit;
-   base.scale.set((w*2.2)/unit,1.24*H/unit,1);
+   const leg=isHeel(cfg.data.subject);
+   const shift=leg?3.5:detail?2:0;
+   base.position.z=-shift;
+   base.scale.set((w*2.2)/unit*(1+shift/depth),1.24*H/unit*(1+shift/depth),1);
    const railH=bottom+lane+18;
    rail.scale.set((w*2.2)/unit,railH/unit,1);
    rail.position.y=worldY(H-railH*.5+11);
-   const heel=['heelRed','heelBlister','eschar'].includes(cfg.data.subject);
+   const heel=leg;
    const sacrum=cfg.data.subject==='sacral'&&cfg.ok;
-   const zoom=Math.min(area/(3.8*unit),(h-lane)/((heel?2.16:sacrum?2.46:1.905)*unit),1.25);
-   const y=worldY(centreY)-(heel?.063:0)*zoom;
+   const zoom=Math.min(area/(3.8*unit),(h-lane)/((heel?(cfg.ok?2.29:2.045):sacrum?2.46:1.905)*unit),1.25);
+   const y=worldY(centreY)-(heel?(cfg.ok?.205:.086):0)*zoom;
    hero.root.position.set(0,y,0);
    hero.root.scale.setScalar(zoom);
    const centres=pads.map((pad,j)=>{
@@ -118,7 +139,7 @@ export function createCareTray(deps){
    return true
  }
  function frame(now,changed,webgl){
-   if(!cfg||!repaint&&!changed&&!t0)return false;
+   if(!cfg||!repaint&&!changed&&!t0&&!lensStart)return false;
    if(!repaint&&!changed&&now-last<(webgl?26:59))return false;
    if((!layout||changed)&&!bounds())return false;
    last=now;repaint=false;
@@ -128,8 +149,24 @@ export function createCareTray(deps){
    const fraction=ease((elapsed-152)/597),over=elapsed>=1000;
    if(over)t0=0;
    const action=cfg.ok?cfg.data.options[0].model:'';
-   hero.root.rotation.set(tilt,turn,0);
+   const side=isHeel(cfg.data.subject);
+   const end=lensStart?ease((now-lensStart)/274):1,mix=detail?end:1-end;
+   if(end===1)lensStart=0;
+   const root=hero.root;
+   root.rotation.set(side?clamp(tilt,-.08,.12):tilt,side?clamp(turn-.12*mix,-.281,.42):turn,0);
+   root.position.set(0,y,0);root.scale.setScalar(layout.zoom);
    hero.show(cfg.ok?fraction:0,action);
+   if(mix>0){
+     const close=side?2.36:1.65;
+     root.scale.multiplyScalar(1+(close-1)*mix);
+     const spot=root.getObjectByName('contact')?.getWorldPosition(new T.Vector3());
+     if(spot){
+       root.position.x+=mix*((side?.19:-.125)*layout.zoom-spot.x);
+       root.position.y+=mix*(y-(side?.47:-.246)*layout.zoom-spot.y);
+       root.position.z-=mix*spot.z
+     }
+   }
+   if(detail){gadgets.forEach(obj=>obj.visible=false);return true}
    gadgets.forEach((obj,j)=>{
     const {x,y:py,size}=centres[j],chosen=cfg.done&&cfg.chosen===j;
     const blocked=cfg.blocked.includes(j);
@@ -160,7 +197,7 @@ export function createCareTray(deps){
    if(!cfg)return false;
    if(!layout)return true;
    const [x,y]=point(e),{W,centres,toolsY,lane,unit,centreY,zoom,top}=layout;
-   const index=()=>cfg.done||cfg.blind?-1:centres.findIndex((a,j)=>!cfg.blocked.includes(j)&&Math.abs(y-toolsY)<Math.max(22,lane*.5)&&Math.abs(x-a.cx)<Math.max(23,a.size*unit*.598));
+   const index=()=>cfg.done||cfg.blind||detail?-1:centres.findIndex((a,j)=>!cfg.blocked.includes(j)&&Math.abs(y-toolsY)<Math.max(22,lane*.5)&&Math.abs(x-a.cx)<Math.max(23,a.size*unit*.598));
    if(type==='down'){
     if(press||e.isPrimary===false||e.button>0)return true;
     const j=index();
@@ -174,7 +211,7 @@ export function createCareTray(deps){
     if(type==='move'){
      press.moved||=Math.hypot(dx,dy)>7;press.x=x;press.y=y;
      if(press.j<0){
-      turn=clamp(press.startYaw+dx*.008,-.79,.79);tilt=clamp(press.startPitch+dy*.008,-.368,.513)
+      rotate(press.startYaw+dx*.008,press.startPitch+dy*.008)
      }else if(press.moved)overlay.classList.add('careDragging');
      repaint=true
     }else{
@@ -187,10 +224,17 @@ export function createCareTray(deps){
    }
    return true
  }
+ function rotate(yaw,pitch){
+   const side=isHeel(cfg.data.subject);
+   const foot=['sole','coldFoot'].includes(cfg.data.subject);
+   turn=side?clamp(yaw,detail?-.16:-.281,detail?.54:.42):foot?clamp(yaw,-.45,.43):clamp(yaw,-.79,.79);
+   tilt=side?clamp(pitch,-.08,.12):foot?clamp(pitch,-.225,.25):clamp(pitch,-.368,.513)
+ }
  function adjust(which){
    if(which==='sweep'&&cfg?.done)t0=performance.now();
-   if(which==='home'){tilt=turn=0}
-   if(which==='left'||which==='right')turn=clamp(turn+(which==='left'?-.32:.32),-.79,.79);
+   if(which==='detail'&&!cfg.done&&!cfg.blind)setLens(!detail);
+   if(which==='home'){tilt=turn=0;setLens(false)}
+   if(which==='left'||which==='right')rotate(turn+(which==='left'?-.32:.32),tilt);
    repaint=true
  }
  return {get active(){return !!cfg},exit,enter,frame,pointer,adjust,scene,camera}

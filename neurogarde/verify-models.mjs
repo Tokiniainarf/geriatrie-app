@@ -58,3 +58,65 @@ assert(!gauze.visible);
 model.enter('floor','head');
 assert(!model.root.visible);
 console.log('Deux profondeurs vérifiées par lancer de rayons, pansement, limites des surfaces et visibilité après retour OK.');
+
+// Pied et mollet. Contrôle du relief sous plusieurs incidences, des côtés
+// homologues et du site d’examen sur la vraie géométrie du jeu.
+const {anatomicalFoot,plantarPoint,addFinding}=await import('./src/foot-model.js');
+const {careModels}=await import('./src/care-models.js');
+const limbRoot=new T.Group();
+const legs=[false,true].map(right=>anatomicalFoot(limbRoot,0x935539,false,right));
+const whole=anatomicalFoot(limbRoot,0x935539,true);
+for(const leg of [...legs,whole]){
+ const [skin,nails]=leg.children;
+ assert.equal(nails.children.length,5,'Cinq ongles individualisés');
+ const positions=nails.children.map(o=>o.position.clone());
+ assert(positions.every((p,i)=>!i||p.x>positions[i-1].x),'Ordre des orteils');
+ assert(positions.every(p=>p.y>-.6&&p.z>1.41),'Les ongles restent du côté dorsal');
+ const g=skin.geometry;
+ assert(g.index.count<=13500);
+ assert.equal(g.userData.rgb.length,g.attributes.position.count*3);
+ const shape=new T.Box3();
+ for(const i of g.index.array)shape.expandByPoint(new T.Vector3().fromBufferAttribute(g.attributes.position,i));
+ assert(shape.min.z<-.46&&shape.max.z>1.87);
+ assert(shape.min.y>-.724&&shape.min.y<-.678);
+ if(leg!==whole)assert(shape.max.y<1.46,'Le tibia ne dépasse pas du pantalon');
+ leg.traverse(o=>{
+  if(o.isMesh)for(const a of ['normal','position','color'])assert(o.geometry.attributes[a].array.every(Number.isFinite));
+ });
+}
+for(const leg of legs){
+ const forefoot=addFinding(leg,'sole');
+ assert(forefoot.position.distanceTo(plantarPoint(-.224,1.163))<.001);
+ const toe=leg.children[1].children[0];
+ assert(Math.sign(forefoot.getWorldPosition(new T.Vector3()).x)===Math.sign(toe.getWorldPosition(new T.Vector3()).x));
+ assert(plantarPoint(.342,1.048).distanceTo(forefoot.position)>.43,'Test sur peau saine à distance de la plaie');
+}
+assert(plantarPoint(-.158,.44).y>plantarPoint(-.158,1.15).y+.12,'Présence de la voûte médiale');
+for(const kind of ['heelRed','eschar','heelBlister']){
+ const tray=new T.Group();
+ const obj=(p,c,x,y,z)=>group(p,x,y,z);
+ const lib=careModels({T,group,box:obj,ball:obj,cyl:obj,pipe:noop,ring:obj,rod:obj,mesh,
+   label:obj,plane:obj,paint:noop,batch:noop,shade:noop});
+ const show=lib.patient(tray,kind,0x9b5638),target=tray.getObjectByName('contact');
+ const marker=addFinding(legs[0],kind);
+ assert.deepEqual(marker.position.toArray(),target.position.toArray());
+ const model=target.parent,skin=model.children[0].geometry;
+ function heightAt(test){
+  tray.updateMatrixWorld(true);
+  let min=Infinity;
+  for(const i of skin.index.array){
+   const p=new T.Vector3().fromBufferAttribute(skin.attributes.position,i);
+   if(test(p))min=Math.min(min,p.applyMatrix4(model.matrixWorld).y);
+  }
+  return min
+ }
+ const heel=v=>v.y<-.24,calf=v=>v.y>1.47&&v.y<2.8;
+ show(0);
+ assert(Math.abs(heightAt(heel)+.605)<.01,'Contact initial sur le matelas');
+ show(1);
+ assert(heightAt(heel)>-.33,'Talon libre après décharge');
+ assert(Math.abs(heightAt(calf)-(-.61+.148+.317/2))<.01,'Le mollet rejoint le coussin');
+ show(0);
+ assert(Math.abs(heightAt(heel)+.605)<.01,'La relecture rétablit exactement la position de départ');
+}
+console.log('Pieds droit et gauche, cinq orteils, voûte plantaire, quatre signes cutanés, sensibilité et trois mises en décharge OK.');

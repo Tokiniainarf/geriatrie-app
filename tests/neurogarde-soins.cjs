@@ -146,6 +146,21 @@ const run=async browser=>{
     await l(cmd('care:'+id+':'+n+':0')).waitFor();await stage(tag);
     if(process.env.SHOTS||tested===0||id==='heel')await shot(tag);
     assert.deepEqual(await l('.carePick').allTextContents(),[2,0,1].map(j=>c.options[j].label));
+    if(['heel','footDM'].includes(id)||id==='dressing'&&n===6){
+      const db0=await db(),detail=l(cmd('cam:detail'));
+      assert(await detail.isVisible());
+      await detail.press('Enter');
+      await l('#view.careDetail').waitFor();
+      assert.equal(await detail.getAttribute('aria-pressed'),'true');
+      assert(!await l('.careDock').isVisible());
+      await l(cmd('cam:left')).press('Enter');
+      await l(cmd('cam:right')).tap();
+      await shot(tag+'-zoom');
+      await detail.tap();
+      await stage(tag);
+      assert.equal(await detail.getAttribute('aria-pressed'),'false');
+      assert.deepEqual(await db(),db0,'Une rotation ou un zoom ne valide aucun acte');
+    }
     if(id==='heel'&&n===2)await direct(select(c,0),true);
     else await select(c,0).tap();
     if(ids[id].steps[n].kind==='exam'){

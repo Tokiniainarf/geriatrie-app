@@ -1,3 +1,4 @@
+import {anatomicalFoot,addFinding,plantarPoint} from './foot-model.js';
 /* Objets de soins originaux. Les maquettes partagent les mêmes matériaux et
  * primitives que les personnages. Tous les libellés lisibles existent aussi
  * dans les boutons HTML. L’axe Z est dirigé vers l’observateur. */
@@ -352,70 +353,73 @@ export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,
     turn.visible=support&&f>0;turn.position.x=-3.02*(1-f);
    }
  }
- function heel(p,subject){
-   const leg=group(p,0,0,0);
-   const c=subject==='eschar'?0xcf926d:0xcc8055;
-   profile(leg,c,[[-1.71,.017,.007,.003],[-1.63,.011,.295,.25],[-1.5,.008,.336,.28],[-1.25,0,.36,.33],[-.89,-.029,.365,.36],[-.49,-.091,.324,.311],[-.151,-.141,.267,.264],[.19,-.19,.219,.209],[.429,-.192,.207,.211],[.616,-.179,.241,.247],[.757,-.223,.299,.273],[.895,-.289,.305,.278],[1.009,-.332,.245,.242],[1.108,-.315,.166,.163],[1.147,-.299,.01,.01]]);
-   // La plante monte depuis l’arrière du calcanéum vers les orteils.
-   const foot=group(leg,.839,-.196,0);foot.rotation.z=1.232;
-   profile(foot,c,[[-.282,-.064,.009,.006],[-.201,-.047,.149,.158],[-.144,-.027,.223,.223],[0,-.012,.26,.248],[.202,.037,.234,.236],[.448,.032,.18,.268],[.622,-.011,.172,.315],[.722,-.038,.171,.312],[.788,-.041,.124,.255],[.836,-.041,0,0]]);
-   for(let j=0;j<5;j++){
-     const tip=group(foot,.887-j*.038,-.014-j*.021,.221-j*.128);
-     ball(tip,c,0,0,0,.151-.009*j,.094-.006*j,.089-.007*j);
-     ball(tip,0xf6c29d,.046,.069-.007*j,.036,.059,.022,.042);
-   }
-   ball(leg,c,.661,-.199,.22,.102,.107,.038);
-   const mark=group(leg,.961,-.491,.182);
-   mark.rotation.z=.205;mark.rotation.x=.417;
-   ball(mark,0xb65643,0,0,0,.168,.104,.04);
-   if(subject==='eschar')ball(mark,0x482d2a,0,0,.021,.157,.091,.04);
-   if(subject==='heelBlister'){
-    ball(mark,0xffb56b,0,0,.027,.161,.102,.056);
-    ball(mark,white,-.044,.029,.086,.049,.015,.006)
-   }
-   const pad=pillow(p,-.823,-.388,0,1.645,.447);
-   box(p,0x7db6cb,0,-.741,-.143,3.595,.224,.707,.079);
-   box(p,white,0,-.659,-.143,3.595,.116,.758,.052);
-   const cover=group(leg,.969,-.432,.263);
-   textile(cover,'gauze',.456);cover.rotation.z=.146;
-   const gap=group(p,.952,-.458,.284);
-   line(gap,teal,0,0,0,.029,.189);
-   for(const a of [-1,1])line(gap,teal,0,a*.092,0,.122,.021);
+ function heel(p,subject,skin){
+   const leg=group(p,.498,-.27,.062);
+   leg.rotation.y=.775;
+   const limb=anatomicalFoot(leg,skin,true);
+   limb.rotation.x=-pi/2;limb.scale.setScalar(.674);
+   const injury=addFinding(limb,subject);injury.name='contact';
+   // Bas de pyjama et revers, à distance du talon.
+   const cuff=group(limb,.063,3.556,.174);
+   const cloth=group(cuff,0,-.409,.049);cloth.rotation.z=pi/2;
+   profile(cloth,0x254872,[[0,0,.593,.596],[.2,0,.622,.64],[.36,-.006,.662,.668],[.426,-.008,.637,.649],[.488,-.017,.639,.648],[.76,-.028,.718,.71],[1.028,-.033,.74,.721],[1.214,-.036,.716,.68],[1.49,-.047,.798,.767],[2.5,-.086,.86,.862],[4,-.14,.91,.906]]);
+   cyl(cuff,0x3e72a0,0,-.483,0,.644,.246,.639);
+   cyl(cuff,0x8db7d0,0,-.55,0,.651,.036,.651);
+   cyl(cuff,0x315e8b,0,-.379,0,.651,.033,.651);
+   batch(cuff);
+   const cover=group(limb,...injury.position.toArray());
+   cover.rotation.x=2.31;
+   const gauze=group(cover,0,0,.032);
+   textile(gauze,'gauze',.493);
+   const bed=group(p,-1.03,-.61,-2.085);
+   box(bed,0x78a9c5,0,-.159,0,5.68,.256,5.34,.091);
+   box(bed,0xfcfbf4,0,-.061,0,5.68,.132,5.38,.054);
+   box(bed,0xc0e2e8,0,-.127,0,5.694,.023,5.388,.009);
+   batch(bed);
+   shade(p,.035,-.599,-.69,2.52,1.24,.43);
+   const pillowBase=group(p,.498,-.61,.062);pillowBase.rotation.y=.775;
+   const pad=pillow(pillowBase,.055,.147,-1.522,1.529,.317);
+   pad.rotation.y=-pi/2;pad.scale.z=3.08;
+   const gap=group(p,.752,-.458,.52);
+   line(gap,teal,0,0,0,.023,.228);
+   for(const a of [-1,1])line(gap,teal,0,a*.113,0,.116,.018);
    return f=>{
-    pad.visible=f>.01;pad.position.x=-.826-2.033*(1-f);
-    leg.position.y=.218*f;
-    leg.rotation.z=.044*f;
+    pad.visible=f>.01;pad.position.x=.055-1.339*(1-f);
+    pad.scale.y=Math.max(.01,f);
+    pad.position.y=.148*f;
+    leg.position.y=-.27+.301*f;
     cover.visible=f>.72&&subject==='eschar';gap.visible=f>.93;
    }
  }
- function sole(p,cold){
-   const foot=group(p,0,-.01,0);
-   const color=cold?0xe4c6b6:0xbc7850;
-   profile(foot,color,[[-1.523,-.11,0,0],[-1.391,-.111,.324,.155],[-1.161,-.107,.436,.222],[-.902,-.086,.452,.26],[-.58,-.113,.409,.245],[-.121,-.055,.384,.189],[.278,.065,.445,.203],[.596,.084,.548,.224],[.837,.077,.592,.266],[1.059,.035,.465,.212],[1.182,-.049,0,0]]);
-   for(let i=0;i<5;i++){
-    const a=group(foot,1.056+Math.cos(i*.75)*.119,.476-i*.248,.059);
-    const r=.172-.016*i;
-    ball(a,color,.059,0,0,.258-.022*i,r,r*.78)
-   }
-   ball(foot,0xecaf74,.601,.226,.217,.253,.205,.048);
-   ball(foot,0xbd5047,.601,.226,.246,.16,.139,.04);
-   ball(foot,0xd76852,.601,.226,.269,.111,.094,.035);
-   const wrap=group(foot,.621,.211,.326);
+ function sole(p,cold,skin){
+   const foot=group(p,0,.024,0);
+   const color=cold?new T.Color(skin).lerp(new T.Color(0xe9cebb),.73).getHex():skin;
+   const sole=anatomicalFoot(foot,color,false,true);
+   // Le gros orteil est médial. Le même pied droit est examiné dans la chambre.
+   sole.rotation.set(-pi/2,0,pi/2,'ZXY');
+   sole.scale.set(-1.28,1.28,1.28);
+   sole.position.set(.901,0,-.581);
+   const sore=addFinding(sole,'sole');sore.name='contact';
+   const point=v=>v.clone().applyMatrix4(sole.matrix);
+   sole.updateMatrix();
+   const wound=point(sore.position),site=point(plantarPoint(.342,1.048));
+   const wrap=group(foot,wound.x,wound.y,wound.z+.073);
    textile(wrap,'foam',.635);
-   const pen=group(foot,.806,-.261,.453);
-   box(pen,teal,-.297,-.016,.031,.515,.105,.109,.039);
-   pipe(pen,ink,[[-.046,0,0],[.056,.035,-.054],[.057,.015,-.151],[0,0,-.209]],.011);
-   const target=ring(foot,ice,.801,-.251,.259,.087,.014);
-   const alert=group(foot,-.877,.035,.28);
-   if(cold)telephone(alert);
-   const support=group(foot,.31,-.436,-.311);
-   pillow(support,0,0,0,1.934,.356,0x3c96c6);
+   const pen=group(foot,site.x,site.y,site.z+.204);
+   pen.rotation.z=.318;
+   box(pen,teal,.488,-.016,.031,.515,.105,.109,.039);
+   box(pen,white,.707,-.015,.031,.056,.112,.115,.016);
+   pipe(pen,ink,[[.232,0,0],[.062,.081,-.033],[-.015,.041,-.131],[0,0,-.206]],.012);
+   const target=ring(foot,ice,site.x,site.y,site.z+.022,.087,.014);
+   const alert=group(foot,.811,.02,.39);
+   telephone(alert);
+   // Le pansement protège la plaie. L’appel matérialise l’orientation spécialisée.
    return (f,model)=>{
-     alert.visible=cold&&f>.5;
+     alert.visible=(cold||model==='offload')&&f>.5;
      alert.scale.setScalar(Math.max(.02,Math.min(1.36,(f-.5)*2.72)));
-     foot.position.y=.119*f;pen.visible=target.visible=f>0&&model==='mono';
-     pen.position.z=.453+(1-f)*.5;pen.position.x=.806+(1-f)*.45;
-     wrap.visible=support.visible=f>.501&&model==='offload'
+     foot.position.y=.024+.092*f;pen.visible=target.visible=f>0&&model==='mono';
+     pen.position.z=site.z+.204+(1-f)*.5;pen.position.x=site.x-(1-f)*.45;
+     wrap.visible=f>.501&&model==='offload'
    }
  }
 
@@ -546,10 +550,10 @@ export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,
     animate(f,model)
    }
  }
- function patient(p,subject){
-   if(['heelRed','heelBlister','eschar'].includes(subject))return heel(p,subject);
+ function patient(p,subject,skin){
+   if(['heelRed','heelBlister','eschar'].includes(subject))return heel(p,subject,skin);
    if(['sacral','infection','exudate','granulation','fibrin','epithelium'].includes(subject))return relief(p,subject);
-   if(['sole','coldFoot'].includes(subject))return sole(p,subject==='coldFoot');
+   if(['sole','coldFoot'].includes(subject))return sole(p,subject==='coldFoot',skin);
    return clinic(p,subject)
  }
  return {patient,instrument,tick,cross}

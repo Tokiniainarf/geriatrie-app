@@ -1,3 +1,4 @@
+import {anatomicalFoot,addFinding} from './foot-model.js';
 import {createCareTray} from './care-tray.js';
 import {tissueModel} from './tissue-model.js';
 import {makeExamProps} from './exam-props.js';
@@ -276,8 +277,7 @@ function patient(idx){
  cyl(grip,ivory,.052,.23,.041,.14,.025).rotation.x=pi/2;
  const needle=group(grip,.052,.23,.063);box(needle,0xdb4b3b,0,.041,0,.018,.12,.02);
  ball(grip,navy,.052,.23,.076,.022);
- const red=group(legs[1].knee,0,-.609,-.096);red.rotation.x=2.521;
- ball(red,0xc8484c,0,0,0,.061,.04,.019);const rim=ring(red,0xffddb4,0,0,-.004,.062,.015);rim.scale.y=.74;
+ const red=addFinding(legs[1].bare,'heelRed');
  grip.visible=red.visible=false;
  for(let j=0;j<6;j++){
   const side=j%2?1:-1;
@@ -288,8 +288,7 @@ function patient(idx){
  const fever=group(head,.461,.195,.184);
  cyl(fever,ivory,0,0,0,.039,.41);ball(fever,0xe5443e,0,-.17,.022,.064);
  const column=cyl(fever,0xf3494e,0,0,.033,.021,.34);
- const lesion=group(legs[0].knee,.024,-.633,.181);lesion.rotation.x=pi/2;
- ball(lesion,0xffce8a,0,0,0,.051,.041,.009);ball(lesion,0xb1444c,0,0,.008,.023,.02,.007);
+ const lesion=addFinding(legs[0].bare,'sole');
  for(const leg of legs){
   leg.thigh.position.x*=build;leg.thigh.scale.x=build;
   batch(leg.knee,leg.ankle,leg.swelling,red,lesion,leg.shoe,leg.foot)
@@ -309,6 +308,8 @@ function patient(idx){
 }
 // Each episode has a floor or chair pose, a bedside action and an exam target.
 let compareView=false,examPart=0;
+const restingTint=new T.MeshLambertMaterial({vertexColors:true});
+const pressureTint=new T.MeshLambertMaterial({vertexColors:true,color:0xfff1ee});
 const seatedCases=['fluid','pe','footDM','sugar','fragileDM','wardfall','strength','fear','stand','frail','home','heel','knee'];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let propsExam,tissue,salon,cane,bedSet,props,chair,mat,plate,water,papers,contact,instruments,story='',sceneStart=0,examStart=0,procedure='',examMode='',lastScene='',storyStep=0;
@@ -326,21 +327,14 @@ function limbs(root,gown,skin){
   shape(shoe,'sole',0x344a6e,[[-.669,0,0,.067],[-.668,.017,.029,.067],[-.665,.112,.206,.067],[-.649,.127,.227,.067],[-.626,.126,.226,.067],[-.621,.111,.201,.067]]);
   shape(shoe,'piping',ivory,[[-.64,.124,.224,.067],[-.628,.128,.23,.067],[-.61,.126,.227,.067],[-.598,.115,.214,.067],[-.593,.1,.187,.067]]);
   for(let n=0;n<3;n++)box(shoe,ivory,0,-.471-.013*n,.105+n*.038,.134,.016,.018,.008);
-  // L’examen d’un pied se fait à découvert. Le gros orteil est médial.
-  cyl(foot,skin,0,-.471,0,.087,.133,.085);
-  shape(foot,'foot',skin,[[-.638,0,0,.033],[-.637,.028,.075,.033],[-.632,.089,.177,.058],[-.606,.108,.188,.064],[-.576,.109,.182,.06],[-.543,.096,.159,.05],[-.503,.084,.119,.022],[-.465,.08,.08],[-.45,.036,.034]]);
-  const nail=new T.Color(skin).lerp(new T.Color(0xffddd2),.53).getHex();
-  for(let n=0;n<5;n++){
-    const x=side*(-.077+n*.041),z=.248-.004*n*n,r=n===0?.033:.024-.001*n;
-    ball(foot,skin,x,-.595,z,r,r,.061-.004*n,12);
-    ball(foot,nail,x,-.592+r*.82,z+.023,r*.61,.006,.02-.001*n,10).rotation.x=.39;
-  }
-  batch(foot);batch(shoe);
+  // Pivot à la cheville et plante au niveau du sol, sans allonger les orteils.
+  foot.position.set(0,-.52,0);foot.scale.setScalar(.178);
+  const bare=anatomicalFoot(foot,skin,false,side<0);batch(shoe);
   const ankle=group(knee,0,0,0);
   shape(ankle,'ankle',0x375273,[[-.465,.099,.108],[-.434,.128,.129],[-.392,.149,.153],[-.305,.158,.165],[-.211,.148,.157],[-.103,.121,.137],[-.087,.098,.112]]);
   const mark=ball(ankle,0x203651,0,-.336,.164,.043,.039,.007);
   const swelling=ball(knee,0xc17b72,0,.002,.078,.199,.204,.155);swelling.visible=false;
-  pair.push({thigh,knee,side,ankle,mark,swelling,shoe,foot})
+  pair.push({thigh,knee,side,ankle,mark,swelling,shoe,foot,bare})
  }
  return pair
 }
@@ -469,7 +463,8 @@ function closeUp(now){
  }else if(around==='scan'){
    center=fromBody(.139,.437,.598);height=1.624;width=1.803;angle=-.05+.09*sweep;elevation=.39;
  }else if(around==='heel'){
-   center=pt.legs[1].knee.localToWorld(vec(0,-.565,.007));height=.878;width=.704;elevation=-.107;angle=.689+.146*sweep;
+   center=pt.legs[1].knee.localToWorld(vec(.005,-.545,.043));
+   height=.686;width=.639;elevation=-.378;angle=.516+.235*sweep;
  }else if(around==='shoe'){
    center=propsExam.used.localToWorld(vec(0,.073,0));height=1.103;width=.967;elevation=1.128;angle=-.086+.195*sweep;
  }else if(around==='water'){
@@ -490,7 +485,7 @@ function closeUp(now){
    if(one){angle=-.32+.35*sweep;elevation=.07}
    if(story==='footDM'&&around==='foot'){
     center=pt.legs[0].knee.localToWorld(vec(0,-.571,.134));
-    height=.956;width=.856;elevation=-.32;angle=-.12+.27*sweep;
+    height=.793;width=.776;elevation=-.333;angle=-.12+.27*sweep;
    }
    if(story==='footDM'&&around==='knee')center.y-=.276;
  }else if(around==='hip'&&story==='footDM'){
@@ -544,7 +539,7 @@ function closeUp(now){
 export function showCare(config){
  if(!cart)cart=createCareTray({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,paint,batch,shade,canvas,overlay,reduced,fire:listen});
  activity?.enter(null);prepareShot(null);scene=film=pdown=null;pins=[];
- cart.enter(config);requestResize();
+ cart.enter({...config,skin:looks[config.avatar%looks.length][1]});requestResize();
 }
 export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  cart?.exit();
@@ -674,8 +669,9 @@ function motion(t,ms,frame){
   body.rotation.x=walk?.093:-.02-.21*recoil;
   root.rotation.z=story==='stand'&&up>.96?.065*sin(t*3):0;
   legs.forEach(({thigh,knee,side},i)=>{
-   thigh.position.y=0;thigh.rotation.set(-1.52*(1-up)+side*.32*pace,0,0);
-   knee.rotation.x=1.52*(1-up)+Math.max(0,side*pace)*.32;
+   const flexion=!up&&['footDM','heel','knee'].includes(story)?1.431:1.52;
+   thigh.position.y=0;thigh.rotation.set(-flexion*(1-up)+side*.32*pace,0,0);
+   knee.rotation.x=flexion*(1-up)+Math.max(0,side*pace)*.32;
    if(i===1&&['heel','knee'].includes(story))knee.rotation.x-=.4;
    if(story==='heel'&&i===1&&shot?.spot==='heel')knee.rotation.x-=.91*(reduced.matches?1:smooth(elapsed*1.72));
    if(story==='footDM'&&i===0&&procedure==='foot')knee.rotation.x-=1.1*(reduced.matches?1:smooth(elapsed*1.28));
@@ -686,7 +682,7 @@ function motion(t,ms,frame){
    const closing=examPart>=2?sin(pi*clamp1(elapsed/.95)):0;
    pt.jaw.position.x=.15-.083*closing;pt.needle.rotation.z=1.28-(examPart<2?0:1.58)*smooth(elapsed*3)
   }
-  if(pt.red.visible){pt.red.children[1].visible=examPart===2;pt.red.scale.setScalar(examPart===2?.96:1)}
+  if(pt.red.visible)pt.red.material=examPart===2?pressureTint:restingTint;
 
  }else{
   if(supine()){
@@ -1138,6 +1134,7 @@ function software(canvas){
  if(n/3>depth.length)depth=new Float32Array(n/3);
  let v=vertices,M=clip.multiplyMatrices(vp,o.matrixWorld).elements,N=nm.getNormalMatrix(o.matrixWorld).elements;
  let base=mat.color.clone().convertLinearToSRGB(),R=base.r*255,G=base.g*255,B=base.b*255;
+ const colors=geom.userData.rgb,winding=o.matrixWorld.determinant()<0?-1:1;
  let tex=mat.map,arr=null,tw=0,th=0;
  if(tex){let src=tex.image;tw=src.width;th=src.height;arr=tex.userData.bytes;
  if(!arr||mat===screenTex)arr=tex.userData.bytes=src.getContext('2d').getImageData(0,0,tw,th).data}
@@ -1148,6 +1145,7 @@ function software(canvas){
  x=norm[i];y=norm[i+1];z=norm[i+2];let a=N[0]*x+N[3]*y+N[6]*z,b=N[1]*x+N[4]*y+N[7]*z,c=N[2]*x+N[5]*y+N[8]*z;let s=1/Math.sqrt(a*a+b*b+c*c);a*=s;b*=s;c*=s;
  let l=Math.max(0,-a*.565+b*.697+c*.439),f=Math.max(0,.84*a+.18*b-.51*c);
  let bright=.805+b*.088+l*.274+f*.092,glow=24*f**4,ff=careRendering?0:clamp((d-10)*.056,0,.7),bri=bright*(1-ff);
+ if(colors){R=colors[i];G=colors[i+1];B=colors[i+2]}
  v[j+3]=Math.min(255,R*(bri-.053*(1-l))+glow+ff*222+l*12);
  v[j+4]=Math.min(255,G*bri+glow+ff*244+4);
  v[j+5]=Math.min(255,B*(bri+.079*(1-l))+glow+ff*255+7);
@@ -1166,7 +1164,7 @@ function software(canvas){
  }
  let x0=v[a],y0=v[a+1],x1=v[b],y1=v[b+1],x2=v[c],y2=v[c+1];
  let ab=x1-x0,ac=x2-x0,bc=y1-y0,ca=y2-y0,A=ab*ca-bc*ac;
- if(A>=-.001)continue;
+ if(A*winding>=-.001)continue;
  let xL=Math.max(0,Math.ceil(Math.min(x0,x1,x2))),xR=Math.min(W-1,Math.floor(Math.max(x0,x1,x2))),yT=Math.max(0,Math.ceil(Math.min(y0,y1,y2))),yB=Math.min(H-1,Math.floor(Math.max(y0,y1,y2)));
  if(yB<yT||xR<xL)continue;
  let dx1=ca/A,dx2=-bc/A,dy1=-ac/A,dy2=ab/A;

@@ -115,6 +115,7 @@ async function run(browser){
      if(c.id==='stroke')assert(!(await loc('#view,#panel').allInnerTexts()).join('').includes('7 h 45'));
      assert(await loc('.nextGesture').isVisible());
      if(c.id==='p1'&&n===1)await shot('sonde');
+     if(c.id==='heel'||c.id==='footDM')await shot(c.id+'-examen-'+n);
      if(c.id==='sacrum'){
        await require('./neurogarde-frame.cjs')(page,'sacrum-'+n);
        assert.doesNotMatch(await loc('#panel').innerText(),/stade (2|3|II|III)/i);

@@ -709,9 +709,14 @@ function renderCare(c,data){
     'aria-label="'+esc(label+(state?' · déjà essayé':''))+'"');
  }).join('')+'</div>';
  const room=$('#room');
- room.innerHTML='<span class="roomtag">'+esc(data.caption)+'</span>'+
+ const lens=!blind&&!reply&&['heelRed','heelBlister','eschar','sole','coldFoot'].includes(data.subject);
+ const controls=lens?B('cam:detail',glyph('in',19)+glyph('out',19)+'<span>Zoom</span>',['sole','coldFoot'].includes(data.subject)?'careLens careSole':'careLens','aria-pressed="false" aria-label="Examiner la peau de près"'):'';
+ room.innerHTML='<span class="roomtag">'+esc(data.caption)+'</span>'+controls+
    (reply?B('cam:sweep',glyph('play',16)+' Revoir','careAgain','aria-label="Revoir le geste sans le recompter"'):'');
- $('#hud').innerHTML=$('#feedback').innerHTML=$('#tools').innerHTML='';
+ $('#hud').innerHTML=$('#feedback').innerHTML='';
+ $('#tools').innerHTML=lens?
+   B('cam:left','‹','ico','aria-label="Tourner la vue à gauche"')+
+   B('cam:right','›','ico','aria-label="Tourner la vue à droite"'):'';
  $('#view').classList.remove('examActive','atNight');
  const prompt=blind?'<p>Formule ta réponse avant de regarder le matériel.</p>'+secondary('unmask','Afficher le plateau','list'):
    '<p class="careHint">Touche le matériel ou glisse-le vers la zone de soin.</p>';
@@ -720,7 +725,7 @@ function renderCare(c,data){
  panel.innerHTML=badge()+(reply?result(data):
   '<section class="eStep careTask"><small>'+esc(c.patient)+' · Cas fictif</small><p class="eBrief">'+esc(data.context)+'</p><h1>'+
   esc(data.question)+'</h1>'+prompt+'</section>');
- showCare({id,buttons,data,order,blocked,chosen,done:!!reply,ok:!!reply?.ok,blind});
+ showCare({id,avatar:c.avatar,buttons,data,order,blocked,chosen,done:!!reply,ok:!!reply?.ok,blind});
  panel.scrollTop=0;$('#drawer').scrollTop=0;fitScene();
  if(reply)$('#verdict')?.focus({preventScroll:true});
  else $('#world').focus({preventScroll:true});
