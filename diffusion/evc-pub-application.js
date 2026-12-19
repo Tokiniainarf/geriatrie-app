@@ -10,7 +10,21 @@ function putRoute(params={},replace=false){
   const depth=history.state?.evcDepth||0;
   history[replace?'replaceState':'pushState']({evcDepth:depth+(replace?0:1)},'',url);
 }
+const chapterTerms=GuideEVC.map((g,i)=>Pocket.normal([i+1,g[0],...g.slice(1,2),...g.slice(3),...GuideCases[i].slice(0,3),
+ i===12?'appui exsudat nécrose phlyctène stade 1 stade 2 stade 3 stade 4 '+woundExamples.flat().join(' ')+' '+Pansements.terms:i===13?'IMC albuminémie dénutrition poids perte de poids':''].join(' ')));
 window.EvcPublic={
+ matchChapter(ch,query){
+   const text=chapterTerms[Number(ch.id.slice(2))-1];
+   return Pocket.normal(query.trim()).split(/\s+/).every(word=>text.includes(word));
+ },
+ chapterRow(ch,visited){
+   const n=Number(ch.id.slice(2)),last=Number(getValue('evc.guide.'+ch.id));
+   const state=last>=1&&last<=3?'Reprise au point '+last:visited?'Consulté':'';
+   const label='Chapitre '+String(n).padStart(2,'0');
+   return `<span class="chapterArt">${chapterEmblem(n)}</span>
+    <span class="ws-chapter-copy"><span class="ws-chapter-meta">${label}${state?' · '+state:''}</span>
+    <strong class="ch-row-title">${esc(ch.t)}</strong><span class="chapterTopic">${esc(ch.topic)}</span></span>`;
+ },
  onIndex(){putRoute({mode:'synth'},true)},
  paper(id,n){putRoute({sujet:id,question:n>1?n:null},true)}
 };
@@ -101,7 +115,7 @@ function onSearch(query){
  const match=s=>q.split(/\s+/).every(v=>Pocket.normal(s).includes(v));
  GuideEVC.forEach((g,i)=>{
   const n=i+1;
-  if(match([n,...g].join(' ')))list.push(['Ch. '+n+' · '+g[0],()=>showCh(n)]);
+  if(match(chapterTerms[i]))list.push(['Ch. '+n+' · '+g[0],()=>showCh(n)]);
   if(match(n+' '+JSON.stringify([SYNTHESIS[i],window.Essentiels[n]])))list.push(['Fiche '+n+' · '+g[0],()=>Fiches.choose(n)]);
  });
  for(const row of Medicaments.records)if(match(row.dci+' '+row.brand))list.push(['Médicament · '+row.dci,()=>Medicaments.open(row.dci)]);
@@ -119,7 +133,17 @@ function personalize(){
 function textSize(add){
  const size=Math.max(16,Math.min(26,(Number(getValue('gfs'))||19)+add));
  persist('gfs',size);personalize();
- if(byId('sizeFeedback'))byId('sizeFeedback').textContent='Taille du texte '+size;
+ if(byId('sizeFeedback')){
+  byId('sizeFeedback').textContent='Taille du texte '+size;
+  updateTextTools();
+ }
+}
+function updateTextTools(){
+ const size=Number(getComputedStyle(document.documentElement).getPropertyValue('--reading-size').replace('px',''));
+ document.querySelectorAll('.guideSizer').forEach(group=>{
+  const [smaller,bigger]=group.querySelectorAll('button');
+  smaller.disabled=size<=16;bigger.disabled=size>=26;
+ });
 }
 function readingTools(){
  return '<div class="guideSizer"><button aria-label="Réduire le texte" onclick="textSize(-1)">A−</button><button aria-label="Agrandir le texte" onclick="textSize(1)">A+</button><span class="ws-sr-only" id="sizeFeedback" role="status"></span></div>';
@@ -127,31 +151,101 @@ function readingTools(){
 const extras={
  6:[['NICE · Fracture de hanche','https://www.nice.org.uk/guidance/cg124/chapter/recommendations']],
  12:[['NICE · Traumatisme crânien','https://www.nice.org.uk/guidance/ng232/chapter/recommendations']],
- 13:[['International Guideline · Talon','https://internationalguideline.com/heels'],['NICE · Soins de plaies de pression','https://www.nice.org.uk/guidance/cg179/chapter/recommendations'],['Wound Healing Society · Actualisation 2023','https://pmc.ncbi.nlm.nih.gov/articles/PMC11403384/']],
+ 13:[['International Guideline · Stades et cicatrisation','https://www.internationalguideline.com/classification'],['HAS · Propriétés et usages des pansements','https://www.has-sante.fr/jcms/c_737112/fr/les-pansements-indications-et-utilisations-recommandees-fiche-buts#page=2'],['International Guideline · Talon','https://www.internationalguideline.com/heels'],['HAS, CNEDiMTS 2025 · Familles de pansements','https://www.has-sante.fr/upload/docs/evamed/CNEDIMTS-7852_URGOTUL_07%20octobre%202025_7852_avis.pdf#page=9'],['NICE · Soins de plaies de pression','https://www.nice.org.uk/guidance/cg179/chapter/recommendations'],['Wound Healing Society · Actualisation 2023','https://pmc.ncbi.nlm.nih.gov/articles/PMC11403384/']],
+ 14:[['HAS · Critères de dénutrition après 70 ans','https://www.has-sante.fr/jcms/p_3297884/fr/diagnostic-de-la-denutrition-chez-la-personne-de-70-ans-et-plus-recommandations#page=14']],
  20:[['UK Kidney Association · Hyperkaliémie','https://guidelines.ukkidney.org/hyperkalaemia/']]
 };
+function guideStage(el){
+ const n=Number(el.dataset.stage),view=byId('guideStage');
+ const [sign,description,care]=Pansements.stages[n];
+ document.querySelectorAll('.guideGrades [data-stage]').forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
+ view.innerHTML=`<h3>${esc(sign)}</h3><div class="guideSlice">${Pansements.slice(n)}</div><p>${esc(description)}</p>
+  <div class="guideAdvice"><b>Conduite possible</b><p>${esc(care)}</p></div>`;
+}
+function guideTools(n){
+ if(n===13)return `<section class="guidePractical">
+  <h2>Jusqu’où va la lésion ?</h2>
+  <p>Compare les tissus atteints. Chaque coupe représente une plaie différente.</p>
+  <div class="guideGrades" role="group" aria-label="Comparer les stades">
+   ${['Stade 1','Stade 2','Stade 3','Stade 4','Fond masqué'].map((l,i)=>`<button type="button" data-stage="${i}" aria-pressed="${i===2}" onclick="guideStage(this)">${l}</button>`).join('')}
+  </div>
+  <div id="guideStage" aria-live="polite"></div>
+  <p>En cicatrisation, garde le stade le plus profond constaté. Si la graisse est recouverte par le bourgeon, décris par exemple une « escarre de stade 3 en voie de cicatrisation ».</p>
+ </section>
+ <section class="guidePractical">
+  <h2>Quel pansement choisir ?</h2>
+  <p>Après décharge, évalue la douleur, la perfusion, les signes d’infection et les bords. Adapte le soin au fond et à la quantité d’exsudat.</p>
+  <div class="guideSituations">${woundExamples.map(([situation,goal,example,motif])=>`<details name="soin-local">
+     <summary><span>${typeof motif==='number'?chapterEmblem(motif):Pansements.art(motif)}</span>${esc(situation)}</summary>
+     <div><strong>${esc(goal)}</strong><p>${esc(example)}</p></div>
+    </details>`).join('')}</div>
+  <p>Si la rougeur s’étend, que la douleur augmente ou que l’état général se dégrade, recherche une complication sans attendre le prochain pansement.</p>
+  <a href="neurogarde/index.html#play:dressing">Choisir le matériel avec Gisèle →</a>
+ </section>`;
+ if(n===14)return `<section class="guidePractical">
+   <h2>Et si le poids était différent ?</h2>
+   <p>Mina pesait 60 kg il y a un mois. Compare quatre pesées fictives.</p>
+   <div class="guideWeights" role="group" aria-label="Poids après un mois">${[58,57,56,54].map(p=>`<button type="button" aria-pressed="${p===56}" onclick="setExampleWeight(${p})">${p} kg</button>`).join('')}</div>
+   <output id="weightResult" aria-live="polite"></output>
+   <p>La perte de poids est un des critères. Pour le diagnostic, associe au moins un critère phénotypique à un critère étiologique. Pour la sévérité, vérifie aussi les autres critères de la HAS.</p>
+ </section>`;
+ return '';
+}
+function setExampleWeight(p){
+ if(![58,57,56,54].includes(p))return;
+ const loss=(60-p)*100/60;
+ const percent=loss.toLocaleString('fr-FR',{maximumFractionDigits:1});
+ const remark=loss>=10?'Le seuil de perte de poids sévère sur un mois est atteint (10 %). La dénutrition doit d’abord être diagnostiquée.':
+  loss>=5?'Le critère de perte d’au moins 5 % en un mois est rempli. À lui seul, ce chiffre ne détermine pas la sévérité.':
+  'Le seuil de 5 % en un mois n’est pas atteint. Une dénutrition reste possible selon les autres critères.';
+ byId('weightResult').innerHTML=`<b>(60 − ${p}) ÷ 60 × 100 = ${percent} %</b>${remark}`;
+ document.querySelectorAll('.guideWeights button').forEach((b,i)=>b.setAttribute('aria-pressed',String([58,57,56,54][i]===p)));
+}
 function renderChapter(n){
  const g=GuideEVC[n-1],id='ch'+n,root=appViews.get('ch');
- const refs=[...(extras[n]||[]),...(window.Essentiels[n]?.refs||[])];
+ const [stage,story,question,answers]=GuideCases[n-1];
+ const refs=[...(extras[n]||[]),...(window.Essentiels[n]?.refs||[])].filter(([,url],i,a)=>a.findIndex(r=>r[1]===url)===i);
  const noteKey='grd_notes_'+id;
  const reviewKey='evc.guide.'+id;
  const marked=Number(getValue(reviewKey));
- const part=(i)=>`<section class="guidePart" id="etape-${i}" tabindex="-1"><h2><span>${i}</span>${esc(g[2*i+2])}</h2><p>${Pocket.gloss(g[2*i+3])}</p></section>`;
+ const part=(i)=>`<section class="guidePart" id="etape-${i}" data-index="${i}" tabindex="-1"><h2><span>${i}</span>${esc(g[2*i+2])}</h2><p>${Pocket.gloss(g[2*i+3])}</p></section>`;
  root.innerHTML=`<div class="guidePage">
  <nav class="guideTop" aria-label="Lecture"><button onclick="sw('library')">‹ Sommaire</button><button id="guideBookmark" aria-pressed="${S.bm.includes(id)}" onclick="quickBm('${id}')">${S.bm.includes(id)?'★':'☆'} Favori</button>${readingTools()}</nav>
- <article class="guideChapter"><div class="guideEyebrow">Chapitre ${String(n).padStart(2,'0')} / 20 · ${esc(g[0])}</div>
+ <article class="guideChapter"><div class="guideEyebrow">Chapitre ${String(n).padStart(2,'0')} · ${esc(g[0])}</div>
  <h1>${esc(g[1])}</h1>
- <div class="guideCase"><b>Situation clinique fictive</b><p>${esc(g[3])}</p></div>
- <nav class="guidePlan" aria-label="Plan du chapitre">${[1,2,3].map(i=>`<button data-part="${i}">${i} · ${esc(g[2*i+2])}</button>`).join('')}</nav>
  ${marked>=1&&marked<=3?`<button class="continueReading" data-part="${marked}">Reprendre au point ${marked} ↓</button>`:''}
- ${part(1)}${buildFigureBlock(n)}${part(2)}${part(3)}
- <aside class="guideExercise"><strong>À toi de répondre</strong><p>${esc(Fiches.cards[n-1][6])}</p><details><summary>Voir la réponse proposée</summary><p>${esc(Fiches.cards[n-1][7])}</p></details></aside>
+ <div class="guideIntro"><b>Cas fictif</b> ${esc(g[3])}</div>
+ ${buildFigureBlock(n)}
+ <details class="guideOutline"><summary>Plan du chapitre</summary>
+   <nav class="guidePlan" aria-label="Plan du chapitre">${[1,2,3].map(i=>`<button data-part="${i}">${i} · ${esc(g[2*i+2])}</button>`).join('')}</nav>
+ </details>
+ ${part(1)}${part(2)}
+ <aside class="guideCase"><b>${esc(stage)}</b><p>${Pocket.gloss(story)}</p></aside>
+ ${part(3)}
+ ${guideTools(n)}
+ <aside class="guideExercise"><strong>Question type EVC</strong><p>${esc(question)}</p><details><summary>Voir la réponse proposée</summary>
+  ${answers.length===1?`<p>${esc(answers[0])}</p>`:`<ol>${answers.map(line=>`<li>${esc(line)}</li>`).join('')}</ol>`}
+ </details></aside>
  <div class="guideChoices"><button onclick="Fiches.choose(${n})">Fiche ${n} · L’essentiel</button><a href="neurogarde/index.html#play:${g[2]}">Cas 3D associé →</a></div>
  <details class="guideNotes" ${getValue(noteKey)?'open':''}><summary>Mes notes</summary><label>Conservées sur cet appareil<textarea id="guideNotes" rows="4">${esc(getValue(noteKey))}</textarea></label><small role="status"></small></details>
  <details class="guideSources"><summary>Références et approfondissement</summary>${refs.map(([name,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)} ↗</a>`).join('')}</details>
  </article>
  <nav class="guideChoices" aria-label="Changer de chapitre">${n>1?`<button onclick="showCh(${n-1})">‹ Ch. ${n-1}</button>`:'<button onclick="sw(\'library\')">Sommaire</button>'}${n<20?`<button onclick="showCh(${n+1})">Ch. ${n+1} · ${esc(GuideEVC[n][0])} →</button>`:'<button onclick="sw(\'quiz\')">Exercices →</button>'}</nav>
  </div>`;
+ if(n===13)guideStage(root.querySelector('[data-stage="2"]'));
+ if(n===14)setExampleWeight(56);
+ updateTextTools();
+ root.querySelectorAll('.guidePart abbr[title],.guideCase abbr[title]').forEach(word=>{
+   const term=document.createElement('button');
+   term.className='guideTerm';term.textContent=word.textContent;
+   term.setAttribute('aria-label','Définition de '+word.textContent);
+   term.setAttribute('aria-expanded','false');
+   const definition=document.createElement('span');
+   definition.className='guideDefinition';definition.hidden=true;
+   definition.textContent=' ('+word.title+')';
+   term.onclick=()=>{definition.hidden=!definition.hidden;term.setAttribute('aria-expanded',String(!definition.hidden))};
+   word.replaceWith(term,definition);
+ });
  byId('guideNotes').oninput=e=>{
   const ok=persist(noteKey,e.target.value);
   if(ok)persist(noteKey+'_ts',Date.now().toString());
@@ -338,7 +432,7 @@ function boot(){
    const p=byId('readingProgress');
    if(S.view!=='ch'){p.style.width='0';return}
    p.style.width=Math.max(0,Math.min(100,scrollY*100/Math.max(1,document.documentElement.scrollHeight-innerHeight)))+'%';
-   const current=[...appViews.get('ch').querySelectorAll('.guidePart')].filter(s=>s.getBoundingClientRect().top<innerHeight*.45).pop();
+   const current=[...appViews.get('ch').querySelectorAll('.guidePart')].filter(s=>s.getBoundingClientRect().top<=Math.max(125,Math.min(innerHeight*.33,165))).pop();
    if(current){const k='evc.guide.'+S.ch,v=current.id.slice(-1);if(getValue(k)!==v)persist(k,v)}
  },{passive:true});
  window.addEventListener('pagehide',idleReading);

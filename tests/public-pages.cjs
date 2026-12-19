@@ -111,7 +111,7 @@ async function test(browser){
  }
  await page.evaluate(()=>sw('presentations'));
  await tap('#vPresentations .guideGrid button:first-child');await tap('.studyPanel nav:last-child button:last-child');
- await loc('#slideText svg').waitFor();
+ await loc('#slideText .guideDrawing > svg[role="img"]').waitFor();
  await page.evaluate(()=>sw('scores'));
  await loc('form[data-calc="0"] input').nth(0).fill('60');await loc('form[data-calc="0"] input').nth(1).fill('150');await tap('form[data-calc="0"] button');
  assert.match(await loc('form[data-calc="0"] output').innerText(),/26,67/);

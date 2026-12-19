@@ -185,7 +185,7 @@ const WorkspaceUI = (() => {
     const chapters=APP_DATA.chapters.filter(ch=>
       (filter!=='unseen'||!S.read.includes(ch.id)) &&
       (filter!=='favorites'||S.bm.includes(ch.id)) &&
-      normalize(ch.t+' '+(ch.items||[]).join(' ')).includes(normalize(query))
+      (globalThis.EvcPublic?.matchChapter?.(ch,query)??normalize(ch.t+' '+(ch.items||[]).join(' ')).includes(normalize(query)))
     );
     document.querySelectorAll('.ws-filters [data-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.filter===filter)));
     for(const part of [1,2]) {
@@ -194,10 +194,11 @@ const WorkspaceUI = (() => {
         const visited=S.read.includes(ch.id), favorite=S.bm.includes(ch.id);
         const mark=globalThis.Pocket?.get('part.'+ch.id),completed=Number(globalThis.Pocket?.get('count.'+ch.id))||0;
         const status=visited&&mark!=null?'Reprendre · Partie '+(+mark+1):visited?'Consulté':'À découvrir';
+        const chapterFace=globalThis.EvcPublic?.chapterRow?.(ch,visited);
         return `<article class="ws-chapter ch-row" data-chapter="${escape(ch.id)}">
           <button class="ws-chapter-open" type="button" aria-label="Ouvrir le chapitre ${escape(ch.id.replace('ch',''))} : ${escape(ch.t)}">
-            <span class="ws-chapter-number">${escape(ch.id.replace('ch','').padStart(2,'0'))}</span>
-            <span class="ws-chapter-copy"><span class="ws-chapter-meta">${(ch.items||[]).map(i=>escape(i)).join(' · ')||(ch.part===1?'LES FONDAMENTAUX':'ENTRAÎNEMENT')}</span><strong class="ch-row-title">${escape(ch.t)}</strong><span class="ws-chapter-status">${status} <span aria-hidden="true">·</span> ${completed?completed+' passage'+(completed>1?'s':'')+' lu'+(completed>1?'s':''):ch.part===1?'Connaissances':'Entraînement'}</span></span>
+            ${chapterFace||`<span class="ws-chapter-number">${escape(ch.id.replace('ch','').padStart(2,'0'))}</span>
+            <span class="ws-chapter-copy"><span class="ws-chapter-meta">${(ch.items||[]).map(i=>escape(i)).join(' · ')||(ch.part===1?'LES FONDAMENTAUX':'ENTRAÎNEMENT')}</span><strong class="ch-row-title">${escape(ch.t)}</strong><span class="ws-chapter-status">${status} <span aria-hidden="true">·</span> ${completed?completed+' passage'+(completed>1?'s':'')+' lu'+(completed>1?'s':''):ch.part===1?'Connaissances':'Entraînement'}</span></span>`}
           </button><button class="ws-bookmark ${favorite?'is-saved':''}" type="button" aria-label="${favorite?'Retirer des favoris':'Ajouter aux favoris'} : ${escape(ch.t)}" aria-pressed="${favorite}">${bookmark}</button>
         </article>`;
       }).join('');

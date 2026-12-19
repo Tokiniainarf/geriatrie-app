@@ -19,7 +19,7 @@
 .publicEdition .guideCase,.publicEdition .guideExercise{padding:18px 22px;border-radius:4px 16px 16px 4px;background:var(--accent-soft);border-left:4px solid var(--accent)}
 .publicEdition .guideExercise{margin-top:30px}
 .publicEdition .guideExercise details{margin-bottom:0}
-.publicEdition .guidePart{margin:1.45em 0;scroll-margin-top:100px}
+.publicEdition .guidePart{margin:1.45em 0;scroll-margin-top:20px}
 .publicEdition :is(.guidePage,.studyPanel) h2{color:var(--text);font-size:clamp(22px,1.2em,31px);line-height:1.24;letter-spacing:-.015em;margin:20px 0 10px;text-wrap:balance}
 .publicEdition .guidePart h2>span{display:inline-grid;place-items:center;vertical-align:3px;background:var(--accent-soft);color:var(--accent);border-radius:100%;min-width:30px;height:30px;margin-right:8px;font-size:17px;font-weight:800}
 .publicEdition :is(.guidePage,.studyPanel) :is(ul,ol){padding-left:22px;margin:12px 0}
@@ -43,15 +43,29 @@
 .publicEdition .guideChoices>:last-child,.publicEdition .publicArchive a{background:#086f67;color:white}
 .publicEdition :is(.guideTop,.guideChoices,.studyPanel) button:disabled{opacity:.52;cursor:default}
 .publicEdition :is(.studyPanel,.guidePage) :is(button,a):not(:disabled):hover,.publicEdition .personalLink:hover{border-color:currentColor}
-.publicEdition .guideFigure{margin:24px 0;display:grid;gap:10px;padding-block:16px;border-block:1px solid var(--border);font-size:16px;color:var(--text2);line-height:1.5}
-.publicEdition .guideFigure>h3{font-size:18px;color:var(--text);border:0;margin:0}
-.publicEdition .guideFigure svg,.guideDialog svg{width:100%;height:auto;max-height:300px;display:block}
-.publicEdition .guideFigure .guideZoom{justify-self:end;padding:6px 14px;font-size:14px}
-.guideDialog{max-width:min(1000px,96vw);width:100%;max-height:92dvh;margin:auto;padding:16px;font-size:17px;line-height:1.5}
+.publicEdition .guideFigure{margin:22px 0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:16px;color:var(--text2);line-height:1.55;min-width:0}
+.publicEdition .guideFigure>h3,.publicEdition .guideDialog>h3{font-size:18px;line-height:1.32;color:var(--text);border:0;margin:0;font-weight:750}
+.publicEdition .guideFigure button.guideZoom{display:block;width:100%;padding:0;position:relative;cursor:zoom-in;background:#eef8f7;border:1px solid var(--border);overflow:hidden;border-radius:16px}
+.publicEdition .guideDrawing{display:block;min-width:0}
+.publicEdition .guideDrawing>svg{display:block;width:100%;height:auto;max-height:335px}
+.publicEdition .guideFigure .guideExpand{position:absolute;display:grid;place-items:center;right:6px;top:6px;background:#fff;color:#165155;box-shadow:0 2px 6px #00363515;width:28px;height:28px;border-radius:50%}
+.publicEdition .guideFigure .guideExpand svg{display:block;width:16px;height:16px}
+.publicEdition .guideCompare,.publicEdition .guideWeights{display:flex;align-items:center;gap:4px;padding:4px;border-radius:15px;background:var(--bg-deep)}
+.publicEdition .guideCompare button,.publicEdition .guideWeights button{background:transparent;color:var(--text2);flex:1;border:1px solid transparent;justify-content:center;text-align:center;padding:6px 4px;font-size:16px;min-height:44px;border-radius:12px}
+.publicEdition .guideCompare button[aria-pressed=true],.publicEdition .guideWeights button[aria-pressed=true]{color:white;background:#096c65}
+.publicEdition .guideLegend{font-size:16px;line-height:1.5;color:var(--text2)}
+.publicEdition .guideDialog{max-width:min(1000px,96vw);width:100%;max-height:94dvh;margin:auto;padding:12px 16px 16px;font-size:17px;line-height:1.5}
 .guideDialog::backdrop{background:#0b2836ad}
-.guideDialog form{text-align:right;margin-bottom:12px}
-.guideDialog>div{overflow:auto}
-.guideDialog svg{min-width:550px;max-height:none}
+body:has(.guideDialog[open]){overflow:hidden}
+.publicEdition .guideDialog form{display:flex;gap:5px;align-items:center;margin-bottom:12px;position:sticky;top:-12px;background:var(--bg-card);padding-block:3px;z-index:1}
+.publicEdition .guideDialog form button{font-size:21px;padding:7px;justify-content:center}
+.publicEdition .guideDialog form output{min-width:59px;text-align:center;font-size:16px}
+.publicEdition .guideDialog button:disabled{opacity:.55}
+.publicEdition .guideDialog form button[type=submit]{margin-left:auto;background:#175258;color:#fff;font-size:16px;padding:6px 12px}
+.publicEdition .guideDialog .guideCanvas{overflow:auto;max-height:61dvh;border-radius:13px;margin:9px 0;overscroll-behavior:contain}
+.publicEdition .guideDialog .guideDrawing>svg{max-height:none}
+.publicEdition .guideDialog .guideLegend{margin-block:5px}
+.publicEdition .guideDialog .guideCompare{margin-top:8px}
 .publicEdition .personalLink{display:flex;margin:14px 0;width:fit-content}
 .publicEdition .guideGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px;margin:20px 0}
 .publicEdition .guideGrid :is(a,button){display:block;font-size:18px;color:var(--text);background:var(--bg-deep);padding:16px}
@@ -69,11 +83,11 @@
  .publicEdition .guideChapter,.publicEdition .studyPanel{border-radius:17px;padding:17px 15px}
  .publicEdition .guidePlan{grid-template-columns:1fr}
  .publicEdition :is(.guideExercise,.guideCase,.guideQuiz){padding:12px 13px}
- .publicEdition .guideChapter{font-size:min(24px,var(--reading-size,19px))}
+ .publicEdition .guideChapter{font-size:var(--reading-size,19px);overflow-wrap:anywhere}
  .publicEdition .guideChoices>*{flex:1 1 124px}
  .publicEdition .guideFigure{margin:20px -4px}
 }
-@media print{.publicEdition :is(.guideTop,.guidePlan,.guideZoom,.guideChoices){display:none!important}.publicEdition .guideChapter{box-shadow:none;padding:0;border:none}.publicEdition .guideFigure{break-inside:avoid}}
+@media print{.publicEdition :is(.guideTop,.guideOutline,.guideExpand,.guideChoices){display:none!important}.publicEdition .guideChapter{box-shadow:none;padding:0;border:none}.publicEdition .guideFigure{break-inside:avoid}}
 
 /* Lecture de la bibliothèque déjà présente dans le cache d’origine */
 .personalEdition #vCh #chContent.college-flow{font-size:var(--personal-size,19px);max-width:760px;line-height:1.75;overflow-wrap:break-word}
@@ -91,3 +105,83 @@
 
 .publicEdition #vAnnales .wrInfo.publicArchive a{color:white;text-decoration:none}
 .publicEdition #vAnnales .wrArticle .wrLabel{font-size:17px}
+
+/* Sommaire illustré et lecture sur petit écran */
+.publicEdition .ws-library .ws-chapter-open{align-items:flex-start;gap:13px;padding:18px 5px 18px 16px}
+.publicEdition .chapterArt{display:grid;place-items:center;flex:0 0 56px;height:56px;background:#e6f4f0;border-radius:16px}
+.publicEdition .ws-chapter:nth-child(3n+2) .chapterArt{background:#e8effb}
+.publicEdition .ws-chapter:nth-child(3n) .chapterArt{background:#fcf1e4}
+.publicEdition .chapterArt svg{width:46px;height:46px}
+.publicEdition .ws-library .ch-row-title{font:700 19px/1.26 Outfit,sans-serif;letter-spacing:-.01em}
+.publicEdition .ws-library .ws-chapter-meta{font-size:13px;color:var(--accent);line-height:1.3;letter-spacing:.015em;font-weight:700;margin-bottom:4px}
+.publicEdition .chapterTopic{display:block;font-size:15px;line-height:1.38;color:var(--text2);margin-top:6px}
+.publicEdition .ws-library .ws-bookmark{min-width:44px;min-height:44px;margin:7px 4px 0 0}
+.publicEdition .guideChapter .guideIntro{line-height:1.54;padding-left:14px;border-left:3px solid var(--accent)}
+.publicEdition .guideIntro b{margin-right:5px;color:var(--accent);font-size:.92em;white-space:nowrap}
+.publicEdition .guideChapter .continueReading{margin-bottom:15px}
+.publicEdition .guideChapter .guideOutline{margin-top:16px;border-block:1px solid var(--border);padding-block:0}
+.publicEdition .guideOutline .guidePlan{margin:0 0 13px}
+.publicEdition .guidePractical{border:1px solid var(--border);border-radius:16px;padding:17px 18px;margin-block:24px}
+.publicEdition .guidePractical h2{margin-top:0}
+.publicEdition .guidePractical a{margin-top:8px}
+.publicEdition .guideSituations{margin-block:15px;border-bottom:1px solid var(--border)}
+.publicEdition .guideSituations details{padding:0;margin:0}
+.publicEdition .guideSituations summary{list-style:none;display:flex;gap:9px;justify-content:flex-start;align-items:center;line-height:1.26;font-size:.96em}
+.publicEdition .guideSituations summary::-webkit-details-marker{display:none}
+.publicEdition .guideSituations summary::after{content:'+';font-size:24px;margin-left:auto}
+.publicEdition .guideSituations [open] summary::after{content:'−'}
+.publicEdition .guideSituations summary>span{display:flex;flex:0 0 44px;background:#e6f3f4;border-radius:12px}
+.publicEdition .guideSituations summary svg{width:44px;height:44px}
+.publicEdition .guideSituations details>div{padding:6px 3px 15px}
+.publicEdition .guideSituations details>div strong{color:var(--text)}
+.publicEdition .guidePractical output{display:block;line-height:1.52;padding-block:12px}
+.publicEdition .guidePractical output b{display:block;color:var(--accent)}
+.publicEdition .guideWeights{margin:12px 0}
+.publicEdition .guideWeights button{font-variant-numeric:tabular-nums}
+.publicEdition .guideExercise li::marker{font-weight:750;color:var(--accent)}
+.publicEdition .guideChapter .guideExercise li{padding-left:6px}
+@media(max-width:600px){
+ .publicEdition .ws-library .ws-chapter-open{padding:14px 0 14px 12px;gap:10px}
+ .publicEdition .chapterArt{flex-basis:45px;height:45px;border-radius:13px}
+ .publicEdition .chapterArt svg{width:39px;height:39px}
+ .publicEdition .ws-library .ch-row-title{font-size:17px}
+ .publicEdition .chapterTopic{font-size:14px}
+ .publicEdition .ws-library .ws-chapter-meta{font-size:12px}
+ .publicEdition .guideChapter h1{margin-bottom:15px;font-size:clamp(25px,7vw,31px);line-height:1.15}
+ .publicEdition .guideChapter .guideIntro{padding-left:11px}
+ .publicEdition .guideChapter .guideFigure{margin-top:20px;gap:8px}
+ .publicEdition .guideChapter .guideFigure>h3{font-size:17px}
+ .publicEdition .guidePractical{padding:12px;margin-inline:-3px}
+ .publicEdition .guideWeights button{padding-inline:1px;font-size:15px}
+ .publicEdition .guideFigure .guideExpand{top:3px;right:3px;width:23px;height:23px}
+ .publicEdition .guideFigure .guideExpand svg{width:14px;height:14px}
+ .publicEdition .guideSituations summary>span{flex-basis:36px}
+ .publicEdition .guideSituations summary svg{width:36px;height:36px}
+ .publicEdition .guideDialog{padding:10px}
+}
+@media(max-width:350px){
+ .publicEdition .guideTop button{font-size:13px;padding:6px;min-width:37px}
+ .publicEdition .guideChapter .guideWeights button{font-size:14px}
+}
+@media print{
+ .publicEdition .guideFigure{break-inside:avoid}
+ .publicEdition .guideChapter .guideZoom{display:block;background:white}
+ .publicEdition .guideChapter .guideCompare{display:none}
+ .publicEdition .guideSituations details>div{display:block}
+}
+
+.publicEdition .guideChapter button.guideTerm{display:inline;cursor:help;min-width:0;min-height:0;font:inherit;font-weight:650;border:0;padding:0;background:transparent;color:var(--accent);text-decoration:underline dotted;text-underline-offset:4px}
+.publicEdition .guideDefinition{color:var(--text2);font-size:.96em}
+.publicEdition .guideGrades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:17px 0}
+.publicEdition .guideGrades button{font-size:clamp(14px,3vw,16px);min-height:44px;text-align:center;padding:6px 2px;background:var(--bg-base);border:1px solid var(--border);line-height:1.12}
+.publicEdition .guideGrades button:last-child{grid-column:span 4}
+.publicEdition .guideGrades button[aria-pressed="true"]{color:white;background:#096c65}
+.publicEdition #guideStage h3{margin:0 0 8px;color:var(--text);font-size:1.08em;line-height:1.32}
+.publicEdition .guideSlice{border-radius:13px;background:#f8f6f2;margin-bottom:12px;padding:8px 3px}
+.publicEdition .guideSlice svg{display:block;width:100%;max-width:510px;margin:auto}
+.publicEdition .guideAdvice{padding:10px 14px;background:var(--accent-soft);border-radius:12px;margin:13px 0}
+.publicEdition .guideAdvice p{margin:3px 0}
+.publicEdition .guideSituations summary>span{display:grid;place-items:center;min-height:44px}
+.publicEdition .guideSituations summary svg{width:100%;height:auto}
+.publicEdition .guideFigure[data-heel] .guideDrawing>svg{max-height:none}
+@media(min-width:650px){.publicEdition .guideGrades{grid-template-columns:repeat(4,1fr) 1.65fr}.publicEdition .guideGrades button:last-child{grid-column:auto}}

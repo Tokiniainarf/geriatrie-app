@@ -20,10 +20,10 @@ function page(name,html){
   write(dir+name+path.extname(target),'---\nlayout: null\npermalink: /'+target+'\n---\n'+html.trim()+'\n');
 }
 const css=['style.css','workspace.css','pulse.css','mobile.css','revision.css','essentiels.css','protocoles-evc.css','manuel-evc.css','evc-annales.css',dir+'lecture.css'];
-const scripts=['neurogarde/src/parcours.js',dir+'reperes.js',dir+'manuel.js',dir+'base.js',
+const scripts=['neurogarde/src/parcours.js','neurogarde/src/pansements.js',dir+'reperes.js',dir+'manuel.js',dir+'base.js',
   'essentiels-a.js','essentiels-b.js','essentiels-c.js','fiches.js',dir+'annales.js','evc-series.js','evc-annales.js',
   'protocoles-has-officiels.js','clinical-pathways.js','clinical-assistant.js',dir+'pharmacie.js','workspace.js',dir+'application.js'];
-const media=[dir+'edition.js',dir+'ecg.png',dir+'icone.svg',dir+'app.webmanifest'];
+const media=[dir+'edition.js',dir+'ecg.png',dir+'talon-0.webp',dir+'talon-1.webp',dir+'icone.svg',dir+'app.webmanifest'];
 const shared=['style.css','game.js','scene.jpg','outfit.woff2','nunito.woff2','outfit-LICENSE.txt','nunito-LICENSE.txt','three-LICENSE.txt'].map(f=>'neurogarde/'+f);
 const staticFiles=[...css,...scripts,...media,...shared].sort();
 const templates=Object.keys(routes).map(k=>dir+k+path.extname(routes[k]));

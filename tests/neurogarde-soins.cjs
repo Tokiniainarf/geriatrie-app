@@ -66,7 +66,9 @@ const run=async browser=>{
     const hash=await crypto.subtle.digest('SHA-256',await r.arrayBuffer());
     return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
   });
-  assert.equal(actual,require('crypto').createHash('sha256').update(fs.readFileSync(require.resolve('../neurogarde/game.js'))).digest('hex'));
+  // Le paquet de prévisualisation réécrit les liens vers l’édition principale.
+  const source=process.env.PREVIEW_GAME&&root.hostname==='127.0.0.1'?process.env.PREVIEW_GAME:require.resolve('../neurogarde/game.js');
+  assert.equal(actual,require('crypto').createHash('sha256').update(fs.readFileSync(source)).digest('hex'));
   for(const n of [0,1,2]){
     await tap('observe:'+n);await l('.visitCard').waitFor();
     assert((await l('.visitCard').innerText()).includes(ids.dressing.steps[0].entries[n][2]));

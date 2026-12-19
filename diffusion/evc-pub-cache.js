@@ -4,21 +4,23 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="e47a2f0408c4c1f8";
+const version="fad58f1273bc77fb";
 const manifest={
   "clinical-assistant.js": "cb1bb0afe6d116454cdc40abf302cb003422c72f6c45b2d16824ac55f583cf00",
   "clinical-pathways.js": "7a7254c4575510c5290fa28c05dc67e07b6f822a8f476fbd2e300807287c3086",
   "diffusion/evc-pub-annales.js": "62a0f58d2fa0409883405223dbb5cd19693ae7fb00272e95a55e9aeaa1e960ba",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
-  "diffusion/evc-pub-application.js": "21058a94ed203602e31dd480c4f17ffe41bb12fa7b7615ab6fe2ddaa10ac121c",
-  "diffusion/evc-pub-base.js": "e279b99057fddb24fa12580d81c454249f96b506a2b1ee45d99e4fb099001ab6",
+  "diffusion/evc-pub-application.js": "1f61c9002a0d733e0f85ffd3502cf01d397bb7cf328c2fb2ef7794bf863f7e42",
+  "diffusion/evc-pub-base.js": "9b5e4b1f4c147b8ff976160f294a8bd511ed14e30d4cea1b98029bb34fa35f2e",
   "diffusion/evc-pub-ecg.png": "c88d4d12d1cb417a6d759d004cc229bc8af89e285f202cbd66a2fb38bf5e799a",
   "diffusion/evc-pub-edition.js": "de63ab242471b0e79a1c835a43d0287511ad62dbc7ee7528e272dd8d1bbf9434",
   "diffusion/evc-pub-icone.svg": "62d3757e8f616c8747c3046852c57ccd9ff23f073d1e15d7d034a0d4b51fbb8d",
-  "diffusion/evc-pub-lecture.css": "76f1c38bdb5704e43a3d2f09f9dc1df90d7ce131d516ba6c98b7914d9b9ecf38",
-  "diffusion/evc-pub-manuel.js": "f5ba36c5196bf6e94f6ab2e13275c5280b411ba8402d72c79ebf879ff17cf978",
+  "diffusion/evc-pub-lecture.css": "5df6f1d005ead32d28371342e536ed034604b253197efa76ecc2393f89e8746d",
+  "diffusion/evc-pub-manuel.js": "a460b83b11995390c79ac6534238dda51e0757879e6464f88f9e2ee44e4831bc",
   "diffusion/evc-pub-pharmacie.js": "fcec8c2354f9a105a4ba9c5ea7b569f78708192e41cb1b62d6efa31e8d4ff7e8",
   "diffusion/evc-pub-reperes.js": "03af4640a8f3ad5eddcaafa7707da7eb6ee221a74f9188e61536be9ccf90bef8",
+  "diffusion/evc-pub-talon-0.webp": "9fc971b27b94c65e7648f531453342d9240e4286f440ebe60fddb18bc21089d2",
+  "diffusion/evc-pub-talon-1.webp": "560faa99dc2473a7e788c05dc802ea7e5cfdb4119315a1e3a93599f0f49b5968",
   "essentiels-a.js": "71d36916d276915e394774f1e54e8e916f2a04d6b3dd73786683592cea8d8d47",
   "essentiels-b.js": "1e43fbc4a8ef5ba41d96554166b8b5495c0cd8a5aa4323b9db86966c72874b1b",
   "essentiels-c.js": "d2468c89a2e2fba5c78602e725b5c5e56de079cb167f90968efd619d61d87eec",
@@ -35,6 +37,7 @@ const manifest={
   "neurogarde/outfit-LICENSE.txt": "0e5fcef5d93bfcae273c11c00f0bb453d3b5491860e1ac8b658767b7577c938f",
   "neurogarde/outfit.woff2": "6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887",
   "neurogarde/scene.jpg": "dac77cfb70c239c57a03e24628b6152c3c095805233221623d444967002bce2a",
+  "neurogarde/src/pansements.js": "4c71aab23cec46d4aae7284e9630d3f2a725ee6ad14501ec36d31cf5b941406b",
   "neurogarde/src/parcours.js": "a78e66ac95c43dd1a29726ee206e2e601b625d9db082e061d4bd0bd876734191",
   "neurogarde/style.css": "f9edb6eb9ab21a9b0493c6dc6d7efda3df5ce32889ffb9b5967d29009a627d23",
   "neurogarde/three-LICENSE.txt": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
@@ -44,8 +47,8 @@ const manifest={
   "revision.css": "41672341b1fe6b8bec4b536a0f6be390bee376ab12c8559e3ae75e5bb292db82",
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
-  "workspace.js": "d7c4900cad16d650338d41d3fafa3ad4705053e701252f0406a43afc6a8c88cc",
-  "index.html": "2036292fde4a681aab0bf34039cc448d10ca27d0618607d330e60cded9328bab",
+  "workspace.js": "a855671db2fc105294bfbce10000afccbdeb8683a63357613e6de2bad6f1b2fc",
+  "index.html": "f2593ede83c17179dbb58a9cb8b8865b601a5cfd3a1639e9061cb5086162a99d",
   "neurogarde/index.html": "385a99d3176a389df1235ed2255e5f2b01fc64b18a0028e5fe657ba60d9a3a7d",
   "actualiser.html": "dc59379e949728f125d62942c1dd7f3b357869588d71787407c32dbb41c52e87"
 };
