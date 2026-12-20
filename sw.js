@@ -51,7 +51,7 @@ const CORE = [
   './data-bundle.js','./college.js','./practice-data.js','./annales-authentiques.js','./annales-texte.js',
   './annales-corrections.js','./protocoles-has-officiels.js','./clinical-pathways.js',
   './notebook-decks-data.js','./podcasts-data.js','./podcasts-app.js','./podcasts.css',
-  './notebook-interactive.js','./calculateurs.js','./clinical-assistant.js','./quiz.js',
+  './notebook-interactive.js','./calculateurs.js','./clinical-entretien.js','./clinical-entretien.css','./clinical-assistant.js','./quiz.js',
   './dashboard.js','./appsearch.js','./erreurs-journal.js','./graph.js','./brainfeed.js',
   './app.js','./icons/icon-192.png','./icons/icon-512.png'
 ];

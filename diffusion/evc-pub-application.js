@@ -127,6 +127,10 @@ function idleReading(){
  if(liveVoice){liveVoice=null;speechSynthesis.cancel()}
 }
 function sw(view,opts={}){
+ if(S.view==='clinique'&&view!=='clinique'){
+   document.querySelector('#clinicalApp .it-local')?._conversation?.stop();
+   document.dispatchEvent(new CustomEvent('entretien:pause'));
+ }
  if(!appViews.has(view))view='home';
  for(const v of ['feed','quiz','flash'])if(v!==view)appViews.get(v).replaceChildren();
  if(view==='ch'&&!GuideEVC[opts.chapter-1])view='library';

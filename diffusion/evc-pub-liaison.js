@@ -14,12 +14,11 @@
  let active=true;
  if(received)try{localStorage.setItem(key,origin)}catch{}
  const fixed=read()===origin;
- const modes={admission:'Chute à domicile',hospital:'Changement de comportement',consult:'Perte de poids',ehpad:'Talon douloureux'};
- const stages=['Premier contact','Gravité','Interrogatoire','Examen','Outils','Transmission'];
+ let detach=()=>{};
  const watched=[];
  const pending=new Map();
  function remove(){
-   active=false;
+   active=false;detach();
    for(const obs of watched)obs.disconnect();
    for(const fn of [...pending.values()])fn();
    document.querySelectorAll('.linkedPractice').forEach(n=>n.remove());
@@ -27,44 +26,89 @@
  window.addEventListener('storage',ev=>{if(ev.key===key&&ev.newValue!==origin)remove()});
  window.addEventListener('pagehide',()=>{for(const fn of [...pending.values()])fn()});
  window.addEventListener('pageshow',ev=>{if(ev.persisted&&fixed&&read()!==origin)remove()});
- const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" width="22" height="22" aria-hidden="true"><path d="M3 10v4m4.5-9v14M12 3v18m4.5-14v10M21 10v4"/></svg>';
- function clinical(root){
-   const el=root.firstElementChild;
-   if(el?.hasAttribute('data-priority')||el?.querySelector('.clinical-active-alerts,.clinical-auto-alert')){
-     el.querySelector('.patientLink')?.remove();return;
+ // L’entretien privé rend sa propre interface sur son origine. Seules la
+ // hauteur du cadre, la disponibilité et la pause circulent entre les deux pages.
+ function clinical(){
+   const root=document.getElementById('clinicalApp'),local=root?.querySelector('.it-local');
+   if(!active||!local||root.querySelector('.it-access'))return;
+   const access=document.createElement('div');
+   access.className='linkedPractice it-access';
+   access.innerHTML=`<details><summary>Options de confidentialité</summary>
+     <p>Les deux modes sont séparés. Le récit saisi ici ne passe jamais d’un mode à l’autre.</p>
+     <button type="button" class="it-swap" hidden>Rester sur cet appareil</button>
+     <button type="button" class="it-unpair">Masquer les raccourcis privés</button></details>`;
+   root.append(access);
+   const external=document.createElement('a');
+   external.href=origin+'/?mode=clinique';external.target='_blank';external.rel='noopener noreferrer';
+   external.textContent='Ouvrir le Coach privé';
+   external.className='it-connect linkedPractice';
+   const accessBar=local.querySelector('.it-top');
+   const pending=document.createElement('span');
+   pending.className='it-connecting';pending.role='status';pending.textContent='Connexion au Coach…';
+   const swap=access.querySelector('.it-swap');
+   const frame=document.createElement('iframe'),nonce=crypto.randomUUID();
+   frame.className='it-host linkedPractice';frame.title='Accueil patient · Coach privé';frame.hidden=true;
+   frame.referrerPolicy='no-referrer';
+   frame.allow="microphone "+origin;
+   frame.setAttribute('sandbox','allow-scripts allow-same-origin');
+   let ready=false,timer,chosen=false;
+   function pause(){
+     if(ready&&frame.isConnected&&!frame.hidden)frame.contentWindow?.postMessage({type:'evc.pause',nonce},origin);
    }
-   const setting=el?.dataset.context,stage=Number(el?.dataset.stage)||1;
-   if(!Object.hasOwn(modes,setting)||!stages[stage-1]||el.querySelector('.linkedPractice'))return;
-   const start=el.classList.contains('clinical-landing');
-   // Le choix du service et le numéro de l’étape sont les seuls paramètres.
-   // Le formulaire, les motifs, les constantes et les notes restent dans cet onglet.
-   const place=start?el.querySelector('.clinical-hero'):el.querySelector('.clinical-stepper');
-   if(!place)return;
-   const block=document.createElement('aside');
-   block.className='linkedPractice patientLink'+(start?'':' smallLink');
-   const url=new URL('/',origin);
-   url.searchParams.set('mode','clinique');url.searchParams.set('contexte',setting);url.searchParams.set('etape',stage);
-   block.innerHTML=`<div><strong>${start?'Coach en ligne · Cas fictif':'Cas fictif · '+stages[stage-1]}</strong>
-    <p>${modes[setting]} · ${start?'Avec ou sans micro. Choisis le contexte ci-dessous.':'Aucune donnée du patient transmise.'}</p></div>
-    <a target="_blank" rel="noopener noreferrer">${icon}${start?'Ouvrir le Coach':'S’entraîner'}</a>`;
-   const link=block.querySelector('a');
-   const label=link.innerHTML;
-   block.refresh=()=>{
-     if(navigator.onLine){
-       link.href=url.href;link.removeAttribute('aria-disabled');link.innerHTML=label;
-     }else{
-       link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.textContent='Coach hors ligne';
-     }
+   document.addEventListener('entretien:pause',pause);
+   function show(remote){
+      if(!remote)pause();
+      frame.hidden=!remote;local.hidden=remote;
+      swap.textContent=remote?'Rester sur cet appareil':'Entretien privé sur un cas fictif';
+      swap.hidden=!ready;
+      external.remove();
+      if(!remote&&!navigator.onLine)swap.disabled=true;
+   }
+   function offline(){
+     if(!ready){clearTimeout(timer);frame.remove();pending.remove();external.remove();return}
+     if(frame.hidden)swap.disabled=true;
+   }
+   function receive(e){
+     if(!active||!frame.isConnected||e.source!==frame.contentWindow||e.origin!==origin||
+       e.data?.type!=='evc.accueil'||e.data.nonce!==nonce||!Number.isFinite(e.data.height))return;
+     frame.style.height=Math.min(8600,Math.max(410,Math.round(e.data.height)+12))+'px';
+     if(ready)return;
+     clearTimeout(timer);pending.remove();ready=true;
+     show(navigator.onLine&&!chosen&&!local._conversation?.hasText()&&!local.contains(document.activeElement));
+   }
+   function start(){
+      if(ready){swap.disabled=false;return}
+      if(!active||!navigator.onLine||frame.isConnected)return;
+      frame.src=origin+'/entretien#'+nonce;
+      external.remove();accessBar.append(pending);local.after(frame);
+      timer=setTimeout(()=>{
+        if(ready)return;
+        frame.remove();
+        pending.remove();if(navigator.onLine)accessBar.append(external);
+      },5500);
+   }
+   detach=()=>{
+     document.removeEventListener('entretien:pause',pause);
+     clearTimeout(timer);pending.remove();external.remove();frame.remove();access.remove();local.hidden=false;
+     window.removeEventListener('message',receive);
+     window.removeEventListener('online',start);window.removeEventListener('offline',offline);
    };
-   block.refresh();
-   place.after(block);
-   if(start){
-     const manage=document.createElement('div');manage.className='linkedPractice linkSettings';
-     manage.innerHTML=`<span>${fixed?'Raccourcis privés activés sur ce navigateur.':'Raccourcis disponibles pour cette page.'}</span><button type="button">Masquer les raccourcis</button>`;
-     manage.querySelector('button').onclick=()=>{try{localStorage.removeItem(key)}catch{}remove()};
-     el.append(manage);
-   }
+   swap.onclick=()=>{
+     chosen=true;
+     if(frame.hidden&&local._conversation?.hasText()&&!confirm('Ton récit restera sur cet appareil. Ouvrir un entretien privé séparé pour un cas inventé ?'))return;
+     local._conversation?.stop();show(frame.hidden);access.querySelector('details').open=false;
+   };
+   access.querySelector('.it-unpair').onclick=()=>{
+      if(ready&&!confirm('Fermer la conversation privée et masquer les raccourcis sur cet appareil ?'))return;
+      try{localStorage.removeItem(key)}catch{}remove();
+   };
+   window.addEventListener('message',receive);
+   window.addEventListener('online',start);
+   window.addEventListener('offline',offline);
+   start();
  }
+ document.addEventListener('entretien:pret',clinical);
+ clinical();
  function lookup(area){
    const match=area.dataset.exercise?.match(/^evc\.public\.(draft|cas)\.(\d{1,2})(?:\.(\d))?$/);
    const recall=area.closest('.noteAsk'),article=area.closest('.wrArticle');
@@ -128,22 +172,18 @@
      pending.set(button,cancel);window.addEventListener('message',onReady);
    };
  }
- function refresh(){document.querySelector('.linkedPractice.patientLink')?.refresh?.()}
- window.addEventListener('offline',refresh);
- window.addEventListener('online',refresh);
  const selector='.learnerResponse textarea[data-exercise],.wrDraft textarea,.recallDraft textarea';
- for(const id of ['clinicalApp','vQuiz','vCh','synthGrid','paperList','annalesAuthentiquesContent']){
+ for(const id of ['vQuiz','vCh','synthGrid','paperList','annalesAuthentiquesContent']){
     const root=document.getElementById(id);
     if(!root)continue;
-    const init=()=>id==='clinicalApp'?clinical(root):root.querySelectorAll(selector).forEach(attach);
+    const init=()=>root.querySelectorAll(selector).forEach(attach);
     const observer=new MutationObserver(records=>{
      if(!active)return;
-     if(id==='clinicalApp'){clinical(root);return}
      for(const change of records)for(const el of change.addedNodes)if(el.nodeType===1){
        if(el.matches(selector))attach(el);
        else el.querySelectorAll(selector).forEach(attach);
      }
     });
-    observer.observe(root,{childList:true,subtree:true,...(id==='clinicalApp'?{attributes:true,attributeFilter:['data-priority']}:{} )});watched.push(observer);init();
+    observer.observe(root,{childList:true,subtree:true});watched.push(observer);init();
  }
 })().catch(()=>{ /* Les révisions classiques restent disponibles. */ });

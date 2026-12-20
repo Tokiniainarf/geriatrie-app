@@ -46,6 +46,7 @@
 <link rel="stylesheet" href="manuel-evc.css?v=309">
 <link rel="stylesheet" href="evc-annales.css?v=312">
 <link rel="stylesheet" href="quiz-corrections.css?v=310">
+<link rel="stylesheet" href="clinical-entretien.css?v=319">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Aller au contenu</a>
@@ -128,7 +129,7 @@
  </div><aside class="ws-home-secondary" aria-label="Votre révision du jour">
   <section class="ws-daily"><div class="ws-panel-heading"><span>Objectif du jour</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="ws-goal-ring" id="dailyRing"><div><strong id="dailyCount">0<span>/ 20</span></strong><small>cartes aujourd’hui</small></div></div><button class="ws-primary" type="button" onclick="sw('feed')">Réviser mes cartes <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><div class="ws-streak" id="workspaceStreak">Votre prochaine session vous attend.</div></section>
   <section class="ws-progress-panel"><div class="ws-panel-heading"><span>Votre parcours</span><button type="button" onclick="sw('dash')" aria-label="Voir ma progression"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div><div class="ws-read-count"><strong id="workspaceRead">0</strong><span>/ 20 chapitres consultés</span></div><div class="ws-read-track" role="progressbar" aria-label="Chapitres consultés" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="workspaceProgress"><span></span></div><p>Consulter est un premier pas.<br>Réviser aide à mémoriser.</p></section>
-  <button class="ws-clinical" type="button" onclick="sw('clinique')"><span class="ws-clinical-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="m4 12 4 0 2-4 3 8 2-4h5"/></svg></span><span class="ws-eyebrow">DU SAVOIR À LA PRATIQUE</span><strong>Accueillir<br>un patient.</strong><span>Motif, signes, scores et repères :<br>un parcours guidé pour s’orienter.</span><span class="ws-text-link">Commencer l’accueil <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span><small>Support pédagogique · à confronter à l’avis clinique</small></button>
+  <button class="ws-clinical" type="button" onclick="sw('clinique')"><span class="ws-clinical-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="m4 12 4 0 2-4 3 8 2-4h5"/></svg></span><span class="ws-eyebrow">DU SAVOIR À LA PRATIQUE</span><strong>Accueillir<br>un patient.</strong><span>Raconte la situation.<br>Retrouve les points clés et la transmission.</span><span class="ws-text-link">Commencer l’accueil <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span><small>Support pédagogique · à confronter à l’avis clinique</small></button>
   <div class="ws-local-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Votre progression reste<br>dans ce navigateur.</span></div>
  </aside></div><footer class="ws-footer"><span>Gériatrie · L’atelier des savoirs</span><span>Conçu pour apprendre, jour après jour.</span></footer>
 </section>
@@ -633,7 +634,8 @@
     { src: 'podcasts-app.js?v=312', label: 'Lecteur audio…' },
     { src: 'notebook-interactive.js?v=309', label: 'Lecteur présentation…' },
     { src: 'calculateurs.js?v=311', label: 'Scores & calculateurs…' },
-    { src: 'clinical-assistant.js?v=279', label: 'Consultation guidée…' },
+    { src: 'clinical-entretien.js?v=319', label: 'Entretien…' },
+    { src: 'clinical-assistant.js?v=319', label: 'Accueil patient…' },
     { src: 'pocket.js?v=308', label: 'Lecture…' },
     { src: 'editorial.js?v=311', label: 'Révision des séries…' },
     { src: 'essentiels-a.js?v=313', label: 'Essentiels EVC…' },

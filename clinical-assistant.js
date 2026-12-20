@@ -114,6 +114,26 @@
   function renderStart() {
     const root = getRoot();
     if (!root) return;
+    if (window.Entretien) {
+      // Même entrée, mêmes références. Les mesures et le dialogue restent en mémoire.
+      if (!root.querySelector('.it-local')) {
+        root.innerHTML = '<div class="it-local"></div>';
+        const local = root.firstElementChild;
+        window.Entretien.mount(local, {
+          resources(state) {
+            const paths = state.axes.map(getPathway).filter(Boolean);
+            const ids = [...new Set(paths.flatMap(p => p.chapterIds || []))].slice(0, 3);
+            return [...ids.map(id => [id, 'Fiche ' + id.slice(2)]), ['scores', 'Calculateurs'], ['proto', 'Protocoles']];
+          },
+          link(id) {
+            if (/^ch\d+$/.test(id)) window.Fiches?.choose(+id.slice(2));
+            else if (['scores','proto'].includes(id)) sw(id);
+          }
+        });
+        document.dispatchEvent(new CustomEvent('entretien:pret'));
+      }
+      return;
+    }
     root.innerHTML = `
       <section class="clinical-landing" data-context="${e(state.draftSetting)}">
         <div class="clinical-hero">
@@ -854,6 +874,7 @@
 
   function reset(force) {
     if (!state.session) {
+      getRoot()?.querySelector('.it-local')?._conversation?.reset();
       renderStart();
       return;
     }
@@ -948,7 +969,7 @@
   }
 
   function buildSummary() {
-    if (!state.session) return '';
+    if (!state.session) return getRoot()?.querySelector('.it-local')?._conversation?.summary() || '';
     const session = state.session;
     const ctx = getContext(session.setting);
     const model = reasoningModel();

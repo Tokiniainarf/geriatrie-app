@@ -10,6 +10,15 @@ assert(partner&&new URL(partner).origin===partner);
  const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--disable-webgl']});
  try{
  const c=await b.newContext({hasTouch:true,isMobile:true,viewport:{width:360,height:780},locale:'fr-FR'});
+ // Le cadre est doublé localement avant toute navigation, sans charger le site privé.
+ await c.addInitScript(()=>{
+   const proto=HTMLIFrameElement.prototype,src=Object.getOwnPropertyDescriptor(proto,'src');
+   Object.defineProperty(proto,'src',{...src,set(url){
+     if(!this.classList.contains('it-host'))return src.set.call(this,url);
+     this.testTarget=url;
+     return src.set.call(this,'about:blank');
+   }});
+ });
  const page=await c.newPage(),errors=[],l=s=>page.locator(s);
  page.setDefaultTimeout(10500);
  page.on('pageerror',e=>errors.push(e.message));
@@ -24,31 +33,37 @@ assert(partner&&new URL(partner).origin===partner);
  await page.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:90000});
  assert.equal(await l('.linkedPractice').count(),0);
  await go('actualiser.html?mode=clinique#revisions='+encodeURIComponent(partner));
- await l('.patientLink a').waitFor();
+ await l('.it-access').waitFor();
  assert(!new URL(page.url()).hash);
  assert(await l('[aria-label="Thème"]').evaluate(el=>el.getBoundingClientRect().right<=innerWidth));
  await snap('accueil');await width('landing');
- for(const [i,name] of ['admission','hospital','consult','ehpad'].entries()){
-   await l('.clinical-context-card').nth(i).tap();
-   await page.waitForFunction(n=>document.querySelector('.patientLink a')?.href.includes('contexte='+n),name);
-   assert.equal(new URL(await l('.patientLink a').getAttribute('href')).origin,partner);
- }
- await l('.clinical-start-action button').tap();
- await page.evaluate(()=>ClinicalAssistant.answer('chiefComplaint','TESTFICTIF'));
- const saturation=l('[data-clinical-core="spo2"]').first();
- await saturation.fill('78');await page.waitForSelector('.patientLink',{state:'detached'});
- await page.evaluate(()=>ClinicalAssistant.goToStep(1));assert(await l('.clinical-active-alerts').count());assert.equal(await l('.patientLink').count(),0);
- await page.evaluate(()=>ClinicalAssistant.goToStep(0));await saturation.fill('97');
- await l('.patientLink a').waitFor();
- for(let i=1;i<=6;i++){
-   await page.evaluate(k=>ClinicalAssistant.goToStep(k),i-1);
-   const target=new URL(await l('.patientLink a').getAttribute('href'));
-   assert.equal(target.search,'?mode=clinique&contexte=ehpad&etape='+i);
-   assert.equal(target.hash,'');assert(!target.href.includes('TESTFICTIF'));
-   await width('étape '+i);
-   if(i===3)await snap('entretien');
- }
- console.log('Quatre contextes et six étapes. Aucun accès du destinataire aux données de consultation.');
+ const handshake=()=>page.evaluate(origin=>{
+   const f=document.querySelector('.it-host'),url=new URL(f.testTarget),nonce=url.hash.slice(1);
+   const ack=(from,key,source)=>window.dispatchEvent(new MessageEvent('message',{source,origin:from,data:{type:'evc.accueil',nonce:key,height:512}}));
+   ack('https://invalid.example',nonce,f.contentWindow);ack(origin,nonce+'a',f.contentWindow);ack(origin,nonce,window);
+   const ignored=f.hidden&&!f.style.height;
+   ack(origin,nonce,f.contentWindow);
+   return {ignored,visible:!f.hidden,local:!document.querySelector('.it-local').hidden,clean:url.pathname==='/entretien'&&!url.search&&url.origin===origin&&nonce.length===36,height:f.style.height};
+ },partner);
+ assert.deepEqual(await handshake(),{ignored:true,visible:true,local:false,clean:true,height:'524px'});
+ await width('conversation intégrée');
+ await page.evaluate(()=>sw('synth'));await page.evaluate(()=>sw('clinique'));
+ assert.equal(await l('.it-host').count(),1);
+ await l('.it-access summary').tap();await l('.it-swap').tap();
+ await l('.it-local textarea').fill('TESTFICTIF');
+ await l('.it-send').tap();await l('.it-own').waitFor();
+ assert(!await l('.it-host').evaluate(f=>f.testTarget.includes('TESTFICTIF')));
+ await go('?mode=clinique');
+ await l('.it-access').waitFor();
+ await l('.it-local textarea').fill('Récit sur cet appareil');
+ assert.deepEqual(await handshake(),{ignored:true,visible:false,local:true,clean:true,height:'524px'});
+ assert.equal(await l('.it-local textarea').inputValue(),'Récit sur cet appareil');
+ await snap('entretien');
+ await go('?mode=clinique');
+ await l('.it-connect').waitFor();
+ assert.equal(new URL(await l('.it-connect').getAttribute('href')).search,'?mode=clinique');
+ assert(await l('.it-local textarea').isVisible());
+ console.log('Intégration simulée. Origine, cadre, identifiant, absence de transfert, saisie en cours et repli contrôlés.');
  await go('?mode=quiz&n=13');
  await l('#vQuiz .linkAnswer button').first().waitFor();
  for(const x of [320,360,768,1280]){
@@ -96,10 +111,11 @@ assert(partner&&new URL(partner).origin===partner);
  await l('#vQuiz .guideQuiz details summary').first().tap();
  assert(await l('#vQuiz .guideQuiz details[open]').count());
  await go('?mode=clinique');
- assert.equal(await l('.patientLink a').getAttribute('href'),null);
+ await l('.it-access').waitFor();
+ assert.equal(await l('.it-host').count(),0);
+ await l('.it-access summary').tap();await l('.it-unpair').tap();
+ assert.equal(await l('.linkedPractice').count(),0);
  await c.setOffline(false);
- await page.waitForSelector('.patientLink a[href]');
- await l('.linkSettings button').tap();assert.equal(await l('.linkedPractice').count(),0);
  await go('?mode=quiz&n=13');assert.equal(await l('.linkedPractice').count(),0);
  assert.equal(await l('#practiceDraft').inputValue(),'Exemple fictif.');
  assert.deepEqual(errors,[]);
