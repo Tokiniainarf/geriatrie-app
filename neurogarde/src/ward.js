@@ -1,6 +1,8 @@
 import {anatomicalFoot,addFinding} from './foot-model.js';
 import {createCareTray} from './care-tray.js';
 import {tissueModel} from './tissue-model.js';
+import {cupMotion} from './drink.js';
+import {bedsideHands} from './exam-hands.js';
 import {makeExamProps} from './exam-props.js';
 import {createSculptor} from './portrait.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -208,7 +210,8 @@ function patient(idx){
  const build=builds[idx%builds.length];
  body.scale.x=build;head.scale.x=1/build;
  const width=woman?1:1.04;
- tunic(body,gown,width);
+ const jacket=group(body,0,0,0);
+ tunic(jacket,gown,width);
  cyl(body,skin,0,.864,0,.113,.294,.13);
  // Contrasting shirt and piping follow the jacket's changing depth.
  const shirt=shape(body,'shirt',ivory,[[.558,.008,.01,.254],[.645,.091,.02,.252],[.727,.138,.027,.207],[.794,.108,.028,.157],[.824,.036,.012,.141]],16);
@@ -264,12 +267,42 @@ function patient(idx){
    const mark=ball(wrist,0xe24946,(j%2-.5)*.072,.081,.14+j*.042,.022,.011,.028,10);
    spots.push(mark)
   }
-  pipe(body,cloth,[[i*.108,.227,.221],[i*.208,.228,.188],[i*.292,.232,.128]],.012);
-  pipe(body,gown,[[i*.108,.209,.221],[i*.208,.21,.188],[i*.292,.215,.128]],.011);
+  pipe(jacket,cloth,[[i*.108,.227,.221],[i*.208,.228,.188],[i*.292,.232,.128]],.012);
+  pipe(jacket,gown,[[i*.108,.209,.221],[i*.208,.21,.188],[i*.292,.215,.128]],.011);
  }
- pipe(body,cloth,[[0,.558,.27],[0,.408,.242],[0,.23,.237],[0,.073,.255],[0,-.08,.27]],.01);
- for(let j=0;j<4;j++)ball(body,ivory,.029,.491-j*.152,[.259,.244,.25,.264][j],.021,.021,.01,10);
- const patches=[-1,1].map(side=>{const p=box(body,0xffdda2,side*.394,.56,-.115,.163,.21,.023,.009);p.rotation.y=-side*.93;p.visible=false;return p});
+ pipe(jacket,cloth,[[0,.558,.27],[0,.408,.242],[0,.23,.237],[0,.073,.255],[0,-.08,.27]],.01);
+ for(let j=0;j<4;j++)ball(jacket,ivory,.029,.491-j*.152,[.259,.244,.25,.264][j],.021,.021,.01,10);
+ const patches=shoulders.map((joint,i)=>{
+  const side=i?1:-1;
+  const p=group(joint,side*.097,-.203,.082);
+  p.rotation.y=side*.591;
+  box(p,0xffdeac,0,0,0,.126,.133,.012,.008);
+  box(p,0xfff0cc,0,0,.007,.098,.103,.005,.004);
+  for(const z of [-1,1])box(p,0xdfb66f,0,.044*z,.011,.068,.007,.002);
+  const x=i?.016:0;
+  box(p,0x765643,x,.008,.011,.006,.036,.003);
+  box(p,0x765643,x-.008,-.012,.011,.018,.006,.003);
+  if(!i){box(p,0x765643,.018,.006,.011,.015,.006,.003);box(p,0x765643,.033,.005,.011,.005,.035,.003)}
+  p.visible=false;return p
+ });
+ // Tunique relevée et ceinture en place. La sonde touche le gel
+ // au-dessus du pubis. Un seul profil est visible sur le tronc.
+ const abdomen=group(body,0,0,0);
+ shape(abdomen,'exam-midriff',skin,[[-.024,.34,.19],[.018,.36,.225],[.091,.352,.263],[.154,.342,.259],[.223,.341,.245],[.279,.339,.222],[.354,.342,.215]],32);
+ shape(abdomen,'exam-belt',navy,[[-.119,.325,.203],[-.092,.389,.24],[.005,.391,.261],[.027,.371,.244],[.031,.333,.201]],30);
+ shape(abdomen,'belt-seam',0x375273,[[-.017,.396,.265],[.008,.395,.268],[.024,.384,.252]],32);
+ shape(abdomen,'raised-jacket',gown,[[.279,.356,.248],[.302,.372,.262],[.327,.357,.245],[.359,.361,.251],
+   [.393,.343,.234],[.587,.386,.267],[.68,.383,.248],[.752,.334,.199],[.816,.209,.154],[.827,.112,.12],[.831,.015,.013]],30,
+   (x,y,z)=>[x,y+(y<.36?.011*Math.sin(x*11):0),z]).scale.x=width;
+ pipe(abdomen,cloth,[[0,.558,.27],[0,.408,.242],[0,.334,.249]],.01);
+ for(let j=0;j<2;j++)ball(abdomen,ivory,.029,.491-j*.152,[.259,.262][j],.021,.021,.01,10);
+ for(let j=0;j<2;j++)pipe(abdomen,j?cloth:gown,Array.from({length:15},(_,k)=>{
+  const t=(k-7)/7;
+  return [.363*t,.318-.027*j+.011*Math.sin(t*4),.257*Math.sqrt(1-t*t)]
+ }),j?.009:.016);
+ ball(abdomen,new T.Color(skin).multiplyScalar(.743).getHex(),.004,.243,.241,.015,.013,.008,10);
+ const gel=ball(abdomen,0xbdebeb,0,.148,.258,.139,.092,.008);
+ abdomen.visible=false;batch(abdomen,gel);
  const legs=limbs(root,gown,skin),grip=group(arms[1],-.13,.06,.64);
  box(grip,teal,0,0,0,.065,.41,.09,.021);box(grip,metal,.067,-.157,0,.2,.04,.056,.018);
  const jaw=box(grip,navy,.15,0,0,.065,.338,.09,.022);
@@ -301,10 +334,10 @@ function patient(idx){
  // Les petites ombres portées de la monture et des mèches ressemblaient à
  // des ecchymoses à l’échelle du visage. Garder les ombres sur le décor.
  face.traverse(o=>{if(o.isMesh)o.receiveShadow=false});
- batch(body,head,...shoulders,...patches);
+ batch(jacket);batch(body,head,...shoulders,...patches,abdomen,jacket);
  for(const sleeve of sleeves)batch(sleeve);
  for(const wrist of wrists)batch(wrist,bracelet,...spots);
- return {root,body,face,head,express,legs,shoulders,sleeves,hands,wrists,bracelet,fingertips,dental,skin,pupils,lights,sweat,fever,column,lesion,patches,grip,needle,jaw,red,arms,eyelids,brows,lips,openLip,irises,spots}
+ return {root,body,face,head,abdomen,jacket,gel,express,legs,shoulders,sleeves,hands,wrists,bracelet,fingertips,dental,skin,pupils,lights,sweat,fever,column,lesion,patches,grip,needle,jaw,red,arms,eyelids,brows,lips,openLip,irises,spots}
 }
 // Each episode has a floor or chair pose, a bedside action and an exam target.
 let compareView=false,examPart=0;
@@ -312,7 +345,7 @@ const restingTint=new T.MeshLambertMaterial({vertexColors:true});
 const pressureTint=new T.MeshLambertMaterial({vertexColors:true,color:0xfff1ee});
 const seatedCases=['fluid','pe','footDM','sugar','fragileDM','wardfall','strength','fear','stand','frail','home','heel','knee'];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let propsExam,tissue,salon,cane,bedSet,props,chair,mat,plate,water,papers,contact,instruments,story='',sceneStart=0,examStart=0,procedure='',examMode='',lastScene='',storyStep=0;
+let steadyHands,propsExam,tissue,salon,cane,bedSet,props,chair,mat,plate,water,papers,contact,instruments,story='',sceneStart=0,examStart=0,procedure='',examMode='',lastScene='',storyStep=0;
 const clamp1=x=>clamp(x,0,1),smooth=x=>{x=clamp1(x);return x*x*(3-2*x)};
 function limbs(root,gown,skin){
  const pair=[];
@@ -373,8 +406,13 @@ function decor(){
  for(let i=0;i<8;i++)ball(food,[0xeb8c45,0x5dab66,ivory][i%3],-.14+.186*cos(i*2.35),.148,.163*sin(i*2.35),.089,.066,.087);
  box(plate,gray,.515,.067,0,.056,.028,.54,.014);ball(plate,gray,.515,.067,-.23,.108,.024,.126);
  water=group(props,.68,1.69,1.58);
- cyl(water,0x4695bb,0,.185,0,.176,.36,.15);cyl(water,ivory,0,.365,0,.179,.023);
- cyl(water,0x86e1ec,0,.382,0,.148,.014);ring(water,0x4695bb,.172,.18,0,.11,.029);
+ mesh(water,geo('cup-rim',()=>new T.LatheGeometry([[0,0],[.147,0],[.167,.019],[.171,.345],[.178,.366],[.153,.366],[.151,.031],[0,.031]].map(([r,h])=>new T.Vector2(r,h)),32)),0x4695bb,0,0,0);
+ ring(water,ivory,0,.365,0,.165,.012).rotation.x=pi/2;
+ water.userData.liquid=cyl(water,0x86e1ec,0,.184,0,.152,.332);
+ ring(water,0x4695bb,.172,.18,0,.11,.029);
+ box(water,0x17496c,0,.183,.171,.09,.309,.011,.005);
+ water.userData.level=box(water,0x8bf6f6,0,.183,.177,.067,.3,.008);
+ for(let j=1;j<=6;j++)box(water,ivory,-.023,.033+j*.05,.184,.042,.005,.006);
  papers=group(props,.46,1.79,1.59);papers.rotation.set(-.4,.29,-.08);
  box(papers,0x335897,0,0,0,.722,.812,.054,.024);
  box(papers,white,0,0,.041,.65,.746,.018);
@@ -382,6 +420,7 @@ function decor(){
  cross(papers,-.19,.224,.056,.135,teal);
  for(let i=0;i<4;i++){box(papers,0x87a9ce,.04,.07-.104*i,.054,.382,.025,.014);ball(papers,aqua,-.22,.07-.104*i,.058,.024)}
  tissue=tissueModel({T,props,group,box,ball,pipe,mesh,label,paint,plane,batch});
+ steadyHands=bedsideHands({group,cyl},props);
  propsExam=makeExamProps({props,group,box,ball,cyl,pipe,plane,paint,batch,shape,plate,food,papers});
  instruments=group(props,0,0,0);
  const sensor=group(instruments,0,0,0);
@@ -407,7 +446,9 @@ export function replay(){
  aim=compareView?.005:.25;aimY=compareView?1.32:.79;zoom=compareView?1.21:1;focus=0
 }
 const onFloor=()=>story==='floor'&&storyStep<3||story==='fracture'&&storyStep<2;
-const supine=()=>story==='stand'&&storyStep===0&&examPart<3;
+const assisted=()=>story==='stand'&&storyStep===0&&examMode==='armed'&&examPart===3;
+const supine=()=>story==='stand'&&storyStep===0&&!assisted()||
+  (story==='p0'||story==='p1')&&['belly','scan'].includes(shot?.spot)&&shot.protocol;
 // The camera travels around a stationary patient, even after turning the phone.
 // Angles are relative to the body, so the top of a supine head stays at the top
 // of the view. Nothing depends on the frame rate or delays a clinical action.
@@ -456,23 +497,37 @@ function closeUp(now){
    center=atFace(0,-.114,.231).lerp(cup,p);
    height=1.348-.194*p;width=1.445-.275*p;
    elevation=.091+.46*p;angle=.14+.15*sweep;
+ }else if(around==='cuff'){
+   center=pt.shoulders[1].localToWorld(vec(0,-.209,.056));height=1.35;width=1.417;
+   angle=.42+.16*sweep;elevation=.179;
+ }else if(around==='assisted'&&!assisted()){
+   center=fromBody(.016,.129,.116);height=3.651;width=2.693;elevation=.244;angle=.25;
+ }else if(around==='assisted'||around==='transfer'){
+   // Le lever doit montrer l'appui et les deux pieds. Après le malaise,
+   // le retour au lit est déjà réalisé au moment du compte rendu.
+   center=fromBody(.01,.147,.162);height=around==='assisted'?3.69:3.1;width=2.85;
+   angle=around==='transfer'?.691+.16*sweep:-.256+.142*sweep;elevation=.104;
  }else if(around==='chart'){
    center=papers.localToWorld(vec(0,.086,.036));height=1.28;width=1.154;elevation=.285;angle=-.19;
  }else if(around==='neck'){
    center=fromBody(.063,.846,.19);height=1.121;width=1.08;angle=.244+.32*sweep;elevation=.109;
  }else if(around==='scan'){
-   center=fromBody(.139,.437,.598);height=1.624;width=1.803;angle=-.05+.09*sweep;elevation=.39;
+   center=onBack?fromBody(-.077,.316,.428):fromBody(.139,.437,.598);height=onBack?1.38:1.624;width=onBack?1.811:1.803;angle=-.05+.09*sweep;elevation=onBack?.11:.39;
  }else if(around==='heel'){
    center=pt.legs[1].knee.localToWorld(vec(.005,-.545,.043));
    height=.686;width=.639;elevation=-.378;angle=.516+.235*sweep;
  }else if(around==='shoe'){
    center=propsExam.used.localToWorld(vec(0,.073,0));height=1.103;width=.967;elevation=1.128;angle=-.086+.195*sweep;
  }else if(around==='water'){
-   center=zone('water').lerp(vec(1.13,1.874,1.462),.65);height=1.58;width=1.997;elevation=.371;angle=-.213+.11*sweep;
+   const toward=examPart===3?smooth((t-.97)/1.084):0;
+   const up=examPart===3?smooth((t-1.621)/1.084)*(1-smooth((t-3.881)/1.1)):0;
+   center=zone('water').lerp(vec(1.13,1.874,1.462),.52-.265*toward);
+   if(up>0)center.lerp(atFace(.072,-.013,.292),.622*up);
+   height=1.494-.074*toward;width=1.805-.428*toward;elevation=.373-.218*up;angle=-.255-.486*up+.161*sweep;
  }else if(around==='grip'){
    center=pt.grip.localToWorld(vec(.061,.098,.058));height=1.239;width=1.212;elevation=.19;angle=.018;
  }else if(around==='shoulder'){
-   center=zone('shoulder');height=1.681;width=1.334;elevation=.26;angle=examPart===2?.362:-.362;
+   center=zone('shoulder');height=.787;width=.829;elevation=.121;angle=(examPart===2?1:-1)*(.684+.139*sweep);
  }else if(around==='sugar'){
    center=propsExam.meter.localToWorld(vec(0,.102,.016));height=1.137;width=1.142;elevation=.398;angle=-.258+.082*sweep;
  }else if(around==='meal'){
@@ -507,7 +562,7 @@ function closeUp(now){
    center=fromBody(.01,.56,.248).lerp(wrist,.767*track);
    height=1.637-.534*track;width=1.646-.422*track;elevation=.07+.14*k;angle=.09+.29*track+.32*sweep;
  }else if(around==='belly'){
-   center=fromBody(0,.271,.235);height=1.49;width=1.67;elevation=.29;angle=.24+.36*sweep;
+   center=fromBody(0,.271,.235);height=onBack?1.207:1.49;width=onBack?1.407:1.67;elevation=onBack?.044:.29;angle=onBack?.041+.146*sweep:.24+.36*sweep;
  }else if(around==='arms'){
    center=fromBody(0,.677,.49);height=2.392;width=2.141;elevation=.277;angle=.244+.42*sweep;
  }else if(around==='skin'&&story!=='p12'&&story!=='sugar'){
@@ -537,7 +592,7 @@ function closeUp(now){
  camera.updateMatrixWorld();
 }
 export function showCare(config){
- if(!cart)cart=createCareTray({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,paint,batch,shade,canvas,overlay,reduced,fire:listen});
+ if(!cart)cart=createCareTray({T,actor:patient,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,paint,batch,shade,canvas,overlay,reduced,fire:listen});
  activity?.enter(null);prepareShot(null);scene=film=pdown=null;pins=[];
  cart.enter({...config,skin:looks[config.avatar%looks.length][1]});requestResize();
 }
@@ -567,21 +622,23 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  if([id,step,mode,n,focus].join('/')!==lastScene){examStart=performance.now();lastScene=[id,step,mode,n,focus].join('/')}
  const lying=onFloor();cane.visible=lying;
  const seat=seatedCases.includes(id)||atHome&&!lying,ambulating=(id==='strength'&&step>=5||id==='frail'&&step===0)&&mode!=='';
- const upright=id==='stand'&&n>=3&&step===0;
+ const upright=assisted();
  const reclining=supine();
  bedSet.visible=!(lying||seat);mat.visible=lying||ambulating;chair.visible=seat&&!ambulating&&!reclining&&!upright;contact.visible=seat||lying;
- if(reclining){bedSet.visible=true;contact.visible=false}
- pt.patches.forEach(p=>p.visible=id==='patch'&&step<3&&n>1);
+ bedSet.position.x=upright?-2.126:0;
+ if(reclining||upright){bedSet.visible=true;contact.visible=upright}
+ pt.patches.forEach((p,j)=>p.visible=id==='patch'&&step<3&&n>1&&(j===1||n>=3));
+ pt.abdomen.visible=reclining&&['p0','p1'].includes(id);pt.jacket.visible=!pt.abdomen.visible;pt.gel.visible=shot?.spot==='scan';
  pt.grip.visible=focus==='grip'&&!!mode;
  pt.red.visible=id==='heel'&&step<3;
- for(let leg of pt.legs)leg.thigh.visible=!bedSet.visible;
- plate.visible=['plate','weight','bmi','swallow','p8'].includes(id)&&!drug&&!(id==='swallow'&&step>0);
+ for(let leg of pt.legs)leg.thigh.visible=!bedSet.visible||reclining||upright;
+ plate.visible=['plate','weight','bmi','swallow','p8'].includes(id)&&!drug&&!(id==='swallow'&&step>0)&&shot?.spot!=='chart';
  water.visible=['sip','heat'].includes(id)||plate.visible||shot?.spot==='sips'&&!shot.spoken;
  papers.visible=shot?.spot==='chart';
  const ultrasound=shot?.spot==='scan';
  const listen=mode==='observed'&&(id==='murmur'&&['head','ecg'].includes(focus)||
     id==='fluid'&&focus==='breath'||id==='lung'&&focus==='ecg');
- const measure=mode==='observed'&&focus==='pulse'&&['pe','p12'].includes(id);
+ const measure=mode==='observed'&&focus==='pulse'&&['pe','p12'].includes(id)||id==='stand'&&mode==='armed'&&!!shot;
  instruments.visible=ultrasound||listen||measure;
  instruments.children.forEach((g,i)=>g.visible=i===(ultrasound?1:measure?2:0));
  if(lying){
@@ -640,7 +697,7 @@ function zone(spot){
 function motion(t,ms,frame){
  const elapsed=reduced.matches?100:(ms-examStart)/1000;
  const {root,body,head,arms,legs,openLip}=pt,exam=!!examMode,settle=smooth(elapsed*2.4);
- const lying=onFloor(),seat=(seatedCases.includes(story)||salon.visible)&&!bedSet.visible;
+ const lying=onFloor(),seat=assisted()||(seatedCases.includes(story)||salon.visible)&&!bedSet.visible;
  root.rotation.set(0,0,0);root.position.set(0,1.24,.375);
  contact.position.set(0,.054,1.08);contact.scale.set(1,1,1);
  if(lying){
@@ -680,15 +737,17 @@ function motion(t,ms,frame){
   if(pt.grip.visible){
    arms[1].rotation.set(-.21,-.19,0);
    const closing=examPart>=2?sin(pi*clamp1(elapsed/.95)):0;
-   pt.jaw.position.x=.15-.083*closing;pt.needle.rotation.z=1.28-(examPart<2?0:1.58)*smooth(elapsed*3)
+   const load=[0,0,13,14,12][examPart]||0;
+   pt.jaw.position.x=.15-.083*closing;pt.needle.rotation.z=1.31-load*.117*smooth(elapsed*2.7)
   }
   if(pt.red.visible)pt.red.material=examPart===2?pressureTint:restingTint;
 
  }else{
   if(supine()){
-   root.position.set(0,1.66,1.69);root.rotation.set(-pi/2,0,0,'YXZ');
+   root.position.set(0,1.703,1.69);root.rotation.set(-pi/2,0,0,'YXZ');
    body.rotation.x=-.04;head.rotation.x=.04;
-   arms.forEach((a,i)=>a.rotation.set(.1,i?.24:-.24,0))
+   arms.forEach((a,i)=>a.rotation.set(1.622,i?.168:-.168,0));
+   legs.forEach(({thigh,knee,side})=>{thigh.position.y=0;thigh.rotation.set(-.055,0,.057*side);knee.rotation.x=.148})
   }
   if(['lung','fluid','pe','sepsis','swallow','p11','pump'].includes(story)){
    const r=story==='pump'?(storyStep===8?6:26):story==='p11'?8:story==='lung'?32:24,h=sin(t*r*pi/30);
@@ -696,7 +755,7 @@ function motion(t,ms,frame){
    arms[1].rotation.x=-.45+.09*h;openLip.visible=true;openLip.scale.y=.035+.02*h;
    if(story==='swallow'&&storyStep===0)head.rotation.x+=.14*Math.max(0,cos(t*6))**4
   }
-  if(['p1','anti','stool','agitation','comfort'].includes(story)&&mood!=='calm'&&mood!=='well'){
+  if(!supine()&&['p1','anti','stool','agitation','comfort'].includes(story)&&mood!=='calm'&&mood!=='well'){
    body.rotation.x=.118+.084*sin(t*2);head.rotation.x=.185;arms[0].rotation.x=.13;arms[0].rotation.y=.62
   }
   if(story==='p0'&&storyStep===0&&mood==='agit'){
@@ -709,18 +768,26 @@ function motion(t,ms,frame){
   if(story==='mixed'&&storyStep<7){head.rotation.y=.48*sin(t*1.1);pt.irises.forEach(a=>a.position.x=.042*sin(t*3.1))}
   if(story==='quiet'&&examPart>1){pt.eyelids.forEach(e=>e.scale.y=examPart===2?.86:.09);head.rotation.x=examPart===2?.025:.31}
   if(story==='p11'&&examPart===2){let ph=cos(4*pi*clamp1(elapsed/3.75));body.scale.z=1.04-.16*ph;body.rotation.x=.084*ph}
-  if(story==='p0'&&storyStep>=1&&mood==='agit'){arms[1].rotation.x=-.23;arms[0].rotation.x=-.33;head.rotation.y=.034*sin(t*2.1)}
-  if(story==='p1'&&examMode==='done'){body.rotation.x=.14;arms[0].rotation.x=.24}
-  if(story==='patch'&&examPart>=2){body.rotation.y=examPart===2?-1.57:1.58;head.rotation.y=0}
+  if(story==='p0'&&!supine()&&storyStep>=1&&mood==='agit'){arms[1].rotation.x=-.23;arms[0].rotation.x=-.33;head.rotation.y=.034*sin(t*2.1)}
+  if(story==='p1'&&examMode==='done'&&!supine()){body.rotation.x=.14;arms[0].rotation.x=.24}
+  if(story==='patch'&&examPart>=2){body.rotation.y=0;head.rotation.y=0;
+   arms[0].rotation.x=arms[1].rotation.x=.219;
+   for(const sleeve of pt.sleeves){sleeve.scale.y=.35;sleeve.position.y=.019}
+  }
 
   if(story==='sip'||story==='heat'){arms[1].rotation.x=-.18+.16*sin(t*2.4);arms[1].rotation.y=.58;head.rotation.y+=.21}
   else if(plate.visible){head.rotation.x=.15+.11*sin(t*1.9);arms[1].rotation.x=-.61-.37*sin(t*1.9)}
  }
- if(water.visible){water.position.x=story==='sip'&&!storyStep&&examMode!=='done'?(examPart>=3?1.21-.67*settle:1.21):.66;water.position.y=plate.visible?1.716:1.54}
+ if(water.visible){
+   if(story==='sip')cupMotion(water,pt,elapsed,examPart,examMode==='armed',examMode==='done'||storyStep>0,reduced.matches);
+   else{
+     water.position.set(.66,plate.visible?1.716:1.54,1.58);water.rotation.set(0,0,0);
+     const {liquid,level}=water.userData;liquid.scale.y=level.scale.y=1;liquid.position.y=level.position.y=.184
+   }
+ }
  if(papers.visible){papers.position.set(.387,1.96-(1-settle)*.39,1.651);papers.rotation.set(-.271,-.194,-.042)}
  const pressure=instruments.visible&&instruments.children[2].visible;
- pt.sleeves[1].scale.y=pressure?.395:1;
- pt.sleeves[1].position.y=pressure?.045:0;
+ if(pressure){pt.sleeves[1].scale.y=.395;pt.sleeves[1].position.y=.045}
  instruments.rotation.set(0,0,0);
  if(instruments.visible){
   if(shot?.spot==='scan')instruments.position.copy(zone('scan'));
@@ -825,6 +892,13 @@ function clinicalMotion(t,ms){
   shoulder.getWorldQuaternion(instruments.quaternion);instruments.rotateZ(.19);
   instruments.position.addScaledVector(vec(.39,.21,.23),1-settled);
  }
+ if(story==='swallow'&&examMode==='armed'){
+  const cough=slow?0:Math.pow(Math.max(0,Math.sin(elapsed*7.9)),6)*(1-smooth((elapsed-1.42)/.26));
+  pt.head.rotation.x+=examPart===2?.104*cough:-.055;
+  pt.openLip.visible=true;
+  pt.openLip.scale.y=examPart===2?.042+.058*cough:.042+(slow?0:.024*Math.sin(t*21.2));
+  pt.body.rotation.x+=.112*cough
+ }
  if(story==='comfort'&&observed&&procedure==='arms'){
   // Montrer le geste de protection sans refaire un soin douloureux.
   const raised=slow?1:smooth((elapsed-.19)/.68);
@@ -833,6 +907,7 @@ function clinicalMotion(t,ms){
   pt.wrists[1].rotation.x=-.495*raised;
  }
  if(story==='stroke'&&salon.visible){
+  if(examMode==='armed'&&examPart===4){pt.openLip.visible=true;pt.openLip.scale.y=slow?.037:.034+.023*sin(t*16.43)}
   if(examMode==='armed')pt.head.rotation.set(0,.012,0);
   if(examPart>=2||storyStep>=2)pt.lips.forEach((l,j)=>l.position.y+=.101*(j/8)**2-.036);
   if(examPart>=3||storyStep>=2){
@@ -866,9 +941,9 @@ function animatePatient(t){
  });
  lips.forEach((a,j)=>a.position.y=((j-4)/4)**2*(happy?.047:bad?-.036:.017));openLip.visible=talk||agitated;openLip.scale.y=talk?.037+.028*sin(t*20):.019;
  spots.forEach(o=>o.visible=mood==='rash');
- body.rotation.y=0;body.scale.z=1;arms.forEach(a=>a.rotation.y=0);
+ body.rotation.y=0;body.scale.z=1;arms.forEach(a=>{a.rotation.y=0;a.rotation.z=0});
  pt.bracelet.visible=!salon.visible;pt.wrists[1].rotation.z=0;pt.wrists[1].rotation.x=0;
- pt.shoulders.forEach(a=>a.rotation.x=0);pt.sleeves[1].scale.y=1;pt.sleeves[1].position.y=0
+ pt.shoulders.forEach(a=>a.rotation.set(0,0,0));pt.sleeves.forEach(s=>{s.scale.y=1;s.position.y=0})
 }
 function changePatient(i){if(pt){room.remove(pt.root);pt.root.traverse(m=>{if(m.geometry?.type==='TubeGeometry'||m.material===joinedMaterial)m.geometry.dispose();if(pt.fingertips.includes(m))m.material.dispose()})}pt=patient(i);current=i}
 let pins=[],overlay=document.querySelector('#pins');
@@ -980,6 +1055,8 @@ function tick(tms){
    }
  }
  pt.express();
+ steadyHands.show(pt,{id:story,spot:shot?.spoken?null:shot?.spot,mode:examMode,n:examPart,elapsed:(tms-examStart)/1000,
+  probe:instruments,scan:propsExam.scan,meter:propsExam.meter,papers,water,slow:reduced.matches});
  if(shot)closeUp(tms);
  if(bedSet.visible&&(tms-lastTrace>85||lastTrace<0||film&&!film.playing)){monitorUpdate(poseTime);lastTrace=tms}
  if(drug?.visible&&boxes.length>1)positionTray();
@@ -1205,7 +1282,7 @@ function software(canvas){
    scene.traverseVisible(o=>o.isMesh&&o.material.transparent?shade.push(o):draw(o));shade.forEach(draw);
    occlude(0,0,W-1,H-1);ctx.putImageData(img,0,0);last='';return
  }
- let key=[+staticRoom.visible,+sideTable.visible,storyStep,angle,tilt,scale,look,+bedSet.visible,+mat.visible,+chair.visible,+cane.visible,cam.position.x,cam.position.y,cam.position.z,cam.quaternion.x,cam.quaternion.y].map(x=>Math.round(x*1200)).join(',');
+ let key=[+staticRoom.visible,+sideTable.visible,storyStep,bedSet.position.x,angle,tilt,scale,look,+bedSet.visible,+mat.visible,+chair.visible,+cane.visible,cam.position.x,cam.position.y,cam.position.z,cam.quaternion.x,cam.quaternion.y].map(x=>Math.round(x*1200)).join(',');
  let change=last!==key;if(change){last=key;pixels.fill(0xffffedcc);zbuf.fill(0);let shadows=[];staticRoom.traverseVisible(o=>{if(o.isMesh&&o.material!==screenTex){if(o.material.transparent)shadows.push(o);else draw(o)}});shadows.forEach(draw);cacheZ.set(zbuf);cacheRGB.set(pixels)}
  else{pixels.set(cacheRGB);zbuf.set(cacheZ)}
  props.traverseVisible(draw);if(bedSet.visible)monitor.traverseVisible(o=>{if(o.material===screenTex)draw(o)});pt.root.traverseVisible(draw);if(drug&&drug.visible)drug.traverseVisible(draw);

@@ -3,7 +3,7 @@ import {anatomicalFoot,addFinding,plantarPoint,heelDressing,blanching} from './f
 /* Objets de soins originaux. Les maquettes partagent les mêmes matériaux et
  * primitives que les personnages. Tous les libellés lisibles existent aussi
  * dans les boutons HTML. L’axe Z est dirigé vers l’observateur. */
-export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,paint,batch,shade}){
+export function careModels({T,actor,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,paint,batch,shade}){
  const white=0xfffdf5,ink=0x203955,teal=0x007e89,mint=0x7ee0c6,blue=0x367dbd,
    ice=0xdbf0ff,gold=0xf6b754,peach=0xef9367,coral=0xe05b54,pink=0xffc7ba,
    sand=0xf6deaa,red=0xbe3642,apricot=0xffbb7b,plastic=0x87a5bf,skin=0xc58460;
@@ -434,25 +434,77 @@ export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,
    const wound=point(sore.position),site=point(plantarPoint(.342,1.048));
    const wrap=group(foot,wound.x,wound.y,wound.z+.073);
    textile(wrap,'foam',.635);
-   const pen=group(foot,site.x,site.y,site.z+.204);
+   const pen=group(foot,site.x,site.y,site.z);
    pen.rotation.z=.318;
-   box(pen,teal,.488,-.016,.031,.515,.105,.109,.039);
-   box(pen,white,.707,-.015,.031,.056,.112,.115,.016);
-   pipe(pen,ink,[[.232,0,0],[.062,.081,-.033],[-.015,.041,-.131],[0,0,-.206]],.012);
+   const grip=group(pen);
+   box(grip,teal,.29,0,0,.643,.119,.124,.039);
+   box(grip,white,.551,0,0,.056,.127,.132,.016);
+   text(grip,'10 g','#007e89',.127,.001,.067,.219,.078);
+   const penWire=Array.from({length:10},()=>cyl(pen,ink,0,0,0,.014,1));
+   const origin=new T.Vector3(),tip=new T.Vector3(),axis=new T.Vector3(0,1,0),aim=new T.Vector3();
+   function wire(f){
+     // La tige arrive perpendiculairement à la peau. Sa longueur reste
+     // constante pendant la flexion, puis elle se redresse avant le retrait.
+     const a=T.MathUtils.smoothstep(f,.316,.48)*(1-T.MathUtils.smoothstep(f,.602,.729));
+     const separation=1-T.MathUtils.smoothstep(f,.015,.296)+T.MathUtils.smoothstep(f,.743,.984);
+     pen.position.set(site.x+.613*separation,site.y-.17*separation,site.z+.01+.689*separation);
+     origin.set(0,0,0);
+     for(const [j,obj] of penWire.entries()){
+       const angle=a*Math.sin(2*pi*(j+.5)/penWire.length)*1.246;
+       tip.copy(origin).add(aim.set(0,.05*Math.sin(angle),.05*Math.cos(angle)));
+       obj.position.lerpVectors(origin,tip,.5);obj.scale.y=.053;
+       obj.quaternion.setFromUnitVectors(axis,aim.normalize());
+       origin.copy(tip)
+     }
+     grip.position.copy(tip);
+     if(hands)hands.hold(grip,.389,0,.059,{angle:.94,size:.693,grip:.954,tilt:-.413});
+   }
    const target=ring(foot,ice,site.x,site.y,site.z+.022,.087,.014);
    const alert=group(foot,.811,.02,.39);
    telephone(alert);
-   // Le pansement protège la plaie. L’appel matérialise l’orientation spécialisée.
+   // Un contact représentatif est montré. Le résultat du bilan complet
+   // est transmis dans le dossier, aucune stimulation de la plaie.
    return (f,model)=>{
-     alert.visible=(cold||model==='offload')&&f>.5;
-     alert.scale.setScalar(Math.max(.02,Math.min(1.36,(f-.5)*2.72)));
-     foot.position.y=.024+.092*f;pen.visible=target.visible=f>0&&model==='mono';
-     pen.position.z=site.z+.204+(1-f)*.5;pen.position.x=site.x-(1-f)*.45;
-     wrap.visible=f>.501&&model==='offload'
+     const mono=model==='mono',off=model==='offload',t=T.MathUtils.smoothstep;
+     alert.visible=(cold||off)&&f>(off?.574:.015);
+     if(alert.visible){
+       const pass=t(f,off?.568:.007,off?.756:.389);
+       alert.position.set(.901+1.183*(1-pass),.035-.672*(1-pass),.391+.352*(1-pass));
+       alert.scale.setScalar(1.376);
+       if(hands&&f<.969){
+        const away=t(f,.789,.964);
+        const a=hands.local(alert,.153,-.144,.063);
+        hands.right(a.x+.762*away,a.y-1.159*away,a.z+.561*away,{size:.738,angle:.683,grip:.874,tilt:-.34})
+       }
+     }
+     foot.position.y=.024+.092*f;
+     target.visible=mono&&f>0;
+     pen.visible=mono&&f>.002&&f<.993;
+     if(pen.visible)wire(f);
+     // Une plaie protégée ne redevient pas découverte lors du passage
+     // à l'alerte vasculaire, sauf le temps de l'inspection.
+     wrap.visible=off&&f>.003;
+     if(wrap.visible){
+       const place=t(f,.023,.383),leave=t(f,.364,.594);
+       wrap.position.set(wound.x-.973*(1-place),wound.y+.632*(1-place),wound.z+.073+.624*(1-place));
+       if(hands&&leave<1){
+        const a=hands.local(wrap,-.191,-.102,.044);
+        hands.left(a.x-1.626*leave,a.y-.73*leave,a.z+.486*leave,{size:.718,angle:-.735,grip:.831,tilt:-.569})
+       }
+     }
    }
  }
 
- function clinic(p,subject){
+ function clinic(p,subject,patientTint=skin,avatar=0){
+   const rise=(t,a,b)=>T.MathUtils.smoothstep(t,a,b);
+   // La main tient l'objet pendant son trajet puis le lâche, sans repasser
+   // devant le résultat. Les doigts et l'objet sont liés au même pivot.
+   function handAt(o,x,y,z,f,{side=1,size=.751,grip=.862,start=.021,release=.696,end=.95,angle=.673}={}){
+    if(!hands||f<=0||f>=end)return;
+    const a=hands.local(o,x,y,z),d=1-rise(f,start,start+.155)+rise(f,release,end);
+    const show=side<0?hands.left:hands.right;
+    show(a.x+side*d*1.333,a.y-d*1.282,a.z+d*.757,{size,angle:side*angle,grip:grip*(1-.63*d),tilt:-.549})
+   }
    // La scène change après validation, sans inventer une nouvelle valeur
    // biologique ni l’administrer réellement. Chaque étape reste rejouable.
    const before=group(p,0,0,0),after=group(p,0,0,0);
@@ -474,13 +526,26 @@ export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,
     }
     const meal=plate(before,0,0,0,.581,true);
     if(subject==='meal')ball(meal,white,.471,-.399,.282,.312,.299,.051);
-    plate(after,.062,-.035,.051,.392,true);
+    const plateOne=plate(after,.062,-.035,.051,.392,true);
     plate(after,-.674,.179,.048,.282,true);
     item(after,'cup',-.647,-.337,.63,.066);
     const cno=item(after,'supplement',.739,.065,.992,.064);
     const extra=plate(after,.748,.149,.085,.272,true);
     const pot=item(after,'cup',.748,-.337,.63,.071);
-    animate=(f,model)=>{cno.visible=model==='supplement';extra.visible=pot.visible=!cno.visible}
+    animate=(f,model)=>{
+      const supply=model==='supplement';
+      cno.visible=supply;extra.visible=pot.visible=!supply;
+      // Le complément arrive entre les repas. À l'étape de fractionnement,
+      // la grande assiette est remplacée par les portions proposées.
+      const off=rise(f,.064,.427),arrive=rise(f,.389,.79);
+      before.visible=supply||f<.448;
+      before.position.set(supply?-.393:-1.934*off,0,.384*off);
+      after.visible=f>.361;after.scale.setScalar(1);
+      after.children.forEach(o=>{if(o!==cno)o.visible=!supply});
+      after.position.set(1.74*(1-arrive),0,.38*(1-arrive));
+      if(!supply&&f<.45)handAt(meal,-.741,-.36,.134,f,{side:-1,start:0,release:.274,end:.45});
+      if(f>.36)handAt(supply?cno:plateOne,supply?.17:.659,-.135,.121,f,{start:.356,release:.765,end:.983})
+    }
    }else if(['volume','access','drinking'].includes(subject)){
     const card=group(p,0,0,-.21);
     box(card,white,0,0,0,3.026,1.425,.106,.123);
@@ -495,35 +560,59 @@ export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,
      }
      rod(p,ink,[-.175,.07,.155],[.175,.07,.155],.022);
      for(const sign of [-1,1])rod(p,ink,[.065,.07+sign*.083,.155],[.175,.07,.155],.022);
-     item(after,'measure80',0,-.019,1.297,.472);
+     const result=item(after,'measure80',0,-.019,1.297,.472);
+     animate=f=>{
+      after.visible=f>.153;after.scale.setScalar(1);
+      result.position.y=-.018-1.071*(1-rise(f,.159,.581));
+      handAt(result,.208,-.156,.136,f,{start:.143})
+     }
     }else if(subject==='access'){
      item(p,'jug',-.917,.012,1.403,.101);
      const glass=item(p,'cup',-.122,-.099,1.252,.062);
      box(p,0x527494,1.211,-.183,.033,.706,.481,.167,.089);
-     ball(p,skin,.893,-.157,.183,.263,.224,.103);
-     for(let i=0;i<4;i++)ball(p,skin,.697-.033*Math.sin(i),-.296+.093*i,.191,.159,.059,.058);
-     ball(p,skin,.744,.023,.228,.151,.078,.073).rotation.z=.514;
-     animate=f=>{glass.position.x=-.231+.691*f}
+     ball(p,patientTint,.893,-.157,.183,.263,.224,.103);
+     for(let i=0;i<4;i++)ball(p,patientTint,.697-.033*Math.sin(i),-.296+.093*i,.191,.159,.059,.058);
+     ball(p,patientTint,.744,.023,.228,.151,.078,.073).rotation.z=.514;
+     animate=f=>{
+       const slide=rise(f,.161,.697);
+       glass.position.x=-.122+.51*slide;
+       glass.position.z=.062+.201*Math.sin(pi*slide);
+       handAt(glass,-.128,-.053,.168,f,{side:-1,release:.715})
+     }
     }else{
      const glass=item(p,'cup',.08,0,1.747,.077);
      item(after,'pause',.722,.013,1.337,.085);
-     animate=f=>{glass.position.x=.08-.63*f;glass.rotation.z=(1-f)*.524}
+     animate=f=>{
+       const slide=rise(f,.199,.739);
+       glass.position.x=.08-.63*slide;glass.rotation.z=(1-slide)*.524;
+       handAt(glass,-.131,-.034,.137,f,{side:-1,release:.738});
+     }
     }
    }else if(subject.startsWith('gly')){
     const repeat=subject==='gly62';
-    const meter=group(repeat?before:p,-.391,.079,.028);
+    const meter=group(p,-.391,.079,.028);
     monitor(meter,'0,'+subject.slice(3));meter.scale.setScalar(1.116);meter.rotation.z=.082;
+    let control;
     if(repeat){
-     const control=group(after,-.391,.079,.028);
+     control=group(after,-.391,.079,.028);
      monitor(control,'0,91');control.scale.setScalar(1.116);control.rotation.z=.082;
     }
     const strip=group(p,-1.167,-.079,-.112);
     cyl(strip,ice,0,0,0,.159,.681);cyl(strip,blue,0,.317,0,.165,.119);cyl(strip,teal,0,-.031,0,.161,.215);
     item(before,'timer',.693,.034,1.33);
-    if(repeat)plate(after,.714,.013,0,.524,true);
-    else{
-     item(after,'glucose',.735,.164,1.167);
-     item(after,'timer',.721,-.317,.72)
+    const meal=repeat?plate(after,.714,.013,0,.524,true):null;
+    const glucose=item(p,'glucose',.735,.164,1.167);
+    const clock=item(p,'timer',.721,-.317,.72);
+    animate=f=>{
+     const done=repeat&&f>.716;
+     before.visible=f<.055;meter.visible=!done;after.visible=done;
+     after.scale.setScalar(1);
+     if(control)control.visible=done;
+     if(meal)meal.visible=done;
+     const pass=rise(f,.013,.371);
+     glucose.visible=f>0&&!done;clock.visible=f>.415&&!done;
+     glucose.position.set(.735+1.106*(1-pass),.164-.549*(1-pass),.365-.357*pass);
+     handAt(glucose,.161,-.123,.111,f,{start:0,end:.615,release:.388})
     }
    }else if(subject==='longRelease'){
     box(p,white,-.467,.003,0,1.443,.932,.215,.058);
@@ -533,27 +622,79 @@ export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,
     const pill=group(p,.301,-.417,.207);
     pill.rotation.z=-.49;box(pill,white,0,-.134,0,.195,.305,.217,.092);
     box(pill,peach,0,.105,0,.199,.298,.218,.088);
-    item(after,'phone',.907,.1,1.418)
+    const phone=item(after,'phone',.907,.1,1.418);
+    animate=f=>{after.visible=f>.118;after.scale.setScalar(1);phone.position.y=.1-1.46*(1-rise(f,.09,.551));handAt(phone,.137,-.127,.063,f,{start:.086,end:.973,release:.777})}
    }else if(subject==='patches'){
-    const arm=group(p,-.089,0,0);
-    profile(arm,0x9d6446,[[-1.475,-.084,.005,.005],[-1.328,-.084,.413,.382],[-.918,-.066,.512,.434],[-.43,-.044,.582,.493],[.051,-.01,.613,.504],[.582,.016,.603,.471],[.948,.033,.512,.44],[1.274,.025,.338,.336],[1.428,.016,.005,.005]]);
-    box(arm,0x5b80c2,-1.311,.005,.042,.493,1.176,.844,.194);
-    const stickers=[0,1].map((j)=>{
-      const o=group(arm,j*.637-.364,.022,.521);patch(o,''+(j+1));o.scale.setScalar(1.341);o.rotation.z=j?-.139:.151;return o
+    // Les deux sites et leurs dates correspondent au gros plan précédent.
+    // Les bras sont vus de face, le côté gauche du patient est à droite.
+    const pt=actor(avatar);
+    p.add(pt.root);pt.root.position.set(.001,-.669,.053);pt.root.scale.setScalar(.858);
+    pt.head.rotation.x=.114;
+    pt.sleeves.forEach(s=>{s.scale.y=.35;s.position.y=.019});
+    pt.arms[0].rotation.set(.327,.23,0);
+    pt.arms[1].rotation.set(.327,-.23,0);
+    pt.legs.forEach(l=>{l.thigh.visible=false});
+    pt.lips.forEach((l,i)=>l.position.y=-.021*((i-4)/4)**2);
+    pt.express();
+    for(const o of [...pt.sweat,...pt.lights,...pt.spots,pt.fever,pt.openLip])o.visible=false;
+    const cushion=group(p,0,-.196,-.28);
+    box(cushion,0xf5fbfe,0,0,0,1.971,1.448,.338,.233);
+    box(cushion,0xb7d7e9,0,-.535,.598,1.952,.35,1.132,.107);
+    box(cushion,0x719fcd,0,-.623,.663,1.957,.239,1.148,.112);
+    const phone=item(p,'phone',1.331,.012,1.044,.108);
+    const dark=group(p,-1.301,-.065,.044);
+    box(dark,0x234364,0,0,0,.584,.756,.073,.052);
+    for(let i=0;i<2;i++){
+      text(dark,i?'Bras G':'Bras D','#234364',0,.246-.383*i,.046,.452,.128);
+      text(dark,i?'Jour J':'J − 1','#d2eef7',0,.093-.383*i,.052,.427,.126,'#163e49')
+    }
+    const ok=pt.patches.map((pad,j)=>{
+      const verify=group(pt.shoulders[j],...pad.position.toArray());
+      verify.rotation.copy(pad.rotation);tick(verify,0,0,.018,.041);
+      return verify
     });
-    item(after,'phone',1.084,.204,1.238,.495);
-    animate=f=>stickers.forEach((s,j)=>{
-     const q=Math.min(1,Math.max(0,1.52*f-.5*j));
-     s.rotation.x=q*1.256;s.position.y=.022+.537*q;s.position.z=.521+q*.261;
-     s.scale.setScalar(1.341*(1-q*q));s.visible=q<.995
-    })
+    const sites=pt.patches.map(o=>o.position.clone());
+    animate=f=>{
+      phone.visible=f>.017;phone.scale.setScalar(1.069*rise(f,.017,.127));
+      pt.head.rotation.y=-.135*Math.sin(f*2*pi);
+      pt.patches.forEach((pad,i)=>{
+        const advance=i?(f-.372)/.366:f/.372;
+        const side=i?1:-1,start=rise(advance,.054,.283),peel=rise(advance,.322,.571);
+        const leave=rise(advance,.553,.847);
+        pad.position.copy(sites[i]);
+        pad.position.x+=side*(peel*.061+leave*.367);
+        pad.position.y+=.048*peel-.263*leave;
+        pad.position.z+=.099*peel+.391*leave;
+        pad.rotation.set(peel*.794,side*.591*(1-peel),side*-.487*leave);
+        pad.visible=advance<.847;ok[i].visible=advance>=.847;
+        if(advance>0&&advance<.847&&hands){
+          const a=hands.local(pad,side*.044,-.047,.015),withdraw=1-start;
+          const grip=i?hands.right:hands.left;
+          grip(a.x+side*.658*withdraw,a.y-.468*withdraw,a.z+.334*withdraw,
+            {size:.226,grip:.94-.475*withdraw,angle:side*.713,tilt:-.643})
+        }
+      });
+      dark.visible=f<.027||f>.731;
+      if(f>=.025&&f<.731)phone.visible=false;
+    }
    }else if(subject==='patchRecord'){
     box(p,0x297493,0,0,-.099,2.35,1.467,.159,.104);
     box(p,white,0,-.023,.018,2.216,1.288,.081,.049);
     box(p,ink,0,.612,.046,.948,.144,.144,.043);
+    const marks=[];
     for(const [j,txt] of ['Retrait','Date et heure','Site'].entries()){
       const y=.3-.341*j;text(p,txt,'#fffdf5',-.202,y,.08,1.371,.236,'#203955');
-      box(p,ice,.757,y,.081,.222,.223,.053,.024);tick(after,.757,y,.165,.101)
+      box(p,ice,.757,y,.081,.222,.223,.053,.024);
+      const mark=group(after,.757,y,.165);marks.push(mark);tick(mark,0,0,0,.101)
+    }
+    animate=f=>{
+      after.visible=f>0;after.scale.setScalar(1);
+      marks.forEach((o,j)=>o.visible=f>.21+.303*j);
+      if(f>0&&f<1&&hands){
+        const away=1-rise(f,0,.191)+rise(f,.841,1);
+        const y=.3-.341*(rise(f,.28,.482)+rise(f,.581,.796));
+        hands.right(.781+.987*away,y-.731*away,.195+.362*away,{size:.685,grip:.021,point:1,angle:1.04,anchor:'index',tilt:-.415})
+      }
     }
    }else if(subject==='bladder'){
     const belly=group(p,-.28,0,0);
@@ -572,19 +713,20 @@ export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,
     box(bag,blue,.002,.491,.007,1.065,.09,.171,.021);
     for(let i=0;i<8;i++)line(bag,ink,-.278,-.32+.094*i,.179,i%2?.127:.264,.018);
     item(before,'timer',.701,.021,1.252);
-    item(after,'chart',.701,.021,1.566)
+    const chart=item(after,'chart',.701,.021,1.566);
+    animate=f=>{after.visible=f>.25;after.scale.setScalar(1);chart.position.x=.701+1.103*(1-rise(f,.243,.568));handAt(chart,.218,-.148,.082,f,{start:.271})}
    }else throw Error('Maquette de soin inconnue '+subject);
    return (f,model)=>{
     before.visible=f<.48;after.visible=f>.47;after.scale.setScalar(Math.max(.01,Math.min(1,(f-.47)/.48)));
     animate(f,model)
    }
  }
- function patient(p,subject,skin){
+ function patient(p,subject,skin,avatar){
    if(isWound(subject))return createWound({T,group,mesh,ball,pipe,box,batch,telephone,textile,pillow,hands,text},p,subject,skin);
    if(['heelRed','heelBlister','heelBetter','eschar'].includes(subject))return heel(p,subject,skin);
    if(subject==='sacral')return sacral(p,skin);
    if(['sole','coldFoot'].includes(subject))return sole(p,subject==='coldFoot',skin);
-   return clinic(p,subject)
+   return clinic(p,subject,skin,avatar)
  }
  return {patient,instrument,tick,cross,setHands:h=>hands=h}
 }

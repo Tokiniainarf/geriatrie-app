@@ -222,15 +222,21 @@ for(const c of ctl.all){
         assert(ctl.panel.innerHTML.includes(care.answer));
         assert(!get('#pins').innerHTML.includes('carePick'));
       }
-      if(s.kind==='exam'){commands.exam++;assert.equal(ctl.examStage,1,c.id)}
-      for(let n=0;!ctl.reply&&ctl.examStage&&n<10;n++){
-        const end='endExam:'+ctl.idx;
-        if(ctl.panel.innerHTML.includes('data-cmd="'+end+'"')){
-          assert(get('#feedback').innerHTML.includes('speech'));
-          assert(!ctl.panel.innerHTML.includes('Réponse type EVC'));
-          action('perform');assert(!ctl.reply);
-          action(end);assert(ctl.reply?.ok);
-        }else{singleCommand('perform');action('perform')}
+      if(s.kind==='exam'){
+        commands.exam++;
+        const {sequence}=await import('./src/exam-film.js');
+        const frames=sequence(c,s);
+        assert(frames.length>0&&frames.every(q=>q.title!=='Examen clinique'&&q.detail&&q.length>0),c.id);
+        assert.equal(ctl.examStage,frames.at(-1).n,c.id);
+        // Le DOM sans animation doit aboutir au résultat en un seul choix.
+        assert(ctl.reply?.ok,c.id);
+        assert(!get('#pins').innerHTML.includes('data-cmd="perform"'));
+        assert(!ctl.panel.innerHTML.includes('data-cmd="endExam:'));
+        assert(ctl.panel.innerHTML.includes('data-cmd="examReplay"'));
+        assert(ctl.panel.innerHTML.includes('Réponse type EVC'));
+        if(ctl.visit()?.protocol)assert(get('#feedback').innerHTML.includes('speech'));
+        const done=ctl.reply;
+        select(0);assert.equal(ctl.reply,done)
       }
     }else if(s.kind==='dose'){
       get('#doseInput').value=String(s.value+1);action('submit');

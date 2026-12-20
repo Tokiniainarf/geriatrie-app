@@ -34,7 +34,7 @@ export const cartSteps={
     tools('mono','Fil 10 g sur peau saine','Le filament se courbe sur la peau intacte. Léon ne perçoit pas plusieurs contacts testés.'),
     tools('timer','Chronométrer la marche','La marche ne mesure pas directement la sensibilité protectrice. L’appui est suspendu.'),
     tools('monoWound','Fil 10 g dans la plaie','La zone lésée ne permet pas une mesure fiable. Le geste est arrêté avant le contact.')
-   ],'Je teste la sensibilité protectrice au monofilament de 10 g sur les sites plantaires prévus, hors plaie, callosité et cicatrice. Les réponses sont comparées selon le protocole.','diabetes'),
+   ],'Je teste la sensibilité protectrice au monofilament de 10 g sur les sites plantaires prévus, hors plaie, callosité et cicatrice. Je l’applique perpendiculairement jusqu’à ce qu’il se courbe, puis le retire. L’approche, le contact et le retrait durent environ deux secondes. Je compare les réponses aux stimulations réelles et simulées.','diabetes'),
   2:scene('sole','Pied diabétique · protection',
    'Léon ne perçoit pas plusieurs contacts. Pas de signe actuel d’ischémie aiguë, d’infection profonde ni de gravité générale.',
    'Quelle conduite organiser dès maintenant ?',[
@@ -167,3 +167,25 @@ export function cartFor(c,index){
  if(!config||!['act','exam'].includes(c.steps[index]?.kind)||c.steps[index].opts?.length!==3)return;
  return config;
 }
+
+// Ces répliques n'apparaissent qu'après la décision. Elles décrivent
+// l'action en cours. Les demandes et le corrigé restent séparés.
+const cartClips={
+ heelRed:['Le mollet est soutenu','Le talon reste libre'],
+ sacral:['Repositionnement avec aide','Le sacrum est déchargé'],
+ mono:['Exemple sur un site sain','Le filament se courbe au contact','Léon ne perçoit pas le contact simulé'],
+ offload:['Plaie protégée, sans remise en appui','Prise de contact avec l’équipe spécialisée'],
+ coldFoot:['Pas de remise en charge','Appel en urgence pour le pied froid et pâle'],
+ bowls:['Le grand plat est retiré','De petites portions enrichies sont servies'],
+ supplement:['Le repas est maintenu','Un complément est prévu à distance du repas'],
+ drinking:['La prise est interrompue','Le verre est écarté'],
+ volume:['Volume servi et fond du verre','Inscription du volume réellement bu'],
+ access:['Le verre est rapproché','La personne peut le saisir avec aide'],
+ glucose:['Resucrage oral en sécurité','Surveillance et nouveau contrôle'],
+ gly62:['Nouveau resucrage oral','Contrôle après un nouvel intervalle de surveillance','Le repas est disponible'],
+ longRelease:['Prise suspendue, gélule intacte','Appel au pharmacien'],
+ patches:['Alerte médicale et retrait du premier patch','Retrait du deuxième patch','Vérification des deux sites et surveillance'],
+ patchRecord:['Contrôle du retrait précédent','Date et heure de pose','Identification du site'],
+ bag:['Lecture de la diurèse','Inscription et surveillance du bilan hydrique']
+};
+export const bedsideSequence=({subject,options})=>cartClips[subject]||cartClips[options[0].model]||[];

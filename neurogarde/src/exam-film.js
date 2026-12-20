@@ -1,0 +1,63 @@
+// Une seule décision, suivie d'un plan par observation. L'horloge ne sert
+// qu'à la mise en scène. Elle n'intervient ni dans le score ni dans le soin.
+import {equipment,examShot,protocol} from './instruments.js';
+const scenes={
+  p1:['Palpation sus-pubienne','Échographie vésicale'],
+  p0:['Douleur et transit','Recherche d’un globe'],
+  p13:['Lecture de l’ECG','Potassium et traitements'],
+  p10:['Prescription du soir','Feuille d’administration'],
+  p5:['Traitement habituel','Automédication'],
+  p11:['Respiration et vigilance'],
+  quiet:['Réponse à la voix','Épreuve d’attention'],
+  stand:['Après 5 minutes au repos','Lever accompagné'],
+  fear:['Transfert avec le kiné'],
+  weight:['Pesée précédente','Pesée du jour'],
+  sip:['Accès à la carafe','Verre à portée de main'],
+  potassium:['ECG sous surveillance'],
+  low:['Glycémie capillaire'],
+  stroke:['Sourire','Maintien des deux bras','Répétition d’une phrase'],
+  swallow:['Respiration et toux','Écoute de la voix'],
+  frail:['Marche accompagnée'],
+  withdraw:['Traitement de ville','Prescription à l’entrée'],
+  patch:['Premier site','Deuxième site'],
+  grip:['Préhension · 1er essai','Préhension · 2e essai','Préhension · 3e essai'],
+  walk:['Marche sur 4 mètres']
+};
+
+export function sequence(c,s){
+ if(s.kind!=='exam')return [];
+ const id=scenes[s.focus]?s.focus:c.id;
+ const lines=protocol(c,s)||[],titles=scenes[id];
+ // La première ligne est l'état initial. La suivante porte le constat
+ // du premier geste. « Consigner » n'est jamais un geste à faire répéter.
+ return lines.slice(1).map((_,i)=>{
+   const n=i+2,observation=equipment(c,s,n),shot=examShot(c,s,n);
+   const length=id==='sip'&&i===1?6130:id==='p11'?4770:id==='walk'||id==='frail'?3820:
+     id==='stroke'&&i===1?2900:id==='grip'?1940:Math.min(3900,Math.max(2230,observation.detail.length*38));
+   const delay=id==='sip'&&i===1?5.07:id==='walk'||id==='frail'?3.09:id==='p11'?3.77:id==='stroke'&&i===1?1.49:.62;
+   return {n,delay,title:titles?.[i]||'Examen clinique',image:observation.image,detail:observation.detail,shot,length};
+ })
+}
+
+// Le lecteur ne détient aucune référence à la base de progression. Une
+// relecture, une interruption ou le retour au menu n'accordent aucun point.
+export function examPlayer(frames,{show,blocked,done}){
+ let index=0,held=false,timer,stopped=false,previous,remaining;
+ function run(){
+   if(stopped)return;
+   if(index===frames.length){finish();return}
+   remaining=frames[index].length;show(frames[index],index,frames.length);
+   previous=performance.now();timer=setTimeout(tick,90)
+ }
+ function tick(){
+   if(stopped)return;
+   const now=performance.now();
+   if(!held&&!blocked())remaining-=Math.min(240,Math.max(0,now-previous));
+   previous=now;
+   if(remaining>0){timer=setTimeout(tick,90);return}
+   index++;run()
+ }
+ function cancel(){stopped=true;clearTimeout(timer)}
+ function finish(){if(!stopped){cancel();done()}}
+ return {start:run,cancel,finish,hold(){held=!held;return held}}
+}

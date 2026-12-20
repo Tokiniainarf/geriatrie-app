@@ -43,8 +43,8 @@ export function protocol(c,s){return tests[s.focus]||tests[c.id]}
 const cameras={
  stroke:['head','head','arms','head'],quiet:['head','head','head'],low:['sugar','sugar'],
  heel:['heel','heel','heel'],sacrum:['surface','section'],sip:['water','water','water'],
- p1:['belly','belly','scan'],p0:['balance','belly','talk'],
- fear:['balance','balance'],grip:['grip','grip','grip','grip'],
+ p1:['belly','belly','scan'],p0:['balance','head','belly'],
+ stand:['cuff','cuff','assisted'],fear:['balance','transfer'],grip:['grip','grip','grip','grip'],
  swallow:['breath','talk','talk'],p11:['breath','breath'],
  patch:['balance','shoulder','shoulder'],
  weight:['chart','chart','chart'],p13:['chart','chart','chart'],potassium:['chart','chart'],

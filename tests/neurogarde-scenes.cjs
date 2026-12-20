@@ -14,7 +14,7 @@ async function run(browser){
  const {questions}=await import('../neurogarde/src/encounter.js');
  const {cases}=await import('../neurogarde/src/cases.js');
  const {book}=await import('../neurogarde/src/data.js');
- const ctx=await browser.newContext({viewport:{width,height},isMobile:width<=850,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce'});
+ const ctx=await browser.newContext({viewport:{width,height},isMobile:width<=850,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:process.env.MOTION?'no-preference':'reduce'});
  const page=await ctx.newPage(),bugs=[];
  page.on('pageerror',err=>bugs.push(err.message));
  page.setDefaultTimeout(9500);
@@ -97,31 +97,26 @@ async function run(browser){
       assert.equal(await loc('#panel .eChoice').count(),0);
       await loc('#pins .carePick').filter({hasText:care.options[0].label}).tap();
     }else await loc('#panel .eChoice').filter({hasText:s.opts[0]}).first().tap();
-    for(let n=0;n<10&&!await loc('#verdict').count();n++){
-     await assertLayout();
-     if(await loc(cmd('endExam:'+i)).count()){
-       const said=await loc('.speech').innerText();
-       assert.equal(await loc('#pins button,#verdict').count(),0);
-       if(c.id==='stroke'){
-         assert.match(said,/7 h 45/);
-         await page.reload();await loc('.speech').waitFor();
-         assert.equal(await loc('.speech').innerText(),said);
-         await shot('temoin-avc');
-       }
-       await tap(cmd('endExam:'+i));
-       continue;
-     }
-     assert.equal(await loc('#pins '+cmd('perform')).count(),1);
-     if(c.id==='stroke')assert(!(await loc('#view,#panel').allInnerTexts()).join('').includes('7 h 45'));
-     assert(await loc('.nextGesture').isVisible());
-     if(c.id==='p1'&&n===1)await shot('sonde');
-     if(c.id==='heel'||c.id==='footDM')await shot(c.id+'-examen-'+n);
-     if(c.id==='sacrum'){
-       await require('./neurogarde-frame.cjs')(page,'sacrum-'+n);
-       assert.doesNotMatch(await loc('#panel').innerText(),/stade (2|3|II|III)/i);
-     }
-     await tap('#pins '+cmd('perform'));
+    if(!await loc('#verdict.yay').count()){
+      await loc('.examMovie').waitFor();
+      assert.equal(await loc('#pins button,[data-cmd="perform"],[data-cmd^="endExam:"]').count(),0);
+      assert((await loc('.examReadout').innerText()).includes('Constat'));
+      if(c.id==='stroke'){
+       assert(!(await loc('#view,#panel').allInnerTexts()).join('').includes('7 h 45'));
+       await shot('sourire')
+      }
+      if(c.id==='p1')await shot('palpation');
+      await assertLayout()
     }
+    await loc('#verdict.yay').waitFor({timeout:20000});
+    if(c.id==='stroke'){
+      const said=await loc('.speech').innerText();
+      assert.match(said,/7 h 45/);
+      await page.reload();await loc('.speech').waitFor();
+      assert.equal(await loc('.speech').innerText(),said);
+      await shot('temoin-avc');
+    }
+    assert.equal(await loc(cmd('examReplay')).count(),1);
     await loc('#verdict.yay').waitFor()
    }
    await assertLayout();

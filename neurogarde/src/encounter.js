@@ -88,7 +88,7 @@ export function visitView(v,ctx){
  const heading=spoken?'Question posée':'Constat à l’examen';
  const task={speaker:role,shot:{spot,role,spoken,interview}};
  const feedback=spoken?speech(name,line):'';
- const action=v.protocol?btn('endExam:'+idx,glyph('check',19)+'Terminer l’examen','ePrimary'):next?btn('ask:'+code,glyph('chat',19)+'<span>'+readable(next)+'</span>','ePrimary askLine'):
+ const action=v.protocol?'':next?btn('ask:'+code,glyph('chat',19)+'<span>'+readable(next)+'</span>','ePrimary askLine'):
    btn('overview:'+code,glyph(done?'check':'play',19)+(done?(interview?'Terminer l’entretien':'Terminer l’examen'):interview?'Question suivante':'Voir les autres zones'),'ePrimary');
  const panel=phase+'<div class="visitCard"><div class="visitLabel"><b>'+heading+'</b><span>'+seen+' / '+total+(v.protocol?' échange':interview?' questions':' zones')+'</span></div>'+
    (spoken?'<h1>'+readable(question)+'</h1>':'<h1>'+title+'</h1><p role="status">'+observation+'</p>')+

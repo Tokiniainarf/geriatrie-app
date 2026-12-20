@@ -50,14 +50,16 @@ export function createCareTray(deps){
    film.querySelector('strong').textContent=cfg.sequence[0];
    film.querySelector('i').style.width='0';
    view.classList.add('showGesture');
+   if(document.activeElement?.matches('button'))film.querySelector('button').focus({preventScroll:true});
    layout=null;repaint=true;
    document.getElementById('drawer').scrollTop=0;document.getElementById('panel').scrollTop=0
  }
  function playFilm(fraction){
    if(!film)return;
-   const {action,secondary}=cfg.work,n=cfg.sequence.length;
+   const {action,secondary}=cfg.work||{},n=cfg.sequence.length;
    let key=Math.min(n-1,Math.floor(fraction*n));
    if(secondary)key=fraction>=.67?n-1:Math.min(n-2,Math.floor((fraction/.67)*(n-1)));
+   if(!cfg.work&&cfg.data.subject==='gly62')key=fraction<.334?0:fraction<.726?1:2;
    if(action==='heelFoam')key=fraction<.303?0:fraction<.838?1:2;
    if(action==='blanch')key=fraction<.304?0:fraction<.723?1:2;
    const line=cfg.sequence[key];
@@ -114,9 +116,9 @@ export function createCareTray(deps){
    pads.forEach(p=>p.visible=!detail);rail.visible=!detail;
  }
  function findModel(subject){
-   const modelId=subject+'-'+cfg.skin;
+   const modelId=subject+'-'+cfg.skin+(subject==='patches'?'-'+cfg.avatar:'');
    if(!models.has(modelId)){
-     const root=group(scene),show=library.patient(root,subject,cfg.skin);
+     const root=group(scene),show=library.patient(root,subject,cfg.skin,cfg.avatar);
      const under=shade(root,.021,-.11,isHeel(subject)?-3.1:-1.56,4.07,1.94,.39,true);
      models.set(modelId,{root,show,under});
    }
@@ -211,7 +213,8 @@ export function createCareTray(deps){
    const {y,centres,unit,W,worldY}=layout;
    // L’animation montre les phases du geste. Elle n’impose aucune échéance clinique.
    const pickup=cfg.work?.pickup?cfg.work.reject?870:586:0;
-   const length=cfg.work?.reject?pickup:pickup+(cfg.work?.secondary?4510:['alginate','cmc'].includes(cfg.work?.action)?3470:
+   const bedside=!!(cfg.sequence?.length&&!cfg.work);
+   const length=bedside?({patches:3850,patchRecord:3170,gly62:3660,sole:2670,volume:2120,meal:2950}[cfg.data.subject]||2480):cfg.work?.reject?pickup:pickup+(cfg.work?.secondary?4510:['alginate','cmc'].includes(cfg.work?.action)?3470:
      cfg.work?.action==='blanch'?3100:cfg.work?.lift?2340:cfg.work?.action==='adjust'?2320:
      cfg.work?.action||cfg.work?.remove?2710:cfg.work||isHeel(cfg.data.subject)?1540:1000);
    if(t0===-1)t0=now||performance.now();
@@ -234,6 +237,24 @@ export function createCareTray(deps){
    root.rotation.set(side?clamp(tilt,-.08,.12):tilt,side?clamp(turn-.12*mix,-.281,.42):turn,0);
    if(look)root.rotation.set(cfg.work.cut?clamp(tilt,-.211,.568):tilt,cfg.work.cut?clamp(turn,-.822,.822):turn,0);
    root.position.set(0,y,0);root.scale.setScalar(layout.zoom);
+   // Pendant le geste, recentrer automatiquement sur le point d'application
+   // puis montrer l'ensemble des sites au contrôle final.
+   if(bedside&&t0&&!reduced.matches){
+     const u=fraction,focus=Math.sin(Math.PI*ease(u));
+     const site=cfg.data.subject;
+     if(site==='patches'){
+       const side=u<.372?-1:1,phase=u<.372?u/.372:(u-.372)/.366;
+       const strength=T.MathUtils.smoothstep(phase,0,.291)*(1-T.MathUtils.smoothstep(phase,.68,1));
+       root.rotation.y-=side*strength*.522;
+       root.scale.multiplyScalar(1+strength*2.15);
+       root.position.x-=side*.35*strength*root.scale.x;
+       root.position.y+=.385*strength*root.scale.y
+     }else if(site==='sole'&&action==='mono'){
+       root.scale.multiplyScalar(1+.166*focus);root.rotation.y+=.378*focus;root.rotation.x-=.314*focus;
+     }else if(!side&&site!=='sacral'){
+       root.scale.multiplyScalar(1+.061*focus)
+     }
+   }
    hands.begin(root);
    hero.show(cfg.work||cfg.ok?fraction:0,taking?'':action,cfg.work);
    if(look){
@@ -279,7 +300,7 @@ export function createCareTray(deps){
     const dragging=press?.j===j&&press.moved;
     const phase=chosen&&!over&&!reduced.matches?Math.sin(Math.PI*ease(elapsed/(cfg.ok?963:551))):0;
     const lift=phase*(cfg.ok?.91:.28);
-    obj.visible=!cfg.ok||chosen&&!side&&elapsed<730;
+    obj.visible=!cfg.ok||chosen&&!side&&!bedside&&elapsed<730;
     obj.rotation.set(.16-(dragging?.19:0),phase*.387,chosen&&!cfg.ok?Math.sin(elapsed*.037)*phase*.14:0);
     obj.position.set(x*(1-lift),py+(y-py)*lift,.056+phase*1.262);
     obj.scale.setScalar(size*(blocked&&!chosen?.684:1.021)*(1-.142*phase));

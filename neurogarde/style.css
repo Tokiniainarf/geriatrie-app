@@ -368,7 +368,7 @@ dialog.academy.labMode{width:min(1120px,97vw);max-width:97vw;overflow:hidden}
  .sprint.hasResult .eVerdict{padding:14px;margin:12px 0}
  .sprint .eVerdict .eMath{margin:8px 0 0;padding:9px 11px}
  .sprint .eGiven{margin:9px 0 5px}
- .sprint.hasResult #panel>.ePrimary{position:sticky;bottom:max(9px,env(safe-area-inset-bottom));z-index:2;box-shadow:0 4px 0 #164e8a,0 8px 9px 5px #fff}
+ .sprint.hasResult #panel>.ePrimary{position:relative;box-shadow:0 3px 0 #164e8a}
  .sprint #view{container-type:size}
  @container (max-height:180px){.sprint #feedback .eFloat{display:none}.sprint #hud .eVitals{font-size:.77rem;padding:4px 8px}.sprint #tools{display:none}}
 }
@@ -965,3 +965,41 @@ body:not(.sprint) #pins .pin{min-width:44px;min-height:44px}
  .sprint #stage:has(.woundView.hasOptics) .wProducts{grid-template-columns:repeat(2,minmax(0,1fr))}
  .sprint #stage:has(.woundView.hasOptics) .wHeading {flex-wrap:wrap}
 }
+/* L'examen démarre dès le choix. Les commandes de lecture sont facultatives. */
+.sprint .examTransport{display:flex;align-items:stretch;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.sprint .examTransport button{flex:1 1 124px;padding:8px;min-height:44px;font:inherit;font-weight:800;line-height:1.13;color:#124067;background:#eaf4fb;border:1px solid #d5e7f2;border-radius:12px}
+.sprint .examTransport .examHold[aria-pressed=true]{color:white;background:#086e67}
+.sprint .examTransport button:focus-visible{outline:3px solid #1c72ec;outline-offset:2px}
+.sprint #panel .examQuote{margin:8px 0 11px;font-size:1rem}
+.sprint #panel .examQuote b{font-size:.875rem;color:#12695c}
+.sprint #panel .examQuote p{margin:1px 0 0;line-height:1.3}
+.sprint .examMovie #world{cursor:default}
+
+@media(max-width:850px) and (orientation:portrait){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.examMovie){grid-template-rows:clamp(min(32dvh,200px),var(--room-available,46dvh),min(57dvh,112vw)) minmax(0,1fr)}
+ .sprint.inPlay.hasResult:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.speaking):has(.examQuote){grid-template-rows:clamp(204px,39dvh,99vw) minmax(0,1fr)}
+}
+@keyframes showExamValue{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .sprint .eExam .examReadout,.sprint .eExam .cupTest,.sprint .eExam .scopeValue,.sprint .eExam .patchTest{
+  animation:showExamValue .19s var(--at,0s) backwards
+ }
+}
+@keyframes examining{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes cueEnd{from{visibility:visible}to{visibility:hidden}}
+.sprint .examWaiting{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .sprint .eExam{position:relative}
+ .sprint .examWaiting{display:block;position:absolute;bottom:65px;width:100%;font-size:.96rem;font-weight:700;color:#194966;visibility:hidden;animation:cueEnd var(--at) steps(1,end) backwards}
+ .sprint .examWaiting:after{content:'';display:block;margin-top:8px;width:100%;height:4px;background:#1ba99c;border-radius:4px;transform-origin:left;animation:examining var(--at) linear forwards}
+}
+@media(max-width:850px) and (orientation:portrait){
+ .sprint.inPlay.hasResult:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.examQuote),
+ .sprint.inPlay.hasResult:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has([data-cmd="examReplay"]){grid-template-rows:clamp(196px,38dvh,97vw) minmax(0,1fr)}
+}
+@media(max-width:850px) and (orientation:portrait){
+ .sprint.inPlay.hasResult:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.careView.showGesture:not(.woundView)){
+   grid-template-rows:clamp(214px,56dvh,min(112vw,calc(100dvh - 245px))) minmax(0,1fr)
+ }
+}
+.sprint .showGesture .careAgain{display:none}

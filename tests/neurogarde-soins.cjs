@@ -59,7 +59,7 @@ const run=async browser=>{
  if(!process.env.SWEEP_ONLY){
   await p.goto(game+'#play:dressing');
   await l(cmd('observe:0')).waitFor();
-  await p.waitForFunction(()=>navigator.serviceWorker.controller);
+  await p.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:root.hostname==='tokiniainarf.github.io'?60000:15500});
   const actual=await p.evaluate(async()=>{
     const r=await caches.match(new URL('game.js',location.href));
     if(!r)return;
@@ -242,7 +242,9 @@ const run=async browser=>{
     if(id==='heel'&&n===2)await direct(select(c,0),true);
     else await select(c,0).tap();
     if(ids[id].steps[n].kind==='exam'){
-      await l(cmd('perform')).waitFor();
+      await l('#verdict.yay').waitFor({timeout:20000});
+      assert.equal(await l(cmd('perform')).count(),0);
+      assert.equal(await l(cmd('examReplay')).count(),1);
       assert.equal(await l('.carePick').count(),0);
     }else{
       await l('#verdict.yay').waitFor();

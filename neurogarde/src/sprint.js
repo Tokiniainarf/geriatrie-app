@@ -3,7 +3,8 @@ import {currentVisit,visitView,historyHtml,questions} from './encounter.js';
 import {floorView,timeline,consequence} from './floor-play.js';
 import {story,sourcesFloor} from './floor-story.js';
 import {limitCard,leafletUrl,palierSteps,dosage} from './paliers.js';
-import {equipment,protocol,examShot,testimony,examAnswer} from './instruments.js';
+import {testimony,examAnswer} from './instruments.js';
+import {sequence,examPlayer} from './exam-film.js';
 import {arrows} from './arrows.js';
 import {course} from './suite.js';
 import {I} from './icons.js';
@@ -16,7 +17,7 @@ import {accepted,scoreKey,writtenCare,materialNames,visitInfo} from './skin-case
 import {isWound as isWoundModel} from './wound-model.js';
 import {careView,careError,pressureLabel,careLog,trayBook,scalesBook,careSequence} from './skin-play.js';
 import {woundSources} from './skin-plan.js';
-import {cartFor} from './bedside-tools.js';
+import {cartFor,bedsideSequence} from './bedside-tools.js';
 import {start,setState,tray,cameraAction,bedside,replay,showCare} from './ward.js';
 import {signById,makePlayback} from './signs.js';
 import {mixer} from './measure.js';
@@ -117,7 +118,7 @@ function page(name,html,up='home',right){
 const refTitles={globe:'Collège d’urologie · Rétention aiguë et levée d’obstacle',hypo:'Assurance Maladie · Repérer et corriger une hypoglycémie',dmGuide:'HAS · Diabète de type 2, parcours 2025',metformin:'Notice professionnelle · Metformine',avkUrgent:'HAS · Saignements sous antivitamine K',tcnice:'NICE · Surveillance neurologique',fallsGuide:'HAS · Bilan après chute',tug:'HAS 2024 · Mobilité et chute',depression:'HAS · Épisode dépressif',experts:'Avis d’experts adultes · AFPBN et FondaMental',pse:'HAS · Sédation en soins palliatifs',midRcp:'RCP · Midazolam',guidePse:'HAS · Guide de fin de vie',tnc:'HAS · Bilan cognitif',diagNut:'HAS 2021 · Critères de dénutrition',priseNut:'HAS 2007 · Prise en charge nutritionnelle',refeed:'NICE · Risque de renutrition',braden:'HUG · Échelle de Braden',dress:'Assurance Maladie · Pansements',heelCare:'VA/DoD · Lésion de pression du talon',seps:'HAS 2025 · Sepsis',smal:'Collège de psychiatrie · Syndrome malin'};
 const speaker=(r,c=caseData)=>r==='patient'?c.patient.split(' ·')[0]:r==='proche'?'Proche':r==='équipe'?'Équipe':'Examen';
 function visit(){
- if(!reply&&examStage&&state.gesture?.spoken)return testimony(caseData,s);
+ if(reply?.ok&&s.kind==='exam')return testimony(caseData,s);
  return !reply&&s.entries&&Number.isInteger(looking)?currentVisit(caseData,s,idx,state,looking):null;
 }
 function startVisit(n){
@@ -133,7 +134,7 @@ function visitAction(cmd,action){
  const v=visit();
  // Old DOM events (including the second tap of a double click) cannot
  // advance a new question, a different zone or another examination.
- if(!v||modal.open||action!==[cmd,idx,v.n,v.k].join(':'))return;
+ if(!v||v.protocol||modal.open||action!==[cmd,idx,v.n,v.k].join(':'))return;
  stopDialogue();
  if(cmd==='ask'){
    if(!v.next)return;
@@ -161,7 +162,7 @@ function renderVisit(c,v){
    B('cam:sweep',glyph('cam',17),'ico','aria-label="Recentrer et revoir l’examen"')+
    B('cam:right','›','ico','aria-label="Voir le côté droit de l’image"');
  $('#hud').innerHTML='';
- panel.innerHTML=ui.panel;
+ panel.innerHTML=v.protocol?badge()+'<div class="examQuote"><b>Question posée</b><p>'+esc(v.question)+'</p></div>'+result():ui.panel;
  if(c.id==='dressing'&&idx===0&&!v.line){
    $('#room').innerHTML='<span class="roomtag">Trochanter <small>'+['Mesure','Berges','Tolérance'][v.n]+'</small></span>'+pressureLabel('sacral',true);
    $('#tools').innerHTML='';
@@ -178,6 +179,7 @@ function renderVisit(c,v){
  if(inStory())ui.task.scene={index:idx,keys:story[idx].objects,selected:seen,order:labOrder};
  bedside(c.id,idx,'observed',v.spot,'',v.protocol?examStage:0,home,ui.task);
  fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;
+ if(v.protocol)return $('#verdict')?.focus({preventScroll:true});
  $('.visitCard button')?.focus({preventScroll:true});
 }
 function retrying(){return state.attempt?.step===idx}
@@ -236,7 +238,7 @@ function findings(c,completed){
   if(x.entries)for(let [n,e] of x.entries.entries()){
     if(done||(j===idx&&seen.includes(n)))parts.push('<b>'+(x.kind==='interview'?speaker(e[0]):e[1])+'</b> '+e[2]);
   }
-  if(!done&&j===idx&&visit()?.protocol){const t=visit();parts.push('<b>'+t.name+'</b> · '+t.question+'<br>« '+t.line+' »')}
+  if(done&&x.kind==='exam'){const t=testimony(c,x);if(t)parts.push('<b>'+t.name+'</b> · '+t.question+'<br>« '+t.line+' »')}
   if(x.event&&done)parts.push((x.items?'<b>Résultats</b> ':'')+x.event);
  }
  return parts.map(x=>'<div class="eMath">'+x+'</div>').join('');
@@ -296,10 +298,10 @@ function resources(c,shownUrl=''){
    add('https://www.omedit-normandie.fr/media-files/7508/plaquette_comprimes_ecrases.pdf#page=2','OMéDIT Normandie · Formes à libération modifiée et écrasement');
  }
  if(['sugar','low'].includes(c.id)){
-   add('https://doi.org/10.2337/db20261-29','American Diabetes Association 2026 · Resucrage et contrôle glycémique');
+   add('https://doi.org/10.2337/dc26-S006','American Diabetes Association 2026 · Resucrage et contrôle glycémique');
  }
  if(c.id==='footDM'){
-   add('https://iwgdfguidelines.org/wp-content/uploads/2023/07/IWGDF-Guidelines-2023.pdf#page=18','IWGDF · Plaie, sensibilité et décharge du pied');
+   add('https://iwgdfguidelines.org/wp-content/uploads/2023/07/IWGDF-Guidelines-2023.pdf#page=26','IWGDF · Plaie, sensibilité et décharge du pied');
    add('https://www.idsociety.org/practice-guideline/diabetic-foot-infections','IWGDF et IDSA · Diagnostic et traitement des infections du pied');
  }
  if(c.id==='fracture')add(sourcesFloor.pouls[1],sourcesFloor.pouls[0]);
@@ -513,11 +515,6 @@ function currentVitals(){
 
  return v
 }
-const actions={
- head:'Observer la réponse',talk:'Mener l’entretien',mouth:'Observer la bouche',skin:'Vérifier la peau',breath:'Évaluer la respiration',
- ecg:'Examiner le cœur',belly:'Examiner le ventre',balance:'Observer le mouvement',hip:'Observer sans forcer',knee:'Examiner le genou',
- foot:'Vérifier la rougeur',pulse:'Effectuer les contrôles',sugar:'Lire le lecteur',rx:'Comparer les documents',water:'Observer le geste',meal:'Vérifier les apports'
-};
 const inStory=()=>caseData?.id==='floor';
 function dossier(what){
  const c=caseData,v=currentVitals();
@@ -578,7 +575,11 @@ function step(n,resuming=false){
    if(n>=0){reply.n=n;state.storyPath??={};state.storyPath[idx]={ok:reply.ok,n}}
  }
  if(!master&&state){state.i=n;save()}
+ if(s.kind==='exam'&&reply?.ok)examStage=sequence(caseData,s).at(-1)?.n||0;
+ const resumeExam=s.kind==='exam'&&examStage&&!reply;
+ if(resumeExam)examStage=Math.max(2,examStage);
  render();
+ if(resumeExam)return playExam(true);
  if(resuming&&!master&&state.legacySkin&&!state.notifiedSkin){
    state.notifiedSkin=true;save();note('Parcours enrichi. Reprise au soin correspondant, avec tes résultats précédents.')
  }
@@ -620,30 +621,63 @@ function situation(film){
  }
  return txt?`<p class="eBrief">${txt}</p>`:''
 }
-function gesture(n){
- if(examStage)cameraAction('apply:0');
- examStage=n;state.gesture={i:idx,n};save();chime();render()
+let examMovie;
+const prefersStill=()=>!window.matchMedia||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stopExam(){
+ examMovie?.cancel();examMovie=null;
+ $('#view').classList.remove('examMovie');
 }
-function perform(){
- if(reply||s.kind!=='exam'||!examStage||visit())return;
- if(examStage<(protocol(caseData,s)?.length||1))return gesture(examStage+1);
- const t=testimony(caseData,s);
- if(t){state.gesture.spoken=true;save();render();speak(t.line);return}
- record(true,s.opts[0],s.why)
-}
-function examPanel(){
- const kit=equipment(caseData,s,examStage);
- if(kit)return `<div class="eStep eExam">${tag('Examen · '+examStage+' sur '+kit.count)}${kit.image}<div class="examReadout" role="status"><b>${examStage===1?'Situation':'Constat'}</b><p>${kit.detail}</p></div><div class="nextGesture">Geste suivant</div><h1>${kit.action}</h1><small>Touche la cible ou glisse l’objet dessus.</small></div>`;
- let id=caseData.id,action=actions[s.focus],detail='Touche la cible ou glisse l’objet dessus.';
- if(id==='stand'){
-  action=examStage===1?'Mesurer après repos couché':'Mesurer debout avec aide';
-  if(examStage===2)detail='Au repos couché · 148/82 mmHg, 76/min. Le patient peut se lever accompagné.';
+function playExam(resume=false){
+ if(examMovie||s.kind!=='exam'||reply&&!reply.ok)return;
+ const frames=sequence(caseData,s);
+ const captured=caseData,at=idx;
+ const offset=resume?Math.max(0,frames.findIndex(x=>x.n===examStage)):0;
+ function done(){
+   if(captured!==caseData||idx!==at)return;
+   stopExam();examStage=frames.at(-1)?.n||0;
+   if(!reply){
+     delete state.gesture;
+     record(true,s.opts[0],s.why,0)
+   }else render();
+   const t=testimony(caseData,s);
+   if(t)speak(t.line)
  }
- if(id==='heel')action='Appuyer doucement puis relâcher';
- if(id==='p1')action='Palper puis lire le volume vésical';
- if(id==='floor')action='Inspecter sans relever';
- if(id==='low')action='Mesurer au doigt';
- return `<div class="eStep eExam">${tag('Geste simulé')}<h1>${action}</h1><p>${detail}</p></div>`
+ if(!frames.length||prefersStill()&&!reply)return done();
+ stopDialogue();endFilm();
+ // On peut quitter et reprendre pendant l'animation. Une relecture ne
+ // modifie pas la sauvegarde et ne traverse jamais la question suivante.
+ const show=(frame,j)=>{
+   examStage=frame.n;
+   if(!reply){state.gesture={i:idx,n:frame.n};save()}
+   presentExam(captured,frame,j+offset,frames.length)
+ };
+ examMovie=examPlayer(frames.slice(offset),{show,blocked:()=>document.hidden||modal.open,done});
+ examMovie.start()
+}
+function presentExam(c,frame,j,count){
+ const first=!$('#view').classList.contains('examMovie');
+ const selected=document.activeElement?.dataset?.cmd;
+ const world=$('#world');
+ $('#view').classList.remove('careView','careDone','visitView','speaking','packView','talkView','wPosition');
+ $('#view').classList.add('examActive','examMovie');
+ document.body.classList.remove('hasResult');
+ world.setAttribute('aria-label',frame.title+'. '+frame.detail);
+ $('#room').innerHTML='<span class="roomtag">'+glyph('scope',17)+' '+esc(c.patient.split(' ·')[0])+'</span>';
+ $('#feedback').innerHTML=$('#tools').innerHTML=$('#hud').innerHTML='';
+ let prior=c.steps.slice(0,idx).reverse().find(x=>x.mood||x.frame);
+ setState(c.avatar,s.frame?.[1]||prior?.mood||prior?.frame?.[1]||c.mood,currentVitals());
+ tray(null);
+ const home=c.id==='stroke'||c.id==='fracture'||c.id==='trauma'&&idx<2||c.id==='sugar';
+ bedside(c.id,idx,'armed',s.focus,'',frame.n,home,{shot:frame.shot});
+ panel.innerHTML='<div class="ePhase"><b>Examen · '+(j+1)+' / '+count+'</b><small>Cas fictif</small></div>'+
+   progress(j+1,count)+'<div class="eStep eExam" style="--at:'+frame.delay+'s"><div role="status" aria-atomic="true"><h1>'+esc(frame.title)+'</h1>'+
+   (frame.delay>1?'<div class="examWaiting" aria-hidden="true">'+(c.id==='sip'?'Observation de la prise de boisson…':c.id==='p11'?'Comptage sur 15 secondes simulées…':s.focus==='walk'||c.id==='frail'?'Chronométrage de la marche…':'Observation du mouvement…')+'</div>':'')+
+   frame.image+'<div class="examReadout"><b>Constat</b><p>'+esc(frame.detail)+'</p></div></div>'+
+   '<div class="examTransport">'+(count>1?B('examHold','Garder cette vue','examHold','aria-pressed="false"'):'')+
+   B('examSkip','Voir le résultat','examSkip')+'</div></div>';
+ fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;
+ if(!first&&(selected==='examHold'||selected==='examSkip'))$('[data-cmd="'+selected+'"]')?.focus({preventScroll:true});
+ else if(first){world.tabIndex=-1;world.focus({preventScroll:true})}
 }
 
 function isHandover(){
@@ -664,17 +698,7 @@ function sceneTask(c){
    return complete?{}:{tool:'lens',label:'Loupe'}
  }
  if(s.kind==='interview')return {};
- if(!examStage)return null;
- const f=s.focus,kit=equipment(c,s,examStage),action=kit?.action||'Réaliser le geste';
- let tool='lens';
- if(f==='rx'||f==='ecg'||c.id==='weight'||/^(Noter|Consigner|Transmettre)/.test(action))tool='pad';
- if(f==='pulse')tool='scope';
- if(c.id==='frail'||f==='walk'||/Chronométrer/.test(action))tool='timer';
- if(f==='grip'||/^(Palper|Presser|Relâcher|Rapprocher)/.test(action))tool='glove';
- if(f==='belly'&&examStage===2)tool='scan';
- if(['quiet','stroke'].includes(c.id)||/^(Interroger|Appeler|Écouter)/.test(action))tool='chat';
- if(f==='sugar')tool=examStage===1?'glove':'chat';
- return {tool,label:action,shot:examShot(c,s,examStage)}
+ return null
 }
 function sceneButtons(task){
  if(reply)return '';
@@ -692,7 +716,6 @@ function sceneButtons(task){
     '<b>'+speaker(role)+'</b><span>'+question.replace(/ [?!]$/,m=>' '+m[1])+'</span>','askPatient')).join('');
   return remaining?'<div class="talkList" role="group" aria-label="Entretien">'+remaining+'</div>':''
  }
- if(examStage)return B('perform',glyph('target',22),'pin obs probePin','aria-label="'+esc(task.label)+'"');
  if(s.kind==='pick')return order.map((n,j)=>B('pick:'+j,s.opts[n],'packPin','data-pack="'+j+'"'+(excluded().includes(n)?' disabled':''))).join('');
  return ''
 }
@@ -766,10 +789,11 @@ function renderCare(c,data){
    '<p class="careHint">Touche le matériel ou glisse-le vers la zone de soin.</p>';
  $('#world').setAttribute('aria-label',data.caption+'. '+data.context+' '+(reply?'Résultat du geste.':data.question));
  $('#world').tabIndex=-1;
- panel.innerHTML=badge()+(reply?result(data):
+ const sequence=reply?.ok?bedsideSequence(data):[];
+ panel.innerHTML=badge()+clipMarkup(sequence)+(reply?result(data):
   '<section class="eStep careTask"><small>'+esc(c.patient)+' · Cas fictif</small><p class="eBrief">'+esc(data.context)+'</p><h1>'+
   esc(data.question)+'</h1>'+prompt+'</section>');
- showCare({id,avatar:c.avatar,buttons,data,order,blocked,chosen,done:!!reply,ok:!!reply?.ok,blind});
+ showCare({id,avatar:c.avatar,buttons,data,order,blocked,chosen,done:!!reply,ok:!!reply?.ok,blind,sequence});
  panel.scrollTop=0;$('#drawer').scrollTop=0;fitScene();
  if(reply)$('#verdict')?.focus({preventScroll:true});
  else $('#world').focus({preventScroll:true});
@@ -823,6 +847,10 @@ function woundAction(key){
  }else if(w.equipment)woundAnimate='reject';
  record(ok,s.opts[n],s.why,n);
 }
+function clipMarkup(sequence){
+ return sequence.length?'<section class="wFilm"><strong aria-live="polite"></strong><div><i></i></div>'+
+   B('cam:skipShot',glyph('play',14)+' Passer l’animation','linkish')+'</section>':''
+}
 function renderWound(c){
  const blind=!!(db.blind&&!unmasked&&!reply);
  const ui=careView({c,i:idx,run:state,reply,buttons:B,icon:glyph,esc,order,blocked:excluded(),mode:woundMode,blind,animate:woundAnimate});
@@ -837,9 +865,7 @@ function renderWound(c){
  const caption=master?'Révision':(idx+1)+' / '+c.steps.length;
  const stepLabel=caption+' · '+esc(c.patient.split(' ·')[0])+' · Cas fictif';
  const sequence=careSequence(ui.work);
- const clip=sequence.length?
-   '<section class="wFilm"><strong aria-live="polite"></strong><div><i></i></div>'+
-   B('cam:skipShot',glyph('play',14)+' Passer l’animation','linkish')+'</section>':'';
+ const clip=clipMarkup(sequence);
  panel.innerHTML='<div class="wHeading"><b>'+stepLabel+'</b>'+ui.infoButton+'</div>'+clip+
     progress(idx+Number(!!reply?.ok),c.steps.length)+ui.q+(reply&&!ui.then?result():'');
  showCare({id:ui.id,avatar:c.avatar,buttons:ui.pins,data:{subject:ui.subject},order:[],blocked:[],chosen:-1,
@@ -905,10 +931,10 @@ function render(){
  tray(s.kind==='pick'&&!reply?order.map(i=>med[s.boxes[i]]):null);
  const falling=c.id==='floor'&&idx<3||c.id==='fracture'&&idx<2;
  const atHome=falling||c.id==='trauma'&&idx<2||c.id==='stroke'&&idx<4||c.id==='sugar';
- const activeShot=examStage&&!reply&&examShot(c,s,examStage);
+ const activeShot=s.kind==='exam'&&reply?.ok?sequence(c,s).at(-1)?.shot:null;
  $('#view').classList.toggle('examActive',!!(examStage||s.entries||isHandover())&&!reply);
  if(!film){
-   const task=sceneTask(c);
+   const task=activeShot?{shot:activeShot}:sceneTask(c);
    bedside(c.id,idx,s.kind==='exam'?(reply?.ok?'done':examStage?'armed':''):'',s.focus,sceneButtons(task),examStage,atHome,task);
  }
  $('#view').classList.toggle('atNight',['p3','p10'].includes(c.id)&&!s.frame?.[0]?.includes('matin'));
@@ -932,7 +958,6 @@ function render(){
 }
 function question(film){
  if(s.entries||s.items)return collect();
- if(examStage)return examPanel();
  if(s.kind==='pick')return `<div class="eStep">${situation()}<h1>${s.ask}</h1><p>Touche la boîte sur le plateau ou sélectionne-la au clavier.</p></div>`;
  const prompt=film?.id==='p11'?'Quelle fréquence par minute ?':film?.id==='fracture'?'Fonctions vitales contrôlées. Que transmets-tu au 15 ?':s.ask;
  if(s.opts&&db.blind&&!unmasked&&!caseData.training&&s.kind!=='pick')return `<div class="eStep">${situation(film)}<h1>${prompt}</h1><p>Formule ta réponse à voix haute avant de comparer.</p>${secondary('unmask','Afficher les choix','list')}</div>`;
@@ -968,7 +993,8 @@ function result(care=null){
    (observed?'<div class="eMath readout"><small>'+heading+'</small>'+observed+'</div>':'')+
    '<h2>Réponse type EVC</h2>'+response+
    (s.level!=null?limitCard(med[s.drug],true):'')+'</section>'+
-   mainBtn('continue',master?'Retour au bilan':last?'Voir mon résultat':'Étape suivante','check')+why+
+   mainBtn('continue',master?'Retour au bilan':last?'Voir mon résultat':'Étape suivante','check')+
+   (s.kind==='exam'?secondary('examReplay','Revoir l’examen','play'):'')+why+
    resources(c,s.level!=null?leafletUrl(med[s.drug]):'');
 }
 function record(ok,choice,explain,n){
@@ -1007,7 +1033,7 @@ function choose(j){
  const n=order[j];
  if(n===undefined||excluded().includes(n))return;
  if(!idx)state.introDone=true;
- if(n===0&&s.kind==='exam'&&protocol(caseData,s)?.length>1)return gesture(1);
+ if(n===0&&s.kind==='exam')return playExam();
  record(n===0,s.opts[n],s.why,n)
 }
 function submit(){
@@ -1123,7 +1149,7 @@ function review(k){
 function go(next,replace=false,skip=false){
  const [cmd,id,day,restart]=next.split(':'),c=Object.hasOwn(ids,id)?ids[id]:null,d=/^\d+$/.test(day)&&+day<30?+day:undefined;
  stopDialogue();
- endFilm();
+ stopExam();endFilm();
  // « Rejouer » est une action ponctuelle. Recharger son adresse doit reprendre
  // la nouvelle garde au dernier geste et non la remettre à zéro.
  if(cmd==='play'&&id==='sacrum'&&(!db.runs.sacrum||day==='new'||restart==='new'))return go('play:heel'+(d===5?':5':''),true);
@@ -1177,8 +1203,12 @@ function handle(action){
   case 'noDate':delete db.exam;save();return plan();
   case 'observe':case 'lab':case 'sendLabs':case 'collected':return exploreAction(a,+v);
   case 'file':return dossier('all');
-  case 'perform':return perform();
-  case 'endExam':if(+v===idx&&visit()?.protocol)return record(true,s.opts[0],s.why);return;
+  case 'examSkip':return examMovie?.finish();
+  case 'examHold':if(examMovie){
+    const held=examMovie.hold(),b=$('.examHold');
+    b.setAttribute('aria-pressed',String(held));b.textContent=held?'Reprendre':'Garder cette vue';
+   }return;
+  case 'examReplay':if(reply?.ok&&!examMovie&&s.kind==='exam')return playExam();return;
   case 'replay':return replay();
   case 'unmask':unmasked=true;return render();
   case 'blind':db.blind=!db.blind;save();return topicPage(id);
@@ -1191,7 +1221,7 @@ function handle(action){
   case 'clue':return clue();
   case 'submit':return submit();
   case 'retry':return retry();
-  case 'continue':if(!reply?.ok)return;return advance();
+  case 'continue':if(!reply?.ok||examMovie)return;return advance();
   case 'more':case 'less':case 'big':case 'empty':{
    let m=med[s.drug],cap=m.type==='patch'?2:m.type==='pip'?20:m.type==='gt'?40:m.type==='ser'?50:m.type==='ml'?2:8;
    let next=a==='empty'?0:mix+(a==='more'?m.step:a==='less'?-m.step:m.type==='gt'?5:1);
@@ -1240,7 +1270,7 @@ document.addEventListener('pointercancel',releaseSupply);
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-cmd]');if(!b||b.disabled||b===skipProduct&&e.detail>0)return;
 
- if(e.detail>1&&lastCommand===b.dataset.cmd&&['care','wound','pick','sendLabs','collected','continue','retry','submit','perform','unmask','signPick','signNext'].includes(b.dataset.cmd.split(':')[0]))return;
+ if(e.detail>1&&lastCommand===b.dataset.cmd&&['care','wound','pick','sendLabs','collected','continue','retry','submit','examSkip','examReplay','unmask','signPick','signNext'].includes(b.dataset.cmd.split(':')[0]))return;
  lastCommand=b.dataset.cmd;
  handle(b.dataset.cmd);
  // Le bouton suivant peut se retrouver sous le même doigt. Intercepter la
