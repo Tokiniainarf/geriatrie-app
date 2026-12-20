@@ -4,7 +4,7 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="9a1e291297189a1e";
+const version="d407dc0a394f695a";
 const manifest={
   "clinical-assistant.js": "cb1bb0afe6d116454cdc40abf302cb003422c72f6c45b2d16824ac55f583cf00",
   "clinical-pathways.js": "7a7254c4575510c5290fa28c05dc67e07b6f822a8f476fbd2e300807287c3086",
@@ -18,7 +18,7 @@ const manifest={
   "diffusion/evc-pub-icone.svg": "62d3757e8f616c8747c3046852c57ccd9ff23f073d1e15d7d034a0d4b51fbb8d",
   "diffusion/evc-pub-lecture.css": "4d70efcc1d32d2c1cd0b5e7e38b2cd9bb1810e7ee0bfa75d2ce2b1087ce56abd",
   "diffusion/evc-pub-manuel.js": "50e4ac948c3b53926cf32aabe341622da386f6d87bafb66aec3389cb617567fe",
-  "diffusion/evc-pub-pharmacie.js": "fcec8c2354f9a105a4ba9c5ea7b569f78708192e41cb1b62d6efa31e8d4ff7e8",
+  "diffusion/evc-pub-pharmacie.js": "b7981bde3c995cd437ad842ce63b712a9091e708eef527f131920f7aaab22b50",
   "diffusion/evc-pub-reperes.js": "03af4640a8f3ad5eddcaafa7707da7eb6ee221a74f9188e61536be9ccf90bef8",
   "diffusion/evc-pub-talon-0.webp": "9fc971b27b94c65e7648f531453342d9240e4286f440ebe60fddb18bc21089d2",
   "diffusion/evc-pub-talon-1.webp": "560faa99dc2473a7e788c05dc802ea7e5cfdb4119315a1e3a93599f0f49b5968",
@@ -32,7 +32,7 @@ const manifest={
   "fiches.js": "22e7dec3e6790c7572254a69086555b21e5fe4b4234862b1a670eb41e8eb6494",
   "manuel-evc.css": "ef2504bce78e3dc9543d785a22326ffa13a7c14e4b7a8210e810a4bc6b2b0192",
   "mobile.css": "f1bc2219637ec6981c93cf163c4fab56b5fec4cbd0c33ac5b316caa2257f6272",
-  "neurogarde/game.js": "8a83d05d2d67c50932cd381db0d3605e1d34339725fdc8b39e9016b3dd160d78",
+  "neurogarde/game.js": "d3f17c0c9a837babf81461fbe916fd75e87ec31de3a0800caaa78e500c623633",
   "neurogarde/nunito-LICENSE.txt": "6632e6c45fcc18cc03909a0a53d84e9775185e06203ff80d6367cf93959b91a8",
   "neurogarde/nunito.woff2": "29e3890496844a9ea81975c52771c587c872b4eb317026422d1995b88d21b57d",
   "neurogarde/outfit-LICENSE.txt": "0e5fcef5d93bfcae273c11c00f0bb453d3b5491860e1ac8b658767b7577c938f",
@@ -49,8 +49,8 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "7c78166a3a3354adeb17e60b25ca399931be24df5140ebc58621b32e8911cc1e",
-  "index.html": "9d94cdbd5333abc0c07009a61089531ec8f04a09520297634e0c4f96261e5490",
-  "neurogarde/index.html": "482426b25229954c5cfdcbd0342adf10bed24da78fb2bf142018df252ba56deb",
+  "index.html": "0457a7033be282204c11945f0c4f8d6ef32950e449cf4dfc86c2ae19d7d7ad4b",
+  "neurogarde/index.html": "8c612f7df0878e71ef77a7b480d29a9d2cbbb589bab74418ee9939a783dd4c9f",
   "actualiser.html": "dc59379e949728f125d62942c1dd7f3b357869588d71787407c32dbb41c52e87"
 };
 const scope=self.registration.scope;

@@ -11,6 +11,8 @@ const clean=t=>t.replace(/\s+/gu,' ').trim();
 const a=k=>'[data-a="'+k+'"]';
 async function run(browser){
  const {cases}=await import('../neurogarde/src/cases.js');
+ const {wardAnswers}=await import('../neurogarde/src/ward-answers.js');
+ assert.equal(wardAnswers.length,cases.length);
  const {book,drills}=await import('../neurogarde/src/data.js');
  const {model}=await import('../neurogarde/src/synapse.js');
  const {lessons}=await import('../neurogarde/src/lessons.js');
@@ -32,6 +34,7 @@ async function run(browser){
   await p.goto(game+'?mode=mission');
   for(const c of cases){
    tag='Chambre '+c.i;
+   const [decision,control]=wardAnswers[c.i];
    await tap('cases');await tap('goto:'+c.i);
    for(const k of ['chat','rx','obs']){
     await tap('spot:'+k);
@@ -49,6 +52,7 @@ async function run(browser){
     await byText(selector,label(n)).tap();
     await inside('#panel','Choix incorrect');
     await absent('#panel',label(0));await absent('#panel',c.why);
+    await absent('#panel',decision);await absent('#panel',control);
     await no('#panel '+a('give')+',#panel '+a('follow')+',#panel '+a('clue'));
     await tap('retry');
     assert(await byText(selector,label(n)).isDisabled(),tag+' · essai écarté');
@@ -56,16 +60,19 @@ async function run(browser){
    await byText(selector,label(0)).tap();
    if(c.dose){
     await loc('#amount').fill('119');await tap('give');
-    await inside('#panel','Choix incorrect');await absent('#panel',c.dose[3]);
+    await inside('#panel','Choix incorrect');await absent('#panel',c.dose[3]);await absent('#panel',decision);
     await tap('retry');await loc('#amount').fill(String(c.dose[1]).replace('.',','));
     await tap('give');
    }
+   await inside('#panel',decision);await absent('#panel',control);
    await tap('follow');
    await byText('#panel .opt',c.follow[1]).tap();
-   await absent('#panel',c.follow[0]);await absent('#panel',c.why);
+   await absent('#panel',c.follow[0]);await absent('#panel',c.why);await absent('#panel',control);
    await tap('retry');assert(await byText('#panel .opt',c.follow[1]).isDisabled());
    await byText('#panel .opt',c.follow[0]).tap();
-   await inside('#panel','Réponse type EVC');await inside('#panel',c.follow[0]);await inside('#panel',c.why);
+   await inside('#panel','Réponse type EVC');await inside('#panel',decision);await inside('#panel',control);
+   await loc('#panel .eFold summary').tap();await inside('#panel',c.why);
+   await loc('#panel .eFold summary').tap();
    assert.equal((await data()).stars[c.i],1);
    if(c.i===0)await shot('fin-avance');
   }

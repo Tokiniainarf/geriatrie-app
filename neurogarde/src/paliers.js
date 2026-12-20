@@ -102,9 +102,20 @@ const drills=[
  ['don','Maladie d’Alzheimer. Le patient prend 5 mg/j depuis 12 jours sans effet indésirable rapporté.','Quel est le délai minimal avant de discuter 10 mg/j ?',['Un mois après l’introduction','Deux semaines après l’introduction','Au premier renouvellement de la boîte quelle que soit sa date'],'','Attendre au moins un mois pour évaluer bénéfice et tolérance, dont le pouls.'],
  ['prg','Anxiété généralisée, clairance de la créatinine à 42 mL/min, hors dialyse.','Quel plafond rénal quotidien appliquer ?',300,'mg/j','La tranche 30 à moins de 60 mL/min limite la dose à 300 mg/j. Contrôler vigilance, respiration et risque de chute.']
 ];
+// Pour chacun des QCM, le corrigé accompagne le choix validé. Le calendrier
+// complet de la spécialité reste replié à part.
+const decisions={
+ ris:'Différer toute augmentation de rispéridone. Rechercher un syndrome extrapyramidal devant la raideur et une hypotension orthostatique devant le déséquilibre au lever. Prévenir la chute et réévaluer sans délai la posologie et l’indication.',
+ esc:'Annuler la hausse prévue. Hyponatrémie symptomatique à 123 mmol/L avec confusion et chute. Évaluation hospitalière urgente, bilan neurologique et traumatique, contrôle de la natrémie et révision immédiate des traitements, notamment escitalopram et diurétique.',
+ mir:'Ne pas majorer la mirtazapine à J2. Le délai est trop court pour conclure à une inefficacité. Évaluer la somnolence, la tolérance au lever et les autres traitements sédatifs. Sécuriser les déplacements.',
+ lam:'Suspendre la progression de la lamotrigine et revoir immédiatement le schéma avec le spécialiste. Le valproate inhibe son métabolisme et augmente l’exposition et le risque de toxicité, notamment cutanée.',
+ zol:'Ne pas redonner de zolpidem au cours de la même nuit après les 5 mg du coucher. Rechercher une douleur ou un autre motif de réveil, contrôler la vigilance et accompagner tout lever.',
+ lit:'Suspecter une intoxication au lithium. Suspendre la prochaine prise et organiser une évaluation urgente, sans dose de rattrapage. Doser immédiatement la lithiémie, contrôler fonction rénale, ionogramme et ECG, évaluer la déshydratation et les signes neurologiques.',
+ don:'Attendre au moins un mois sous donépézil à 5 mg/j avant de discuter le passage à 10 mg/j. À J12, maintenir le palier initial si la tolérance est bonne et réévaluer le bénéfice clinique et la fréquence cardiaque avant toute hausse.'
+};
 export const palierSteps=drills.map(([drug,context,ask,a,unit,why],i)=>({
  drug,level:i,context,ask,why,hint:'Vérifie l’indication, le délai depuis le dernier changement, la tolérance et les unités.',
- ...(Array.isArray(a)?{kind:'act',opts:a}:{kind:'dose',custom:true,value:a,unit})
+ ...(Array.isArray(a)?{kind:'act',opts:a,evc:[decisions[drug]]}:{kind:'dose',custom:true,value:a,unit})
 }));
 
 // Visites successives dans le parcours du patient. La conversion arrive après la validation en mg.

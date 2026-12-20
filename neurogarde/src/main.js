@@ -2,6 +2,7 @@ import {med as cabinet30} from './armoire.js';
 import {createPractice,hints,practical,nextIndex,tracks} from './practical.js';
 import {createAcademy} from './academy.js';
 import {speech} from './encounter.js';
+import {wardAnswers} from './ward-answers.js';
 import {wardShot} from './ward-actions.js';
 import {examPlayer} from './exam-film.js';
 import {visibleTime} from './screen-time.js';
@@ -99,6 +100,7 @@ function hud(){
 }
 function render(){
  header();hud();
+ const [decision,followUp]=wardAnswers[C.i];
  let m=book[C.id],html='',foot='',pct=step==='assess'?seen.size:step==='decide'?3:step==='dose'?4:step==='finished'?6:5;
  let top=`<div class="casebar">${button('cases',I('list',16)+' Cas '+pad(tracks.indexOf(C.i)+1)+' <span>/ '+cases.length+'</span>','caselink','title="Choisir un cas"')}<div class="steps" aria-label="Avancement">${[0,1,2,3,4,5].map(i=>'<i class="'+(i<pct?'on':i===pct?'now':'')+'"></i>').join('')}</div></div>`;
  const title=`<h1>${C.name} <span>${C.age} ans</span></h1>`;
@@ -121,7 +123,7 @@ function render(){
  html+=`<label class="wardGuide"><input id="guided" type="checkbox" ${(db.guided??false)?'checked':''}><span>Passer par la synapse 3D avant de voir l’évolution</span></label>`;
  foot=primary('give',C.id==='oxa'?'Valider le calcul':'Préparer cette dose','play')+button('decide','Changer de choix','textBtn')
  }else if(step==='effect'){
- html=`<div class="label">ÉVOLUTION SIMULÉE</div><div class="toggle timeLine">${historyFrames.map(([ts],idx)=>button('frame:'+idx,ts,frameN===idx?'active':'','aria-pressed="'+(idx===frameN)+'"')).join('')}</div><h2>${names[outcome[1]]}</h2><p>${outcome[3]}</p>`+(C.dose?note(m.brand+' · '+m.dci,C.dose[3]):note('Décision prise',C.choices[0]))+(frameN?vitalDelta(C.v,outcome[2]):'');
+ html=`<div class="label">ÉVOLUTION SIMULÉE</div><div class="toggle timeLine">${historyFrames.map(([ts],idx)=>button('frame:'+idx,ts,frameN===idx?'active':'','aria-pressed="'+(idx===frameN)+'"')).join('')}</div><h2>${names[outcome[1]]}</h2><p>${outcome[3]}</p>`+note('Réponse type EVC',decision)+(frameN?vitalDelta(C.v,outcome[2]):'');
  foot=(frameN<historyFrames.length-1?primary('frame:'+(frameN+1),'Avancer dans le temps','time'):primary('follow','Réévaluer le patient','scope'))+(reduced.matches?'':button('wardReplay',I('play',18)+' Revoir le geste','textBtn'))+button('wardLab:'+C.id,I('target',19)+' Explorer la cible en 3D','textBtn')+button('card:'+C.id,'Comprendre la molécule','textBtn')
  }else if(step==='follow'){
  html=`<div class="label">SURVEILLANCE · ${outcome[0]}</div><h2>Quelle suite donner ?</h2><p>${outcome[3]}</p>`+options(C.follow,followOrder,'followPick');
@@ -131,7 +133,7 @@ function render(){
  html='<div class="label red">'+I('alert',18)+' '+issue+'</div><h2>Choix incorrect</h2><p role="status">'+message+'</p>';
  foot=primary('retry','Réessayer','scope');
  }else{
- html=`<div class="won">${[0,1,2].map(n=>'<i class="'+(stars>n?'gold':'')+'">'+I('star',36)+'</i>').join('')}</div><h2>Cas terminé</h2>${note('Réponse type EVC','<b>Décision</b> · '+(C.dose?m.dci+' ('+m.brand+'), '+fmt(C.dose[1])+' '+C.dose[2]+' dans ce cas fictif':C.choices[0])+'<br><b>Surveillance</b> · '+C.follow[0])}<p>${C.why}</p><p>${link(m.url,'RCP · '+m.brand)}</p>`+note(m.brand+' · '+m.dci,actions[C.id][6])+`<a class="return-book" href="../index.html?chapitre=ch${C.ch}">${I('book',19)} Ch. ${C.ch} · ${chapters[C.ch]}</a>`;
+ html=`<div class="won">${[0,1,2].map(n=>'<i class="'+(stars>n?'gold':'')+'">'+I('star',36)+'</i>').join('')}</div><h2>Cas terminé</h2>${note('Réponse type EVC','<p><b>Décision</b><br>'+decision+'</p><p><b>Réévaluation</b><br>'+followUp+'</p>')}<details class="eFold"><summary>Explication</summary><p>${C.why}</p></details><p>${link(m.url,'RCP · '+m.brand)}</p>`+note(m.brand+' · '+m.dci,actions[C.id][6])+`<a class="return-book" href="../index.html?chapitre=ch${C.ch}">${I('book',19)} Ch. ${C.ch} · ${chapters[C.ch]}</a>`;
  foot=primary('writing:'+C.i,'Rédiger ma réponse','book')+button('practical:'+nextIndex(C.i),'Cas suivant','secondary')+button('wardLab:'+C.id,I('target',19)+' Mission synapse 3D','textBtn')+button('lesson:'+C.id,'Cours sur la molécule','textBtn')+button('restart','Rejouer ce cas','textBtn small')
  }
  if(openSpot!=='chat'&&!['wrong','finished'].includes(step)&&!(errors&&['decide','dose','follow'].includes(step))&&(step!=='assess'||seen.size))top+=button('clue',I('help',15)+' Un indice','quickClue');

@@ -6,6 +6,7 @@ const path=require('node:path');
 test(async({p,l,activate,next,fit,game,width,height,still} )=>{
  const {cases,interim}=await import('../neurogarde/src/cases.js');
  const {book}=await import('../neurogarde/src/data.js');
+ const {wardAnswers}=await import('../neurogarde/src/ward-answers.js');
  const {wardShot}=await import('../neurogarde/src/ward-actions.js');
  const only=process.argv.slice(2).map(Number);
  const at=k=>l('[data-a="'+k+'"]').first();
@@ -84,7 +85,9 @@ test(async({p,l,activate,next,fit,game,width,height,still} )=>{
    await press('labback')
   }
   await at('follow').waitFor();
-  assert((await l('#panel').innerText()).includes(c.after[3]));
+  const before=await l('#panel').innerText();
+  assert(before.includes(c.after[3]));
+  assert(before.includes(wardAnswers[i][0])&&!before.includes(wardAnswers[i][1]));
   await next(437);await view(i+'-suivi');
   assert.equal((await data()).xp,score);
   if(i===1&&!still){
@@ -93,6 +96,9 @@ test(async({p,l,activate,next,fit,game,width,height,still} )=>{
   await press('follow');
   await activate(l('#panel .opt').filter({hasText:c.follow[0]}).first(),!key);
   await next(395);assert((await l('#panel').innerText()).includes('Réponse type EVC'));
+  const after=await l('#panel').innerText();
+  assert(wardAnswers[i].every(t=>after.includes(t)));
+  await view(i+'-corrige');
   score+=([0,1,6].includes(i)?20:30);
   assert.equal((await data()).xp,score);
   console.log(c.i,c.name,wardShot(c,[0,1,2]).role,score)

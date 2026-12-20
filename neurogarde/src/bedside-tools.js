@@ -1,5 +1,6 @@
 /* Matériel et effets visuels attachés aux décisions existantes. L’index du geste
  * est celui de l’option clinique. Aucune étape ni aucun point en plus. */
+import {bladderExam} from './instruments.js';
 const tools=(model,label,observation)=>({model,label,observation});
 const scene=(subject,caption,context,question,options,answer,source='')=>({subject,caption,context,question,options,answer,source});
 export const cartSteps={
@@ -10,13 +11,13 @@ export const cartSteps={
     tools('calf','Soutenir le mollet','Un espace est visible entre le talon et le matelas.'),
     tools('foam','Mousse seule','Le talon reposerait à nouveau sur le matelas malgré la protection.'),
     tools('shortPad','Coussin sous le talon','Le coussin concentrerait la pression sur le point déjà lésé.')
-   ],'Je répartis l’appui sur la longueur du mollet afin de maintenir le talon libre, sans pression sur le tendon d’Achille ni dans le creux du genou.','heel'),
+   ],'Placer un support sous toute la longueur du mollet pour suspendre le talon gauche. Répartir la charge sans comprimer le tendon d’Achille ni le creux poplité. Contrôler la tolérance et l’absence de contact entre le talon et le lit.','heel'),
   9:scene('sacral','Sacrum · installation','Le sacrum est dégagé pendant le soin. Après la chirurgie, le positionnement est adapté avec l’équipe. Une aide est disponible.',
    'Comment conserver la décharge entre les soins ?',[
     tools('wedge','Repositionner avec aide','Le support maintient la position autorisée avec Emma. Le sacrum est libre.'),
     tools('donut','Bouée en anneau','Les bords de la bouée concentrent la pression sur les tissus voisins.'),
     tools('rub','Friction des bords','Le frottement agresse les berges déjà fragiles.')
-   ],'Je redistribue les appuis par un positionnement individualisé et des mobilisations aidées sans glissement. Je respecte les précautions orthopédiques et contrôle la douleur.','pressure')
+   ],'Maintenir le sacrum en décharge par un positionnement individualisé et des mobilisations aidées, sans glissement. Évaluer la douleur avant et après le soin, respecter les précautions de mobilisation et vérifier les nouveaux points d’appui.','pressure')
  },
  sacrum:{
   2:scene('sacral','Sacrum · installation',
@@ -34,21 +35,21 @@ export const cartSteps={
     tools('mono','Fil 10 g sur peau saine','Le filament se courbe sur la peau intacte. Léon ne perçoit pas plusieurs contacts testés.'),
     tools('timer','Chronométrer la marche','La marche ne mesure pas directement la sensibilité protectrice. L’appui est suspendu.'),
     tools('monoWound','Fil 10 g dans la plaie','La lésion fausserait la mesure. Le geste est arrêté avant le contact.')
-   ],'Je teste la sensibilité protectrice au monofilament de 10 g sur les sites plantaires prévus, hors plaie, callosité et cicatrice. Je l’applique perpendiculairement jusqu’à ce qu’il se courbe, puis le retire. L’approche, le contact et le retrait durent environ deux secondes. Je compare les réponses aux stimulations réelles et simulées.','diabetes'),
+   ],'Monofilament de 10 g, après démonstration et hors de la vue du patient. Tester les sites plantaires prévus sur peau saine, hors plaie, callosité et cicatrice. Appliquer perpendiculairement jusqu’à courbure puis retirer, en environ deux secondes au total. Alterner contacts réels et simulés.','diabetes'),
   2:scene('sole','Pied diabétique · protection',
    'Léon ne perçoit pas plusieurs contacts. Le pied reste chaud. Aucun signe d’infection ni de gravité générale. L’équipe spécialisée est joignable.',
    'Quelle conduite organiser dès maintenant ?',[
     tools('offload','Protéger, décharger et adresser','La plaie est couverte, l’appui évité. Tu obtiens un avis spécialisé pour le lendemain.'),
     tools('timer','Attendre la douleur','Le déficit sensitif rend la douleur peu fiable comme signal d’alerte.'),
     tools('shoe','Marcher en appui','L’appui répété sollicite le bord de la plaie. L’essai de marche est interrompu.')
-   ],'Je protège la plaie, maintiens la décharge et évalue immédiatement la perfusion, l’infection et la gravité. J’organise un avis spécialisé sous 24 à 48 h ici. En cas de gravité ou d’impossibilité de prise en charge, j’adresse aux urgences.','diabetes'),
+   ],'Plaie du pied diabétique à risque. Protéger la plaie, maintenir la décharge, évaluer la perfusion, l’infection et la gravité. Organiser ici un avis spécialisé sous 24 à 48 h. Adresser directement aux urgences en cas de gravité ou d’impossibilité de prise en charge rapide.','diabetes'),
   4:scene('coldFoot','Pied diabétique · évolution',
    'Le soir, le pied devient brusquement froid et pâle. La douleur est faible.',
    'Quelle est la priorité ?',[
     tools('phone','Urgence vasculaire','L’équipe d’urgence est prévenue de la modification brutale de couleur et de température.'),
     tools('calendar','Rendez-vous habituel','Le changement brutal de perfusion reste sans évaluation.'),
     tools('shoe','Essai de marche','Le test est interrompu. Un appui supplémentaire exposerait ce pied froid à une lésion.')
-   ],'Je suspecte une ischémie aiguë et j’organise immédiatement une évaluation vasculaire en urgence, sans mise en charge ni attente d’une douleur.','diabetes')
+   ],'Ischémie aiguë du membre inférieur à suspecter devant le refroidissement et la pâleur brutale du pied. La neuropathie peut atténuer la douleur. Organiser immédiatement une prise en charge vasculaire en urgence, maintenir la décharge et éviter toute compression.','diabetes')
  }
 };
 
@@ -72,24 +73,24 @@ Object.assign(cartSteps,{
  plate:{
   2:scene('meal','Repas · petites quantités','La douleur a diminué. Marie peut avaler sans difficulté, mais elle est vite rassasiée.',
    'Comment adapter les apports ?',smallMeals,
-   'Je fractionne et enrichis les repas, propose une aide et des collations et relève les quantités réellement prises.','food'),
+   'Fractionner les prises et enrichir de petites portions en énergie et en protéines pour tenir compte de la satiété précoce. Adapter la présentation aux préférences de Marie, prévoir des collations et une aide, puis relever les ingesta.','food'),
   4:scene('meal','Organisation des prises','Marie garde ses repas et un complément nutritionnel oral est indiqué.',
    'À quel moment proposer le complément ?',[
     tools('supplement','En collation','Le complément est ajouté entre les repas et les prises sont relevées.'),
     tools('empty','À la place du repas','Remplacer le repas peut annuler le gain d’apports attendu.'),
     tools('calendar','Avant la pesée seule','Une prise isolée ne répond pas au déficit quotidien.')
-   ],'Je propose le complément à distance des repas, en adaptant les goûts et la texture. Je vérifie la quantité réellement consommée.','food'),
+   ],'Proposer le complément nutritionnel oral en collation, à distance des repas, ici au moins deux heures après le repas pour préserver l’appétit. Adapter les goûts et la texture. Tracer les quantités réellement prises.','food'),
   7:scene('drinking','Repas · changement brutal','Pendant la boisson, Marie tousse, puis sa voix devient humide. Elle parle et respire.',
    'Quelle est la première décision ?',[
     tools('pause','Interrompre la prise','Le verre est écarté pendant le contrôle respiratoire et l’évaluation de la déglutition.'),
     tools('bowls','Essayer des textures','Le risque de fausse route persiste. L’essai est interrompu.'),
     tools('straw','Poursuivre à la paille','La paille ne garantit pas la sécurité de la déglutition. Le geste est suspendu.')
-   ],'Je suspends les prises orales, vérifie immédiatement la respiration et fais évaluer la déglutition avant toute reprise.','swallow')
+   ],'Interrompre immédiatement la prise orale devant la toux et la voix humide. Vérifier la respiration et l’efficacité de la toux, maintenir Marie assise et surveillée. Évaluer la déglutition avant toute reprise et alerter en urgence si la respiration se dégrade.','swallow')
  },
  weight:{
   5:scene('meal','Repas · fatigue','Jean mange moins de la moitié de ses repas depuis trois semaines. Il mâche sans douleur mais s’épuise avant la fin du repas.',
    'Comment commencer ?',[smallMeals[0],tools('vial','Attendre l’albumine','L’attente retarde une intervention alors que la dénutrition est déjà établie.'),smallMeals[1]],
-   'Je propose des portions enrichies et fractionnées, une aide au repas si nécessaire et le relevé des ingesta.','food')
+   'Débuter par une alimentation orale enrichie en énergie et en protéines, en petites portions fractionnées. Proposer des collations et une aide au repas, quantifier les ingesta et surveiller le poids et la tolérance.','food')
  },
  sip:{
   1:scene('volume','Verre gradué','Le verre contenait 150 mL au départ. Il en reste 70 mL après la boisson. Rien n’a été renversé.',
@@ -97,31 +98,31 @@ Object.assign(cartSteps,{
     tools('measure80','80 mL','La différence entre le volume servi et le reste est portée sur la feuille de suivi.'),
     tools('measure150','150 mL','Tu as reporté la quantité servie, alors que le verre n’est pas vide.'),
     tools('measure70','70 mL','Tu as reporté la quantité qui reste dans le verre.')
-   ],'Je note 80 mL consommés, soit 150 mL servis moins 70 mL restants.'),
+   ],'Volume réellement bu = volume servi − volume restant = 150 − 70 = 80 mL, en l’absence de perte ou de renversement.'),
   2:scene('access','Au fauteuil','Léonie est vigilante et avale sans problème. Sa carafe est trop lourde et elle ne demande pas à boire.',
    'Quelle mesure prendre au quotidien ?',support,
-   'Je laisse une boisson accessible et propose régulièrement de l’aide. Je mesure les prises et adapte l’objectif au terrain.','water')
+   'Installer une boisson à portée de main dans un récipient facile à manipuler. Proposer une aide régulière sans attendre la demande. Mesurer les prises sur la journée et les comparer à un objectif hydrique individualisé.','water')
  },
  heat:{
   6:scene('access','Prévention en EHPAD','Après récupération, la déglutition est de nouveau sûre. Fatou a besoin d’aide pour saisir sa boisson.',
    'Comment éviter une nouvelle insuffisance d’apports ?',[support[0],tools('jug','Même volume pour tous','Un volume uniforme ne tient pas compte des pertes et des éventuelles restrictions.'),tools('timer','Attendre la demande','Fatou ne signale pas toujours sa soif. Le verre posé seul reste plein.')],
-   'J’adapte les propositions à ses besoins, rends le verre accessible et organise l’aide et le relevé des quantités réellement bues.','water')
+   'Organiser des propositions régulières de boissons adaptées aux besoins, aux préférences et aux éventuelles restrictions. Laisser le verre accessible et fournir une aide. Tracer les volumes réellement bus et réévaluer les apports et les pertes.','water')
  },
  sugar:{
   1:scene('gly54','Glycémie · domicile','Alice est éveillée, avale sans danger et sa glycémie capillaire est à 0,54 g/L.',
    'Que faire d’abord ?',[tools('glucose','Sucre rapide','Alice est installée au repos. Sa voisine reste auprès d’elle pendant la préparation du resucrage oral.'),tools('vial','Attendre la biologie','La mesure capillaire et les symptômes sont déjà concordants.'),biscuit],
-   'Je l’installe au repos, la garde accompagnée et choisis le resucrage oral rapide après vérification de sa vigilance et de sa déglutition.','sugar'),
+   'Hypoglycémie symptomatique à 0,54 g/L. Installer Alice au repos, rester auprès d’elle et administrer immédiatement du sucre d’absorption rapide par voie orale puisque la vigilance et la déglutition sont conservées.','sugar'),
   5:scene('gly62','Premier contrôle','Quinze minutes plus tard, la glycémie est à 0,62 g/L. Les tremblements diminuent. Alice est toujours vigilante et avale normalement.',
    'Quelle est la suite ?',[repeat,tools('pen','Injecter de l’insuline','L’insuline abaisserait encore la glycémie. L’injection est bloquée.'),tools('door','La laisser seule','L’amélioration des tremblements ne garantit pas la correction de la glycémie.')],
-   'Je renouvelle le resucrage rapide et le contrôle glycémique, sans laisser Alice seule. J’alerte les secours si l’hypoglycémie persiste ou si l’état se dégrade.','sugar')
+   'Glycémie encore basse à 0,62 g/L malgré l’amélioration clinique. Renouveler les 15 g de sucre rapide par voie orale si la déglutition reste sûre, puis contrôler à 15 minutes. Rester auprès d’Alice et alerter les secours si persistance ou aggravation.','sugar')
  },
  low:{
   1:scene('gly52','Glycémie · après la mesure','André est conscient, répond clairement et avale sans difficulté. La glycémie est à 0,52 g/L.',
    'Quel premier traitement choisir ?',[tools('glucose','15 g de sucre rapide',glucose.observation),tools('bread','Pain seul','L’apport est trop lent en première intention devant ce malaise.'),tools('pen','Glucagon en premier','L’injection n’est pas prioritaire ici. André est éveillé et avale sans risque.')],
-   'Je donne 15 g de glucides rapides par voie orale, au repos et sous surveillance, car le patient est conscient et déglutit sans difficulté.','sugar'),
+   'Hypoglycémie à 0,52 g/L chez André, conscient et capable d’avaler. Administrer immédiatement 15 g de glucides d’absorption rapide par voie orale. Maintenir le repos et la surveillance jusqu’au contrôle clinique et glycémique.','sugar'),
   3:scene('gly58','Glycémie · contrôle','Au contrôle, André est à 0,58 g/L. Il est toujours conscient et avale sans problème.',
    'Que proposer ?',[tools('glucose','Resucrer et contrôler','Le resucrage est renouvelé et la glycémie est de nouveau contrôlée.'),clock,tools('bread','Aliment riche en fibres','La correction serait trop lente avec ce seul aliment.')],
-   'Je répète le resucrage rapide et le contrôle glycémique. Je demande une aide urgente en cas de persistance ou d’aggravation.','sugar')
+   'Hypoglycémie persistante à 0,58 g/L. Si la déglutition reste sûre, renouveler immédiatement le resucrage oral de 15 g et recontrôler la glycémie après 15 minutes. Solliciter une aide médicale en cas de persistance et alerter immédiatement si aggravation.','sugar')
  },
  swallow:{
   4:scene('longRelease','Médicaments · forme LP','Après un AVC, la déglutition d’Aïcha est altérée. Le pharmacien repère une forme à libération prolongée.',
@@ -129,7 +130,7 @@ Object.assign(cartSteps,{
     tools('phone','Vérifier avec la pharmacie','La prise est suspendue le temps de valider la forme et la voie appropriées.'),
     tools('mortar','Écraser en compote','L’écrasement peut provoquer une libération trop rapide du principe actif.'),
     tools('openPill','Ouvrir sans vérifier','La possibilité d’ouvrir une gélule dépend de la spécialité et de son contenu.')
-   ],'Je vérifie le résumé des caractéristiques du produit avec le pharmacien et demande une alternative compatible avec la déglutition et la voie autorisée.','swallow')
+   ],'Vérifier la forme galénique et le RCP avec le pharmacien. Éviter l’écrasement d’une forme à libération modifiée sans autorisation explicite. Faire prescrire une formulation ou une voie compatible avec l’évaluation de la déglutition.','swallow')
  },
  patch:{
   2:scene('patches','Peau · contrôle du traitement','Deux dispositifs de rivastigmine sont en place. Violette présente un malaise, des nausées et un pouls lent.',
@@ -137,13 +138,13 @@ Object.assign(cartSteps,{
     tools('patchTwo','Retirer les deux, alerter','Les deux dispositifs sont retirés. Une évaluation médicale urgente est en cours.'),
     tools('patchOne','Retirer l’ancien seul','Un dispositif continue de délivrer le médicament malgré les signes de surdosage.'),
     tools('calendar','Conserver les deux','L’exposition au médicament se poursuit. La situation nécessite une action immédiate.')
-   ],'Je recherche et retire immédiatement tous les patchs de rivastigmine. J’alerte le médecin en urgence et surveille conscience, fréquence cardiaque et pression artérielle.','patch'),
+   ],'Retirer immédiatement les deux dispositifs de rivastigmine et vérifier toute la peau. Ne pas remettre de dispositif. Alerter en urgence devant la bradycardie symptomatique. Surveiller conscience, ventilation, pouls, pression artérielle et ECG.','patch'),
   3:scene('patchRecord','Traitement · relève','Après prise en charge médicale, l’équipe révise sa procédure pour éviter une nouvelle double pose.',
    'Que doit préciser la feuille de suivi ?',[
     tools('folder','Retrait et nouveau site','L’équipe peut vérifier le retrait précédent, la date et le site de la nouvelle pose autorisée.'),
     tools('patchOne','Alterner les épaules','Changer de site ne prouve pas que le dispositif précédent a été retiré.'),
     tools('timer','Heure de pose seule','Il manque la trace du contrôle de la peau et du retrait précédent.')
-   ],'Si la reprise est prescrite, je vérifie le retrait de l’ancien dispositif avant la nouvelle pose. Je trace retrait, heure, date et site et contrôle qu’il n’en reste qu’un.','patch')
+   ],'Lors d’une reprise décidée par le médecin, vérifier le retrait du dispositif précédent et choisir un nouveau site sur peau saine. Consigner dosage, dates, heures, sites de pose et de retrait. Contrôler qu’un seul dispositif est en place.','patch')
  },
  p1:{
   1:scene('bladder','Au lit · bas-ventre','André désigne le bas du ventre. Pas de miction depuis hier. Les fonctions vitales ont été contrôlées.',
@@ -151,7 +152,7 @@ Object.assign(cartSteps,{
     tools('scan','Examen et écho vésicale','La mesure au lit montre une vessie très remplie.'),
     tools('vial','Culture d’urine','Le prélèvement ne renseigne pas sur le volume contenu dans la vessie.'),
     tools('folder','Bilan rénal seul','Ce bilan peut être utile mais ne localise pas un obstacle à la vidange.')
-   ],'Je recherche un globe à l’examen sus-pubien et mesure rapidement le volume vésical à l’échographie si disponible, sans retarder la prise en charge d’une rétention évidente.','urine')
+   ],bladderExam,'urine')
  },
  anti:{
   4:scene('bag','Après drainage','La poche se remplit très vite après levée de l’obstacle. Suzanne est surveillée.',
@@ -159,7 +160,7 @@ Object.assign(cartSteps,{
     tools('chart','Diurèse, tension et ions','La diurèse horaire et la pression sont tracées. Le bilan hydrique et les électrolytes sont surveillés.'),
     tools('volume','Volume initial seul','Le volume de la première vidange ne reflète pas les pertes qui suivent.'),
     tools('vial','Couleur des urines','La couleur seule ne quantifie ni la diurèse ni les pertes d’électrolytes.')
-   ],'Je surveille la diurèse horaire, la pression artérielle, le bilan des entrées et sorties et l’ionogramme pour détecter un syndrome de levée d’obstacle.','urine')
+   ],'Rechercher une polyurie après levée de l’obstacle. Surveiller diurèse horaire, pression artérielle, fréquence cardiaque, bilan des entrées et sorties, créatininémie et ionogramme. Réévaluer les apports pour prévenir hypovolémie et troubles ioniques.','urine')
  }
 });
 export function cartFor(c,index){

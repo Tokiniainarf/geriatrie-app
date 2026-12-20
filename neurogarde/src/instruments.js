@@ -99,8 +99,9 @@ export function equipment(c,s,stage){
 
 // Les choix sont courts pour rester lisibles sur le téléphone. À la validation,
 // restituer le verbe et les éléments attendus sans résoudre la question suivante.
+export const bladderExam='Rechercher un globe vésical par une palpation sus-pubienne prudente. Mesurer le volume vésical par échographie au lit si elle est disponible sans retarder la prise en charge d’une rétention aiguë évidente.';
 const answers={
- p1:'Rechercher prudemment une masse sus-pubienne douloureuse à la palpation et confirmer le volume vésical à l’échographie.',
+ p1:bladderExam,
  p0:'Évaluer une douleur provoquée par les soins. Rechercher une constipation, un fécalome ou une rétention aiguë d’urine.',
  p13:'Lire le QT corrigé sur l’ECG. Contrôler la kaliémie et rechercher les médicaments associés qui allongent le QT.',
  p10:'Vérifier sur la feuille d’administration le médicament, la dose, l’heure et la signature. Confirmer la prise auprès de la soignante.',

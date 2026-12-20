@@ -38,7 +38,24 @@ for(const group of new Set(ctl.all.map(c=>c.group))){
  caseButtons.push(...Array.from(ctl.hub.innerHTML.matchAll(/data-cmd="play:([^":]+)"/g),m=>m[1]));
 }
 assert.deepEqual(caseButtons.sort(),ctl.all.map(c=>c.id).sort());
-let count=0,bilans=0,written=0;
+let count=0,bilans=0,written=0,qcmSeen=0;
+const {prepShot:preparedFor}=await import('./src/preparation.js');
+const {prescription:prescriptionFor}=await import('./src/prescription.js');
+const {writtenCare:answerForCare}=await import('./src/skin-cases.js');
+function checkExpected(markup,c,s,i){
+  // Confronter les champs de contenu au DOM du jeu puis à celui du bilan.
+  // Une proposition courte seule ne peut pas valider le test.
+  const text=markup.replace(/<[^>]+>/g,' ').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
+  const material=preparedFor(c,s,i)||s.calculation||prescriptionFor(c,s);
+  const correct=answerForCare(s,0)||examAnswer(c,s)||cartFor(c,i)?.answer||material?.answer;
+  const lines=s.evc||(correct?[correct]:s.items?s.items.slice(0,s.count):[synthesis(c,s)]);
+  assert(lines.length,keyOf(c,i));
+  for(const t of lines){
+   assert(t&&text.includes(t),keyOf(c,i)+' · '+t);
+   if(s.opts)assert(!/^(?:Je |J’|Tu |Il faut |Réponse [ABC]\b)/.test(t),t);
+  }
+  if(s.opts)assert(!s.opts.includes(lines.join(' ')),keyOf(c,i));
+}
 const {writtenByCase}=await import('./src/evc-answers.js');
 const keyOf=(c,i)=>c.id+' · '+(i+1);
 const containsAnswer=(markup,s)=>s.evc.every(t=>markup.includes(t));
@@ -299,18 +316,22 @@ for(const c of ctl.all){
      assert(text&&ctl.panel.innerHTML.includes(text),'Réponse d’examen '+c.id);
     }
     if(s.entries&&c.id!=='floor')assert(ctl.panel.innerHTML.includes(synthesis(c,s)),c.id);
+    checkExpected(ctl.panel.innerHTML,c,s,i);
+    if(s.opts)qcmSeen++;
     count++;action('continue');
   }
   assert(ctl.db.done[c.id]);clean(ctl.hub.innerHTML);
   const html=ctl.hub.innerHTML;
   noExamLabels(html);distinctSources(html,c.id);
-  for(const [i,s] of c.steps.entries())if(s.written)assert(containsAnswer(html,s),keyOf(c,i));
+  for(const [i,s] of c.steps.entries())checkExpected(html,c,s,i);
   assert.equal(html.split('<summary>Corrigé du cas').length,2,c.id);
   assert.doesNotMatch(html,/Mes points à revoir|Correction étape par étape/);
   assert.equal((html.match(/<span class="eTag">À revoir/g)||[]).length,new Set(ctl.db.done[c.id].missed).size,c.id);
 }
 assert.equal(written,Object.values(writtenByCase).flatMap(Object.keys).length);
 assert.equal(written,210);
+assert.equal(qcmSeen,577);
+console.log(qcmSeen,'QCM et',count-qcmSeen,'autres étapes · mêmes réponses dans le jeu et au bilan.');
 console.log(written,'corrigés rédigés vérifiés après deux erreurs, au succès et dans le bilan.');
 assert.equal(ctl.db.done.floor.n,9);
 assert.equal(Object.keys(ctl.db.done.floor.storyPath).length,10);
@@ -386,6 +407,7 @@ const answerLevel=()=>{
  if(s.opts)action('pick:'+ctl.order.indexOf(0));
  else {get('#doseInput').value=String(s.value).replace('.',',');action('submit')}
  assert.equal(ctl.reply?.ok,true,s.ask);
+ if(s.opts)assert(s.evc?.[0]&&ctl.panel.innerHTML.includes(s.evc[0]),s.ask);
  assert.ok(ctl.panel.innerHTML.includes('doseGuide'));action('continue')
 };
 for(let i=0;i<4;i++){
@@ -404,6 +426,20 @@ ctl.go('review:pal-'+level);assert.equal(ctl.s.level,level);answerLevel();
 assert.ok(!ctl.db.miss['pal-'+level]);
 console.log(Object.keys(dosage).length,'medication cards,',palierSteps.length,'titration decisions and retry routing checked.');
 
+assert.equal(palierSteps.filter(s=>s.opts&&s.evc?.[0]).length,7);
+ctl.go('recall');
+for(let i=0;i<6;i++){
+ const current=ctl.s,m=med[current.drug];
+ assert.equal(current.kind,'name');
+ action('pick:'+ctl.order.indexOf(1));noSpoiler(current);
+ action('retry');action('pick:'+ctl.order.indexOf(0));
+ const response=ctl.panel.innerHTML.match(/<p class="eGiven">([^<]+)<\/p>/)?.[1];
+ assert(response?.toLowerCase().includes(m.dci.toLowerCase()),current.ask);
+ assert(response.includes(m.brand),current.ask);
+ assert(ctl.panel.innerHTML.includes(m.url));
+ action('continue')
+}
+console.log('Marque et substance active réunies dans le corrigé, avec lien vers le produit.');
 const path=globalThis.RevisionPath;
 assert.equal(path.days.length,30);
 assert.equal(path.chapters.length,path.days.length);

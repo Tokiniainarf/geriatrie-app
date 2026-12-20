@@ -321,6 +321,10 @@ function resources(c,shownUrl='',through=Infinity){
   if(hideName&&url?.includes('base-donnees-publique.medicaments.gouv.fr/'))title='RCP · produit étudié';
   if(url&&url!==shownUrl)refs.set(url,title||new URL(url).hostname.replace('www.',''));
  }
+ if(c.steps?.[through]?.kind==='name'){
+  const product=med[c.steps[through].drug];
+  if(product)add(product.url,'RCP · '+product.brand);
+ }
  for(const [label,url] of c.roundSources||[])add(url,label);
  for(const [label,url] of c.labSources||[])add(url,label);
  if(c.calculationSource)add(c.calculationSource[1],c.calculationSource[0]);
@@ -1220,6 +1224,21 @@ function question(film){
  return `<div class="eStep">${situation(film)}${device()}<h1>${title}</h1>${opts}</div>`
 }
 const trapCard=t=>'<div class="trap"><b>Piège EVC</b> '+t+'</div>';
+// Même corrigé pendant le soin et à la relecture, y compris si plusieurs
+// matériels sont acceptés. L’ordre visuel du chariot change à chaque partie.
+function expectedLines(c,q,selected,cart,prepared){
+ if(q.evc?.length)return q.evc;
+ if(q.kind==='name'&&med[q.drug]){
+  const m=med[q.drug];
+  return [q.opts[0]===m.brand?m.brand+' ('+m.dci.toLowerCase()+').':m.dci+' ('+m.brand+').'];
+ }
+ const answer=prepared?.answer||writtenCare(q,selected)||examAnswer(c,q)||cart?.answer;
+ if(answer)return [answer];
+ if(q.items)return q.items.slice(0,q.count);
+ if(q.scale)return [q.why];
+ if(q.entries)return [synthesis(c,q)];
+ return [];
+}
 function formattedAnswer(lines){
  if(lines.length===1)return '<p class="eGiven">'+esc(lines[0])+'</p>';
  return '<ol class="evcLines">'+lines.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>';
@@ -1239,8 +1258,8 @@ function result(care=null){
  }
  const title=s.scale?s.scale.name+' · '+s.value+'/'+s.unit.slice(2):s.treatment?.arrival?'Test du blanchiment':s.entries?(s.kind==='interview'?'Entretien terminé':'Examen terminé'):'Réponse validée';
  const heading=s.scale?'Plan de prévention':s.treatment?.arrival?'Observation':s.items?'Résultats du bilan':s.kind==='exam'?'Résultat de l’examen':s.kind==='pour'&&c.rx?'Ordonnance simulée':'Évolution';
- const response=delivery?'<p class="eGiven">'+esc(delivery.answer)+'</p>':s.written||s.round?formattedAnswer(s.evc):s.treatment?'<p class="eGiven">'+esc(writtenCare(s,a.n))+'</p>':care?'<p class="eGiven">'+esc(care.answer)+'</p>':s.items?'<ol class="evcLines">'+s.items.slice(0,s.count).map(t=>'<li>'+t+'</li>').join('')+'</ol>':
-  s.scale?'<p class="eGiven">'+esc(s.why)+'</p>':s.entries?'<p>'+synthesis(c,s)+'</p>':'<p class="eGiven">'+(examAnswer(c,s)||s.opts?.[0]||a.choice)+'</p>';
+ const lines=expectedLines(c,s,a.n,care,delivery);
+ const response=s.entries?'<p>'+esc(lines.join(' '))+'</p>':formattedAnswer(lines.length?lines:[s.opts?.[0]||a.choice]);
  // The short answer follows the requested verb and number of elements. The
  // rationale, clinical course and references have separate roles.
  const observed=s.round&&spoken(s.round.action)?'':s.event||care?.options[0].observation||(delivery?.medicine==='sucre'?delivery.effect:'');
@@ -1367,9 +1386,12 @@ function finish(c,d){
  const end=c.extraStart?(score.stepCount||c.extraStart):c.steps.length;
  const steps=c.steps.slice(0,end).map((x,n)=>{
    const care=cartFor(c,n);
-   const preparation=prepShot(c,x,n);
-   const answer=preparation?.answer||writtenCare(x,score.careNotes?.[n]?.n)||(x.written?x.evc.map((t,i)=>(x.evc.length>1?(i+1)+'. ':'')+esc(t)).join('<br>'):x.evc?.join('<br>'))||examAnswer(c,x)||care?.answer||x.opts?.[0]||x.items?.slice(0,x.count).join(' · ')||synthesis(c,x)||(x.kind==='dose'?fmt(x.value)+' '+x.unit:'');
-   const lines=[...new Set([answer,x.written||preparation?.choices||x.kind==='pick'?null:x.why,x.event].filter(Boolean))];
+   const preparation=prepShot(c,x,n)||x.calculation||prescription(c,x);
+   const expected=expectedLines(c,x,score.careNotes?.[n]?.n,care,preparation);
+   const answer=expected.map((t,i)=>(expected.length>1?(i+1)+'. ':'')+esc(t)).join('<br>')||
+     esc(x.opts?.[0]||(x.kind==='dose'?fmt(x.value)+' '+x.unit:''));
+   const extra=x.written||preparation?.choices||x.kind==='pick'||expected.includes(x.why)?null:x.why;
+   const lines=[...new Set([answer,extra,x.event].filter(Boolean))];
    if(c.id==='floor'&&(score.storyPath?.[n]?.ok===false||score.storyPath?.[n]?.error))lines.unshift('<span class="gRisk">'+consequence(n,score.storyPath[n])+'</span>');
    return `<p>${missed.has(n)?'<span class="eTag">À revoir</span><br>':''}<b>${n+1}. ${preparation?.question||care?.question||x.ask}</b><br>${lines.join('<br>')}</p>`;
  }).join('');
