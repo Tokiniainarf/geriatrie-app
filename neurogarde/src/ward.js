@@ -498,7 +498,8 @@ export function replay(){
 }
 const onFloor=()=>story==='floor'&&storyStep<3||story==='fracture'&&storyStep<2;
 const assisted=()=>story==='stand'&&storyStep===0&&examMode==='armed'&&examPart===3;
-const supine=()=>story==='stand'&&storyStep===0&&!assisted()||
+const bladderScan=()=>shot?.spot==='scan'&&!shot.spoken;
+const supine=()=>bladderScan()||story==='stand'&&storyStep===0&&!assisted()||
   (story==='p0'||story==='p1')&&['belly','scan'].includes(shot?.spot)&&shot.protocol;
 // The camera travels around a stationary patient, even after turning the phone.
 // Angles are relative to the body, so the top of a supine head stays at the top
@@ -518,9 +519,9 @@ function prepareShot(task){
 function closeUp(now){
  const {spot,role,spoken}=shot;
  const remote=spoken&&role!=='patient';
- const still=reduced.matches;
+ const still=reduced.matches||bladderScan()&&(round?.still||examMode==='done');
  const t=still?6:Math.max(0,(now-sweepBegan)/1000);
- const move=still||!entryEye.lengthSq()?1:smooth((now-shotBegan)/(spoken?510:650));
+ const move=still||bladderScan()||!entryEye.lengthSq()?1:smooth((now-shotBegan)/(spoken?510:650));
  const k=sin(pi*smooth((t-.03)/1.8)),u=smooth((t-.38)/1.7);
  const sweep=still||shot.drag?0:Math.sin(2*pi*u)*Math.sin(pi*u);
  const around=spoken?'talk':spot;
@@ -563,7 +564,10 @@ function closeUp(now){
  }else if(around==='neck'){
    center=fromBody(.063,.846,.19);height=1.121;width=1.08;angle=.244+.32*sweep;elevation=.109;
  }else if(around==='scan'){
-   center=onBack?fromBody(-.077,.316,.428):fromBody(.139,.437,.598);height=onBack?1.38:1.624;width=onBack?1.811:1.803;angle=-.05+.09*sweep;elevation=onBack?.11:.39;
+   const read=smooth((t-1.742)/1.084);
+   center=fromBody(-.129-.332*read,.299+.083*read,.439+.19*read);
+   height=1.392-.563*read;width=1.846-.788*read;
+   angle=-.05+.058*sweep+.183*read;elevation=.082-.119*read;
  }else if(around==='heel'){
    center=pt.legs[1].knee.localToWorld(vec(.005,-.545,.043));
    height=.686;width=.639;elevation=-.378;angle=.516+.235*sweep;
@@ -650,11 +654,11 @@ export function showCare(config){
 export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  cart?.exit();motionStart=visibleTime.now();
  if(task?.shot&&!task.shot.spoken){
-  const alt={dressing:{hip:'section',skin:'gauze'},kidney:{hip:'scan',pulse:'chart'},anti:{hip:'scan'},mixed:{belly:'scan',mouth:'sips'},footDM:{hip:'shoe'},murmur:{head:'neck'},loss:{belly:'chart'},heat:{mouth:'talk'}};
+  const alt={dressing:{hip:'section',skin:'gauze'},kidney:{pulse:'chart'},mixed:{mouth:'sips'},footDM:{hip:'shoe'},murmur:{head:'neck'},loss:{belly:'chart'},heat:{mouth:'talk'}};
   const actual=alt[id]?.[focus];
   if(actual)task.shot={...task.shot,spot:actual};
  }
- prepareShot(task);
+ prepareShot(task?.round?.role==='vessie'?{shot:{spot:'scan',protocol:true}}:task);
  propsExam.enter(id,shot,n);
  tissue.enter(id,shot?.spoken?null:shot?.spot);
  requestResize();
@@ -697,7 +701,7 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  bedSet.position.x=upright?-2.126:0;
  if(reclining||upright){bedSet.visible=true;contact.visible=upright}
  pt.patches.forEach((p,j)=>p.visible=id==='patch'&&step<3&&n>1&&(j===1||n>=3));
- pt.abdomen.visible=reclining&&['p0','p1'].includes(id);pt.jacket.visible=!pt.abdomen.visible;pt.gel.visible=shot?.spot==='scan';
+ pt.abdomen.visible=reclining&&(bladderScan()||['p0','p1'].includes(id));pt.jacket.visible=!pt.abdomen.visible;pt.gel.visible=shot?.spot==='scan';
  pt.grip.visible=focus==='grip'&&!!mode;
  pt.red.visible=id==='heel'&&step<3;
  for(let leg of pt.legs)leg.thigh.visible=!bedSet.visible||reclining||upright;
@@ -743,7 +747,7 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
    pt.glasses.position.set(0,0,0);pt.glasses.rotation.set(0,0,0)
  }
  if(round){
-  actUntil=0;sideTable.visible=infusion.visible=plate.visible=water.visible=papers.visible=instruments.visible=false;
+  actUntil=0;sideTable.visible=infusion.visible=plate.visible=water.visible=papers.visible=false;instruments.visible=bladderScan();
   for(const leg of pt.legs){
     leg.shoe.visible=!lying;leg.foot.visible=lying;leg.ankle.visible=leg.swelling.visible=false;
     leg.knee.scale.set(1,1,1);leg.thigh.position.y=0
@@ -788,7 +792,7 @@ function motion(t,ms,frame){
  contact.position.set(0,.054,1.08);contact.scale.set(1,1,1);
  if(walking)return;
  for(const leg of legs){leg.shoe.rotation.set(0,0,0);leg.shoe.position.set(0,0,0)}
- if(round&&!lying)return;
+ if(round&&!lying&&!bladderScan())return;
  if(lying){
   // Supine and still. Only the camera moves during inspection.
   root.position.set(0,.345,1.51);root.rotation.set(-pi/2,0,0,'YXZ');
@@ -1045,7 +1049,7 @@ function point(x,y,z){let a=vec(x,y,z).project(camera);return [(a.x+1)*canvas.cl
 let cameraSize,drawnFilm,drawnFrame,lastShadow=-Infinity;
 let motionStart=0,paintedRest=false,pixels=1;
 const targetRatio=renderBudget();
-const fixedViews=new Set(['tiroir','lot','bonExamen','doseNote','gcsNote','portion','bpDiff']);
+const fixedViews=new Set(['reins','diurese','collecteur','tiroir','lot','bonExamen','doseNote','gcsNote','portion','bpDiff']);
 function resolution(t,moving,restart){
  if(!engine.isWebGLRenderer)return;
  const normal=clamp(window.devicePixelRatio,1,compact?1.4:1.55);
@@ -1144,9 +1148,14 @@ function tick(tms){
    }
  }
  pt.express();
+ const fixedScan=bladderScan()&&(reduced.matches||round?.still||examMode==='done');
+ if(bladderScan()&&propsExam.readScan(story,fixedScan?13:(examStamp-examStart)/1000)&&shot.onReading){
+   const announce=shot.onReading;shot.onReading=null;announce()
+ }
  steadyHands.show(pt,{id:story,spot:shot?.spoken?null:shot?.spot,mode:examMode,n:examPart,elapsed:(examStamp-examStart)/1000,
-  probe:instruments,scan:propsExam.scan,meter:propsExam.meter,papers,water,slow:reduced.matches});
- if(round){
+  probe:instruments,scan:propsExam.scan,meter:propsExam.meter,papers,water,slow:reduced.matches||fixedScan});
+ if(bladderScan())closeUp(shotBegan+Math.max(0,examStamp-examStart));
+ else if(round){
    const elapsed=Math.max(0,(examStamp-examStart)/1000);
    roundScene.frame(pt,camera,elapsed,reduced.matches);
    if(round.role==='scope'||round.role==='resp')scope.frame(camera,round.still||reduced.matches?13:elapsed,round.monitor,round.rates)
@@ -1206,7 +1215,7 @@ function tick(tms){
 }
 function controls(){
  let az,el;
- canvas.addEventListener('pointerdown',e=>{if(round||cart?.pointer('down',e))return;canvas.setPointerCapture(e.pointerId);pdown=[e.clientX,e.clientY];dragged=false;az=shot?pan:aim;el=shot?pitch:aimY;focus=0});
+ canvas.addEventListener('pointerdown',e=>{if(round||bladderScan()||cart?.pointer('down',e))return;canvas.setPointerCapture(e.pointerId);pdown=[e.clientX,e.clientY];dragged=false;az=shot?pan:aim;el=shot?pitch:aimY;focus=0});
  canvas.addEventListener('pointermove',e=>{if(cart?.pointer('move',e)||!pdown)return;let x=e.clientX-pdown[0],y=e.clientY-pdown[1];dragged||=Math.abs(x)+Math.abs(y)>6;if(film)return;
  if(shot){
    shot.drag=true;pan=clamp(az-x*.008,-1.13,1.13);pitch=clamp(el+y*.005,-.51,.49);

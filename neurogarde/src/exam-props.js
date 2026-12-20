@@ -146,23 +146,7 @@ export function makeExamProps({props,group,box,ball,cyl,pipe,plane,paint,batch,s
     drawLabel(g,'GLYCÉMIE',86,53,'#265968');drawLabel(g,reading,239,188,'#112e43');drawLabel(g,'g/L',381,65,'#143148');
    });
   }
-  scan.visible=spot==='scan';
-  if(scan.visible){
-   const amount={anti:'820 mL',kidney:'Peu remplie',mixed:'Peu remplie',p1:'780 mL'}[id];
-   scan.position.set(.39,1.811,1.312);scan.rotation.set(-.19,-.17,.071);
-   drawScan(id,(g,W,H)=>{
-    g.fillStyle='#15233b';g.fillRect(0,0,W,H);
-    for(let i=0;i<26;i++){
-     g.beginPath();g.ellipse(255,97,163+3*i,59+1.6*i,0,0,2*Math.PI);
-     g.strokeStyle=i%2?'#516575':'#8197a9';g.stroke();
-    }
-    const empty=['kidney','mixed'].includes(id);
-    g.beginPath();g.ellipse(256,105,empty?76:168,empty?23:71,0,0,2*Math.PI);
-    g.fillStyle='#071729';g.fill();g.strokeStyle='#d3ecf2';g.lineWidth=5;g.stroke();
-    drawLabel(g,'VESSIE   ·   SCHÉMA',216,35,'#9ccde2');
-    drawLabel(g,amount,267,59,'#ffffff');
-   });
-  }
+  scan.visible=spot==='scan'&&!shot?.spoken;
   chart.visible=spot==='chart';
   if(chart.visible){
    const lines=documents[id][Math.max(0,n-1)];
@@ -180,5 +164,26 @@ export function makeExamProps({props,group,box,ball,cyl,pipe,plane,paint,batch,s
   used.visible=id==='footDM'&&spot==='shoe';
   used.position.set(-.537,.139,1.995);used.rotation.y=.18;
  }
- return {enter,meter,scan,used,touch};
+ // Le volume n’apparaît qu’après le contact et le balayage de la sonde.
+ function readScan(id,t){
+   const ready=t>=1.831,pass=t<.846?0:ready?15:1+Math.floor((t-.846)*14);
+   const amount={anti:'820 mL',kidney:'Peu remplie',mixed:'Peu remplie',p1:'780 mL',agitation:'64 mL'}[id];
+   drawScan(id+'/'+pass,(g,W,H)=>{
+    g.fillStyle='#15233b';g.fillRect(0,0,W,H);
+    if(pass){
+     for(let i=0;i<26;i++){
+      g.beginPath();g.ellipse(255,97,163+3*i,59+1.6*i,0,0,2*Math.PI);
+      g.strokeStyle=i%2?'#516575':'#8197a9';g.stroke()
+     }
+     const empty=['kidney','mixed','agitation'].includes(id);
+     const fill=Math.min(1,.136*pass),sweep=ready?0:Math.round(34*Math.sin(pass*.55));
+     g.beginPath();g.ellipse(256+sweep,105,fill*(empty?76:168),fill*(empty?23:71),0,0,2*Math.PI);
+     g.fillStyle='#071729';g.fill();g.strokeStyle='#d3ecf2';g.lineWidth=5;g.stroke()
+    }
+    drawLabel(g,'VESSIE   ·   SCHÉMA',216,35,'#9ccde2');
+    drawLabel(g,ready?amount:pass?'Mesure en cours':'Prêt',267,ready?59:48,'#ffffff')
+   });
+   return ready
+ }
+ return {enter,meter,scan,readScan,used,touch};
 }

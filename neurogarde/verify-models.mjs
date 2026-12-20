@@ -273,3 +273,41 @@ console.log('Pieds droit et gauche, cinq orteils, voûte plantaire, quatre signe
  }
  console.log('Hanche de Berthe · deux fragments fermés et orientés.')
 }
+
+{
+ const {placement,routeLine}=await import('./src/round-drain.js');
+ const holder=new T.Group();holder.scale.setScalar(.71);
+ const line=new T.CatmullRomCurve3(Array.from({length:12},()=>new T.Vector3()));
+ const v=(x,y,z)=>new T.Vector3(x,y,z);
+ const last=new T.Vector3(),probe=new T.Vector3();
+ for(const folded of [false,true]){
+  let old;
+  for(let tick=0;tick<=2100;tick++){
+   const t=tick/500;
+   const {x,y,z,tilt,yaw}=placement(t);
+   holder.position.set(x,y,z);holder.rotation.set(tilt,yaw,0,'YXZ');
+   routeLine(line.points,holder,t,folded);
+   const p=holder.localToWorld(v(0,.427,0));
+   assert(p.distanceTo(line.points.at(-1))<1e-6,'Circuit fermé');
+   const outlet=holder.localToWorld(v(-.275,-.68,0));
+   assert(outlet.y>.14,'Robinet au-dessus du sol');
+   if(old)assert(outlet.distanceTo(old)<.01,'Continuité du mouvement de la poche');
+   old=outlet;
+   for(let j=0;j<=68;j++){
+    line.getPoint(j/68,probe);
+    assert([probe.x,probe.y,probe.z].every(Number.isFinite));
+    if(j){
+     assert(probe.distanceTo(last)>1e-5,'Tubulure sans section écrasée');
+     if(t>=3.925)assert(probe.y<last.y,'Pente continue après fixation')
+    }
+    last.copy(probe)
+   }
+  }
+  for(const d of [-1,1]){
+    const hook=holder.localToWorld(v(.334*d,.655,-.151));
+    assert(Math.abs(hook.x-1.301)<.019&&hook.y>1.059&&hook.y<1.111&&hook.z>1.914&&hook.z<2.957);
+  }
+  assert(holder.localToWorld(v(0,.34,0)).y<1.24,'Haut du collecteur sous le niveau du matelas');
+ }
+ console.log('Drainage en système clos · 4 202 positions, pente finale et deux attaches au cadre contrôlées.')
+}

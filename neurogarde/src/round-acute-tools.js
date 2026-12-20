@@ -1,7 +1,7 @@
 import {scanRoom} from './round-scanner.js';
 import {smooth,clamp} from './round-worktop.js';
 const {sin,cos,PI}=Math;
-export const acuteTools={scanner:scanRoom,lame:slide,echo:imaging,voie:imaging};
+export const acuteTools={scanner:scanRoom,lame:slide,echo:imaging,voie:imaging,reins:imaging};
 
 // Illustrations originales. Les écrans annoncent explicitement qu’il s’agit
 // de schémas et n’ont ni identité de patient ni image issue d’un examen.
@@ -55,10 +55,35 @@ function echoCurve(g,u){
   caption(g,'Surface',593,527,34);caption(g,'0,74 cm²',593,585,53,amber)
  }else caption(g,'Mesure en cours',43,554,44)
 }
+function renalPair(g){
+ g.fillStyle='#11233b';g.fillRect(0,0,960,630);
+ caption(g,'Échographie',39,46,51);caption(g,'Schéma',916,46,35,'#93dae6','right');
+ for(const d of [1,-1]){
+   const x=d===1?238:722;
+   caption(g,d===1?'Droit':'Gauche',x,122,42,'#e1f3fc','center');
+   g.save();g.translate(x,331);g.scale(.615*d,.615);g.translate(-290,-341);
+   kidneyOutline(g);renalCavities(g,-1.57);g.restore()
+ }
+ g.fillStyle='#095b65';g.fillRect(0,532,960,98);
+ caption(g,'Cavités non dilatées',480,581,51,'white','center')
+}
 function renalImage(g,u){
  g.fillStyle='#11233b';g.fillRect(0,0,960,630);
  caption(g,'Rein droit',39,48,50);
  caption(g,'Schéma',925,48,36,'#91dbe3','right');
+ kidneyOutline(g);renalCavities(g,u);
+ if(u>=.42){
+  path(g,[[321,326],[565,181],[597,181]],4,'#71ceea');oval(g,321,326,10,10,0,'#71ceea');
+  caption(g,'Cavités',614,155,47);caption(g,'dilatées',614,208,47)
+ }
+ if(u>=.84){
+  oval(g,505,492,17,21,-.37,'#723b29');
+  path(g,[[513,491],[561,425],[597,425]],4,'#ffcd61');
+  caption(g,'Calcul',614,383,51,'#ffdb85');caption(g,'confirmé',614,441,43);
+  caption(g,'au scanner',614,497,41)
+ }
+}
+function kidneyOutline(g){
  // Couronne périphérique continue autour des cavités reliées au bassinet.
  g.save();
  g.beginPath();g.moveTo(469,124);
@@ -76,7 +101,9 @@ function renalImage(g,u){
   oval(g,x,y,54,39,a,'#f3ac80')
  }
  g.restore();
- const lumen='#fff3c4',edge='#eeaf50',blue='#71ceea';
+}
+function renalCavities(g,u){
+ const lumen='#fff3c4',edge='#eeaf50';
  const branches=[[[355,329],[265,224],[293,173]],[[345,331],[232,269],[182,254]],[[334,351],[219,348],[147,351]],
    [[344,361],[253,424],[184,458]],[[361,361],[298,482],[293,527]]];
  g.lineJoin=g.lineCap='round';
@@ -85,19 +112,10 @@ function renalImage(g,u){
   for(const [a,b,d] of branches){
    path(g,[a,b,d],35+14*u+(pass?0:12),c);oval(g,...d,26+7*u+(pass?0:6),24+7*u+(pass?0:6),0,c)
   }
-  path(g,[[341,340],[418,338],[494,380],[501,455],[526,600]],pass?22:34,c);
+  path(g,[[341,340],[418,338],[494,380],[501,455],[526,600]],u<0?(pass?12:19):pass?22:34,c);
   oval(g,336,342,58+27*u+(pass?0:6),71+31*u+(pass?0:6),-.141,c)
  }
- if(u>=.42){
-  path(g,[[321,326],[565,181],[597,181]],4,blue);oval(g,321,326,10,10,0,blue);
-  caption(g,'Cavités',614,155,47);caption(g,'dilatées',614,208,47)
- }
- if(u>=.84){
-  oval(g,505,492,17,21,-.37,'#723b29');
-  path(g,[[513,491],[561,425],[597,425]],4,'#ffcd61');
-  caption(g,'Calcul',614,383,51,'#ffdb85');caption(g,'confirmé',614,441,43);
-  caption(g,'au scanner',614,497,41)
- }
+
 }
 // Écran, chariot et sonde rangée. La lecture se fait après le choix de l’examen.
 function imaging({deck,deps,counter,vec,look,ink,hands}){
@@ -138,11 +156,12 @@ function imaging({deck,deps,counter,vec,look,ink,hands}){
  batch(deck);shade(deck,0,.008,.631,3.187,2.394,.521);
  let last='';
  return function(camera,t,data){
+  if(data.role==='reins')t=3;
   const a=smooth((t-.623)/1.392);
   const u=Math.round(clamp((t-.366)/2.224)*35)/35;
   const k=data.role+u;
   if(k!==last){
-   last=k;g.save();(data.role==='voie'?renalImage:echoCurve)(g,u);g.restore();
+   last=k;g.save();(data.role==='reins'?renalPair:data.role==='voie'?renalImage:echoCurve)(g,u);g.restore();
    delete face.map.userData.bytes;face.map.needsUpdate=true
   }
   look(camera,.097-.097*a,.707+.254*a,.296-.124*a,2.643-.921*a,3.031-.872*a,-.261+.284*a,.389-.322*a);

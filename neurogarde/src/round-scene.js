@@ -29,7 +29,7 @@ function wrap(g,text,w,n){
 }
 function drawCall(g,W,H,data,k){
  const {subject}=data;
- const active=k>=10,u=k/20;
+ const active=k>=13,u=k/20;
  g.fillStyle='#132e49';g.fillRect(0,0,W,H);
  const gradient=g.createLinearGradient(0,0,W,H);
  gradient.addColorStop(0,'#2c607f');gradient.addColorStop(1,'#0d303c');

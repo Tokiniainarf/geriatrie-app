@@ -130,8 +130,15 @@ async function main(){
  for(let j=0;j<3;j++)await tap((previous?'#pins ':'#panel ')+cmd('observe:'+j));
  if(!previous)await act('collected');
  await act('continue');
- // La version de départ ne connaît pas les visites de suivi.
- for(const s of ids.p4.steps.slice(1,ids.p4.extraStart))await answer(s.opts[0]);
+ // Le texte et le nombre des choix sont ceux des moteurs 311 et 314.
+ // L'édition actuelle a reformulé notamment la question d'orthostatisme.
+ for(const label of [
+  'Organiser une réduction progressive',
+  'Relever les doses réelles et convenir de petits paliers avec suivi',
+  'Réévaluer et ralentir la décroissance',
+  'Benzodiazépine anxiolytique',
+  'Pression et pouls couché puis debout si possible'
+ ])await answer(label);
  await page.locator('.eFinish').waitFor();
  const witness=(await data()).done.p4;
  assert.equal(witness.n,5);
@@ -143,7 +150,8 @@ async function main(){
    assert((await page.evaluate(()=>caches.keys())).includes('garde-privee-4ae807b67efe34f8'));
  }else{
    await tap('#pins '+cmd('intro:0'));await tap('#pins '+cmd('intro:1'));await act('begin');
-   for(const s of ids.floor.steps.slice(0,2))await answer(s.opts[0]);
+   await answer('Évaluer fonctions vitales, douleur et traumatisme');
+   await answer('Heure possible, mécanisme, douleur, traitement et temps au sol');
    await tap('#pins '+cmd('observe:0'));await tap('#pins '+cmd('observe:2'));
  }
  const run=(await data()).runs.floor,previousXP=await points();

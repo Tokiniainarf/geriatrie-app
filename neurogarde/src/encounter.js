@@ -72,7 +72,8 @@ export function currentVisit(c,s,idx,state,n){
  const [spot,title,observation]=s.entries[n],interview=s.kind==='interview';
  const lines=questions(c.id,s,n),k=state.asked?.[idx]?.[n]||0;
  const [question,line,respondent]=interview?[title,observation]:lines[k-1]||[];
- return {n,spot:interview?'talk':spot,role:interview?spot:respondent||'patient',interview,nextRole:lines[k]?.[2],
+ const scan=spot==='hip'&&(c.id==='kidney'||c.id==='anti')||spot==='belly'&&c.id==='mixed';
+ return {n,spot:interview?'talk':spot,scan,role:interview?spot:respondent||'patient',interview,nextRole:lines[k]?.[2],
    title,observation,question,line,next:lines[k]?.[0],k};
 }
 export function speech(who,line){
@@ -86,7 +87,7 @@ export function visitView(v,ctx){
  const code=idx+':'+n+':'+k;
  const readable=q=>q.replace(/ ([?!])$/,' $1');
  const heading=spoken?'Question posée':'Constat à l’examen';
- const task={speaker:role,shot:{spot,role,spoken,interview}};
+ const task={speaker:role,shot:{spot:v.scan&&!spoken?'scan':spot,role,spoken,interview}};
  const feedback=spoken?speech(name,line):'';
  const action=v.protocol?'':next?btn('ask:'+code,glyph('chat',19)+'<span>'+readable(next)+'</span>','ePrimary askLine'):
    btn('overview:'+code,glyph(done?'check':'play',19)+(done?(interview?'Terminer l’entretien':'Terminer l’examen'):interview?'Question suivante':'Voir les autres zones'),'ePrimary');

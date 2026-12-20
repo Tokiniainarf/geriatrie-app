@@ -22,7 +22,7 @@ export function bedsideHands(deps,props){
       meter.position.set(.535,1.786-shift*.232,1.653+shift*.106);
       meter.rotation.set(-.37-.127*shift,-.29+.23*shift,-.105-.104*shift);
       r(meter.localToWorld(v(.181,-.164,.013)),{size:.241,angle:.565,tilt:-.253,grip:.86,camera:meter.quaternion});
-   }else if((spot==='belly'||spot==='scan')&&protocol&&(id==='p0'||id==='p1')){
+   }else if(spot==='scan'||spot==='belly'&&protocol&&(id==='p0'||id==='p1')){
       // Patient allongé et couvert. Déplacement de l'avant-bras dans le
       // repère du corps pour que les doigts restent au contact du vêtement.
       if(spot==='belly'){
@@ -32,7 +32,7 @@ export function bedsideHands(deps,props){
           anchor:'index',size:.237,tilt:-.284-.051*press,angle:.907,roll:.121,grip:.033+.161*press,camera:root.quaternion
         })
       }else{
-        const sweep=slow?0:Math.sin(4.31*Math.max(0,t-.86))*.031;
+        const sweep=slow?0:Math.sin(4.31*Math.max(0,t-.86))*.031*(1-step(t,1.66,2.1));
         probe.position.copy(body.localToWorld(v(-.008+.237*shift+sweep,.169-.149*shift,.294+.304*shift)));
         probe.quaternion.copy(root.quaternion);probe.rotateY(sweep*2.7);
         scan.position.copy(root.localToWorld(v(-.483,.412,.631)));
