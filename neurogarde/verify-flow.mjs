@@ -39,7 +39,7 @@ for(const group of new Set(ctl.all.map(c=>c.group))){
 }
 assert.deepEqual(caseButtons.sort(),ctl.all.map(c=>c.id).sort());
 let count=0,bilans=0;
-const commands={intros:0,inspect:0,interview:0,exam:0,pick:0};
+const commands={intros:0,direct:0,inspect:0,interview:0,exam:0,pick:0};
 function singleCommand(key){
  const test='data-cmd="'+key+'"';
  assert(!ctl.panel.innerHTML.includes(test),'Le dossier redemande '+key);
@@ -107,7 +107,12 @@ for(const c of ctl.all){
       assert(!s.ask.includes(s.event));
     }
     assert.equal(ctl.idx,i,c.id);
-    if(!i&&s.kind==='act'&&!s.treatment&&c.id!=='floor'){
+    if(!i&&s.round?.direct){
+      commands.direct++;
+      assert(!ctl.panel.innerHTML.includes('eHandover'));
+      assert(ctl.panel.innerHTML.includes(s.ask));
+      assert(!ctl.panel.innerHTML.includes(s.event));
+    }else if(!i&&s.kind==='act'&&!s.treatment&&c.id!=='floor'){
       assert.ok(ctl.panel.innerHTML.includes('eHandover'));
       singleCommand('intro:0');singleCommand('intro:1');commands.intros++;
       action('intro:0');action('intro:1');action('begin');
@@ -396,7 +401,7 @@ console.log('Study path, daily points, recall timing and review links verified.'
 
 assert.equal(films.size,12,'Douze scènes intégrées aux décisions sans exercice séparé');
 
-assert.deepEqual(commands,{intros:14,inspect:24,interview:24,exam:20,pick:7});
+assert.deepEqual(commands,{intros:13,direct:1,inspect:24,interview:24,exam:20,pick:7});
 console.log('Une commande dans la scène par geste, question ou boîte',commands);
 
 // Une forte charge du GPU ne doit pas obliger à relancer la scène.

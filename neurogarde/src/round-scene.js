@@ -139,7 +139,7 @@ function material(deps,main){
  }
  return {enter,frame,hide(){field.visible=false}}
 }
-import {transfer} from './gait.js';
+import {transfer,strides} from './gait.js';
 export {transfer};
 function moveChair(pt,l){
  const {lean,rise,settle,body,hip,knee,ankle,y,z}=l;
@@ -156,6 +156,8 @@ function moveChair(pt,l){
 }
 export function createRoundScene(deps){
  const {props,actor,shade,group}=deps;
+ const contactShoulder=new deps.T.Vector3();
+ const recoveredArm=new deps.T.Vector3(-.598,2.073,1.091);
  const grips=[-1,1].map(side=>new deps.T.Vector3(side*.69,1.029,.926));
  const main=group(props),actors={},sets={},shadow=shade(main,0,.026,0,1.34,.88,.57);
  let data,tool,human,manual,walk,pressure,poseOnly=false;
@@ -178,7 +180,7 @@ export function createRoundScene(deps){
    if(data.role==='brassard'||data.cuff){
     pressure??=pressureView(deps,main);pressure.base.visible=true
    }
-   const helper=data.role==='brassard'?'ide':data.role==='fam'?'fam':data.role==='ide'||data.role==='lever'||data.standing||data.sit||data.action==='lever'?'ide':null;
+   const helper=data.role==='brassard'||data.role==='renfort'?'ide':data.role==='fam'?'fam':data.role==='ide'||data.role==='lever'||data.standing||data.sit||data.action==='lever'?'ide':null;
    if(helper){
      human=actors[helper]??=actor(helper==='fam'?0:2,main,helper==='fam');
      human.root.visible=shadow.visible=true;
@@ -245,6 +247,45 @@ export function createRoundScene(deps){
    const d=max(h/span,(full?3.64:kit?3.8:focus?2.45:2.59)/(span*aspect));
    camera.position.set(x+d*sin(spin)*cos(elevation),y+d*sin(elevation),z+d*cos(spin)*cos(elevation));
    camera.lookAt(x,y,z);camera.updateMatrixWorld();
+   if(role==='renfort'){
+    // Le membre de l'équipe arrive depuis le côté libre du lit. Réutiliser
+    // les appuis du parcours de marche évite de faire glisser le personnage.
+    const arrival=unit(t/1.94),lean=ease((t-1.719)/.776);
+    const stride=strides('ide',arrival,2.088,5);
+    const {root,head,body,shoulders,arms,legs,openLip}=human;
+    root.position.set(1.386+2.088-stride.step,stride.hip+.014,.859);
+    root.rotation.set(0,-PI/2,0);
+    shadow.position.set(root.position.x,.034,root.position.z);
+    body.rotation.set(.019+.268*lean,-.057*lean,.022*stride.wave);
+    head.rotation.set(.071+.034*lean,-.079*lean,-.014*stride.wave);
+    openLip.visible=t>1.92&&t<3.19;
+    openLip.scale.y=.035+.016*sin(t*19);
+    for(const [j,l] of legs.entries()){
+     const leg=stride.legs[j];
+     l.thigh.position.y=0;l.thigh.rotation.set(leg.thigh,0,0);
+     l.knee.rotation.set(leg.knee,0,0);l.shoe.rotation.set(leg.ankle,0,0);
+     l.shoe.position.set(0,.49*(cos(leg.ankle)-1),.49*sin(leg.ankle));
+     shoulders[j].rotation.set(.068+.791*leg.dz,0,l.side*.091);
+     arms[j].rotation.set(1.056+.31*min(0,leg.dz),-l.side*.16,0)
+    }
+    const shoulder=pt.shoulders[1].getWorldPosition(contactShoulder);
+    shoulder.x+=.107;shoulder.z+=.108;
+    reach(human,shoulder,lean,0);
+    const framing=ease((t-.856)/1.356);
+    const dist=max(3.21-.613*framing,(3.569-.68*framing)/aspect)/span;
+    camera.position.set(.13+.222*framing,2.506+.146*framing,.791+dist);
+    camera.lookAt(.326+.214*framing,2.033+.189*framing,.659);camera.updateMatrixWorld()
+   }
+   if(role==='repriseBras'){
+    // Éloi lève spontanément la main alors que les mots lui manquent.
+    const lift=ease((t-.186)/1.123);
+    reach(pt,recoveredArm,lift,0);
+    pt.head.rotation.set(.051-.096*lift,-.257*lift,-.013);
+    pt.openLip.visible=true;pt.openLip.scale.y=.035+.018*sin(19*t);
+    const dist=max(2.94,2.226/aspect)/span;
+    camera.position.set(-.249-.331*lift,1.756+.14*lift,.726+dist);
+    camera.lookAt(-.116,1.673,.668);camera.updateMatrixWorld()
+   }
    if(pressure?.base.visible)pressure.frame(pt,camera,t,data,human,shadow);
    else if(kit)tool.frame(camera,t,slow||poseOnly);
    else if(physical.includes(role))manual.frame(pt,camera,t)

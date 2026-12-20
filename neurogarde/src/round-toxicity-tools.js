@@ -36,9 +36,10 @@ export function instrument({deck,deps,counter,mat,ink},dark){
  function pill(x,y,w,h,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,h*.22);g.fill()}
  return {device,g,begin,finish,txt,line,dot,pill}
 }
-export function stylus({deps,deck,hands,vec},color){
+export function stylus({deps,deck,hands,vec},color,size=.363){
  const {group,cyl,ring,batch}=deps;
  const pen=group(deck);
+ if(size>.363)pen.scale.setScalar(1.38);
  cyl(pen,0x293f4f,0,.027,0,.019,.054,.006);
  cyl(pen,0xe9f3f5,0,.083,0,.036,.058,.019);
  cyl(pen,color,0,.421,0,.036,.637);
@@ -51,7 +52,7 @@ export function stylus({deps,deck,hands,vec},color){
   if(!pen.visible){hands.right.hide();return}
   pen.position.copy(deck.worldToLocal(cell.localToWorld(vec((u-480)*.002+.883*away,.203+.353*away,(v-304)*.002+.361*away))));
   pen.rotation.set(.41,0,-.839,'ZXY');
-  hands.right.place(pen.localToWorld(vec(.022,.172,.028)),{size:.363,angle:1.021,tilt:-.573,grip:.929,roll:.61,camera:camera.quaternion})
+  hands.right.place(pen.localToWorld(vec(.022,.172,.028)),{size,angle:1.021,tilt:-.573,grip:.929,roll:.61,camera:camera.quaternion})
  }
 }
 function compareQT(set){

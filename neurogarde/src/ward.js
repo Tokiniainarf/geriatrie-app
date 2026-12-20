@@ -92,6 +92,15 @@ function garden(p,x,y,z,s=1){
  let stem=group(l,0,0,0);stem.rotation.z=-b;let size=.22+rand()*.18;
  let leaf=ball(stem,[0x57b975,0x188971,0x8bcf6c,0x329e71][i%4],0,size+.09,0,d*.52,size,.045,12);leaf.rotation.y=.6;rod(stem,0x3e9b5b,[0,0,0],[0,size+.1,0],.014)}
 }
+let wallClock,hourHand,minuteHand;
+function setTime(id,step){
+ // Seules les scènes explicitement horodatées affichent une heure
+ // clinique. Le temps de réflexion n'influence jamais les constatations.
+ wallClock.visible=id!=='trauma'||step>=4&&step<=7;
+ const minutes=id==='trauma'?8*60+30:id==='p10'&&step===5?8*60:10*60+6;
+ hourHand.rotation.z=-pi*minutes/360;
+ minuteHand.rotation.z=-pi*minutes/30
+}
 function surroundings(p){
  room.background=new T.Color(0xc9eeff);room.fog=new T.Fog(0xd9f4ff,10,26);
  box(p,0xc1dbdd,0,-.11,1,34,.2,28);for(let i=-6;i<8;i++){box(p,0xcde3e5,i*1.25,0,2,.009,.006,15);box(p,0xcde3e5,0,0,i*1.25,23,.006,.009)}
@@ -118,10 +127,13 @@ function surroundings(p){
  let art=group(p,2.05,3.05,z+.19);shade(art,0,-.05,-.072,2.68,1.93,.44,true);
  box(art,0xd19361,0,0,0,1.72,1.27,.1,.028);box(art,ivory,0,0,.054,1.65,1.2,.03);
  plane(art,paint(500,350,(g,w,h)=>{g.fillStyle='#8cdbed';g.fillRect(0,0,w,h);g.fillStyle='#ffdf86';g.beginPath();g.arc(325,110,66,0,2*pi);g.fill();['#72bbcd','#398ea3','#126b79','#50c191'].forEach((a,i)=>{g.fillStyle=a;g.beginPath();g.moveTo(0,h);for(let j=0;j<510;j++)g.lineTo(j,160+i*43+sin(j*.012+i*2.8)*47+15*cos(j*.023+i*1.8));g.lineTo(w,h);g.fill()})}),0,0,.071,1.47,1.025)
- let cl=group(p,.54,3.87,z+.205);shade(cl,0,-.045,-.09,1.14,1.1,.42,true);
+ const cl=wallClock=group(p,.54,3.87,z+.205);shade(cl,0,-.045,-.09,1.14,1.1,.42,true);
  cyl(cl,0x2d687e,0,0,0,.4,.11).rotation.x=pi/2;cyl(cl,white,0,0,.062,.36,.025).rotation.x=pi/2;
  for(let i=0;i<12;i++){let a=pi*i/6;box(cl,navy,.303*sin(a),.303*cos(a),.079,.016,i%3?.035:.057,.01).rotation.z=-a}
- rod(cl,navy,[0,0,.104],[-.186,.099,.104],.022);rod(cl,navy,[0,0,.104],[.16,.205,.104],.015);ball(cl,0xfd845e,0,0,.11,.036);
+ hourHand=group(cl);minuteHand=group(cl);
+ rod(hourHand,navy,[0,0,.101],[0,.211,.101],.022);
+ rod(minuteHand,navy,[0,0,.114],[0,.266,.114],.014);
+ ball(cl,0xfd845e,0,0,.131,.036);setTime('',0);
  // oxygen, call station and service rail
  let cab=group(p,0,2.21,z+.25);
  box(cab,0x9cbacb,0,0,0,2.8,.4,.08,.04);box(cab,white,0,.033,.055,2.82,.38,.105,.04);
@@ -306,7 +318,7 @@ function patient(idx,staff=null,relative=false){
   }
   express();batch(body,head,...shoulders,...spots,bracelet);batch(face,...spots,mouth,...lights,...eyelids);
   shoulders.forEach((s,i)=>{batch(s,arms[i]);batch(arms[i],bracelet,...spots)});
-  return {root,body,face,head,legs,arms,shoulders,openLip,eyelids};
+  return {root,body,face,head,legs,arms,wrists,shoulders,openLip,eyelids};
  }
  const patches=shoulders.map((joint,i)=>{
   const side=i?1:-1;
@@ -662,6 +674,7 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  salon.visible=atHome;
  const begin=id!==story||step===0&&storyStep>0;
  if(begin){sceneStart=performance.now();compareView=false;story=id;cameraAction('home')}
+ setTime(id,step);
  story=id;storyStep=step;procedure=focus;examMode=mode;examPart=n;
  if(round||[id,step,mode,n,focus].join('/')!==lastScene){examStart=performance.now();visibleExam=visibleTime.now(examStart);lastScene=[id,step,mode,n,focus].join('/')}
  const oxygen=id==='p11'&&step<=7||!!round?.oxygen;
@@ -1111,7 +1124,7 @@ function tick(tms){
  const examStamp=examStart+Math.max(0,visibleTime.now(tms)-visibleExam);
  animatePatient(poseTime);motion(poseTime,examStamp,frame);if(!round)clinicalMotion(film?poseTime:t,film?examStart+poseTime*1000:examStamp);
  if(film){
-   poseSign(story,pt,frame);
+   poseSign(story,pt,frame,film.spontaneous);
    if(story==='fracture'){
      // Move the camera alone. Do not animate movement of a suspected fracture.
      const k=smooth(frame);
@@ -1272,7 +1285,8 @@ export function start(onLook){
  if(gl){
  engine=new T.WebGLRenderer({canvas,context:gl,...options});engine.shadowMap.enabled=true;engine.shadowMap.autoUpdate=false;engine.shadowMap.type=T.PCFSoftShadowMap;
  engine.setPixelRatio(clamp(window.devicePixelRatio,1,compact?1.4:1.55));
- batch(staticRoom,sideTable,infusion,bedSet);
+ batch(staticRoom,sideTable,infusion,bedSet,wallClock);
+ batch(wallClock,hourHand,minuteHand);
  batch(bedSet,monitor);batch(monitor);
  for(const p of [infusion,sideTable,chair,salon])batch(p);
  }else{engine=software(canvas)}

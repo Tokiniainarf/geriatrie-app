@@ -324,6 +324,11 @@ function resources(c,shownUrl='',through=Infinity){
  if(['fracture','trauma','wardfall'].includes(c.id)){
    for(const [title,url] of [sourcesFloor.tcl,sourcesFloor.tete])add(url,title);
  }
+ if(c.id==='trauma'){
+  add('https://www.nice.org.uk/guidance/ng232/chapter/recommendations','NICE NG232 · Surveillance et aggravation neurologique');
+  add('https://www.ncbi.nlm.nih.gov/books/NBK554351/','NCBI Bookshelf · Repères anatomiques en traumatologie crânienne')
+ }
+ if(c.id==='stroke')add('https://www.ncbi.nlm.nih.gov/books/NBK27374/','NCBI Bookshelf · Anatomie de l’artère cérébrale moyenne');
  if(['dressing','heel'].includes(c.id)){
    add('https://www.internationalguideline.com/heels','International Guideline 2025 · Mise en décharge des talons');
  }
@@ -398,6 +403,9 @@ function endFilm(){
  $('#world').setAttribute('aria-label','Chambre 3D, faire glisser pour tourner la vue');
 }
 function animateDecision(sign){
+ // La première faiblesse est spontanée. Le test simultané des deux bras
+ // ne commence qu'après l'appel, à la demande du médecin régulateur.
+ if(sign.id==='stroke')sign={...sign,description:'Éloi essaie de lever le bras droit. La main retombe près de son genou. Il n’arrive plus à s’exprimer.'};
  const id=sign.id,reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  document.body.classList.add('observing');
  $('#world').classList.toggle('signTap',id==='stroke'||sign.focus==='breath');
@@ -426,6 +434,7 @@ function animateDecision(sign){
  });
  player.seek(player.fraction);
  seek.oninput=()=>{player.playing=false;player.seek(+seek.value/1000)};
+ if(id==='stroke')player.spontaneous=true;
  signScene={player,sign,cycles:0};
  return {player}
 }
@@ -764,7 +773,7 @@ function presentExam(c,frame,j,count){
 }
 
 function isHandover(){
- return !s.treatment&&!inStory()&&!caseData.training&&!master&&!reply&&!idx&&s.kind==='act'&&!state.introDone
+ return !s.round?.direct&&!s.treatment&&!inStory()&&!caseData.training&&!master&&!reply&&!idx&&s.kind==='act'&&!state.introDone
 }
 function handover(){
  const facts=state.facts||[],v=currentVitals();
@@ -980,6 +989,7 @@ const spoken=role=>role==='p'||role==='ide'||role==='fam';
 function playRound(){
  const r=s.round||delivery||s.report;
  if(!r||examMovie||reply&&!reply.ok)return;
+ endFilm();
  const at=idx,captured=caseData;
  const length=r.duration||(r.action==='lever'||r.sit?3680:r.action==='tel'?2580:spoken(r.action)?0:2460);
  function done(){
@@ -1026,7 +1036,7 @@ function playRound(){
 function renderRound(c,playing=false){
  const r=s.round||delivery||s.report,answered=playing||!!reply?.ok;
  const decision=delivery?.decision||s.report?.decision||s.opts?.[0];
- if(delivery||s.report){
+ if(delivery||s.report||r.direct){
   $('#view').classList.remove('storyView','requisition','careView','careDone','woundView');panel.classList.remove('storyPanel');
   document.body.classList.remove('practiceOnly','mixing');
   document.body.classList.toggle('hasResult',!!reply&&!playing);
@@ -1037,7 +1047,7 @@ function renderRound(c,playing=false){
  const role=answered?r.action:r.voice,text=answered?(s.event||r.effect):r.cue;
  const talk=!playing&&spoken(role),name=c.training?'Exercice':c.patient.split(' ·')[0],speaker=role==='p'?name:views[role];
  const subject=answered?r.subject:r.label;
- const place=(delivery||s.report||answered)&&r.location?r.location:rooms[r.place];
+ const place=(delivery||s.report||answered)&&r.location?r.location:c.id==='trauma'?'Urgences':rooms[r.place];
  const message=esc(text);
  const world=$('#world');
  $('#view').classList.remove('atNight','examActive');
@@ -1101,8 +1111,9 @@ function render(){
  $('#view').classList.remove('requisition');
  const showDelivery=delivery&&(reply?.ok||s.kind==='pour'||!!s.calculation?.voice||s.kind==='pick'&&!reply||delivery.record&&!reply&&(!db.blind||unmasked))||s.report&&reply?.ok&&!inStory();
  $('#view').classList.remove('doseQuestion','drugView');
- $('#view').classList.toggle('roundView',!!(s.round||showDelivery));
- if(s.round||showDelivery)return renderRound(c);
+ const showVisit=s.round&&!film&&!isHandover()||showDelivery;
+ $('#view').classList.toggle('roundView',!!showVisit);
+ if(showVisit)return renderRound(c);
  $('#view').classList.remove('transfer');
  if(s.treatment)return renderWound(c);
  if(care)return renderCare(c,care);
@@ -1128,7 +1139,7 @@ function render(){
    bedside(c.id,idx,s.kind==='exam'?(reply?.ok?'done':examStage?'armed':''):'',s.focus,sceneButtons(task),examStage,atHome,task);
  }
  $('#view').classList.toggle('atNight',['p3','p10'].includes(c.id)&&!s.frame?.[0]?.includes('matin'));
- $('#room').innerHTML=`<div class="roomtag">${glyph('bed',18)} ${c.patient}${atHome?' · Domicile':''}</div>${falling&&!film?B('replay',glyph('play',14)+' Voir les jambes','replayBtn','aria-label="Comparer les membres sans mobiliser le patient"'):''}`;
+ $('#room').innerHTML=`<div class="roomtag">${glyph('bed',18)} ${c.patient}${atHome?' · Domicile':c.id==='trauma'?' · Urgences':''}</div>${falling&&!film?B('replay',glyph('play',14)+' Voir les jambes','replayBtn','aria-label="Comparer les membres sans mobiliser le patient"'):''}`;
  $('#tools').innerHTML=['out','home','in'].map((h,j)=>B('cam:'+h,glyph(['out','cam','in'][j],18),'ico','aria-label="'+['Dézoomer','Recentrer','Zoomer'][j]+'"')).join('');
  $('#hud').innerHTML=`<div class="eVitals">${glyph('heart',15)} ${v[0]} <span>${v[1]}/${v[2]}</span> O₂ ${v[3]} % <span>${fmt(v[4])} °C</span></div>`;
  if(s.kind==='pick'||activeShot||s.kind==='exam'&&reply?.ok&&(c.id==='frail'||s.focus==='walk')){$('#hud').innerHTML='';$('#tools').innerHTML=''}

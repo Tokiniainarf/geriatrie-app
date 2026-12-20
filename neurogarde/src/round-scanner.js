@@ -1,3 +1,4 @@
+import {brainMonitor} from './round-brain.js';
 import {smooth} from './round-worktop.js';
 const {sin,cos,PI}=Math;
 // Acquisition illustrée. Le scanner ne rend aucun examen médical réel.
@@ -5,6 +6,7 @@ const {sin,cos,PI}=Math;
 export function scanRoom({deck,deps,ink,look,vec}){
  const {T,box,pipe,group,ball,shade,batch}=deps;
  const white=0xf5fbfe,pearl=0xd4e3e7,aqua=0x2d99a1,blue=0x35608e;
+ const report=brainMonitor({deck,deps});
  const center=1.942;
  const a=group(deck,0,center,0);
  const hospital=group(deck);
@@ -63,7 +65,7 @@ export function scanRoom({deck,deps,ink,look,vec}){
  box(board,0xf6f8f6,0,-.014,.01,1.306,.152,3.995,.073);
  box(board,0x48677f,0,.065,-.142,1.191,.062,3.506,.029);
  box(board,0x9cdbdf,0,.121,-.158,1.192,.093,3.47,.046);
- box(board,white,0,.223,-1.235,.798,.167,.772,.081);
+ box(board,white,0,.19,-1.235,.798,.054,.772,.026);
  for(let s of [-1,1]){
   box(board,pearl,s*.392,.315,-1.293,.134,.324,.578,.062);
   box(board,0xaec3ce,s*.62,.004,.52,.064,.082,1.678,.03);
@@ -71,15 +73,35 @@ export function scanRoom({deck,deps,ink,look,vec}){
  }
  box(board,blue,0,.019,2.012,.761,.059,.022,.012);
  batch(board);
- // Appuis distincts sous la nuque, les épaules et les membres inférieurs.
- shade(board,0,.175,-.3,1.524,2.765,.62);shade(board,0,.178,.794,1.318,1.685,.47);
+ // Le coussin postérieur soutient les cuisses, les jambes et les talons.
+ const padding=group(board);
+ box(padding,0xace2e2,0,.197,.025,1.127,.106,1.741,.047);
+ box(padding,0xbbe8e8,0,.245,.901,.91,.142,.835,.068);
+ batch(padding);
+ shade(board,0,.251,-.181,1.417,1.611,.59);shade(board,0,.319,.926,1.294,1.324,.597);
+ // La sangle épouse les cuisses au-dessus des genoux et rejoint ses
+ // attaches latérales sans passer à travers les vêtements.
  const band=group(board);
- box(band,0x6bbcc4,0,.614,.553,.763,.026,.186,.012);
- for(let s of [-1,1]){
-  box(band,0x6bbcc4,s*.449,.397,.553,.027,.497,.186,.012).rotation.z=s*.306;
-  box(band,0x2f8095,s*.56,.182,.553,.151,.02,.216,.009)
+ const path=new T.CatmullRomCurve3([
+   [-.52,.224],[-.447,.421],[-.364,.566],[-.281,.616],[-.168,.632],
+   [0,.634],[.168,.632],[.281,.616],[.364,.566],[.447,.421],[.52,.224]
+ ].map(([x,y])=>new T.Vector3(x,y,.397)));
+ const points=path.getPoints(35),vertices=[],indices=[];
+ for(const [j,p] of points.entries()){
+   for(const z of [-.082,.082])vertices.push(p.x,p.y,p.z+z);
+   if(j===0)continue;
+   const i=j*2;indices.push(i-2,i-1,i+1,i-2,i+1,i)
  }
- batch(band);
+ const sheet=new T.BufferGeometry();
+ sheet.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+ sheet.setIndex(indices);sheet.computeVertexNormals();
+ const fastened=deps.mesh(band,sheet,new T.MeshLambertMaterial({color:0x65b0b6,side:T.DoubleSide}),0,0,0);
+ fastened.castShadow=false;
+ for(const s of [-1,1]){
+  pipe(band,0x4e8c99,points.map(p=>[p.x,p.y,p.z+s*.077]),.007);
+  box(band,0x2f8095,s*.521,.23,.397,.105,.043,.198,.013)
+ }
+ batch(band,fastened);
  return function(camera,t,data,pt){
   const move=smooth((t-.531)/2.295),intro=smooth(t/1.704),end=smooth((t-1.841)/1.226);
   const z=2.897-1.643*move;
@@ -98,7 +120,8 @@ export function scanRoom({deck,deps,ink,look,vec}){
    shoulders[j].rotation.set(-.045,-side*.024,side*.085);
    arms[j].rotation.set(1.547,side*.078,-side*.081)
   }
-  look(camera,0,1.84+.134*move,1.914-.814*move-.983*end,3.585-.871*intro-.601*end,
-    4.036-1.054*intro-.756*end,1.036-.628*intro+.061*end,.364+.119*intro-.102*end)
+  const q=report(t,data.reading),height=3.585-.871*intro-.601*end;
+  look(camera,3.713*q,1.84+.134*move+.197*q,1.914-.814*move-.983*end+1.302*q,
+    height+.071*q,4.036-1.054*intro-.756*end+.168*q,1.036-.628*intro+.061*end-.506*q,.364+.119*intro-.102*end-.355*q)
  }
 }

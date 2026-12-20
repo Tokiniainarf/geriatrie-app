@@ -128,7 +128,7 @@ export function makePlayback(sign, reduced, update) {
 }
 
 // Pose évaluée à partir d'une seule horloge, dans les deux moteurs de rendu.
-export function poseSign(id,pt,u){
+export function poseSign(id,pt,u,spontaneous=false){
  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  const {arms,head,body,eyelids,openLip}=pt;
  if(id==='p11'){
@@ -137,6 +137,15 @@ export function poseSign(id,pt,u){
    body.rotation.x=.072-.171*volume;
    arms.forEach(a=>a.rotation.x=-.19-.11*volume);
    openLip.scale.y=.027+.029*volume;
+ }else if(id==='stroke'&&spontaneous){
+   const reach=ease(u*3.1)*(1-ease((u-.38)*2.57));
+   pt.shoulders[0].rotation.set(-.217-.696*reach,.042,-.28);
+   pt.shoulders[1].rotation.set(-.24,-.084,.18);
+   arms[0].rotation.set(.278+.42*reach,-.119,-.134);
+   arms[1].rotation.set(1.05,.121,.442);
+   body.rotation.x=.066+.076*ease((u-.44)*2.58);
+   head.rotation.set(.022+.241*ease((u-.46)*2.35),-.334*ease(u*2.35),.043);
+   openLip.visible=true;openLip.scale.y=.035+.018*Math.sin(u*29);
  }else if(id==='stroke'||id==='p5'){
    const lift=ease(u*5),drift=ease((u-.34)*2.1);
    arms.forEach((arm,j)=>{
