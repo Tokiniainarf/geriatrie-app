@@ -4,7 +4,7 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="b3c287a272d3dafd";
+const version="8859c84ac40abc4d";
 const manifest={
   "clinical-assistant.js": "cb1bb0afe6d116454cdc40abf302cb003422c72f6c45b2d16824ac55f583cf00",
   "clinical-pathways.js": "7a7254c4575510c5290fa28c05dc67e07b6f822a8f476fbd2e300807287c3086",
@@ -32,7 +32,7 @@ const manifest={
   "fiches.js": "22e7dec3e6790c7572254a69086555b21e5fe4b4234862b1a670eb41e8eb6494",
   "manuel-evc.css": "ef2504bce78e3dc9543d785a22326ffa13a7c14e4b7a8210e810a4bc6b2b0192",
   "mobile.css": "f1bc2219637ec6981c93cf163c4fab56b5fec4cbd0c33ac5b316caa2257f6272",
-  "neurogarde/game.js": "77b12bd6eef2ddcc0431e90df691cce4d43eb3e8cc5b5fa21f963f9c03c3f8ca",
+  "neurogarde/game.js": "3c1901d6995ac39da631fc715d0bd1b34cb9679c74c29c1ad19c434f91a0d4c6",
   "neurogarde/nunito-LICENSE.txt": "6632e6c45fcc18cc03909a0a53d84e9775185e06203ff80d6367cf93959b91a8",
   "neurogarde/nunito.woff2": "29e3890496844a9ea81975c52771c587c872b4eb317026422d1995b88d21b57d",
   "neurogarde/outfit-LICENSE.txt": "0e5fcef5d93bfcae273c11c00f0bb453d3b5491860e1ac8b658767b7577c938f",
@@ -40,7 +40,7 @@ const manifest={
   "neurogarde/scene.jpg": "dac77cfb70c239c57a03e24628b6152c3c095805233221623d444967002bce2a",
   "neurogarde/src/pansements.js": "4c71aab23cec46d4aae7284e9630d3f2a725ee6ad14501ec36d31cf5b941406b",
   "neurogarde/src/parcours.js": "2ac15732691c70a5c23b50f05f9b020c210d03b18bb0ec23076303b69d0d163c",
-  "neurogarde/style.css": "7ca05eedff9e56ab672398ffcc20ab96dd7e2ba0cdfed35eefea19192465fa79",
+  "neurogarde/style.css": "aea2af7f07c2ee8e0821ec7be90c86b49d7aa29caa95dbd9b60f9cc783f8f563",
   "neurogarde/three-LICENSE.txt": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
   "protocoles-evc.css": "b28ed2efe4d56d8ff1ecc9a6fed9d750846581b7c4b3910719d0e9e0a1bda3ce",
   "protocoles-has-officiels.js": "4eb825ef090b7710cfe5d1693b11b03916a18e91ffd8778fdd45c5f6b54ad229",
@@ -50,7 +50,7 @@ const manifest={
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "7c78166a3a3354adeb17e60b25ca399931be24df5140ebc58621b32e8911cc1e",
   "index.html": "9d94cdbd5333abc0c07009a61089531ec8f04a09520297634e0c4f96261e5490",
-  "neurogarde/index.html": "f864a612d97e8030f11a118da68c71216660924cbf60880d09bac80c90b9fc78",
+  "neurogarde/index.html": "eb7ddabe63db951695ed8aef57011488f0bf1f11f4d2d1933f7f75e6162e6ad0",
   "actualiser.html": "dc59379e949728f125d62942c1dd7f3b357869588d71787407c32dbb41c52e87"
 };
 const scope=self.registration.scope;

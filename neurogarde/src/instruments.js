@@ -12,7 +12,7 @@ const postural=[
 ];
 const tests={
  grip:[['Essai 1 · serrer','Assise, coude fléchi, poignet neutre. Un repos est prévu entre les essais.'],['Essai 2 · serrer','1er essai · 13 kg à droite, 11 kg à gauche.'],['Essai 3 · serrer','2e essai · 14 kg à droite, 12 kg à gauche.'],['Consigner les six valeurs','3e essai · 12 kg à droite, 12 kg à gauche.']],
- walk:[['Lancer le chronomètre','Couloir dégagé, accompagnement de sécurité. Allure habituelle.'],['Noter le temps','Trajet de 4 m en 6,25 s. Reconstitution accélérée deux fois.']],
+ walk:[['Lancer le chronomètre','Couloir dégagé, accompagnement de sécurité. Allure habituelle.'],['Noter le temps','Quatre mètres en 6,25 secondes à son allure habituelle.']],
  floor:hip,fracture:hip,stand:postural,
  stroke:[['Demander un sourire','Le témoin est en ligne avec les secours.'],['Faire tendre les deux bras','Au sourire, le coin droit de la bouche reste abaissé.'],['Faire répéter une phrase','Le bras droit du patient retombe.'],['Demander l’heure au témoin','Les mots sont incompréhensibles.']],
  heel:[['Presser doucement','Le talon est déchargé. La peau est intacte et rouge au centre.'],['Relâcher','La peau autour pâlit sous la pression. Le centre reste rouge.'],['Noter l’aspect','Après relâchement, la rougeur centrale persiste sur peau intacte.']],
@@ -75,7 +75,7 @@ function picture(c,s,step){
  if(s.focus==='grip'){
   return `<div class="meterPair">${['Droite','Gauche'].map((side,i)=>`<div><b>${side}</b>${[0,1,2].map(j=>{const kg=[[13,14,12],[11,12,12]][i][j];return `<span><i style="--pct:${a>j?kg*4.5:0}%"></i>${a>j?kg+' kg':'—'}</span>`}).join('')}</div>`).join('')}</div>`
  }
- if(s.focus==='walk'||id==='frail')return a?`<div class="stride"><span></span><i></i><b>${s.focus==='walk'?'4 m':'Arrivée'}</b></div>`:'';
+ if(s.focus==='walk'||id==='frail')return a?`<div class="stride"><span></span><i></i><b>4 m</b><time aria-label="Chronomètre">0,00 s</time></div>`:'';
  if(id==='heel')return `<div class="dermis p${a} ${id}"><i></i></div>`;
 
  if(id==='floor'||id==='fracture')return `<div class="ankles step${a}">

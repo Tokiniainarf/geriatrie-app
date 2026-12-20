@@ -368,7 +368,10 @@ function animateDecision(sign){
  ${B('signReplay','↺','tapeReplay','aria-label="Rejouer la scène"')}</div>
  <details class="signAlt" ${reduced?'open':''}><summary aria-label="Description de la scène">Texte</summary><p>${sign.description}</p></details>`);
  const seek=$('#signSeek'),toggle=$('.tapePlay'),clock=$('.sceneClock');
- const player=makePlayback(sign,reduced,p=>{
+ // La mesure a déjà été montrée par le geste. Figer son résultat ici
+ // et conserver la possibilité de revoir la séquence à la demande.
+ const measured=(id==='strength'&&s===caseData.steps[6]||id==='p11'&&idx===1)&&caseData.steps[idx-1]?.kind==='exam';
+ const player=makePlayback(sign,reduced||measured,p=>{
    seek.value=Math.round(p.fraction*1000);
    const name=p.playing?'Pause':p.fraction===1?'Revoir':'Lecture';
    if(toggle.textContent!==name)toggle.textContent=name;
@@ -606,8 +609,8 @@ function situation(film){
  // La mesure se fait dans la scène. La description fournit la même information sans animation.
  if(film&&!master){
   const cue={
-   p11:'Sous morphine, pendant l’alerte. Compte les cycles sur 15 secondes.',
-   strength:'Trajet sécurisé. Chronomètre les 4 mètres à allure habituelle.',
+   p11:'Sous morphine, pendant l’alerte. Deux cycles respiratoires en 15 secondes.',
+   strength:'Marche à allure habituelle. Simone a parcouru 4 mètres en 6,25 secondes.',
    fracture:'Chute de sa hauteur, douleur de hanche. Berthe est encore au sol.',
    stroke:'À domicile, difficulté soudaine à parler. Observe les deux bras.',
    p5:'Téralithe, ajout d’ibuprofène. Diarrhées, créatinine en hausse, confusion et marche instable.',
@@ -690,10 +693,16 @@ function presentExam(c,frame,j,count){
  setState(c.avatar,s.frame?.[1]||prior?.mood||prior?.frame?.[1]||c.mood,currentVitals());
  tray(null);
  const home=c.id==='stroke'||c.id==='fracture'||c.id==='trauma'&&idx<2||c.id==='sugar';
- bedside(c.id,idx,'armed',s.focus,'',frame.n,home,{shot:frame.shot});
+ const readTrack=frame.time?(seconds,meters)=>{
+   const clock=panel.querySelector('.stride time');
+   if(!clock)return;
+   clock.textContent=seconds.toFixed(2).replace('.',',')+' s';
+   clock.parentElement.style.setProperty('--metres',meters*21+'%')
+ }:null;
+ bedside(c.id,idx,'armed',s.focus,'',frame.n,home,{shot:frame.shot,readTrack});
  panel.innerHTML='<div class="ePhase"><b>Examen · '+(j+1)+' / '+count+'</b><small>Cas fictif</small></div>'+
    progress(j+1,count)+'<div class="eStep eExam inProgress" style="--at:'+frame.delay+'s"><div role="status" aria-atomic="true"><h1>'+esc(frame.title)+'</h1>'+
-   (frame.delay>1?'<div class="examWaiting" aria-hidden="true">'+(c.id==='sip'?'Observation de la prise de boisson…':c.id==='p11'?'Comptage sur 15 secondes simulées…':s.focus==='walk'||c.id==='frail'?'Marche sur 4 m · vue accélérée…':'Observation du mouvement…')+'</div>':'')+
+   (frame.delay>1?'<div class="examWaiting" aria-hidden="true">'+(c.id==='sip'?'Observation de la prise de boisson…':c.id==='p11'?'Comptage sur 15 secondes simulées…':s.focus==='walk'||c.id==='frail'?'Marche sur 4 m à son rythme…':'Observation du mouvement…')+'</div>':'')+
    frame.image+'<div class="examReadout"></div></div>'+
    '<div class="examTransport">'+(count>1?B('examHold','Garder cette vue','examHold','aria-pressed="false"'):'')+
    B('examSkip','Voir le résultat','examSkip')+'</div></div>';
@@ -963,8 +972,8 @@ function render(){
  $('#room').innerHTML=`<div class="roomtag">${glyph('bed',18)} ${c.patient}${atHome?' · Domicile':''}</div>${falling&&!film?B('replay',glyph('play',14)+' Voir les jambes','replayBtn','aria-label="Comparer les membres sans mobiliser le patient"'):''}`;
  $('#tools').innerHTML=['out','home','in'].map((h,j)=>B('cam:'+h,glyph(['out','cam','in'][j],18),'ico','aria-label="'+['Dézoomer','Recentrer','Zoomer'][j]+'"')).join('');
  $('#hud').innerHTML=`<div class="eVitals">${glyph('heart',15)} ${v[0]} <span>${v[1]}/${v[2]}</span> O₂ ${v[3]} % <span>${fmt(v[4])} °C</span></div>`;
- if(activeShot){$('#hud').innerHTML='';$('#tools').innerHTML=''}
- $('#feedback').innerHTML=reply?`<div class="eFloat ${reply.ok?'yay':'stop'}">${glyph(reply.ok?'check':'alert',19)} ${reply.ok?(reply.xp?'+'+reply.xp+' XP':'Validé'):'À revoir'}</div>`:'';
+ if(activeShot||s.kind==='exam'&&reply?.ok&&(c.id==='frail'||s.focus==='walk')){$('#hud').innerHTML='';$('#tools').innerHTML=''}
+ $('#feedback').innerHTML=reply&&!(reply.ok&&s.kind==='exam')?`<div class="eFloat ${reply.ok?'yay':'stop'}">${glyph(reply.ok?'check':'alert',19)} ${reply.ok?(reply.xp?'+'+reply.xp+' XP':'Validé'):'À revoir'}</div>`:'';
  }
  panel.innerHTML=isHandover()?handover():badge()+(reply?result():question(film));
  if(film){

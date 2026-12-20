@@ -435,8 +435,10 @@ dialog.academy.labMode{width:min(1120px,97vw);max-width:97vw;overflow:hidden}
 .sprint .scopeValue small{margin:0;color:#a6f6ec}
 .stride:before{content:'0 m';position:absolute;left:9px;bottom:8px}.stride b{position:absolute;right:9px;bottom:8px}
 .stride span{position:absolute;left:8%;top:32%;width:84%;height:4px;background:#80a8cc;border-radius:8px}
-.stride i{position:absolute;width:18px;height:18px;top:calc(32% - 7px);left:calc(92% - 9px);background:#06876e;border-radius:50%;animation:stride 3.125s ease-in-out}
-@keyframes stride{from{left:calc(8% - 9px)}}
+.stride i{position:absolute;width:18px;height:18px;top:calc(32% - 7px);left:calc(8% + var(--metres,0%) - 9px);background:#06876e;border-radius:50%}
+.stride time{position:absolute;bottom:5px;font-weight:900;font-size:1.13rem;color:#095e5a;font-variant-numeric:tabular-nums}
+.eExam:has(.stride) .examWaiting:after{display:none}
+.eExam:has(.stride) .examWaiting{text-align:center}
 .dermis{background:#eeb896;min-height:93px}
 .dermis i{width:88px;height:60px;background:radial-gradient(closest-side,#c14145 42%,#c43140aa 70%,#de6a7212);border-radius:50%}
 .dermis.p1 i{width:74px;height:57px;box-shadow:0 0 28px 14px #ffe4c7}

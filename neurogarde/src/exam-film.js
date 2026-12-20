@@ -1,5 +1,6 @@
 // Une seule décision, suivie d'un plan par observation. L'horloge ne sert
 // qu'à la mise en scène. Elle n'intervient ni dans le score ni dans le soin.
+import {gaitSeconds} from './gait.js';
 import {visibleTime} from './screen-time.js';
 import {equipment,examShot,protocol} from './instruments.js';
 const scenes={
@@ -33,10 +34,11 @@ export function sequence(c,s){
  // du premier geste. « Consigner » n'est jamais un geste à faire répéter.
  return lines.slice(1).map((_,i)=>{
    const n=i+2,observation=equipment(c,s,n),shot=examShot(c,s,n);
-   const length=id==='sip'&&i===1?6130:id==='p11'?4770:id==='walk'||id==='frail'?3820:
+   const time=id==='walk'||id==='frail'?gaitSeconds[c.id]:null;
+   const length=id==='sip'&&i===1?6130:id==='p11'?4770:time?(time+1.86)*1000:
      id==='stroke'&&i===1?2900:id==='grip'?1940:Math.min(3900,Math.max(2230,observation.detail.length*38));
-   const delay=id==='sip'&&i===1?5.07:id==='walk'||id==='frail'?3.09:id==='p11'?3.77:id==='stroke'&&i===1?1.49:.62;
-   return {n,delay,title:titles?.[i]||'Examen clinique',image:observation.image,detail:observation.detail,shot,length};
+   const delay=id==='sip'&&i===1?5.07:time||(id==='p11'?3.77:id==='stroke'&&i===1?1.49:.62);
+   return {n,delay,time,title:titles?.[i]||'Examen clinique',image:observation.image,detail:observation.detail,shot,length};
  })
 }
 
