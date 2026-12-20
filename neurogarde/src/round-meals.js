@@ -1,6 +1,5 @@
-import {worktop,smooth,clamp} from './round-worktop.js';
+import {smooth,clamp} from './round-worktop.js';
 const {PI,max,sin,cos}=Math;
-export const mealViews=['cuillere','complement','gobelet','poids','glucose'];
 // Le test de texture porte sur une portion témoin, jamais sur une gorgée
 // que l’on ferait prendre à une personne dont la déglutition est incertaine.
 function puree({deck,deps,hands,counter,mat,fabric,spoon,pottery,horizontal,vec,look}){
@@ -292,19 +291,4 @@ function glucometer({deck,deps,counter,mat,fabric,hands,vec,look,ink}){
   }
  }
 }
-const views={cuillere:puree,complement:dessert,gobelet:tumbler,poids:digitalScale,glucose:glucometer};
-export function mealTools(deps,parent,hands){
- const tools={};
- let active;
- function enter(data){
-  if(active)active.deck.visible=false;
-  active=null;
-  if(!data||!views[data.role])return;
-  if(!tools[data.role]){
-   const setup=worktop(deps,parent,hands);
-   tools[data.role]={deck:setup.deck,frame:views[data.role](setup)}
-  }
-  active=tools[data.role];active.deck.visible=true
- }
- return {enter,frame:(camera,t,data)=>active?.frame(camera,t,data)}
-}
+export const mealViews={cuillere:puree,complement:dessert,gobelet:tumbler,poids:digitalScale,glucose:glucometer};

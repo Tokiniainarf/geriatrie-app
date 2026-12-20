@@ -3,7 +3,7 @@
 const {PI,max,min,sin,cos}=Math;
 export const clamp=x=>max(0,min(1,x));
 export const smooth=x=>clamp(x)**2*(3-2*clamp(x));
-export function worktop(deps,root,hands){
+function worktop(deps,root,hands){
  const {T,box,ball,pipe,group,shade,batch,ring,cyl,paint,plane}=deps;
  const deck=group(root,22,0,0);
  const point=new T.Vector3(),vec=(...args)=>point.set(...args);
@@ -77,4 +77,19 @@ export function worktop(deps,root,hands){
   const a=plane(base,face,x,y,z,w,h);a.rotation.x=tilt;return a
  }
  return {deps,deck,look,vec,ink,teal,cream,metal,hands,pottery,horizontal,counter,mat,fabric,spoon,label}
+}
+export function createWorktops(deps,parent,hands,views){
+ const tools={};
+ let active;
+ function enter(data){
+  if(active)active.deck.visible=false;
+  active=null;
+  if(!data||!views[data.role])return;
+  if(!tools[data.role]){
+   const setup=worktop(deps,parent,hands);
+   tools[data.role]={deck:setup.deck,frame:views[data.role](setup)}
+  }
+  active=tools[data.role];active.deck.visible=true
+ }
+ return {enter,frame:(camera,t,data)=>active?.frame(camera,t,data)}
 }

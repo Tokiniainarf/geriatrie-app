@@ -1,6 +1,22 @@
 // Une suite est appendue au cas d'origine. Les indices historiques restent
 // stables, y compris les erreurs à réviser et les observations déjà cotées.
 export const references={
+ stageCKD:['KDIGO · Catégories de DFG et d’albuminurie, 2024','https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf'],
+ safety:['HAS · Sécuriser l’administration des médicaments','https://www.has-sante.fr/jcms/c_1104569/fr/guide-outils-securisation-autoevaluation-administration-medicaments-partie2-mettre-en-oeuvre.pdf#page=6'],
+ firstAid:['Assurance Maladie · Perte de connaissance','https://www.ameli.fr/assure/sante/urgence/pathologies/perte-connaissance'],
+ target:['HAS · Cibles individualisées du diabète de type 2','https://www.has-sante.fr/upload/docs/application/pdf/2024-06/strategie_therapeutique_du_patient_vivant_avec_un_diabete_de_type_2_-_recommandations.pdf#page=42'],
+ low:['ADA · Hypoglycémie et éducation, 2026','https://doi.org/10.2337/dc26-S006'],
+ oldDM:['ADA · Diabète de la personne âgée, 2026','https://doi.org/10.2337/dc26-S013'],
+ pens:['EMA · Insuline glargine, prévention des confusions','https://www.ema.europa.eu/fr/documents/product-information/lantus-epar-product-information_fr.pdf'],
+ fast:['EMA · Insuline asparte, modalités d’emploi','https://www.ema.europa.eu/fr/documents/product-information/novorapid-epar-product-information_fr.pdf'],
+ nasal:['EMA · Glucagon nasal, notice et emploi du dispositif','https://www.ema.europa.eu/fr/documents/product-information/baqsimi-epar-product-information_fr.pdf'],
+ metformin:['Base publique · Metformine et fonction rénale','https://base-donnees-publique.medicaments.gouv.fr/medicament/67212074/extrait'],
+ combi:['Base publique · Sitagliptine associée à la metformine','https://base-donnees-publique.medicaments.gouv.fr/medicament/67553353/extrait'],
+ glic:['Base publique · Gliclazide et hypoglycémie prolongée','https://base-donnees-publique.medicaments.gouv.fr/medicament/65571438/extrait'],
+ foot:['HAS · Prévention du pied à risque, 2025','https://www.has-sante.fr/upload/docs/application/pdf/2025-07/parcours_dt2_fiche_outil_prevention_pied_a_risque.pdf'],
+ footCare:['IWGDF · Chaussage, prévention et pieds à haut risque, 2023','https://iwgdfguidelines.org/wp-content/uploads/2023/07/IWGDF-Guidelines-2023.pdf#page=50'],
+ footUrgent:['HAS · Plaie du pied et orientation en urgence, 2025','https://www.has-sante.fr/upload/docs/application/pdf/2025-07/parcours_de_soins_du_patient_adulte_vivant_avec_un_diabete_de_type_2_-_guide_2025-07-15_16-42-8_797.pdf#page=53'],
+ footInfect:['IWGDF et IDSA · Infection du pied diabétique','https://www.idsociety.org/practice-guideline/diabetic-foot-infections/'],
  hot:['Assurance Maladie · Coup de chaleur et conduite urgente','https://www.ameli.fr/assure/sante/themes/canicule-chaleur/canicule-et-soins-urgents-epuisement-deshydratation-et-coup-de-chaleur'],
  hypo:['JBDS 01 · Hypoglycémie à l’hôpital','https://abcd.care/resource/current/jbds-01-hospital-management-hypoglycaemia-adults-diabetes-mellitus'],
  denut:['HAS · Diagnostic de dénutrition après 70 ans','https://www.has-sante.fr/jcms/p_3297884/fr/diagnostic-de-la-denutrition-chez-la-personne-de-70-ans-et-plus-recommandations'],
@@ -34,7 +50,7 @@ export const references={
 };
 export const rooms={cab:'Consultation',lit:'Chambre',dom:'Domicile',kine:'Rééducation'};
 export const views={p:'Patient',ide:'Infirmière',fam:'Proche',tel:'Appel',obs:'Observation',doc:'Dossier',
- bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie'};
+ bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie',stylos:'Stylos d’insuline',semelle:'Chaussure',glucagon:'Glucagon nasal'};
 export function R(where,at,cue,ask,options,destination,event,evc,why,miss1,miss2,extra={}){
  const [place,voice]=where.split('/');
  const [action,subject]=destination.split('/');

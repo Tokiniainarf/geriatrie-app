@@ -2,6 +2,23 @@
 // l'étape et l'ordre logique des réponses restent stables pour la reprise.
 import {R} from './round.js';
 export const bedsideActs={
+ low:{
+  2:R('lit/obs','Après la prise de sucre','André a reçu le resucrage oral et reste éveillé. Un lecteur se trouve auprès de lui.',
+   'En l’absence d’aggravation, quand recontrôler la glycémie ?',
+   'Après 15 minutes|Après 45 minutes|Avant le repas suivant',
+   'glucose/Glycémie de contrôle','Au contrôle la glycémie est de 0,58 g/L. André parle clairement et avale encore sans difficulté.',
+   'Recontrôler la glycémie capillaire à 15 minutes. Rester auprès du patient, surveiller sa vigilance et alerter sans attendre si son état se dégrade.',
+   'Une amélioration des symptômes ne garantit pas la correction de la glycémie.',
+   'L’hypoglycémie peut persister pendant cette attente.','L’horaire du prochain repas est incertain.',
+   {duration:2960,play:'Contrôle à 15 minutes',value:'0,58'}),
+  4:R('lit/fam','Après le deuxième contrôle','André a récupéré. Si le malaise revenait à la maison et qu’il ne répondait plus, que devrais-je éviter ?',
+   'En attendant les secours, quelle option exclure si André est inconscient ?',
+   'Boisson ou sucre par la bouche|Glucose intraveineux par l’équipe formée|Glucagon si indiqué selon le protocole',
+   'fam','S’il ne répond plus, j’appelle le 15, je vérifie sa respiration et je ne lui fais rien avaler.',
+   'Exclure toute administration orale chez le patient inconscient. Alerter immédiatement le 15 ou le 112 et vérifier la respiration. Le mettre sur le côté si elle est normale, sinon commencer la réanimation guidée par les secours.',
+   'Pendant le trouble de conscience, la voie orale expose à une inhalation. Un traitement de secours adapté peut être donné par une personne formée.',
+   'La voie veineuse reste utilisable par une équipe formée.','Un traitement de secours prescrit peut être administré par un proche formé.')
+ },
  agitation:{
   3:R('lit/ide','Après soulagement','Elle accepte les soins. Elle cherche ses lunettes et ne sait plus dans quel service elle se trouve.',
    'Comment poursuivre la prise en charge ?',
