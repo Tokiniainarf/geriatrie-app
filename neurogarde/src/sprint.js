@@ -1,3 +1,5 @@
+import {readingAt} from './round-pressure.js';
+import {clockAt,phaseAt} from './timed-gait.js';
 import {rooms,views} from './round.js';
 import {synthesis} from './transmissions.js';
 import {currentVisit,visitView,historyHtml,questions} from './encounter.js';
@@ -990,10 +992,30 @@ function playRound(){
  if(!length||prefersStill())return done();
  if(!reply){state.inFlight=idx;save()}
  roundStill=false;stopDialogue();
- let bar;
+ let bar,dial,phase,bp,previousWords='';
  examMovie=examPlayer([{length}],{
-   show(){renderRound(captured,true);bar=$('.roundTimeline i')},
-   progress(ratio){if(bar)bar.style.transform='scaleX('+ratio+')'},
+   show(){renderRound(captured,true);bar=$('.roundTimeline i');dial=$('.tugDial');phase=$('.tugPhase');bp=$('.bpMonitor')},
+   progress(ratio){
+     if(bar)bar.style.transform='scaleX('+ratio+')';
+     if(bp){
+       const [position,values,complaint]=readingAt(r,length*ratio/1000);
+       if(phase.textContent!==position)phase.textContent=position;
+       const next=values?values[0]+'/'+values[1]+' mmHg   ·   '+values[2]+'/min':position==='Retour au fauteuil'?'Relevé terminé':position==='Lever accompagné'?'Sous surveillance':'Mesure en cours';
+       if(bp.textContent!==next)bp.textContent=next;
+       const words=complaint?'« '+complaint+' »':'';
+       if(previousWords!==words){
+          previousWords=words;
+          $('#feedback').innerHTML=words?'<div role="status" class="speech"><b>'+esc(captured.patient.split(' ·')[0])+'</b><span>'+esc(words)+'</span></div>':'';
+          $('#view').classList.toggle('speaking',!!words)
+       }
+     }
+     if(dial){
+       const t=clockAt(length*ratio/1000);
+       dial.textContent=t.toFixed(1).replace('.',',')+' s';
+       const caption=phaseAt(t);
+       if(phase.textContent!==caption)phase.textContent=caption
+     }
+   },
    blocked:()=>document.hidden||modal.open,done
  });
  examMovie.start()
@@ -1029,7 +1051,8 @@ function renderRound(c,playing=false){
  bedside(c.id,idx,'round',role,'',0,r.place==='dom',{round});
  if(playing){
    const label=r.play||({diurese:'Lecture de la poche',auditif:'Mise en place de l’appareil',lunettes:'Remise des lunettes',boites:'Lecture des boîtes'})[r.action]||(r.sit?'Retour au fauteuil':r.action==='lever'?'Transfert accompagné':r.action==='tel'?'Appel en cours':'Consultation du dossier');
-   panel.innerHTML='<section class="eStep eExam roundMovie" role="status"><div class="roundTime">'+esc(label)+'</div><h1>'+esc(decision)+'</h1><div class="roundTimeline" aria-hidden="true"><i></i></div><div class="examTransport">'+B('examSkip','Passer l’animation','examSkip')+'</div></section>';
+   const title=r.action==='brassard'?'<span class="tugPhase">Au lit · après 5 min</span><span class="bpMonitor"></span>':r.action==='tug'?'<span class="tugPhase">Départ assis</span><span class="tugDial" aria-hidden="true">0,0 s</span>':esc(decision);
+   panel.innerHTML='<section class="eStep eExam roundMovie" role="status"><div class="roundTime">'+esc(label)+'</div><h1>'+title+'</h1><div class="roundTimeline" aria-hidden="true"><i></i></div><div class="examTransport">'+B('examSkip','Passer l’animation','examSkip')+'</div></section>';
    fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;world.tabIndex=-1;world.focus({preventScroll:true});return
  }
  const heading=badge()+(!delivery&&!s.report?'<div class="roundTime">'+esc(r.at)+'</div>':'');

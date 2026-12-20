@@ -1,14 +1,14 @@
 // Suites fictives. Les mesures d'un personnage ne constituent pas une norme.
 import {R,episode} from './round.js';
 export const mobility={
- p4:episode('falls oh icope',
+ p4:episode('falls oh icope orthostatisme',
  R('lit/ide','Au lever accompagné','Après cinq minutes couchée, 138/76 mmHg. Debout à une minute, 110/64. Jeanne voit noir.',
-   'Que fais-tu pendant la mesure ?',
+   'Quel geste faire immédiatement pour Jeanne ?',
    'La remettre en sécurité et la réévaluer|La garder debout jusqu’à la troisième minute|La faire marcher pour tester la tolérance',
    'p','Je suis rassise. Ma vue redevient normale.',
    'Interrompre l’épreuve, prévenir la chute et remettre Jeanne en position sûre. Contrôler conscience, pression et pouls.',
    'La troisième minute est un repère de mesure. Le malaise impose de protéger Jeanne sans attendre.',
-   'Elle n’est plus en état de tenir debout en sécurité.','La vision s’obscurcit dès la station debout.',{sit:true}),
+   'Elle n’est plus en état de tenir debout en sécurité.','La vision s’obscurcit dès la station debout.',{sit:true,cuff:true}),
  R('lit/mesure','Après récupération','Couchée à cinq minutes, 138/76 mmHg. Debout à une minute, 110/64 mmHg avec voile noir, pouls de 74 à 86/min. La baisse est retrouvée lors d’un test ultérieur sécurisé.',
    'Comment interpréter le test ?',
    'Hypotension orthostatique symptomatique|Réaction normale car la pression reste au-dessus de 100|Test négatif car la fréquence cardiaque augmente',
@@ -156,7 +156,7 @@ export const mobility={
    '4 ÷ 5 = 0,80 m/s contre 0,64 initialement. La vitesse a augmenté, mais une valeur ≤ 0,80 m/s reste un critère de mauvaise performance physique selon EWGSOP2.',
    'Le seuil de vitesse inclut la valeur limite, contrairement à celui de préhension. Ne pas reclasser la sarcopénie sur la seule marche.',
    'Un progrès et une performance encore basse peuvent coexister.','Le résultat doit être exprimé en mètres par seconde.')),
- wardfall:episode('falls oh',
+ wardfall:episode('falls oh testMarche',
  R('lit/p','La nuit suivante','Je n’ai pas remis mes chaussons ouverts, mais mes chaussures sont dans le placard. Comment je fais pour les toilettes ?',
    'Quelle organisation tester avant la nuit ?',
    'Aide accessible, éclairage, chaussures adaptées et lever accompagné|Replacer le même chaussage loin du lit pour dégager le sol|Attendre la rééducation pour modifier le trajet',

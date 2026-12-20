@@ -1,7 +1,7 @@
 // Quatre mètres à allure habituelle. Les temps proviennent du scénario,
 // jamais de la vitesse de l'appareil ni du temps de réponse de l'étudiant.
 export const gaitSeconds={strength:6.25,frail:8};
-const meter=1.8,distance=4*meter,origin=-distance/2;
+export const meter=1.8;
 const {sin,cos,sqrt,acos,atan2,PI,min,max}=Math;
 const unit=v=>max(0,min(1,v));
 const ease=t=>unit(t)**2*(3-2*unit(t));
@@ -9,8 +9,8 @@ const upper=.578,lower=.49,sole=.179,shoeFront=.294;
 // Un pied reste posé pendant le transfert du poids. Le suivant rejoint le
 // premier à l'arrivée. L'écartement des jambes diminue sur les deux petits
 // pas de départ et d'arrêt. Le trajet mesuré va de la pointe au même repère.
-export function strides(id,time){
- const count=id==='frail'?16:13;
+export function strides(id,time,distance=4*meter,count=id==='frail'?16:13){
+ const origin=-distance/2;
  const phase=unit(time)*count,k=min(count-1,Math.floor(phase)),t=phase-k;
  const delta=distance/(count-1);
  const lead=origin-shoeFront;
@@ -62,7 +62,8 @@ function pose(actor,state,guide){
    }
  });
 }
-export function gaitSpace({props,group,box,ball,cyl,pipe,label,shade,batch,actor,garden}){
+export function gaitSpace({props,group,box,ball,cyl,pipe,label,shade,batch,actor,garden},metres=4){
+ const distance=metres*meter,origin=-distance/2;
  const main=group(props),hall=group(main);
  const teal=0x087d82,ivory=0xfffaf3,blue=0x3c7888;
  box(hall,0xcbd6da,0,-.055,0,38,.103,19);
@@ -100,11 +101,11 @@ export function gaitSpace({props,group,box,ball,cyl,pipe,label,shade,batch,actor
  box(hall,0x91cdd0,0,.006,1.122,12.76,.009,1.57);
  for(const z of [.376,1.876]){
   box(hall,ivory,0,.012,z,12.76,.003,.051);
-  for(let n=0;n<16;n++)box(hall,0x5cabb1,origin+(n+.5)*distance/16,.012,z,.223,.003,.049)
+  for(let n=0;n<metres*4;n++)box(hall,0x5cabb1,origin+(n+.5)*meter/4,.012,z,.223,.003,.049)
  }
- for(let n=0;n<=4;n++){
+ for(let n=0;n<=metres;n++){
   const x=origin+n*meter;
-  const edge=n===0||n===4;
+  const edge=n===0||n===metres;
   box(hall,edge?teal:0x72b2b6,x,.014,1.125,edge?.13:.041,.004,1.59);
   box(hall,edge?teal:0x67a8ab,x,.673,-1.981,edge?.151:.061,1.21,.059);
   const c=n===4?'#067361':n===0?'#145674':'#457184';
@@ -141,5 +142,17 @@ export function gaitSpace({props,group,box,ball,cyl,pipe,label,shade,batch,actor
   camera.lookAt(x,y,z);camera.updateMatrixWorld();
   return state
  }
- return {main,frame}
+ return {main,frame,escort,shadows,shadeBody}
+}
+
+// Assis, en transfert puis debout, la plante conserve le même point au sol.
+// Les deux articulations sont résolues dans le plan sagittal à chaque image.
+export function transfer(t){
+ const lean=ease(t/.93),rise=ease((t-.67)/1.84),settle=ease((t-1.7)/1.28);
+ const z=.668+.109*lean+.379*rise;
+ const y=.753+.48*rise-.006*lean*(1-rise);
+ const dz=1.156-z,dy=y-.179;
+ const a=.578,b=.49,k=acos(max(-1,min(1,(dy*dy+dz*dz-a*a-b*b)/(2*a*b))));
+ const h=-atan2(dz,dy)-atan2(b*sin(k),a+b*cos(k));
+ return {y,z,lean,rise,settle,body:.57*(lean-settle)+.018,hip:h,knee:k,ankle:-k-h}
 }

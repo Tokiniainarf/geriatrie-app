@@ -134,7 +134,8 @@ const standalone=!!process.env.GESTES;
        await step(155);assert.equal((await data()).inFlight,i);
        await p.reload();await l('.roundMovie').waitFor()
      }
-     await step(890);await step(1210);await step(1820);await step(190)
+     await step(890);await step(1210);await step(1820);await step(190);
+     if(r.duration>4290)await step(r.duration-4210)
     }
     await l('#verdict.yay').waitFor();
     assert((await text()).includes(s.event),name+' résultat');

@@ -1,9 +1,41 @@
 // Gestes intégrés à des décisions qui existaient déjà. L'identifiant de
 // l'étape et l'ordre logique des réponses restent stables pour la reprise.
 import {R} from './round.js';
+import {duration as tugDuration} from './timed-gait.js';
 import {careVisits} from './round-acts-care.js';
 export const bedsideActs={
  ...careVisits,
+ p4:{
+   5:R('lit/ide','Nouvel épisode','Malgré la réduction, Jeanne est retombée en se levant. L’examen initial ne retrouve pas de traumatisme grave. Elle accepte un lever accompagné.',
+    'Quelle mesure complète le bilan de la chute ?',
+    'Relever pression et pouls en position couchée puis debout si possible|Relever le pouls au repos, après le petit déjeuner uniquement|Surveiller la tension assise le soir avant le Temesta',
+    'brassard/Lever accompagné','Après 5 min couchée, 138/76 mmHg et 74/min. À 1 min debout, 110/64 mmHg et 86/min. Jeanne dit « Je vois tout noir. »',
+    'Rechercher une hypotension orthostatique. Mesurer la pression artérielle et le pouls après 5 min de repos couché, puis après 1 et 3 min debout selon la tolérance. Noter les symptômes.',
+    'Même après diminution d’un sédatif, la chronologie de la chute oriente vers un facteur lié au changement de position.',
+    'Le pouls au repos ne renseigne pas sur ce qui se produit au lever.',
+    'Une valeur le soir ne permet pas de relier le malaise au changement de position.',
+    {duration:7050,play:'Pression et pouls · temps condensé',series:[[138,76,74],[110,64,86]],symptom:'Je vois tout noir.',hint:'À quel moment Jeanne est-elle tombée ?'})
+ },
+ wardfall:{
+   4:R('lit/p','Après le bilan initial','Je n’ai plus de vertige au repos. Tout à l’heure, c’est quand je me suis mis debout que j’ai eu ce malaise.',
+    'L’examen permet un lever sécurisé. Quelle mesure effectuer ?',
+    'Pression et pouls après repos couché, puis debout à 1 et 3 minutes si toléré|Pression couchée après le repas et au réveil le lendemain|Pression et pouls au fauteuil à une puis trois minutes d’intervalle',
+    'brassard/Lever accompagné','Au repos, 142/80 mmHg et 74/min. Debout à 1 min, 118/68 et 82/min. À 3 min, 116/68 et 84/min. Marcel a toléré le test. Il est rassis avec aide.',
+    'Mesurer la pression artérielle et le pouls après 5 min de repos couché, puis à 1 et 3 min debout. Sécuriser le lever, noter les symptômes et interrompre le test en cas d’intolérance.',
+    'Comparer les deux positions avec le même brassard, au même bras soutenu au niveau du cœur. Consigner chaque valeur avec son horaire.',
+    'Les deux valeurs seraient obtenues dans la même position.',
+    'Deux mesures rapprochées au fauteuil ne reproduisent pas le passage à la station debout.',
+    {duration:9570,play:'Pression et pouls · temps condensé',series:[[142,80,74],[118,68,82],[116,68,84]],hint:'Comment vérifier le lien temporel avec la position ?'}),
+   7:R('kine/p','Après stabilisation','Je peux remarcher avec ma canne. Le kiné reste à côté de moi.',
+    'Quelle consigne donner à Marcel pour le Timed Up and Go ?',
+    'Se lever, marcher 3 m, faire demi-tour, revenir et se rasseoir|Marcher 4 m en ligne droite, chronométrer la marche seule|Se lever puis se rasseoir cinq fois sans marcher',
+    'tug/Test de mobilité','Marcel met 21 secondes avec sa canne. Il hésite au repère avant de tourner en plusieurs petits pas.',
+    'Chronométrer du signal de départ au retour en position assise. Faire lever Marcel du fauteuil, marcher 3 m à son allure habituelle, tourner, revenir et se rasseoir. Sécuriser le parcours et noter l’aide utilisée.',
+    'Observer aussi l’équilibre, la longueur des pas, les transferts et le demi-tour. Le temps seul ne décrit pas le risque de chute.',
+    'La mesure proposée laisse le transfert et le changement de direction de côté.',
+    'L’épreuve proposée ne permet pas d’observer la marche ni le demi-tour.',
+    {duration:tugDuration,play:'Timed Up and Go · lecture ×2',location:'Rééducation',hint:'Quels éléments faut-il associer à la marche pour évaluer aussi les transferts ?'})
+ },
  p10:{
   4:R('lit/ide','Revue de l’ordonnance après le lever','La seule prise d’Imovane remonte à 22 h. Un sirop antitussif contenant un opioïde vient d’apparaître sur la feuille. Je ne l’ai pas donné.',
    'Quelle interaction faut-il faire réévaluer avant les prochaines prises ?',

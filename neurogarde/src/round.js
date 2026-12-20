@@ -1,6 +1,8 @@
 // Une suite est appendue au cas d'origine. Les indices historiques restent
 // stables, y compris les erreurs à réviser et les observations déjà cotées.
 export const references={
+ orthostatisme:['CDC STEADI · Mesure de la pression et du pouls','https://www.cdc.gov/steadi/media/pdfs/steadi-assessment-measuringbp-508.pdf'],
+ testMarche:['CDC STEADI · Protocole du Timed Up and Go','https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-TUG-508.pdf'],
  humeur:['NICE NG222 · Dépression et suivi du risque suicidaire','https://www.nice.org.uk/guidance/NG222/chapter/recommendations'],
  crise:['HAS · Reconnaître et prendre en charge une crise suicidaire','https://www.has-sante.fr/jcms/c_271964/fr/la-crise-suicidaire-reconnaitre-et-prendre-en-charge'],
  protection:['NICE NG225 · Plan de sécurité et limites des scores','https://www.nice.org.uk/guidance/NG225/chapter/recommendations'],
@@ -118,7 +120,7 @@ export const references={
 };
 export const rooms={cab:'Consultation',lit:'Chambre',dom:'Domicile',kine:'Rééducation'};
 export const views={p:'Patient',ide:'Infirmière',fam:'Proche',tel:'Appel',obs:'Observation',doc:'Dossier',
- bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie',stylos:'Stylos d’insuline',semelle:'Chaussure',glucagon:'Glucagon nasal',scope:'Moniteur',echo:'Échographie',scanner:'Scanner',lame:'Microscopie',voie:'Voies urinaires',posePatch:'Pose du patch',patchUse:'Après retrait',tracé:'ECG',horaire:'Heures de prise',journal:'Agenda du sommeil',trajet:'Trajet de nuit',semainier:'Pilulier',resp:'Ventilation',pse:'Pousse-seringue',feuillets:'Documents',courbe:'Évolution',imagerie:'Hanche'};
+ brassard:'Pression et pouls',tug:'Mobilité',bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie',stylos:'Stylos d’insuline',semelle:'Chaussure',glucagon:'Glucagon nasal',scope:'Moniteur',echo:'Échographie',scanner:'Scanner',lame:'Microscopie',voie:'Voies urinaires',posePatch:'Pose du patch',patchUse:'Après retrait',tracé:'ECG',horaire:'Heures de prise',journal:'Agenda du sommeil',trajet:'Trajet de nuit',semainier:'Pilulier',resp:'Ventilation',pse:'Pousse-seringue',feuillets:'Documents',courbe:'Évolution',imagerie:'Hanche'};
 export function R(where,at,cue,ask,options,destination,event,evc,why,miss1,miss2,extra={}){
  const [place,voice]=where.split('/');
  const [action,subject]=destination.split('/');

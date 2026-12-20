@@ -1,11 +1,13 @@
 // Une consultation, une parole ou un résultat dans la chambre existante.
 // Cette scène ne lit et n'écrit aucun score. Elle suit la décision déjà prise.
+import {pressureView,bpTransfer} from './round-pressure.js';
+import {timedRoom} from './timed-room.js';
 import {instrumentsOfVisit,physical} from './round-tools.js';
 import {reach} from './drink.js';
 import {createGlove} from './glove.js';
 import {followRoom} from './round-rooms.js';
 import {views} from './round.js';
-const {sin,cos,min,max,PI,atan2,acos}=Math;
+const {sin,cos,min,max,PI}=Math;
 const unit=x=>max(0,min(1,x)),ease=x=>unit(x)**2*(3-2*unit(x));
 const dark='#173554',green='#06695d';
 const bedsideTools=['tel','bilan','plan','doc','rx','mesure'];
@@ -136,17 +138,8 @@ function material(deps,main){
  }
  return {enter,frame,hide(){field.visible=false}}
 }
-// Assis, en transfert puis debout, la plante conserve le même point au sol.
-// Les deux articulations sont résolues dans le plan sagittal à chaque image.
-export function transfer(t){
- const lean=ease(t/.93),rise=ease((t-.67)/1.84),settle=ease((t-1.7)/1.28);
- const z=.668+.109*lean+.379*rise;
- const y=.753+.48*rise-.006*lean*(1-rise);
- const dz=1.156-z,dy=y-.179;
- const a=.578,b=.49,k=acos(max(-1,min(1,(dy*dy+dz*dz-a*a-b*b)/(2*a*b))));
- const h=-atan2(dz,dy)-atan2(b*sin(k),a+b*cos(k));
- return {y,z,lean,rise,settle,body:.57*(lean-settle)+.018,hip:h,knee:k,ankle:-k-h}
-}
+import {transfer} from './gait.js';
+export {transfer};
 function moveChair(pt,l){
  const {lean,rise,settle,body,hip,knee,ankle,y,z}=l;
  pt.root.position.set(0,y,z);pt.root.rotation.set(0,0,0);
@@ -164,19 +157,27 @@ export function createRoundScene(deps){
  const {props,actor,shade,group}=deps;
  const grips=[-1,1].map(side=>new deps.T.Vector3(side*.69,1.029,.926));
  const main=group(props),actors={},sets={},shadow=shade(main,0,.026,0,1.34,.88,.57);
- let data,tool,human,manual,poseOnly=false;
+ let data,tool,human,manual,walk,pressure,poseOnly=false;
  function enter(spec){
    data=spec;main.visible=!!spec;
+   if(walk)walk.main.visible=false;
+   if(pressure)pressure.base.visible=false;
    for(const a of Object.values(actors))a.root.visible=false;
    for(const p of Object.values(sets))p.visible=false;
    tool?.hide();manual?.enter(null);human=null;shadow.visible=false;
    if(!data)return;
    poseOnly=data.still;
+   if(data.role==='tug'){
+     walk??=timedRoom(deps);walk.main.visible=true;return
+   }
    if(data.place==='kine'||data.place==='cab'){
     const decor=sets[data.place]??=followRoom(deps,main,data.place==='kine');
     decor.visible=true
    }
-   const helper=data.role==='fam'?'fam':data.role==='ide'||data.role==='lever'||data.standing||data.sit||data.action==='lever'?'ide':null;
+   if(data.role==='brassard'||data.cuff){
+    pressure??=pressureView(deps,main);pressure.base.visible=true
+   }
+   const helper=data.role==='brassard'?'ide':data.role==='fam'?'fam':data.role==='ide'||data.role==='lever'||data.standing||data.sit||data.action==='lever'?'ide':null;
    if(helper){
      human=actors[helper]??=actor(helper==='fam'?0:2,main,helper==='fam');
      human.root.visible=shadow.visible=true;
@@ -189,10 +190,11 @@ export function createRoundScene(deps){
  }
  function frame(pt,camera,elapsed,slow){
    if(!data)return;
-   const t=slow||poseOnly?13:elapsed,move=ease(t/1.26),seated=data.place!=='lit'||data.standing||data.sit||data.action==='lever';
-   const {role}=data,focus=role==='ide'||role==='fam',full=role==='lever'||data.action==='lever'||data.standing||data.sit;
+   if(data.role==='tug')return walk.frame(pt,camera,elapsed,slow||poseOnly);
+   const t=slow||poseOnly?13:elapsed,move=ease(t/1.26),seated=data.role==='brassard'||data.place!=='lit'||data.standing||data.sit||data.action==='lever';
+   const {role}=data,focus=role==='ide'||role==='fam',full=role==='brassard'||role==='lever'||data.action==='lever'||data.standing||data.sit;
    const speaking=!data.playing&&t<min(5.5,1.45+data.text.length*.05);
-   const p=data.standing?transfer(5):transfer(data.returnToSeat?3-t:role==='lever'?t:0);
+   const p=bpTransfer(data,t)||(data.standing?transfer(5):transfer(data.returnToSeat?3-t:role==='lever'?t:0));
    if(seated)moveChair(pt,p);
    if(full)for(let j=0;j<2;j++)reach(pt,grips[j],1-ease((p.rise-.45)/.45),j,true);
    // Les mouvements pathologiques du début de la garde ne doivent pas
@@ -242,7 +244,8 @@ export function createRoundScene(deps){
    const d=max(h/span,(full?3.64:kit?3.8:focus?2.45:2.59)/(span*aspect));
    camera.position.set(x+d*sin(spin)*cos(elevation),y+d*sin(elevation),z+d*cos(spin)*cos(elevation));
    camera.lookAt(x,y,z);camera.updateMatrixWorld();
-   if(kit)tool.frame(camera,t,slow||poseOnly);
+   if(pressure?.base.visible)pressure.frame(pt,camera,t,data,human,shadow);
+   else if(kit)tool.frame(camera,t,slow||poseOnly);
    else if(physical.includes(role))manual.frame(pt,camera,t)
  }
  return {enter,frame};

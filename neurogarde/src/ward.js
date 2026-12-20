@@ -657,7 +657,7 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  round=task?.round;
  if(round){scope??=monitorView({T,monitor,screenMap,screenTex});scope.reset()}
  else lastTrace=-1;
- if(round&&!roundScene)roundScene=createRoundScene({T,props,actor:patient,group,box,ball,cyl,pipe,plane,paint,shade,batch,ring,rod,garden});
+ if(round&&!roundScene)roundScene=createRoundScene({T,props,actor:patient,chair,contact,bedSet,instruments,label,group,box,ball,cyl,pipe,plane,paint,shade,batch,ring,rod,garden});
  roundScene?.enter(round);
  salon.visible=atHome;
  const begin=id!==story||step===0&&storyStep>0;
@@ -735,6 +735,7 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
   for(const o of [...pt.sweat,pt.fever,pt.dental,pt.lesion])o.visible=false;
   staticRoom.visible=round.place==='lit';
   contact.visible=seat;
+  if(round.role==='tug')chair.visible=contact.visible=false;
  }
 }
 function zone(spot){
@@ -769,7 +770,7 @@ function motion(t,ms,frame){
  root.rotation.set(0,0,0);root.position.set(0,1.24,.375);
  contact.position.set(0,.054,1.08);contact.scale.set(1,1,1);
  if(walking)return;
- for(const leg of legs){leg.shoe.rotation.x=0;leg.shoe.position.set(0,0,0)}
+ for(const leg of legs){leg.shoe.rotation.set(0,0,0);leg.shoe.position.set(0,0,0)}
  if(round)return;
  if(lying){
   // Supine and still. Only the camera moves during inspection.

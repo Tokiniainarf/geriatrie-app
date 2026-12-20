@@ -1228,3 +1228,9 @@ dialog.academy.labMode[open]{animation:none}
  .wardCaption h2{font-size:1.21rem;margin:4px 0}
  .wardCaption p{font-size:.96rem;line-height:1.24}
 }
+
+.sprint .roundMovie h1:has(.tugDial){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sprint .tugDial{color:#064b50;background:#e1f7f1;border-radius:12px;padding:5px 9px;font:800 1.24rem/1.26 Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.sprint .bpMonitor{display:block;color:#9efad9;background:#12344a;padding:.48em .62em;margin-top:.35em;border-radius:11px;font:bold 1.13rem/1.26 ui-monospace,monospace;text-align:center;white-space:nowrap;letter-spacing:-.03em}
+.sprint .bpMonitor:empty::after{content:"Mesure en cours"}
+@media (max-width:380px),(max-height:430px){.sprint .bpMonitor{font-size:1rem}}
