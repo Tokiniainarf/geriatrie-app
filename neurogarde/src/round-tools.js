@@ -1,9 +1,10 @@
 // Gestes au lit de la personne. Pas de sondage ni d'acte invasif montré.
+import {mealTools,mealViews} from './round-meals.js';
 import {createGlove} from './glove.js';
 const {min,max,sin,cos,PI}=Math;
 const unit=v=>max(0,min(1,v));
 const ease=t=>unit(t)**2*(3-2*unit(t));
-export const physical=['lunettes','auditif','diurese','boites'];
+export const physical=['lunettes','auditif','diurese','boites',...mealViews];
 function urine({group,box,ball,cyl,pipe,paint,plane,batch,ring},root){
  const holder=group(root,1.42,.886,1.224);
  holder.rotation.y=1.164;
@@ -110,9 +111,10 @@ export function instrumentsOfVisit(deps,root){
  const hearing=hearingAid(deps,main);
  const bag=urine(deps,main),medicine=drugs(deps,main);
  const pointer=createGlove(deps,main);
+ const meals=mealTools(deps,main,{left,right,pointer});
  let data;
  function enter(spec){
-   data=spec;main.visible=!!spec;left.hide();right.hide();pointer.hide();
+   data=spec;main.visible=!!spec;meals.enter(data);left.hide();right.hide();pointer.hide();
    hearing.visible=spec?.role==='auditif';bag.holder.visible=spec?.role==='diurese';
    medicine.deck.visible=spec?.role==='boites';
    if(medicine.deck.visible)medicine.prepare(spec.packs)
@@ -120,6 +122,7 @@ export function instrumentsOfVisit(deps,root){
  function frame(pt,camera,t){
    if(!data)return;
    const {role}=data;
+   if(mealViews.includes(role))return meals.frame(camera,t,data);
    const sight=role==='lunettes',aid=role==='auditif',urine=role==='diurese';
    const span=2*Math.tan(camera.fov*PI/360);
    const ratio=(camera.view?.fullWidth||1)/(camera.view?.fullHeight||1);

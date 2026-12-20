@@ -1,6 +1,20 @@
 // Une suite est appendue au cas d'origine. Les indices historiques restent
 // stables, y compris les erreurs à réviser et les observations déjà cotées.
 export const references={
+ hot:['Assurance Maladie · Coup de chaleur et conduite urgente','https://www.ameli.fr/assure/sante/themes/canicule-chaleur/canicule-et-soins-urgents-epuisement-deshydratation-et-coup-de-chaleur'],
+ hypo:['JBDS 01 · Hypoglycémie à l’hôpital','https://abcd.care/resource/current/jbds-01-hospital-management-hypoglycaemia-adults-diabetes-mellitus'],
+ denut:['HAS · Diagnostic de dénutrition après 70 ans','https://www.has-sante.fr/jcms/p_3297884/fr/diagnostic-de-la-denutrition-chez-la-personne-de-70-ans-et-plus-recommandations'],
+ nutrition:['HAS · Soins nutritionnels et compléments oraux','https://www.has-sante.fr/jcms/c_546549/fr/strategie-de-prise-en-charge-en-cas-de-denutrition-proteino-energetique-chez-la-personne-agee'],
+ drink:['ESPEN · Nutrition et hydratation en gériatrie, 2022','https://www.espen.org/files/ESPEN-Guidelines/ESPEN_practical_guideline_Clinical_nutrition_and_hydration_in_geriatrics.pdf'],
+ summer:['Santé publique France · Prévenir les effets de la chaleur','https://www.santepubliquefrance.fr/fortes-chaleurs-canicule/quelles-mesures-pour-prevenir-les-risques-lies-a-la-chaleur'],
+ balance:['NICE CG174 · Équilibre hydrique et réévaluation','https://www.nice.org.uk/guidance/cg174/chapter/recommendations'],
+ renalFU:['NICE QS76 · Suivi après une atteinte rénale aiguë','https://www.nice.org.uk/guidance/qs76/chapter/Quality-statement-6-Clinical-review-after-hospital-discharge'],
+ sodium:['Recommandations européennes · Hyponatrémie hypotonique','https://academic.oup.com/ejendo/article/170/3/G1/6668028'],
+ potassium:['UK Kidney Association · Surveillance du potassium et de la glycémie','https://guidelines.ukkidney.org/hyperkalaemia/11-1-ii-hyperkalaemia-in-hospital/11-1-5-ii-hyperkalaemia-in-hospital-17-1-17-2/'],
+ kalaemia:['UK Kidney Association · Hyperkaliémie aiguë','https://guidelines.ukkidney.org/hyperkalaemia/'],
+ food:['NICE NG236 · Dysphagie et soins de bouche après un AVC','https://www.nice.org.uk/guidance/ng236/chapter/Recommendations'],
+ puree:['IDDSI · Contrôle de texture à la cuillère, p. 7','https://www.iddsi.org/images/Publications-Resources/DetailedDefnTestMethods/English/V2TestingMethodsEnglish31july2019.pdf#page=7'],
+ diet:['NICE CG32 · Nutrition orale, entérale et renutrition à risque','https://www.nice.org.uk/guidance/cg32/chapter/Recommendations'],
  falls:['NICE NG249 · Prévenir les chutes, 2025','https://www.nice.org.uk/guidance/ng249/chapter/Recommendations'],
  icope:['OMS · Soins intégrés pour les personnes âgées, 2e édition','https://www.who.int/publications/i/item/9789240103726'],
  hip:['NICE CG124 · Fracture de hanche et mobilisation','https://www.nice.org.uk/guidance/cg124/chapter/Recommendations'],
@@ -20,7 +34,7 @@ export const references={
 };
 export const rooms={cab:'Consultation',lit:'Chambre',dom:'Domicile',kine:'Rééducation'};
 export const views={p:'Patient',ide:'Infirmière',fam:'Proche',tel:'Appel',obs:'Observation',doc:'Dossier',
- bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements'};
+ bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie'};
 export function R(where,at,cue,ask,options,destination,event,evc,why,miss1,miss2,extra={}){
  const [place,voice]=where.split('/');
  const [action,subject]=destination.split('/');

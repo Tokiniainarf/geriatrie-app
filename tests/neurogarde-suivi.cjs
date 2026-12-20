@@ -63,12 +63,12 @@ const standalone=!!process.env.GESTES;
   assert.equal(sha(await res.body()),sha(fs.readFileSync(gameFile)));
   console.log(w+' × '+h+' · '+(process.env.GL?'WebGL':'logiciel')+(reduced?' · mouvement réduit':'')+' · '+sha(await res.body()).slice(0,14));
   await l('.ePage').waitFor();
-  await p.evaluate(rows=>{
+  const seed=async cases=>p.evaluate(rows=>{
    const x=JSON.parse(localStorage['evc.garde30.1']);
    for(const [id,i] of rows)x.runs[id]={i,correct:0,helped:false,seen:[],missed:[],picked:[]};
    localStorage['evc.garde30.1']=JSON.stringify(x)
   },cases.map(c=>[c.id,c.extraStart]));
-  await p.reload();await l('.ePage').waitFor();
+  if(!standalone){await seed(cases);await p.reload();await l('.ePage').waitFor()}
   const fit=async id=>{
    const errors=await p.evaluate(()=>{
     const speech=document.querySelector('#feedback .speech')?.getBoundingClientRect();
@@ -88,6 +88,11 @@ const standalone=!!process.env.GESTES;
   let count=0,movies=0;
   for(const c of cases){
    const id=c.id,data=()=>p.evaluate(id=>JSON.parse(localStorage['evc.garde30.1']).runs[id],id);
+   if(standalone){
+    // Plusieurs gestes consécutifs du même cas doivent chacun exercer la reprise.
+    await p.goto(game+'#home');await l('.ePage').waitFor();await seed([c]);
+    await p.reload();await l('.ePage').waitFor()
+   }
    await p.evaluate(id=>location.hash='play:'+id,id);
    await l('#panel h1').waitFor();
    let score=0;
@@ -96,7 +101,7 @@ const standalone=!!process.env.GESTES;
     await step(116);await step(548);
     await fit(name);
     assert.deepEqual(errors,[]);
-    const btn=j=>l('.eChoice').filter({hasText:s.opts[j]}).first();
+    const btn=j=>l('.eChoice').filter({has:p.getByText(s.opts[j],{exact:true})}).first();
     const text=()=>l('#stage').innerText();
     assert((await text()).includes(s.ask),name+' question');
     if(standalone)assert(!(await l('#stage').ariaSnapshot()).includes(s.event),name+' résultat déjà annoncé');

@@ -123,7 +123,7 @@ export function createGlove({group,cyl},parent,right=true,bare=false){
  function place(target,{grip=.9,point=0,size=1,angle=right?.84:-.84,tilt=-.46,roll=0,anchor='pinch',camera=null}={}){
    bend(grip,point);
    root.visible=true;
-   const contact=anchor==='palm'?vec(0,.596,-.264):anchor==='pinch'?tip(matrices,0).lerp(tip(matrices,1),.5):tip(matrices,1);
+   const contact=anchor==='thumb'?tip(matrices,0):anchor==='palm'?vec(0,.596,-.264):anchor==='pinch'?tip(matrices,0).lerp(tip(matrices,1),.5):tip(matrices,1);
    contact.x*=sign;
    root.scale.setScalar(size);
    root.rotation.set(tilt,roll,angle,'ZXY');
