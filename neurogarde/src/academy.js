@@ -152,7 +152,7 @@ export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
   </div>
   <div class="synControls"><span><i></i> ${m.signal}</span>${ctl('far','out','Dézoomer')}${ctl('reset','cam','Recentrer la vue')}${ctl('near','in','Zoomer')}${B('view:pause',pauseIcon(),'','aria-label="Pause ou reprise" title="Pause ou reprise"')}</div></div>
   <section class="labRight"><div class="labTask"></div></section></div>`,'academy labMode','lab');
-  scene=mountSynapse($('.synViewport'),id,site);
+  scene=mountSynapse($('.synViewport'),id,site,labMotion);
   quizOrder=shuffle(m.q.slice(1));updateLab()
  }
  function updateLab(){
@@ -176,9 +176,14 @@ export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
    <div class="synHint" role="status"></div>${last}
    ${!after?line('hint','Un indice','help','secondary'):''}
    <div class="learnTop">${line('labback',from==='lesson'||from==='end'?'Cours':from==='ward'?'Patient':from==='card'?'Fiche':from.startsWith('practical:')?'Cours pratique':'Missions','book','smallLink')}${B('repeatlab','Recommencer','smallLink')}</div>
-   <div class="caption">Modèle simplifié, hors échelle. Les particules illustrent un sens de variation, sans valeur quantitative. Glisse pour tourner.</div>`;
+   <div class="caption">Modèle simplifié, hors échelle. Les particules illustrent un sens de variation, sans valeur quantitative. Le cadrage suit le trajet.</div>`;
   $('.labRight').scrollTop=0;$('#modal').scrollTop=0;
-  scene.set(phase,applied)
+  labMotion(scene.set(phase,applied,won))
+ }
+ function labMotion(paused){
+   const b=$('.synControls button:last-child');
+   b.innerHTML=paused?I('play',18):pauseIcon();
+   b.setAttribute('aria-label',b.title=paused?'Reprendre le mouvement':'Mettre en pause')
  }
  function hint(text=''){
    const m=model(active.id),target=phase===2?m.target:phase;
@@ -201,7 +206,8 @@ export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
    $('.synHint').textContent='Ce site ne convient pas à cette étape. Essaie une autre cible.';
    return
   }
-  phase++;applied=phase===3;ding('ok');updateLab()
+  phase++;applied=phase===3;ding('ok');updateLab();
+  if(applied){const question=$('.labTask h3');question.tabIndex=-1;question.focus({preventScroll:true})}
  }
  function predict(j){
   if(won||phase!==3||discarded.has(j))return;
@@ -237,12 +243,12 @@ export function createAcademy({db,button:B,show,save,ding,shuffle,go}){
     case 'lab':return lab(v);
     case 'site':return site(+v);
     case 'predict':return predict(+v);
-    case 'drugtip':return hint();
+    case 'drugtip':$('.synHint').textContent='Choisis le site dans la scène, au clavier ou au toucher.';return;
     case 'hint':return hint();
-    case 'compare':applied=!!+v;return updateLab();
+    case 'compare':if(applied!==!!+v){applied=!!+v;updateLab();$('.learnSwitch .on').focus({preventScroll:true})}return;
     case 'repeatlab':return lab(active.id,from);
     case 'labback':return back();
-    case 'view':{let paused=scene.camera(v);$('.synControls button:last-child').innerHTML=paused?I('play',18):pauseIcon();return}
+    case 'view':return labMotion(scene.camera(v));
    }
  }
  return {act,clean,openLab,score,review:e=>e.lab?lab(e.lesson):lesson(e.lesson,e.page),back}

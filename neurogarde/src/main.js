@@ -2,7 +2,10 @@ import {med as cabinet30} from './armoire.js';
 import {createPractice,hints,practical,nextIndex,tracks} from './practical.js';
 import {createAcademy} from './academy.js';
 import {speech} from './encounter.js';
-import {start,markers,setState,tray,cameraAction} from './ward.js';
+import {wardShot} from './ward-actions.js';
+import {examPlayer} from './exam-film.js';
+import {visibleTime} from './screen-time.js';
+import {start,bedside,markers,setState,tray,cameraAction} from './ward.js';
 import {book,drills,families,sources} from './data.js';
 import {cases,chapters,interim} from './cases.js';
 import {actions,diagram} from './targets.js';
@@ -67,6 +70,7 @@ function header(){
  $('#head').innerHTML=`<a class="brand" href="../index.html" aria-label="Retour à Gériatrie"><div class="logo"><svg width="23" height="23" stroke="currentColor" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5l-7 7 7 7m-7-7h16"/></svg></div><div>Neuro<span>Garde</span><small>Retour à Gériatrie</small></div></a><nav>${[['courseList','book','Cours'],['sim','scope','Garde'],['shelf','pill','Fiches'],['train','brain','Défis']].map(([a,k,t])=>button(a,I(k,21)+t,under===a?'active':'')).join('')}</nav><div class="toolbar">${button('progress',I('star',20)+'<b>'+db.xp+' XP</b>','xp','aria-label="Progression, '+db.xp+' XP"')}${icon('sound',db.quiet?'mute':'bell',db.quiet?'Activer le son':'Couper le son')}${icon('clue','help','Aide de cette étape')}</div>`
 }
 function reset(i){
+ leaveFilm();clearTimeout(tid);$('#toast').className='toast';
  rejected.clear();C=cases[i]||cases[0];db.last=C.i;save();step='assess';openSpot='';seen=new Set();errors=0;stars=0;errMsg='';order=shuffle([0,1,2]);followOrder=shuffle([0,1,2]);outcome=null;rxChoice=null;cameraAction('home');hide();render()
 }
 function hud(){
@@ -80,8 +84,8 @@ function hud(){
  $('#view').classList.toggle('advancedChat',talking);
  $('#view').classList.toggle('speaking',talking);
  $('#view').classList.toggle('packView',choosing);
- markers(step==='assess'?['obs','chat','rx'].map(s=>button('spot:'+s,I(seen.has(s)?'check':s,23),
-  'pin '+s+(seen.has(s)?' done':''),`title="${spots[s][0]}" aria-label="${spots[s][0]} en 3D"${seen.has(s)?' disabled':''}`)).join(''):
+ markers(step==='assess'?['obs','chat','rx'].map(s=>button('spot:'+s,I(seen.has(s)?'check':s,19)+'<span>'+(s==='chat'&&C.i===12?'Sa fille':spots[s][0])+'</span>',
+  'pin '+s+(seen.has(s)?' done':''),`title="${spots[s][0]}" aria-label="${s==='chat'&&C.i===12?'Interroger sa fille':spots[s][0]} en 3D"${seen.has(s)?' disabled':''}`)).join(''):
   choosing?order.map((n,j)=>button('pick:'+j,book[C.choices[n]].brand,'packPin','data-pack="'+j+'"'+blocked('decide',n))).join(''):'',talking?(statement?'patient':'proche'):'',step==='assess'?openSpot:'');
  setState(C.i,outcome?outcome[1]:C.mood,v);
  tray(step==='decide'&&C.dose?order.map(i=>book[C.choices[i]]):step==='dose'?[book[C.id]]:null);
@@ -107,12 +111,12 @@ function render(){
  html=title+`<p>${C.task}</p>`+(C.dose?'':options(C.choices,order,'pick'));
  foot=button('assess','Revoir le bilan','secondary')+`<div class="sub">${C.dose?'Choisis la boîte sur le plateau ou au clavier.':'Une seule décision prioritaire.'}</div>`
  }else if(step==='dose'){
- html=`<div class="label">PRÉPARATION · VOIE ORALE</div><h2>${m.brand}</h2><p class="meta">${m.dci} · ${m.form}</p><p><strong>${C.dose[0]}</strong></p><form id="dosage"><label class="amount"><input id="amount" type="text" inputmode="decimal" maxlength="7" placeholder="0,00" autocomplete="off" aria-label="Quantité en ${C.dose[2]}"><b>${C.dose[2]}</b></label><div class="qtyButtons">${[.25,.5,1,5,10].map(n=>button('add:'+n,'+'+fmt(n))).join('')}${button('clear','Effacer')}</div><span role="alert" id="inputMsg"></span></form>`;
+ html=`<div class="label">${C.id==='oxa'?'CALCUL · DOSE QUOTIDIENNE':'PRÉPARATION · VOIE ORALE'}</div><h2>${m.brand}</h2><p class="meta">${m.dci} · ${m.form}</p><p><strong>${C.dose[0]}</strong></p><form id="dosage"><label class="amount"><input id="amount" type="text" inputmode="decimal" maxlength="7" placeholder="0,00" autocomplete="off" aria-label="Quantité en ${C.dose[2]}"><b>${C.dose[2]}</b></label><div class="qtyButtons">${[.25,.5,1,5,10].map(n=>button('add:'+n,'+'+fmt(n))).join('')}${button('clear','Effacer')}</div><span role="alert" id="inputMsg"></span></form>`;
  html+=`<label class="wardGuide"><input id="guided" type="checkbox" ${(db.guided??false)?'checked':''}><span>Passer par la synapse 3D avant de voir l’évolution</span></label>`;
- foot=primary('give',C.id==='oxa'?'Valider le calcul':'Simuler la prise','play')+button('decide','Changer de choix','textBtn')
+ foot=primary('give',C.id==='oxa'?'Valider le calcul':'Préparer cette dose','play')+button('decide','Changer de choix','textBtn')
  }else if(step==='effect'){
  html=`<div class="label">ÉVOLUTION SIMULÉE</div><div class="toggle timeLine">${historyFrames.map(([ts],idx)=>button('frame:'+idx,ts,frameN===idx?'active':'','aria-pressed="'+(idx===frameN)+'"')).join('')}</div><h2>${names[outcome[1]]}</h2><p>${outcome[3]}</p>`+(C.dose?note(m.brand+' · '+m.dci,C.dose[3]):note('Décision prise',C.choices[0]))+(frameN?vitalDelta(C.v,outcome[2]):'');
- foot=(frameN<historyFrames.length-1?primary('frame:'+(frameN+1),'Avancer dans le temps','time'):primary('follow','Réévaluer le patient','scope'))+button('wardLab:'+C.id,I('target',19)+' Explorer la cible en 3D','textBtn')+button('card:'+C.id,'Comprendre la molécule','textBtn')
+ foot=(frameN<historyFrames.length-1?primary('frame:'+(frameN+1),'Avancer dans le temps','time'):primary('follow','Réévaluer le patient','scope'))+(reduced.matches?'':button('wardReplay',I('play',18)+' Revoir le geste','textBtn'))+button('wardLab:'+C.id,I('target',19)+' Explorer la cible en 3D','textBtn')+button('card:'+C.id,'Comprendre la molécule','textBtn')
  }else if(step==='follow'){
  html=`<div class="label">SURVEILLANCE · ${outcome[0]}</div><h2>Quelle suite donner ?</h2><p>${outcome[3]}</p>`+options(C.follow,followOrder,'followPick');
  foot=button('effect','Revoir l’évolution','secondary')
@@ -148,7 +152,7 @@ function fail(type,msg,back,adverse=null){
 function consider(j){
  if(step!=='decide'||order[j]===undefined||rejectedAt('decide',order[j]))return;let n=order[j];
  if(n)rejected.add('decide:'+n);
- if(n===0){cameraAction('home');if(C.dose){step='dose';render()}else advance();return}
+ if(n===0)return playDecision(!!C.dose);
  if(C.dose){
  fail('Confusion de spécialité','Cette spécialité ne correspond pas à la demande.','decide')
  }else{
@@ -163,15 +167,86 @@ function consider(j){
  fail('Décision à risque',C.trap,'decide',['Risque possible',state,C.v,'Ton choix « '+C.choices[n]+' ». '+risks[C.i][n-1]])
  }
 }
+let wardFilm=null;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const roomLabel=$('#world').getAttribute('aria-label');
+function syncClock(){visibleTime.pause(document.hidden||modal.open)}
+document.addEventListener('visibilitychange',syncClock);
+function leaveFilm(){
+ if(!wardFilm)return;
+ wardFilm.cancel();wardFilm=null;
+ $('#stage').classList.remove('wardMotion','wardInterval');
+ $('#world').setAttribute('aria-label',roomLabel);
+ // Restaurer la chambre, son mobilier et les gestes du patient après le
+ // gros plan. Un changement de chambre doit aussi annuler le plan suivant.
+ bedside('ward',0,'','','');cameraAction('home')
+}
+function playDecision(selecting=false,guided=false,replay=false){
+ if(wardFilm||!replay&&step!== (selecting||!C.dose?'decide':'dose'))return;
+ const after=()=>{
+   leaveFilm();outcome=null;
+   if(selecting){
+     step='dose';render();
+     // Garder le clavier virtuel fermé jusqu'à la saisie.
+     if(!matchMedia('(pointer:coarse)').matches)$('#amount').focus({preventScroll:true})
+   }else{
+     advance();
+     if(guided&&!replay)academy.openLab(C.id,'ward')
+   }
+ };
+ if(reduced.matches){after();return}
+ const scene=wardShot(C,order,selecting),plans=[scene];
+ const checkpoint=interim[C.i];
+ if(!selecting&&checkpoint){
+   const text=checkpoint[3];
+   plans.push({checkpoint,label:checkpoint[0]+' · '+names[checkpoint[1]],text,
+     length:Math.max(3950,Math.min(8400,text.length*49))})
+ }
+ const stage=$('#stage'),world=$('#world');
+ step='movie';outcome=null;
+ stage.classList.add('wardMotion');
+ header();
+ panel.innerHTML='<section class="wardClip"><div class="wardCaption" aria-live="polite" aria-atomic="true"></div>'+
+   '<div class="wardRail" aria-hidden="true"><i></i></div>'+button('wardSkip','Passer l’animation','wardSkip')+'</section>';
+ panel.scrollTop=0;$('#drawer').scrollTop=0;
+ const bar=$('.wardRail i'),caption=$('.wardCaption');
+ const total=plans.reduce((s,p)=>s+p.length,0);
+ let spent=0,length=0;
+ wardFilm=examPlayer(plans,{
+   show(plan){
+     spent+=length;length=plan.length;
+     const follow=!!plan.checkpoint;
+     stage.classList.toggle('wardInterval',follow);
+     caption.innerHTML='<span>'+C.name+' · '+(follow?'Évolution simulée':'Simulation')+'</span>'+
+       '<h2>'+plan.label+'</h2><p>'+plan.text+'</p>';
+     if(follow){
+       outcome=plan.checkpoint;
+       bedside('ward',0,'','','');cameraAction('home');hud()
+     }else{
+       $('#view').classList.remove('packView','speaking','advancedChat');
+       for(const sel of ['#hud','#room','#tools','#feedback'])$(sel).innerHTML='';
+       setState(C.i,C.mood,C.v);tray(null);bedside('ward',1,'round',scene.role,'',0,false,{round:scene})
+     }
+     world.setAttribute('aria-label',C.name+'. '+plan.label+'. '+plan.text)
+   },
+   progress(x){bar.style.transform='scaleX('+((spent+length*x)/total)+')'},
+   blocked:()=>document.hidden||modal.open,
+   done:after
+ });
+ wardFilm.start();world.tabIndex=-1;world.focus({preventScroll:true})
+}
+reduced.addEventListener?.('change',()=>{if(reduced.matches)wardFilm?.finish()});
+
 function advance(){
  historyFrames=[['Arrivée',C.mood,C.v,C.history],interim[C.i],C.after].filter(Boolean);
  step='effect';frameN=historyFrames.length-1;outcome=C.after;cameraAction('home');ding('ok');render();
 }
 function give(){
+ if(step!=='dose')return;
  let val=$('#amount').value.trim().replace(',','.');
  if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(val)||+val<=0){$('#inputMsg').textContent='Saisis une quantité positive, avec une virgule si besoin.';return}
  let goal=C.dose[1],guided=$('#guided').checked;
- if(+val===goal){advance();if(guided)academy.openLab(C.id,'ward');return}
+ if(+val===goal)return playDecision(false,guided);
  let high=+val>goal,sedative=['clo','zol','zop','ris','oxa'].includes(C.id);
  let alt=high&&sedative&&C.id!=='oxa'?['Risque possible','dizzy',C.v,'Une dose de départ trop forte peut entraîner une sédation excessive. Les constantes restent celles du bilan initial.']:null;
  fail('Dose à vérifier','Reprendre la quantité par prise et son unité.','dose',alt)
@@ -201,9 +276,9 @@ function decide(){if(seen.size!==3){
  }step='decide';openSpot='';cameraAction('home');render()}
 function show(title,html,cls='',kind=''){
  academy.clean();currentPage=kind;modal.className=cls;modal.innerHTML=`<div class="mHead"><h2>${title}</h2>${icon('close','close','Fermer')}</div><div class="mBody">${html}</div>`;
- if(!modal.open)modal.showModal();modal.scrollTop=0;header()
+ if(!modal.open)modal.showModal();syncClock();modal.scrollTop=0;header()
 }
-function hide(){academy.clean();if(modal.open)modal.close();currentPage='';under='sim';header()}
+function hide(){academy.clean();if(modal.open)modal.close();syncClock();currentPage='';under='sim';header()}
 function caseList(){
  show('Choisir un patient',`<p class="meta">${Object.keys(db.stars).length} cas terminés sur ${cases.length}. Chaque chambre est accessible dès maintenant.</p><div class="caseGrid">${tracks.map(i=>{const c=cases[i];return button('goto:'+i,`<i class="roomNo">${101+i}</i><span><b>${c.title}</b><small>${c.name} · ${c.age} ans · Ch. ${c.ch}</small></span>${db.stars[i]?'<em>'+db.stars[i]+I('star',17)+'</em>':''}`,'opt '+(C.i===i?'current':''))}).join('')}</div>`,'wide','cases')
 }
@@ -328,6 +403,7 @@ function handle(a){
  case 'correctWriting':return practice.correct();
  case 'record':return practice.record();
  case 'clue':{
+  if(wardFilm)return help();
   const [first,detail]=hints(C,step,seen,errMsg);
   const title={assess:'Bilan clinique',decide:'Décision',dose:'Calcul de dose',effect:'Évolution',follow:'Surveillance',wrong:'Reprendre le cas',finished:'Réponse courte'}[step];
   return show('Un indice · '+title,`<h3>${C.name} · ${C.title}</h3><div class="prMove"><span>Pour raisonner</span><strong>${first}</strong></div>
@@ -354,6 +430,8 @@ function handle(a){
  case 'pick':return consider(+v);
  case 'add':{let input=$('#amount'),x=Number(input.value.replace(',','.'));input.value=fmt(Math.round(((isFinite(x)?x:0)+Number(v))*100)/100);return}
  case 'clear':$('#amount').value='';return;
+ case 'wardSkip':return wardFilm?.finish();
+ case 'wardReplay':if(step==='effect')playDecision(false,false,true);return;
  case 'give':if(step==='dose')return give();return;
  case 'frame':frameN=+v;outcome=historyFrames[frameN];return render();
  case 'effect':case 'follow':frameN=historyFrames.length-1;outcome=C.after;step=cmd;return render();
@@ -382,7 +460,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='numerical'){e.preventDe
 document.addEventListener('input',e=>{if(e.target.id==='guided'){db.guided=e.target.checked;save()}if(e.target.id==='find'){query=e.target.value;renderList()}});
 modal.addEventListener('cancel',e=>{e.preventDefault();closePage()});
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hide()}});
-document.addEventListener('keydown',e=>{if(modal.open||e.target.tagName==='INPUT')return;if(['+','-','0'].includes(e.key))cameraAction({'+':'in','-':'out','0':'home'}[e.key])});
+document.addEventListener('keydown',e=>{if(modal.open||wardFilm||e.target.tagName==='INPUT')return;if(['+','-','0'].includes(e.key))cameraAction({'+':'in','-':'out','0':'home'}[e.key])});
 start(interact);
 const entry=new URLSearchParams(location.search).get('mode');
 const nextCase=cases.findIndex(c=>!db.stars[c.i]);

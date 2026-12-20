@@ -1185,7 +1185,22 @@ function tick(tms){
   let w=canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth:0);
   overlay.firstElementChild.style.transform='translate3d('+Math.round(clamp(x+(x>w*.5?-45:45),31,w-31))+'px,'+Math.round(clamp(y,58,canvas.clientHeight-42))+'px,0) translate(-50%,-50%)';
  }
- for(let [pin,x,y,z] of pins){let [a,b]=point(x,y,z);if(innerWidth<=850){b=clamp(b,64,canvas.clientHeight-85);a=clamp(a,22,canvas.clientWidth-22)}pin.style.transform='translate3d('+Math.round(a)+'px,'+Math.round(b)+'px,0) translate(-50%,-50%)'}
+ if(pins.length&&!view.classList.contains('advancedChat')){
+  // Dégager le visage et les constantes. Les cibles ne doivent pas
+  // glisser sous le doigt pendant les mouvements de la caméra.
+  const w=canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0);
+  const side=w<420?9:17;
+  const room=document.getElementById('room'),hud=document.getElementById('hud');
+  const top=room.offsetTop+room.offsetHeight+9,low=hud.offsetTop-6;
+  const mid=(top+low)*.5;
+  for(const [j,[pin,x,y,z]] of pins.entries()){
+    const H=pin.offsetHeight*.5,W=pin.offsetWidth*.5;
+    const a=j?w-side-W:side+W;
+    const b=w<525?[mid-11,top+H,low-H][j]:
+     clamp(point(x,y,z)[1],j===2?mid+6+H:top+H,j===1?mid-6-H:low-H);
+    pin.style.transform='translate3d('+Math.round(a)+'px,'+Math.round(b)+'px,0) translate(-50%,-50%)'
+  }
+ }
  activity?.frame(tms,canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0),canvas.clientHeight);
  if(scene)fallSet.frame(tms,camera,canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0),canvas.clientHeight);
  engine.render(room,camera);

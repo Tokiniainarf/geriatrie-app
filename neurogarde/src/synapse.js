@@ -53,16 +53,17 @@ function textures(){
  return atlas;
 }
 const anchors=[[-1.85,1.58,.26],[0,-1.13,.34],[1.84,1.26,.32]];
-export function mountSynapse(host,id,move){
+export function mountSynapse(host,id,move,playback){
  const {type,target}=model(id),lith=type==='lith';
  const canvas=host.querySelector('canvas'),g=canvas.getContext('2d'),tiles=textures();
  const buttons=[...host.querySelectorAll('.synPin')], chip=host.querySelector('.synDrug');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let reduced=motion.matches,revealed=false;
  const positions=anchors.map(p=>p.slice());if(lith)positions[2]=[1.9,2.1,.2];
  const label=host.querySelector('.tripLabel');
  let trip=null,panX=0,panY=0,dolly=1;
  let W,H,zoom=1,aimZoom=1,dx=0,dy=.04,rx=0,ry=.04,frame,last=0,elapsed=.65,baseTime=0;
- let level=0,on=false,pause=false,down=null,drag=null,coords=[],dust=[],geom=[],anim=[],bg,seed=795;
+ let level=0,on=false,pause=reduced,down=null,drag=null,coords=[],dust=[],geom=[],anim=[],bg,seed=795;
  let random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
  function resize(){
   let rect=canvas.getBoundingClientRect();W=rect.width;H=rect.height;
@@ -151,11 +152,11 @@ export function mountSynapse(host,id,move){
  function finishTrip(){
   trip=null;panX=0;panY=0;dolly=1;label.hidden=true;host.classList.remove('inTrip');
   const ctl=host.closest('.labShell').querySelector('.flightBtn');
-  if(ctl)ctl.lastChild.textContent='Suivre une bille';
+  if(ctl)ctl.lastChild.textContent='Revoir le trajet';
  }
  function track(t){
   if(trip==null)return;
-  const f=(t-trip)/8.5;
+  const f=(t-trip)/6.25;
   if(f>=1)return finishTrip();
   const ease=a=>{a=clamp(a,0,1);return a*a*(3-2*a)};
   const mix=ease(f*6)*ease((1-f)*7),p=ease((f-.13)/.44),u=ease((f-.58)/.27);
@@ -173,6 +174,9 @@ export function mountSynapse(host,id,move){
   else if(f>.61&&type==='sodium')caption=on?'4 · Moins de glutamate libéré':'4 · Transmission du signal';
   else if(f>.61&&type==='alpha')caption=on?'4 · Frein α2 levé':'4 · Frein α2 préservé';
   else if(f>.61&&type==='lith')caption='4 · Des relais encore étudiés';
+  // Donner à voir le trajet. L’interprétation du mécanisme n’est fournie
+  // qu’après la prédiction, même en cas de comparaison ou de nouvel essai.
+  if(!revealed)caption=f<.18?'1 · Libération':f<.47?'2 · Fente synaptique':f<.61?'3 · Côté récepteur':'4 · Fin du trajet';
   if(label.textContent!==caption)label.textContent=caption;
   item(x,y,z,.176,'gold','tracked');
   panX=x*mix;panY=y*mix;dolly=1+mix*(reduced?.34:1.04);
@@ -184,6 +188,15 @@ export function mountSynapse(host,id,move){
   for(let [x,y,z,r] of dust){let [X,Y,s]=project(x+.14*sin(y+t*.5),y+.26*sin(t*.4+x),z);g.beginPath();g.arc(X,Y,r*s,0,7);g.fill()}
   g.globalAlpha=1;
   let objs=[];anim.length=0;animate(t);track(t);
+  // Souligner le trajet que l'étudiant vient de déclencher. Les autres
+  // repères restent utilisables. Aucune cible suivante n'est indiquée.
+  const part=(t-baseTime)/1.17;
+  if((level===1||level===2)&&part>=0&&part<1){
+    const u=part*part*(3-2*part);
+    const x=level===1?-1.85+1.014*u:-.836+.836*u;
+    const y=level===1?1.935-1.42*u:.515-1.478*u;
+    item(x,y,.779,.137,'gold','tracked')
+  }
   const object=o=>{
     let {x,y,z,r,c,k}=o;
     if(k==='ves'||k==='store'){y+=level===0?.04*sin(3*t):-.17+.06*sin(3*t)}
@@ -210,10 +223,14 @@ export function mountSynapse(host,id,move){
   if(trip!==null)return;
   coords=positions.map(p=>project(...p));
   coords.forEach(([x,y,r],j)=>{
-    let b=buttons[j],rect=b.offsetWidth,xc=clamp(x,rect/2+5,W-rect/2-5),yc=clamp(y+(j===1?.79:-.78)*r,24,H-24);
+    const b=buttons[j],rect=b.offsetWidth,direction=j===2?1:-1;
+    // Laisser le récepteur, la vésicule et le jeton rose à découvert.
+    // Les boutons sont stables à proximité des objets même à 320 px.
+    const xc=clamp(x+direction*(rect*.5+Math.max(28,.74*r)),rect/2+5,W-rect/2-5);
+    const yc=clamp(y+(j===1?.19:.46)*r,j===1?H*.57:26,j===1?H-27:H*.44);
     b.style.left=xc+'px';b.style.top=yc+'px';
     g.strokeStyle='#c3f4ffae';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(xc,yc);g.stroke();
-    if(level<3||j===target){g.beginPath();g.strokeStyle=(level===0&&j===0||level===3&&j===target?'#fed071':'#b0e8fbaf');g.lineWidth=2;g.arc(x,y,max(15,r*(.47+.034*sin(3*t))),0,2*PI);g.stroke()}
+    if(level<3||j===target){g.beginPath();g.strokeStyle=(level===3&&on&&j===target?'#fed071':'#b0e8fbaf');g.lineWidth=2;g.arc(x,y,max(15,r*(.47+.034*sin(3*t))),0,2*PI);g.stroke()}
   });
   if(drag){
    g.strokeStyle='#ffc1dd';g.lineWidth=2;g.setLineDash([5,6]);g.beginPath();g.moveTo(W/2,H-25);g.lineTo(...drag);g.stroke();g.setLineDash([]);
@@ -259,14 +276,26 @@ export function mountSynapse(host,id,move){
   if(pause)draw(elapsed)
  }
  host.addEventListener('pointerup',release);host.addEventListener('pointercancel',release);
+ function preference(){
+  reduced=motion.matches;
+  if(reduced){
+    if(trip!==null)finishTrip();
+    pause=true;elapsed=baseTime+1.3;draw(elapsed);
+    playback?.(pause)
+  }
+ }
+ motion.addEventListener?.('change',preference);
  frame=requestAnimationFrame(tick);
  return {
-  set(stage,active){
+  set(stage,active,won=false){
+    const change=stage!==level||active!==on;
+    revealed=won;
     if(trip!==null)finishTrip();
-    if(stage!==level||active!==on)baseTime=elapsed;
+    if(change)baseTime=elapsed;
     level=stage;on=active;
-    if(reduced||pause)elapsed=baseTime+1.3;
-    draw(elapsed)
+    if(pause)elapsed=baseTime+1.3;
+    if(stage===3&&change&&!pause&&!reduced&&!won)return this.camera('travel');
+    draw(elapsed);return pause
   },
   camera(cmd){
    if(cmd!=='pause'&&cmd!=='travel'&&trip!==null)finishTrip();
@@ -285,6 +314,6 @@ export function mountSynapse(host,id,move){
    if(cmd==='pause')pause=!pause;
    draw(elapsed);return pause
   },
-  dispose(){cancelAnimationFrame(frame);ro.disconnect()}
+  dispose(){cancelAnimationFrame(frame);ro.disconnect();motion.removeEventListener?.('change',preference)}
  }
 }

@@ -1150,3 +1150,81 @@ body:not(.sprint) #pins .pin{min-width:44px;min-height:44px}
  .sprint #panel .eStep:has(#eDose) h1{font-size:1.055rem;margin:6px 0 8px}
  .sprint #panel .eStep:has(#eDose) p{font-size:.951rem;line-height:1.17;margin:4px 0}
 }
+
+/* Dans les chambres, le plan est lancé par la décision clinique elle-même. */
+#stage.wardMotion :is(#tools,#feedback),#stage.wardMotion:not(.wardInterval) :is(#room,#hud){display:none}
+#stage.wardMotion #world{cursor:default}
+.wardClip{display:flex;flex-direction:column;gap:12px;padding:4px 0}
+.wardCaption span{color:#057264;font-weight:850;font-size:.94rem}
+.wardCaption h2{color:#152e4c;line-height:1.13;font-size:1.55rem;margin:6px 0 7px}
+.wardCaption p{color:#294561;line-height:1.36;margin:0;font-size:1.07rem;font-weight:650}
+.wardRail{height:5px;border-radius:4px;background:#d9ecef;overflow:hidden}
+.wardRail i{display:block;background:#00866e;width:100%;height:100%;transform-origin:0 50%;transform:scaleX(0)}
+.wardSkip{background:#edf5ff;color:#11518d;font-weight:800;min-height:44px;border-radius:13px;border:0;padding:7px 18px;align-self:start}
+.wardSkip:hover{background:#daf0ff}
+@media(max-width:850px) and (orientation:portrait){
+ #stage.wardMotion{grid-template-rows:min(49dvh,100vw,calc(100% - 218px)) minmax(0,1fr)}
+ #stage.wardMotion #panel{padding:10px 16px}
+ .wardCaption h2{font-size:1.33rem}
+ .wardCaption p{font-size:1rem}
+ .wardClip{gap:9px}
+}
+@media(max-width:850px) and (orientation:landscape) and (max-height:520px){
+ #stage.wardMotion #panel{padding:9px 13px}
+ .wardCaption h2{font-size:1.21rem}
+ .wardCaption p{font-size:.928rem}
+ .wardClip{gap:7px}
+}
+
+body:not(.sprint) #pins .pin{
+ display:flex;align-items:center;justify-content:center;gap:6px;border-radius:20px;
+ height:46px;width:auto;min-width:104px;padding:3px 11px;transition:none;scale:1;
+ font:700 1rem Outfit,sans-serif;box-shadow:0 3px 12px #16395d44
+}
+body:not(.sprint) #pins .pin:before{display:none}
+body:not(.sprint) #pins .pin:focus-visible{outline:3px solid #ffc43b;outline-offset:1px}
+body:not(.sprint) #pins .pin.done{color:#006958;background:#ecfffa}
+body:not(.sprint) #pins .pin.obs:not(.done){background:#046f61}
+body:not(.sprint) #pins .pin.rx:not(.done){background:#6943b8}
+@media(max-width:850px){
+ body:not(.sprint) #pins .pin{gap:4px;padding:2px 6px;font-size:.857rem;height:44px;min-width:86px;border-radius:16px}
+ body:not(.sprint) #pins .pin svg{width:16px}
+ body:not(.sprint) #view:not(.advancedChat) #room{pointer-events:none}
+}
+
+.labShell .synPin,.labShell button:active:not(:disabled){scale:1;transition:background .12s,box-shadow .12s}
+.labShell .synPin{min-height:44px}
+.labShell .synControls button{width:44px;height:44px;flex-shrink:0}
+.labShell .synControls span{line-height:1.04;min-width:0;overflow-wrap:anywhere}
+.labShell .synControls span i{flex-shrink:0}
+.labShell .synDrug,.labShell .flightBtn,.labShell .learnSwitch button{min-height:44px}
+.labShell .tripLabel{white-space:normal;text-align:center;pointer-events:none;top:8px;line-height:1.2}
+@media(max-width:370px){
+ .labShell .synControls{padding-inline:4px;gap:2px}
+ .labShell .synControls span{font-size:.77rem;gap:3px}
+ .labShell .synControls span i{display:none}
+}
+
+/* Éviter la superposition de l'en-tête et des soins à 320 px. */
+dialog.academy.labMode[open]{animation:none}
+@media(max-width:850px) and (orientation:portrait){
+ body:not(.sprint) #head{display:grid;grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:44px 44px;gap:3px;padding:6px 9px}
+ body:not(.sprint) #head nav{order:0;grid-column:1/-1;grid-row:2}
+ body:not(.sprint) #head nav button,body:not(.sprint) #head .brand{min-height:44px}
+ body:not(.sprint) #head .toolbar{gap:3px;grid-column:2;grid-row:1}
+ body:not(.sprint) #head .toolbar .ico{width:42px;height:42px}
+ body:not(.sprint) #head .xp{padding:7px;min-height:42px;gap:4px}
+ body:not(.sprint) #view #tools .ico{width:36px;height:36px}
+}
+@media(max-width:386px){
+ body:not(.sprint) #head .brand{letter-spacing:-.037em;font-size:1.04rem;gap:6px}
+ body:not(.sprint) #head .brand small,body:not(.sprint) #head .xp svg{display:none}
+ body:not(.sprint) #head .xp{font-size:.82rem;padding:6px}
+ body:not(.sprint) #view .roomtag{font-size:.782rem;padding:8px;gap:4px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ #stage.wardMotion{grid-template-rows:min(48dvh,100vw,calc(100% - 233px)) minmax(0,1fr)}
+ .wardClip{gap:6px}
+ .wardCaption h2{font-size:1.21rem;margin:4px 0}
+ .wardCaption p{font-size:.96rem;line-height:1.24}
+}
