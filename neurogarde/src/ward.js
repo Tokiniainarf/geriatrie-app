@@ -1,4 +1,5 @@
 import {anatomicalFoot,addFinding} from './foot-model.js';
+import {renderBudget} from './render-budget.js';
 import {visibleTime} from './screen-time.js';
 import {createCareTray} from './care-tray.js';
 import {tissueModel} from './tissue-model.js';
@@ -635,7 +636,7 @@ export function showCare(config){
  cart.enter({...config,skin:looks[config.avatar%looks.length][1]});requestResize();
 }
 export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
- cart?.exit();
+ cart?.exit();motionStart=visibleTime.now();
  if(task?.shot&&!task.shot.spoken){
   const alt={dressing:{hip:'section',skin:'gauze'},kidney:{hip:'scan',pulse:'chart'},anti:{hip:'scan'},mixed:{belly:'scan',mouth:'sips'},footDM:{hip:'shoe'},murmur:{head:'neck'},loss:{belly:'chart'},heat:{mouth:'talk'}};
   const actual=alt[id]?.[focus];
@@ -1039,13 +1040,23 @@ function positionTray(){
  }
 }
 function point(x,y,z){let a=vec(x,y,z).project(camera);return [(a.x+1)*canvas.clientWidth/2,(1-a.y)*canvas.clientHeight/2]}
-let cameraSize,drawnFilm,drawnFrame,lastShadow=-Infinity,slowFrames=0;
+let cameraSize,drawnFilm,drawnFrame,lastShadow=-Infinity;
+let motionStart=0,paintedRest=false,pixels=1;
+const targetRatio=renderBudget();
+const fixedViews=new Set(['bonExamen','doseNote','gcsNote','portion','bpDiff']);
+function resolution(t,moving,restart){
+ if(!engine.isWebGLRenderer)return;
+ const normal=clamp(window.devicePixelRatio,1,compact?1.4:1.55);
+ const desired=targetRatio(t,moving,pixels,normal,restart);
+ if(engine.getPixelRatio()!==desired)engine.setPixelRatio(desired)
+}
 let sizePending=true;
 function requestResize(){sizePending=true}
 function resize(){
  let W=view.clientWidth,H=view.clientHeight;if(!W||!H)return;let p=document.querySelector('#drawer'),desk=innerWidth>850;
  if(W<innerWidth-5)desk=false;let width=desk?W-p.offsetWidth-16:W,aspect=width/H;
  const nextSize=[W,H,width].join('/');if(cameraSize===nextSize)return;cameraSize=nextSize;drawnFilm=null;
+ pixels=W*H;
  let span=Math.max(desk?4.18:3.88,(desk?5.85:5.09)/aspect);
  if(desk&&H<625)span=Math.max(span,4.72);
  if(!desk&&aspect<1.17)span=4.77/aspect;
@@ -1060,27 +1071,34 @@ function tick(tms){
  const requested=sizePending;
  if(requested)resize();sizePending=false;
  if(cart?.active){
-   if(cart.frame(tms,requested,engine.isWebGLRenderer))engine.render(cart.scene,cart.camera);
+   if(cart.frame(tms,requested,engine.isWebGLRenderer)){
+     resolution(tms,cart.moving,requested);
+     engine.render(cart.scene,cart.camera)
+   }
    return
  }
- // Stop rasterizing identical frames on the pause screen and while reading corrections.
- if(film&&!film.playing&&film===drawnFilm&&drawnFrame===film.fraction&&!activity?.active)return;
- const direct=pdown||activity?.dragging;
- const active=activity?.active||examMode||tms<actUntil||tms-examStart<1800;
- // En lecture statique, n'imposer aucune animation à un appareil qui
- // demande la réduction des mouvements. Les gestes restent réactifs.
- if(reduced.matches&&!requested&&!direct&&!film?.playing&&!activity?.active&&
-  tms-lastDraw<350&&tms-examStart>780&&
-  Math.abs(aim-angle)+Math.abs(aimY-tilt)+Math.abs(zoom-scale)+Math.abs(focus-look)<.001)return;
+ const direct=!!(pdown||activity?.dragging);
+ const chasing=Math.abs(aim-angle)+Math.abs(aimY-tilt)+Math.abs(zoom-scale)+Math.abs(focus-look)>.001;
+ const age=visibleTime.now(tms)-motionStart;
+ const reading=round&&!round.playing&&(round.still||!round.answered&&fixedViews.has(round.role));
+ const examining=shot&&tms-sweepBegan<2350;
+ // La dernière image est nette et reste composée pendant la lecture. Ne
+ // jamais l'effacer sans peindre celle qui la remplace (rotation, retour).
+ const atRest=!direct&&!!(reading||!activity?.active&&(
+   film?!film.playing&&film===drawnFilm&&drawnFrame===film.fraction:
+   !chasing&&!round?.playing&&(
+     reduced.matches||scene&&!examining&&age>(storyStep===5?640:3430)||
+     round&&age>5700&&!['scope','resp'].includes(round.role)||
+     drug?.visible&&boxes.length>1&&age>2440
+   )
+ ));
+ if(!requested&&atRest&&paintedRest)return;
+ const active=!atRest&&(activity?.active||examMode||tms<actUntil||chasing||age<1800||!!scene);
  const interval=direct?15:engine.isWebGLRenderer?(active?25:58):65;
- if(!requested&&tms-lastDraw<interval)return;
+ if(!requested&&!atRest&&tms-lastDraw<interval)return;
+ paintedRest=atRest;
+ resolution(tms,!atRest&&!reduced.matches,requested);
  if(engine.isWebGLRenderer){
-   // Keep the controls responsive on devices with a high pixel density and slow GPU.
-   const dt=tms-lastDraw;
-   slowFrames=dt>88&&dt<500?slowFrames+1:Math.max(0,slowFrames-1);
-   if(slowFrames>8&&engine.getPixelRatio()>1){
-     engine.setPixelRatio(1);slowFrames=0;
-   }
    // The patient stays at rest in this story. Redraw contact shadows on a
    // change of scene or action, rather than recalculating the entire set per frame.
    if(lastShadow<examStart||!scene&&(tms-lastShadow>220||film&&!film.playing)){
@@ -1204,7 +1222,12 @@ function controls(){
  let hit=boxes.findIndex(touches);if(hit>=0)listen('pick:'+hit);else if(touches(pt.root))listen('chat');else if(touches(monitor))listen('obs')});
  canvas.addEventListener('wheel',e=>{if(cart?.active)return cart.wheel(e);if(film||scene||shot)return;e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.84,1.51)},{passive:false});
  new ResizeObserver(requestResize).observe(view);
- window.addEventListener('resize',requestResize)
+ window.addEventListener('resize',requestResize);
+ window.addEventListener('pageshow',requestResize);
+ document.addEventListener('visibilitychange',requestResize);
+ canvas.addEventListener('webglcontextrestored',()=>{lastShadow=-Infinity;requestResize()});
+ reduced.addEventListener?.('change',requestResize);
+ document.fonts?.ready.then(requestResize)
 }
 export function cameraAction(which){
  requestResize();
@@ -1223,6 +1246,7 @@ export function cameraAction(which){
  if(which==='home'){aim=onFloor()?.23:.503;aimY=onFloor()?.82:.321;zoom=1;focus=0}else if(which==='in'||which==='out')zoom=clamp(zoom+(which==='in'?.17:-.17),.84,1.51);else if(which==='chat'){aim=.295;zoom=1.27;aimY=.232;focus=0;actUntil=performance.now()+3400}else if(which==='obs'){aim=.34;zoom=1.12;focus=1;aimY=.256}}
 export function setState(i,m,v){requestResize();if(!pt||i!==current)changePatient(i);mood=m;vitals=v}
 export function markers(html,speaker='',spot=''){
+ motionStart=visibleTime.now();
  if(walking){walking=false;track.main.visible=false;staticRoom.visible=true;readTrack=null}
  if(round){round=null;roundScene.enter(null)}
  if(pt.earpiece)pt.earpiece.visible=false;

@@ -379,5 +379,5 @@ export function createCareTray(deps){
    if(which==='left'||which==='right')rotate(turn+(which==='left'?-.32:.32),tilt);
    repaint=true
  }
- return {get active(){return !!cfg},exit,enter,frame,pointer,adjust,wheel:optics.wheel,scene,camera}
+ return {get active(){return !!cfg},get moving(){return !!(t0||lensStart||optics.moving||press)},exit,enter,frame,pointer,adjust,wheel:optics.wheel,scene,camera}
 }

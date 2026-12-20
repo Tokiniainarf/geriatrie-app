@@ -247,5 +247,5 @@ export function createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,portr
    }
    return false
  }
- return {enter,frame,touch,burst,apply,get active(){return !!drag||!!hit||glow.visible||performance.now()-began<1300},get dragging(){return !!drag}}
+ return {enter,frame,touch,burst,apply,get active(){return !!drag||!!hit||!!flight||glow.visible||performance.now()-began<1300},get dragging(){return !!drag}}
 }
