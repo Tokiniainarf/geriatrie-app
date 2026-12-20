@@ -245,3 +245,31 @@ console.log('Pieds droit et gauche, cinq orteils, voûte plantaire, quatre signe
  frame({},13);assert(mark.parent.visible);
  console.log('Fémur, '+geometry.index.count/3+' triangles et '+mark.path.length+' points de repérage contrôlés.')
 }
+
+{
+ const {fragments}=await import('./src/round-hip.js');
+ const pieces=fragments(T);
+ for(const [name,mesh] of Object.entries(pieces)){
+   const g=mesh.geometry,idx=g.index.array,p=g.attributes.position;
+   assert(g.attributes.normal.array.every(Number.isFinite));
+   assert(p.array.every(Number.isFinite));assert(idx.length>7200);
+   // Les normales des faces de coupe sont distinctes de la surface
+   // corticale. Vérifier les arêtes par leurs coordonnées dans l'espace.
+   const point=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*1e6)).join('_');
+   const edges=new Map();
+   for(let i=0;i<idx.length;i+=3){
+    const tri=[point(idx[i]),point(idx[i+1]),point(idx[i+2])];
+    for(let k=0;k<3;k++){
+      const a=tri[k],b=tri[(k+1)%3];assert.notEqual(a,b);
+      const key=[a,b].sort().join(' '),orientation=+(a<b);
+      const pair=edges.get(key)||[0,0];pair[orientation]++;
+      edges.set(key,pair)
+    }
+   }
+   for(const e of edges.values())assert.deepEqual(e,[1,1],name+' · chaque arête est commune à deux faces orientées');
+   g.computeBoundingBox();
+   assert(g.boundingBox.min.y<(name==='head'?.15:-1.51));
+   if(name==='head')assert(g.boundingBox.min.y>-.36,'La tête est indépendante de la diaphyse')
+ }
+ console.log('Hanche de Berthe · deux fragments fermés et orientés.')
+}

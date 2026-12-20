@@ -2,7 +2,7 @@ import {count,packed} from './femur-mesh.js';
 import {smooth} from './round-worktop.js';
 const {sin,cos,PI}=Math;
 
-function anatomy(T){
+export function anatomy(T){
  const raw=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));
  const bytes=new DataView(raw.buffer);
  const xyz=new Float32Array(count*3),indices=new Uint16Array((bytes.byteLength-count*6)/2);

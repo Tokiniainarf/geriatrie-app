@@ -106,6 +106,9 @@ function material(deps,main){
   batch(p);return texture.map
  });
  const left=createGlove(deps,device,false,true),right=createGlove(deps,device,true,true);
+ // Le matériel au premier plan est attaché à la caméra. Son ombre
+ // ne doit pas traverser le patient et les murs de la pièce.
+ device.traverse(o=>{if(o.isMesh)o.castShadow=false});
  const v=new T.Vector3(),vec=(...args)=>v.set(...args);
  let stage=-1,view;
  function enter(data){
@@ -121,9 +124,10 @@ function material(deps,main){
    field.position.copy(camera.position);
    field.quaternion.copy(camera.quaternion);
    const drift=still?0:.006*sin(t*2.821);
-   device.position.set(-.04-.105*shift,drift-height*.049-height*.727*shift,-height/span);
+   const away=view.onFloor?min(.465,.2*aspect*height):0;
+   device.position.set(-.04-.105*shift-away,drift-height*.049-height*.727*shift,-height/span);
    device.rotation.set(-.119-.55*shift+drift,.032-.17*shift,.014-.176*shift);
-   left.place(vec(f?-.288:-.701,f?-.255:-.179,.029),{size:f?.241:.279,angle:-.56,tilt:-.397,grip:.89});
+   left.place(vec(f?-.264:-.693,f?-.254:-.179,.045),{size:f?.271:.279,angle:-.56,tilt:-.397,grip:.89});
    const x=f?0:.533,y=f?-.361:-.371;
    const offset=1-press;
    if(press>.001&&!still){
@@ -194,6 +198,19 @@ export function createRoundScene(deps){
  function frame(pt,camera,elapsed,slow){
    if(!data)return;
    if(data.role==='tug')return walk.frame(pt,camera,elapsed,slow||poseOnly);
+   if(data.onFloor){
+    // L'appel ne relève pas la patiente. Le téléphone occupe la gauche
+    // du champ et la posture au sol reste visible à sa droite.
+    const t=slow||poseOnly?13:elapsed,slide=ease(t/1.211);
+    const span=2*Math.tan(camera.fov*PI/360);
+    const ratio=(camera.view?.fullWidth||1)/(camera.view?.fullHeight||1);
+    const dist=max(3.92,3.456/ratio)/span;
+    const x=data.role==='tel'?-min(1.25,max(.86,ratio))*(.36+.64*slide):0;
+    camera.position.set(x,.423+dist*cos(.222),1.114+dist*sin(.222));
+    camera.lookAt(x,.423,1.114);camera.updateMatrixWorld();
+    if(data.role==='tel')tool.frame(camera,t,slow||poseOnly);
+    return
+   }
    const t=slow||poseOnly?13:elapsed,move=ease(t/1.26),seated=data.role==='brassard'||data.place!=='lit'||data.standing||data.sit||data.action==='lever';
    const {role}=data,focus=role==='ide'||role==='fam',full=role==='brassard'||role==='lever'||data.action==='lever'||data.standing||data.sit;
    const speaking=!data.playing&&t<min(5.5,1.45+data.text.length*.05);

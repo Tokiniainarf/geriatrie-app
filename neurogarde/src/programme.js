@@ -89,6 +89,12 @@ export function read(){
   }
   db.pathVersion=5;
  }
+ if(!db.hipEdition){
+  const run=db.runs.fracture;
+  if(run&&(run.i>3||run.i===3&&(run.answer||run.attempt)))run.occultHip=true;
+  for(const entry of Object.values(db.miss))if(entry.id==='fracture')entry.occultHip=true;
+  db.hipEdition=1;
+ }
  return upgradeSkin(db,ids);
 }
 export function today(d=new Date()){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}

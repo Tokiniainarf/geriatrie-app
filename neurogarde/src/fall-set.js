@@ -223,30 +223,12 @@ export function createFallSet({T,props,group,box,ball,cyl,ring,pipe,rod,cross,la
  const stop=group(sign,0,0,.061),ok=group(sign,0,0,.061);
  for(const k of [-1,1])box(stop,red,0,0,0,.423,.099,.043,.02).rotation.z=k*.785;
  rod(ok,teal,[-.195,0,0],[-.069,-.138,0],.05);rod(ok,teal,[-.07,-.138,0],[.188,.178,0],.05);
- // The throw follows a soft arch across the chest and down each side.
- const cover=group(root,0,.662,1.215);
- const coral=0xe28769,cream=0xffefcd;
- // La largeur est mesurée sur le tissu, y compris les pans qui retombent
- // au sol. Le rabat et ses liserés suivent exactement les mêmes plis.
- for(const [z,len,color,lift] of [[0,.743,coral,0],[-.298,.162,0xef9f79,.008],[-.27,.018,cream,.014],[-.239,.009,cream,.014],[.306,.011,cream,.007],[.331,.012,cream,.007]]){
-  const o=box(cover,color,0,lift,z,1.44,.029,len,.005);
-  const g=o.geometry=new T.BoxGeometry(1.44,.026,len,36,1,Math.max(1,Math.ceil(len*16)));
-  const a=g.attributes.position;
-  for(let n=0;n<a.count;n++){
-   const x=a.getX(n),v=a.getZ(n)+z,u=Math.abs(x)/.72;
-   const drape=.599*Math.pow(u,5.25);
-   const wave=.011*Math.cos(23*x+v*5)+.011*Math.sin(16*x+v*7)+.007*Math.sin(x*6+v*24);
-   a.setY(n,a.getY(n)-drape+wave+.012*Math.cos(v*5));
-   a.setX(n,x*(1.034+.031*Math.sin(v*4)+.02*Math.sin(9*v+2*x)));
-   a.setZ(n,a.getZ(n)+.032*Math.sin(x*5+.62)+.128*x*x+.014*Math.sin(9*x+2*v));
-  }
-  g.computeVertexNormals();
- }
+ const cover=thermalCover(root,{T,group,box,batch});
  for(const {a,head,mouth,arms,torso} of [neighbor,nurse]){
   batch(a,torso);batch(torso,head,...arms);batch(head,mouth);
   head.traverse(o=>{if(o.isMesh)o.receiveShadow=false});
  }
- batch(booth);batch(cover);
+ batch(booth);
  for(const o of Object.values(collection))if(o!==samples)batch(o,fracture);
  let options=[],data,actor,begin,signature,measures=[],lastSelected=[],buttons=[],lastSize;
  document.fonts?.ready.then(()=>{measures=[]});
@@ -400,4 +382,27 @@ export function createFallSet({T,props,group,box,ball,cyl,ring,pipe,rod,cross,la
   near[0]?.b.click()
  }
  return {enter,hit,frame}
+}
+
+export function thermalCover(root,{T,group,box,batch}){
+ // The throw follows a soft arch across the chest and down each side.
+ const cover=group(root,0,.662,1.215);
+ const coral=0xe28769,cream=0xffefcd;
+ // La largeur est mesurée sur le tissu, y compris les pans qui retombent
+ // au sol. Le rabat et ses liserés suivent exactement les mêmes plis.
+ for(const [z,len,color,lift] of [[0,.743,coral,0],[-.298,.162,0xef9f79,.008],[-.27,.018,cream,.014],[-.239,.009,cream,.014],[.306,.011,cream,.007],[.331,.012,cream,.007]]){
+  const o=box(cover,color,0,lift,z,1.44,.029,len,.005);
+  const g=o.geometry=new T.BoxGeometry(1.44,.026,len,36,1,Math.max(1,Math.ceil(len*16)));
+  const a=g.attributes.position;
+  for(let n=0;n<a.count;n++){
+   const x=a.getX(n),v=a.getZ(n)+z,u=Math.abs(x)/.72;
+   const drape=.599*Math.pow(u,5.25);
+   const wave=.011*Math.cos(23*x+v*5)+.011*Math.sin(16*x+v*7)+.007*Math.sin(x*6+v*24);
+   a.setY(n,a.getY(n)-drape+wave+.012*Math.cos(v*5));
+   a.setX(n,x*(1.034+.031*Math.sin(v*4)+.02*Math.sin(9*v+2*x)));
+   a.setZ(n,a.getZ(n)+.032*Math.sin(x*5+.62)+.128*x*x+.014*Math.sin(9*x+2*v));
+  }
+  g.computeVertexNormals();
+ }
+ batch(cover);return cover
 }

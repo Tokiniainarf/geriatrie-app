@@ -6,6 +6,7 @@ import {calculationTools} from './round-calculations.js';
 import {labTools} from './round-labs.js';
 import {pharmacyTools} from './round-pharmacy.js';
 import {decisionTools} from './round-decision-tools.js';
+import {hipTools} from './round-hip.js';
 import {femur} from './round-femur.js';
 import {sleepTools} from './round-sleep-tools.js';
 import {toxicityTools} from './round-toxicity-tools.js';
@@ -17,7 +18,7 @@ import {createGlove} from './glove.js';
 const {min,max,sin,cos,PI}=Math;
 const unit=v=>max(0,min(1,v));
 const ease=t=>unit(t)**2*(3-2*unit(t));
-const tools={...mealViews,...diabetesTools,...footViews,...acuteTools,...urgentViews,...toxicityTools,...sleepTools,...decisionTools,...pharmacyTools,...labTools,...calculationTools,...prescriptionTools,imagerie:femur};
+const tools={...mealViews,...diabetesTools,...footViews,...acuteTools,...urgentViews,...toxicityTools,...sleepTools,...decisionTools,...pharmacyTools,...labTools,...calculationTools,...prescriptionTools,...hipTools,imagerie:femur};
 export const physical=['lunettes','auditif','diurese','boites',...Object.keys(tools)];
 function urine({group,box,ball,cyl,pipe,paint,plane,batch,ring},root){
  const holder=group(root,1.42,.886,1.224);

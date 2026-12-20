@@ -401,7 +401,7 @@ console.log('Study path, daily points, recall timing and review links verified.'
 
 assert.equal(films.size,12,'Douze scènes intégrées aux décisions sans exercice séparé');
 
-assert.deepEqual(commands,{intros:13,direct:1,inspect:24,interview:24,exam:20,pick:7});
+assert.deepEqual(commands,{intros:12,direct:2,inspect:24,interview:24,exam:20,pick:7});
 console.log('Une commande dans la scène par geste, question ou boîte',commands);
 
 // Une forte charge du GPU ne doit pas obliger à relancer la scène.

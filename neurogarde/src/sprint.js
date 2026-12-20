@@ -543,9 +543,15 @@ function nameQuiz(){
  return q(i%2?'Quelle marque contient '+m.dci.toLowerCase()+' ?':'Quelle substance contient '+m.brand+' ?',m[which],...others.map(a=>a[which]),m.brand+' contient '+m.dci.toLowerCase()+'. '+m.risk+'.',labels[m.f]+' · '+m.effect,{drug:m.id,kind:'name',feedback:[m,...others].map(a=>a.brand+' contient '+a.dci.toLowerCase()+'.')})
  })}
 }
+// Une ancienne réponse sur une radiographie négative n'est jamais présentée
+// comme un choix de prothèse. La prochaine nouvelle partie adopte le cas révisé.
+function previousHip(c){
+ return {...c,occultHip:true,steps:[...c.beforeHip,...c.steps.slice(c.beforeHip.length)]}
+}
 function play(c,d,restart=false,revisit){
- caseData=c;modeDay=d;master=revisit;
  const run=!restart&&!revisit&&db.runs[c.id];
+ if(c.beforeHip&&(run?.occultHip||revisit&&db.miss[revisit.key]?.occultHip))c=previousHip(c);
+ caseData=c;modeDay=d;master=revisit;
  state=run||{i:0,correct:0,helped:false,day:d,seen:[],missed:[],picked:[]};
  if(run&&d===undefined)modeDay=run.day;
  if(!c.training&&!revisit){db.last=c.id;state.day=modeDay;db.runs[c.id]=state;save()}
@@ -1175,7 +1181,7 @@ function question(film){
  if(s.entries)return collect();
  if(s.kind==='pour'&&delivery)return preparationChoice();
  if(s.kind==='pick')return `<div class="eStep">${situation()}<h1>${s.ask}</h1><p>Touche la boîte sur le plateau ou sélectionne-la au clavier.</p></div>`;
- const prompt=film?.id==='p11'?'Quelle fréquence par minute ?':film?.id==='fracture'?'Fonctions vitales contrôlées. Que transmets-tu au 15 ?':s.ask;
+ const prompt=film?.id==='p11'?'Quelle fréquence par minute ?':s.ask;
  if(s.opts&&db.blind&&!unmasked&&!caseData.training&&s.kind!=='pick')return `<div class="eStep">${situation(film)}<h1>${prompt}</h1><p>Formule ta réponse à voix haute avant de comparer.</p>${secondary('unmask','Afficher les choix','list')}</div>`;
  if(delivery?.record)return `<div class="eStep">${situation()}<h1>${esc(s.ask)}</h1><p>Sélectionne le tiroir de la molécule.</p></div>`;
  let title=s.kind==='pour'?'Prépare '+s.ask:prompt;
@@ -1230,6 +1236,7 @@ function record(ok,choice,explain,n){
  if(!s.entries&&(!ok||state.helped)){
   state.helped=true;
   db.miss[mark]={title:c.title,txt:s.ask,id:c.id,i:s.level??idx,drug:s.drug||c.drug,due:today()+1};
+  if(c.occultHip)db.miss[mark].occultHip=true;
   if(!state.missed.includes(idx))state.missed.push(idx)
  }else if(first)delete db.miss[mark];
  if(ok){if(first&&!s.entries)state.correct++;if(s.kind==='pour')db.doses[s.drug]=true;}
@@ -1305,12 +1312,13 @@ function advance(){
  const n=decisions-new Set(missed).size;
  db.done[c.id]={n,xp:state.xp||0,best:Math.max(n,previous?.total===decisions?previous.best||0:0),total:decisions,missed,day:today()};
  if(c.extraStart)db.done[c.id].stepCount=c.steps.length;
+ if(c.beforeHip&&!c.occultHip)db.done[c.id].displacedHip=true;
  if(state.legacySkin)Object.assign(db.done[c.id],{legacySkin:true,previousCare:state.previousCare,previousStart:state.previousStart});
  if(inStory())db.done[c.id].storyPath=state.storyPath;
  if(state.careNotes)db.done[c.id].careNotes=state.careNotes;
  if(state.asked)db.done[c.id].asked=state.asked;
  if(Number.isInteger(modeDay)&&(days[modeDay]?.slice(1).includes(c.id)||c.id==='sacrum'&&modeDay===5||c.id==='dressing'&&modeDay===28))db.sessions[modeDay+'-'+c.id]=true;
- else if(schedule(db).includes(c))db.sessions[clock()+'-'+c.id]=true;
+ else if(schedule(db).some(entry=>entry.id===c.id))db.sessions[clock()+'-'+c.id]=true;
  delete db.runs[c.id];db.last=Object.keys(db.runs).filter(k=>ids[k]).at(-1);save();go('finish:'+c.id+(Number.isInteger(modeDay)?':'+modeDay:''),true)
 }
 function finish(c,d){
@@ -1318,6 +1326,7 @@ function finish(c,d){
  let more=next?mainBtn(courseLink(next,d),'Cas suivant · '+next.title,'play'):secondary(Number.isInteger(d)?'plan':'home',Number.isInteger(d)?'Voir le plan':'Autres thèmes','list');
  const chapter=Number.isInteger(d)&&!next?globalThis.RevisionPath.chapters[d]:globalThis.RevisionPath.chapter(c.id);
  const recall=`<a class="${next?'eSecond':'ePrimary'} recallLink" href="${Number.isInteger(d)&&!next?reviewHref(d):ehome+'?fiche='+chapter+'&amp;rappel=1'}">${glyph('book',18)} ${Number.isInteger(d)&&!next&&path.recalled(d)?'Revoir la fiche':'Rappel de la fiche'} ${chapter}</a>`;
+ if(c.beforeHip&&!score.displacedHip)c=previousHip(c);
  const missed=new Set((score.missed||[]).filter(i=>c.steps[i]));
  const doseCard=limitCard(med[c.drug],true);
  const end=c.extraStart?(score.stepCount||c.extraStart):c.steps.length;
@@ -1330,6 +1339,7 @@ function finish(c,d){
    return `<p>${missed.has(n)?'<span class="eTag">À revoir</span><br>':''}<b>${n+1}. ${preparation?.question||care?.question||x.ask}</b><br>${lines.join('<br>')}</p>`;
  }).join('');
  page(topics[c.group][0],`<div class="eFinish">${glyph('cup',43)}<h1>${c.id==='floor'?'Fin de la garde':'Cas validé'}${score.xp?' · +'+score.xp+' XP':''}</h1><p>${score.n} / ${score.total} décisions réussies sans aide au premier essai</p>${progress(score.n,score.total)}${score.legacySkin?'<p>Résultat conservé du parcours précédent. Le corrigé inclut aussi les soins ajoutés depuis. Rejoue le cas pour les pratiquer tous.</p>':''}</div>
+ ${c.occultHip?'<p class="eMath">Bilan de la partie initiale avec radiographies négatives. Rejouer le cas ouvre la situation révisée.</p>':''}
  ${end<c.steps.length?'<p class="eMath">Bilan de la partie précédente conservé. La suite est disponible en rejouant ce cas.</p>':''}
  ${next?more:recall}
  ${score.careNotes?'<details class="eFold"><summary>Mes soins par visite</summary>'+careLog(c,score,c.steps.length)+'</details>':''}

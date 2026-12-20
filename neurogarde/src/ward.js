@@ -8,7 +8,7 @@ import {bedsideHands} from './exam-hands.js';
 import {makeExamProps} from './exam-props.js';
 import {createSculptor} from './portrait.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {createFallSet,createHomeInterior} from './fall-set.js';
+import {createFallSet,createHomeInterior,thermalCover} from './fall-set.js';
 let fallSet,homeInterior,scene=null;
 import {createActivity} from './bedside-play.js';
 import {poseSign} from './signs.js';
@@ -394,7 +394,7 @@ const restingTint=new T.MeshLambertMaterial({vertexColors:true});
 const pressureTint=new T.MeshLambertMaterial({vertexColors:true,color:0xfff1ee});
 const seatedCases=['fluid','pe','footDM','sugar','fragileDM','wardfall','strength','fear','stand','frail','home','heel','knee'];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let steadyHands,propsExam,tissue,salon,cane,bedSet,props,chair,mat,plate,water,papers,contact,instruments,story='',sceneStart=0,examStart=0,visibleExam=0,procedure='',examMode='',lastScene='',storyStep=0;
+let fallWrap,steadyHands,propsExam,tissue,salon,cane,bedSet,props,chair,mat,plate,water,papers,contact,instruments,story='',sceneStart=0,examStart=0,visibleExam=0,procedure='',examMode='',lastScene='',storyStep=0;
 const clamp1=x=>clamp(x,0,1),smooth=x=>{x=clamp1(x);return x*x*(3-2*x)};
 function limbs(root,gown,skin,shodOnly=false){
  const pair=[];
@@ -670,6 +670,7 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  if(round){scope??=monitorView({T,monitor,screenMap,screenTex});scope.reset()}
  else lastTrace=-1;
  if(round&&!roundScene)roundScene=createRoundScene({T,mesh,props,actor:patient,chair,contact,bedSet,instruments,label,group,box,ball,cyl,pipe,plane,paint,shade,batch,ring,rod,garden});
+ if(round)round.onFloor=id==='fracture'&&step<2;
  roundScene?.enter(round);
  salon.visible=atHome;
  const begin=id!==story||step===0&&storyStep>0;
@@ -681,7 +682,10 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  if(oxygen&&!pt.cannula)pt.cannula=nasalCannula(pt);
  if(pt.cannula)pt.cannula.visible=oxygen;
  const lying=onFloor();cane.visible=lying;
- const seat=round?(round.place!=='lit'||round.standing||round.sit||round.action==='lever'):(seatedCases.includes(id)||atHome&&!lying),ambulating=(id==='strength'&&(step===5||step===6)||id==='frail'&&step===0)&&mode!==''&&!round;
+ const warm=id==='fracture'&&lying&&(round?.answered||step===1);
+ if(warm&&!fallWrap)fallWrap=thermalCover(mat,{T,group,box,batch});
+ if(fallWrap)fallWrap.visible=!!warm;
+ const seat=lying?false:round?(round.place!=='lit'||round.standing||round.sit||round.action==='lever'):(seatedCases.includes(id)||atHome&&!lying),ambulating=(id==='strength'&&(step===5||step===6)||id==='frail'&&step===0)&&mode!==''&&!round;
  walking=ambulating;
  readTrack=walking?task?.readTrack:null;
  if(walking&&!track)track=gaitSpace({props,group,box,ball,cyl,pipe,label,shade,batch,actor:patient,garden});
@@ -741,13 +745,13 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  if(round){
   actUntil=0;sideTable.visible=infusion.visible=plate.visible=water.visible=papers.visible=instruments.visible=false;
   for(const leg of pt.legs){
-    leg.shoe.visible=true;leg.foot.visible=leg.ankle.visible=leg.swelling.visible=false;
+    leg.shoe.visible=!lying;leg.foot.visible=lying;leg.ankle.visible=leg.swelling.visible=false;
     leg.knee.scale.set(1,1,1);leg.thigh.position.y=0
   }
   pt.patches.forEach(o=>o.visible=false);
   for(const o of [...pt.sweat,pt.fever,pt.dental,pt.lesion])o.visible=false;
   staticRoom.visible=round.place==='lit';
-  contact.visible=seat;
+  contact.visible=seat||lying;
   if(round.role==='tug')chair.visible=contact.visible=false;
  }
 }
@@ -784,7 +788,7 @@ function motion(t,ms,frame){
  contact.position.set(0,.054,1.08);contact.scale.set(1,1,1);
  if(walking)return;
  for(const leg of legs){leg.shoe.rotation.set(0,0,0);leg.shoe.position.set(0,0,0)}
- if(round)return;
+ if(round&&!lying)return;
  if(lying){
   // Supine and still. Only the camera moves during inspection.
   root.position.set(0,.345,1.51);root.rotation.set(-pi/2,0,0,'YXZ');
@@ -802,6 +806,12 @@ function motion(t,ms,frame){
   });
   pt.wrists[1].rotation.z=pi;
   contact.scale.set(1.05,2.1,1);
+  if(fallWrap?.visible){
+   const moved=smooth(elapsed*2.7),pulse=shot?.spot==='pulse'?moved:0,hip=shot?.spot==='hip'?moved:0;
+   fallWrap.scale.z=1-.55*pulse-.4*hip;
+   fallWrap.position.y=.653-mat.position.y+(reduced.matches?0:.008*sin(t*1.72));
+   fallWrap.position.z=1.164-mat.position.z+.945*pulse-.21*hip
+  }
  }else if(seat){
   const standing=story==='stand'&&storyStep===0&&examMode==='armed';
   const up=standing?1:0, recoil=story==='fear'&&exam?.5+.5*sin(t*3):0;
@@ -956,7 +966,7 @@ function clinicalMotion(t,ms){
   if(observed&&procedure==='pulse'&&['loss','sepsis'].includes(story)){
     pt.arms[1].rotation.set(-.674,.276,-.027);
   }
-  leg.foot.visible=story==='footDM'||story==='heel'||story==='knee'||onFloor()&&(story==='floor'?storyStep===2:storyStep===1);
+  leg.foot.visible=story==='footDM'||story==='heel'||story==='knee'||onFloor();
   leg.shoe.visible=!leg.foot.visible;
   leg.ankle.visible=story==='fluid';
   leg.knee.scale.set(story==='pe'&&j===1?1.19:1,1,story==='pe'&&j===1?1.16:1);

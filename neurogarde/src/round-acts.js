@@ -2,10 +2,11 @@
 // l'étape et l'ordre logique des réponses restent stables pour la reprise.
 import {R} from './round.js';
 import {duration as tugDuration} from './timed-gait.js';
+import {hipVisits} from './round-acts-hip.js';
 import {urgentActs} from './round-acts-acute.js';
 import {careVisits} from './round-acts-care.js';
 export const bedsideActs={
- ...careVisits,...urgentActs,
+ ...careVisits,...urgentActs,...hipVisits,
  footDM:{
   3:R('cab/ide','Avant l’avis spécialisé','Le médecin a examiné la plaie. Pas de pus, de rougeur, de chaleur locale ni d’autre signe d’infection. Faut-il prévoir un antibiotique pour éviter que ça s’infecte ?',
    'Que noter sur la fiche de soins aujourd’hui ?',
@@ -274,5 +275,8 @@ export function showActions(c){
  const changes=bedsideActs[c.id];
  if(!changes)return c;
  const steps=c.steps.map((s,i)=>changes[i]?{...s,...changes[i],extension:s.extension}:s);
+ // La précédente partie de Berthe pouvait déjà avoir demandé une IRM.
+ // Garder les anciennes questions en mémoire, sans créer un autre cas.
+ if(c.id==='fracture')return {...c,steps,beforeHip:c.steps};
  return {...c,steps}
 }
