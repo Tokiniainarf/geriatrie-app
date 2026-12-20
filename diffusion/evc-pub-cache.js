@@ -4,9 +4,9 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="d89961320cff7427";
+const version="ff215f7500336319";
 const manifest={
-  "clinical-assistant.js": "cb1bb0afe6d116454cdc40abf302cb003422c72f6c45b2d16824ac55f583cf00",
+  "clinical-assistant.js": "6621da09f910e2bc73f18ceda3980f30392a79d18e3a5ae71cee41bc92e131b0",
   "clinical-pathways.js": "7a7254c4575510c5290fa28c05dc67e07b6f822a8f476fbd2e300807287c3086",
   "diffusion/evc-med-alginate.jpg": "527e95dc5144e307d016f0eb25b27df48779b99cc3ccd24613bc0c95f3c7598b",
   "diffusion/evc-med-atrophie.png": "020bd33ac8cdbd05c2f40f1c9151a29235d1eb13335f8a75e82f06270889c39b",
@@ -75,7 +75,8 @@ const manifest={
   "diffusion/evc-pub-fonctions.js": "2418326a6e0608adca6f65d3498eb4771fbca53276fc180e5ce6dac8622dcf19",
   "diffusion/evc-pub-icone.svg": "62d3757e8f616c8747c3046852c57ccd9ff23f073d1e15d7d034a0d4b51fbb8d",
   "diffusion/evc-pub-images.js": "3551884f2dae3e249a7f85e8b2fc211955e9cabc344fe69c803ba500cec56534",
-  "diffusion/evc-pub-lecture.css": "e44f36240e7c0a931a4e8d5bbdee84f1361d70afe1ab74898dc14876e55ab46c",
+  "diffusion/evc-pub-lecture.css": "eecb9571fe0898b509d82ffeac65c3ee22c9b3b23b642608cc59164d430bdcd9",
+  "diffusion/evc-pub-liaison.js": "59412a3efdf23690798e950066273c4263ed60f7ee26b91f42e3f7761bde5cdf",
   "diffusion/evc-pub-manuel.js": "50e4ac948c3b53926cf32aabe341622da386f6d87bafb66aec3389cb617567fe",
   "diffusion/evc-pub-mouvement.js": "97f99339b352dfb8c40897ae054ff301afbba8fe4e7b1934014d3ebc0d421cf5",
   "diffusion/evc-pub-pharmacie.js": "b7981bde3c995cd437ad842ce63b712a9091e708eef527f131920f7aaab22b50",
@@ -111,10 +112,10 @@ const manifest={
   "revision.css": "41672341b1fe6b8bec4b536a0f6be390bee376ab12c8559e3ae75e5bb292db82",
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
-  "workspace.js": "7c78166a3a3354adeb17e60b25ca399931be24df5140ebc58621b32e8911cc1e",
-  "index.html": "eebcdbe4abdc6c5b20c0594b073c0a8dbed83cc62370142bc306cf4ce886e2f6",
+  "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
+  "index.html": "a59406bb3366c51465a9d2f32c4f643ce4d51a9e8f66e063d917cd66c503c4fe",
   "neurogarde/index.html": "8c612f7df0878e71ef77a7b480d29a9d2cbbb589bab74418ee9939a783dd4c9f",
-  "actualiser.html": "d7310cf222905c5904add2d6f59905359431e700e224663279b9e2dff16be3ed"
+  "actualiser.html": "acc365b42ad5a662bf7db17ee8dbfc5488a7590395468ad6b42c2b57a2f5f29d"
 };
 const scope=self.registration.scope;
 const prefix='geriatrie-public-'+new URL(scope).pathname+'-';

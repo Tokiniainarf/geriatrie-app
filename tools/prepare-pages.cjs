@@ -23,7 +23,7 @@ const css=['style.css','workspace.css','pulse.css','mobile.css','revision.css','
 const scripts=['neurogarde/src/parcours.js','neurogarde/src/pansements.js',dir+'reperes.js',dir+'manuel.js',dir+'cours.js',dir+'base.js',
   dir+'images.js',dir+'references.js',dir+'planches.js',dir+'fonctions.js',dir+'mouvement.js',dir+'cognition.js',dir+'soins.js',
   'essentiels-a.js','essentiels-b.js','essentiels-c.js','fiches.js',dir+'annales.js','evc-series.js','evc-annales.js',
-  'protocoles-has-officiels.js','clinical-pathways.js','clinical-assistant.js',dir+'pharmacie.js','workspace.js',dir+'application.js'];
+  'protocoles-has-officiels.js','clinical-pathways.js','clinical-assistant.js',dir+'pharmacie.js','workspace.js',dir+'liaison.js',dir+'application.js'];
 // Liste fermée de clichés sous licence. N'autoriser que les fichiers contrôlés, sans scanner de dossier.
 const pictureCredits=vm.runInNewContext(read(dir+'images.js')+';Iconographie',Object.create(null),{timeout:1000});
 const clinicalPictures=Object.values(pictureCredits).map(({file,author,source,license,terms,sha256})=>{

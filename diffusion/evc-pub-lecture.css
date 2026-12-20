@@ -359,3 +359,35 @@ body:has(.guideDialog[open]){overflow:hidden}
 .publicEdition #listenView img{display:block;width:100%;height:auto;max-height:42dvh;object-fit:contain}
 .publicEdition #listenView .plateCredit{font-size:13px;overflow-wrap:anywhere;line-height:1.38}
 .publicEdition #listenRead{margin-top:6px;max-width:100%;white-space:normal}
+
+/* Les liens personnels sont ajoutés seulement sur les appareils associés. */
+.publicEdition .linkedPractice{font:500 1rem/1.45 var(--display,system-ui);min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.publicEdition .linkedPractice:is(.linkAnswer,.patientLink,.linkSettings){display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 15px}
+.publicEdition .linkedPractice.patientLink{border-radius:17px;background:var(--accent-soft);padding:16px 18px;gap:14px}
+.publicEdition .patientLink>div{flex:1 1 270px;min-width:0}
+.publicEdition .patientLink p{font-size:.96rem;line-height:1.45;margin:4px 0;color:var(--text2)}
+.publicEdition .linkedPractice.patientLink.smallLink{padding:10px 14px}
+.publicEdition .linkedPractice.linkAnswer small,.publicEdition .linkedPractice.linkSettings span{flex:1 1 168px;min-width:0;font:500 .9rem/1.4 var(--display,system-ui);color:var(--text2)}
+.publicEdition .linkedPractice:is(.linkAnswer,.patientLink,.linkSettings) :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:8px;font:650 1rem/1.25 var(--display,system-ui);border:0;padding:10px 17px;margin:0;min-height:44px;background:var(--hard,#05645f);color:#fff;border-radius:22px;text-decoration:none;cursor:pointer}
+.publicEdition .linkedPractice.linkSettings button{background:transparent;color:var(--accent);text-decoration:underline;font-size:.93rem}
+.publicEdition .linkedPractice :is(button,a):focus-visible{outline:3px solid #aa5706;outline-offset:3px}
+.publicEdition .linkedPractice button:disabled{opacity:.7;cursor:progress}
+@media(max-width:540px){
+ .publicEdition .linkedPractice.linkAnswer{gap:7px;margin:5px 0 12px}
+ .publicEdition .linkedPractice.patientLink{padding:14px;gap:8px}
+ .publicEdition .patientLink a{width:100%}
+}
+@media print{.publicEdition .linkedPractice{display:none!important}}
+
+
+.publicEdition .patientLink a[aria-disabled=true]{opacity:.75;background:#485970;cursor:default}
+@media(max-width:600px){
+ .publicEdition .top-bar .top-left,.publicEdition .top-bar .top-left>div:last-child{min-width:0}
+ .publicEdition .top-bar .top-actions{flex-shrink:0}
+ .publicEdition .top-bar .top-left{gap:7px;overflow:hidden}
+ .publicEdition .top-bar .ws-top-title{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .publicEdition .clinical-landing:has(.patientLink) .clinical-hero{gap:14px;padding:16px}
+ .publicEdition .clinical-landing:has(.patientLink) .clinical-eyebrow{letter-spacing:.04em}
+ .publicEdition .clinical-landing:has(.patientLink) .clinical-privacy-card{padding:10px}
+ .publicEdition .linkedPractice.patientLink.smallLink{gap:6px;margin-block:0 12px}
+}

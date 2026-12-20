@@ -3,7 +3,7 @@ const WorkspaceUI = (() => {
   let filter = 'all';
   let query = '';
   let menuReturnFocus = null;
-  const labels = {home:'Gériatrie · EVC',ch:'Le manuel',synth:'Fiches',library:'Manuel',meds:'Médicaments',podcasts:'Podcasts',flash:'Cartes',annales:'Exercices',sujets:'Exercices',dash:'Ma progression',scores:'Scores & calculateurs',proto:'Protocoles',dict:'Dictionnaire',set:'Réglages',fav:'Vos favoris',feed:'Feed',presentations:'Présentations',clinique:'Accueil patient · Consultation guidée',graph:'Parcours liés',quiz:'Exercices',erreurs:'Exercices'};
+  const labels = {home:'Gériatrie · EVC',ch:'Le manuel',synth:'Fiches',library:'Manuel',meds:'Médicaments',podcasts:'Podcasts',flash:'Cartes',annales:'Exercices',sujets:'Exercices',dash:'Ma progression',scores:'Scores & calculateurs',proto:'Protocoles',dict:'Dictionnaire',set:'Réglages',fav:'Vos favoris',feed:'Feed',presentations:'Présentations',clinique:'Accueil patient',graph:'Parcours liés',quiz:'Exercices',erreurs:'Exercices'};
   const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const readObject = key => {

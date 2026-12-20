@@ -115,7 +115,7 @@
     const root = getRoot();
     if (!root) return;
     root.innerHTML = `
-      <section class="clinical-landing">
+      <section class="clinical-landing" data-context="${e(state.draftSetting)}">
         <div class="clinical-hero">
           <div class="clinical-hero-copy">
             <span class="clinical-eyebrow">Consultation guidée · 100 % hors ligne</span>
@@ -318,7 +318,7 @@
     const title = session.core.chiefComplaint || 'Nouvelle consultation gériatrique';
 
     root.innerHTML = `
-      <section class="clinical-workspace">
+      <section class="clinical-workspace" data-context="${e(session.setting)}" data-stage="${step+1}"${alerts.length ? ' data-priority' : ''}>
         <header class="clinical-work-header clinical-patient-header">
           <button type="button" class="clinical-back-link" onclick="ClinicalAssistant.backToCatalogue()">← Abandonner</button>
           <div class="clinical-case-title">
@@ -686,7 +686,7 @@
       <div class="clinical-snapshot-head"><span>Vue patient</span><button type="button" onclick="ClinicalAssistant.goToStep(5)">Voir l’orientation</button></div>
       <dl>
         <div><dt>Axes explorés</dt><dd>${activePathways().filter((path) => path.id !== 'global').length}</dd></div>
-        <div><dt>Alertes</dt><dd class="${alerts.length ? 'is-danger' : ''}">${alerts.length}</dd></div>
+        <div><dt>Alertes</dt><dd data-alert-count class="${alerts.length ? 'is-danger' : ''}">${alerts.length}</dd></div>
         <div><dt>Interrogatoire</dt><dd>${history.filter((item) => state.session.answers[item.id]).length}/${history.length}</dd></div>
         <div><dt>Examen</dt><dd>${exam.filter((item) => state.session.answers[item.id]).length}/${exam.length}</dd></div>
         <div><dt>Scores ajoutés</dt><dd>${Object.keys(state.session.scores || {}).length}</dd></div>
@@ -768,6 +768,14 @@
       const note = event.target.closest ? event.target.closest('[data-clinical-note]') : null;
       if (note) state.session.notes[note.getAttribute('data-clinical-note')] = note.value;
     });
+    document.addEventListener('change', (event) => {
+      if (state.session?.step !== 0 || !event.target.matches?.('[data-clinical-core]')) return;
+      const workspace = getRoot()?.firstElementChild;
+      const alerts = activeAlerts();
+      if (alerts.length && !workspace?.querySelector('.clinical-active-alerts')) {
+        workspace?.querySelector('.clinical-stepper')?.insertAdjacentHTML('afterend', renderAlertBanner(alerts));
+      }
+    });
     document.addEventListener('medicalcul:result', (event) => {
       const detail = event && event.detail;
       if (!state.session || !detail || !detail.id || !scoreIds().includes(detail.id)) return;
@@ -778,6 +786,23 @@
 
   function updateOrientationPreview() {
     if (!state.session || state.session.step !== 0) return;
+    const workspace = getRoot()?.firstElementChild;
+    const alerts = activeAlerts();
+    workspace?.toggleAttribute('data-priority', alerts.length > 0);
+    // Keep an existing warning in sync when a measurement is corrected.
+    const banner = workspace?.querySelector('.clinical-active-alerts');
+    if (banner) {
+      if (!alerts.length) banner.remove();
+      else {
+        const updated = renderAlertBanner(alerts);
+        if (banner.outerHTML !== updated) banner.outerHTML = updated;
+      }
+    }
+    const count = workspace?.querySelector('.clinical-snapshot [data-alert-count]');
+    if (count) {
+      count.textContent = String(alerts.length);
+      count.classList.toggle('is-danger', alerts.length > 0);
+    }
     const panel = document.getElementById('clinicalDetectedAxes');
     const heading = document.getElementById('clinicalCaseHeading');
     const activeStrip = document.getElementById('clinicalActivePaths');
