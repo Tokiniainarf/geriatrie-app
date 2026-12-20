@@ -21,9 +21,21 @@ function page(name,html){
 }
 const css=['style.css','workspace.css','pulse.css','mobile.css','revision.css','essentiels.css','protocoles-evc.css','manuel-evc.css','evc-annales.css',dir+'lecture.css'];
 const scripts=['neurogarde/src/parcours.js','neurogarde/src/pansements.js',dir+'reperes.js',dir+'manuel.js',dir+'cours.js',dir+'base.js',
+  dir+'images.js',dir+'references.js',dir+'planches.js',dir+'fonctions.js',dir+'mouvement.js',dir+'cognition.js',dir+'soins.js',
   'essentiels-a.js','essentiels-b.js','essentiels-c.js','fiches.js',dir+'annales.js','evc-series.js','evc-annales.js',
   'protocoles-has-officiels.js','clinical-pathways.js','clinical-assistant.js',dir+'pharmacie.js','workspace.js',dir+'application.js'];
-const media=[dir+'edition.js',dir+'ecg.png',dir+'talon-0.webp',dir+'talon-1.webp',dir+'icone.svg',dir+'app.webmanifest'];
+// Liste fermée de clichés sous licence. N'autoriser que les fichiers contrôlés, sans scanner de dossier.
+const pictureCredits=vm.runInNewContext(read(dir+'images.js')+';Iconographie',Object.create(null),{timeout:1000});
+const clinicalPictures=Object.values(pictureCredits).map(({file,author,source,license,terms,sha256})=>{
+  if(!/^diffusion\/evc-med-[a-z-]+\.(?:png|jpg|webp)$/.test(file)||
+    !(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(source)||
+      /^https:\/\/pmc\.ncbi\.nlm\.nih\.gov\/articles\/(?:PMC7213680\/figure\/FIG[123]|PMC9187729\/figure\/Fig1|PMC13050467\/figure\/FIG[123]|PMC10937807\/figure\/Fig[47]|PMC13755702\/figure\/f2|PMC12548762\/figure\/FIG[12])\/$/.test(source))||!author||
+    !/^(?:CC0|Domaine public|CC BY(?:-SA)? [234]\.\d)$/.test(license)||
+    !terms.startsWith('https://creativecommons.org/')||
+    createHash('sha256').update(fs.readFileSync(file)).digest('hex')!==sha256)throw Error('Document de cours ou licence à contrôler · '+file);
+  return file;
+});
+const media=[...clinicalPictures,dir+'edition.js',dir+'ecg.png',dir+'talon-0.webp',dir+'talon-1.webp',dir+'icone.svg',dir+'app.webmanifest'];
 const shared=['style.css','game.js','scene.jpg','outfit.woff2','nunito.woff2','outfit-LICENSE.txt','nunito-LICENSE.txt','three-LICENSE.txt'].map(f=>'neurogarde/'+f);
 const staticFiles=[...css,...scripts,...media,...shared].sort();
 const templates=Object.keys(routes).map(k=>dir+k+path.extname(routes[k]));
@@ -65,7 +77,9 @@ function accueil(){
     .replace('neurogarde/cover.webp','neurogarde/scene.jpg')
     .replace('MANUEL CNEG · 5ᵉ ÉDITION','MANUEL ILLUSTRÉ · EVC')
     .replace('CNEG · 5e édition · 2021','Édition publique · EVC')
-    .replace('Un thème, un item…','Un thème, une notion…')
+    .replace('Les 20 chapitres','Cours et entraînement')
+    .replace('Un thème, un item…','Un thème, une figure, une notion…')
+    .replace('Filtrer la bibliothèque','Chercher dans les cours et les figures')
     .replace('class="ws-library-tools"','id="publicTools" class="ws-library-tools"')
     .replace('<div class="ws-welcome">','<div id="updateStatus" role="status" hidden></div><div class="ws-welcome">');
   const bottom=source.match(/<nav class="bottom-nav".*?<\/nav>/)[0];

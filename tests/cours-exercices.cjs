@@ -27,7 +27,8 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
   await l('[data-chapter=ch13] .ws-chapter-open').press('Enter');
   assert.match(await l('.longLesson h1').innerText(),/Alitement et escarres/);
   await l('.guideToVisual').press('Enter');
-  assert(await l('.guideZoom').evaluate(e=>e===document.activeElement&&e.getBoundingClientRect().top>50));
+  await l('[data-picture="figure"]').press('Enter');
+  assert(await l('[data-heel] .guideZoom').evaluate(e=>e===document.activeElement&&e.getBoundingClientRect().top>50));
   await l('#chapterPosition').tap();
   await l('[data-part="7"]').press('Enter');
   await p.waitForFunction(()=>localStorage['evc.guide.ch13']==='7');

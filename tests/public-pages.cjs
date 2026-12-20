@@ -81,21 +81,21 @@ async function test(browser){
  await tap('#guideBookmark');
  await tap('button[aria-label="Agrandir le texte"]');
  await tap('.guideNotes summary');await loc('#guideNotes').fill('Mon rappel de révision.');
- await loc('#vCh .guideFigure').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await shot('talon');
- await loc('#vCh .guideZoom').press('Enter');await loc('.guideDialog').waitFor();
+ await loc('#vCh .guideFigure[data-heel]').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await shot('talon');
+ await loc('#vCh [data-heel] .guideZoom').press('Enter');await loc('.guideDialog').waitFor();
  await page.keyboard.press('Escape');
  assert.equal(await loc('dialog[open]').count(),0);
  await ctx.setOffline(true);
  await page.reload();
- await loc('#vCh.active .guideFigure').waitFor();
+ await loc('#vCh.active .guideFigure[data-heel]').waitFor();
  assert.equal(await loc('#guideNotes').inputValue(),'Mon rappel de révision.');
  assert.equal(await loc('#guideBookmark').getAttribute('aria-pressed'),'true');
  for(let i=1;i<=20;i++){
   const result=await page.evaluate(n=>{
     showCh('ch'+n);
     const v=document.querySelector('#vCh');
-    const g=v.querySelector('.guideFigure svg');
-    const lesson={n,fig:g.children.length,steps:v.querySelectorAll('.guidePart').length,source:v.querySelectorAll('.guideSources a[href^="https://"]').length,dx:document.body.scrollWidth-innerWidth};
+    const g=v.querySelector('.guideFigure .guideDrawing>:is(svg,img)');
+    const lesson={n,fig:g.tagName==='IMG'&&g.getAttribute('alt')?2:g.children.length,steps:v.querySelectorAll('.guidePart').length,source:v.querySelectorAll('.guideSources a[href^="https://"]').length,dx:document.body.scrollWidth-innerWidth};
     Fiches.choose(n);
     return {...lesson,dx2:document.body.scrollWidth-innerWidth,fiche:document.querySelector('.studyNote')?.dataset.ch};
   },i);

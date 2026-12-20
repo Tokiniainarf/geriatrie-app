@@ -10,8 +10,74 @@ function putRoute(params={},replace=false){
   const depth=history.state?.evcDepth||0;
   history[replace?'replaceState':'pushState']({evcDepth:depth+(replace?0:1)},'',url);
 }
-const chapterTerms=GuideEVC.map((g,i)=>Pocket.normal([i+1,g[0],...g.slice(10),...(CoursGeriatrie[i]?[CoursGeriatrie[i].title,CoursGeriatrie[i].subject,CoursGeriatrie[i].lead,CoursGeriatrie[i].text]:[...g.slice(1),...GuideCases[i].slice(0,3)]),
- i===12?'appui exsudat nécrose phlyctène stade 1 stade 2 stade 3 stade 4 '+woundExamples.flat().join(' ')+' '+Pansements.terms:i===13?'IMC albuminémie dénutrition poids perte de poids':''].join(' ')));
+const chapterTerms=GuideEVC.map((g,i)=>Pocket.normal([i+1,g[0],...g.slice(10),...(CoursGeriatrie[i]?[CoursGeriatrie[i].title,CoursGeriatrie[i].subject,CoursGeriatrie[i].lead,CoursGeriatrie[i].text,...CoursGeriatrie[i].parts.flatMap(p=>p.body.map(b=>Planches.description(b.media)))]:[...g.slice(1),...GuideCases[i].slice(0,3)]),
+ i===12?heelLegends.join(' ')+' appui exsudat nécrose phlyctène stade 1 stade 2 stade 3 stade 4 '+woundExamples.flat().join(' ')+' '+Pansements.terms:i===13?'IMC albuminémie dénutrition poids perte de poids':''].join(' ')));
+// Les mêmes passages alimentent la recherche du Manuel et la loupe globale.
+// Les numéros des parties, déjà enregistrés par les éditions précédentes, restent stables.
+const headingText=t=>t.replaceAll('**','');
+const studyIndex=new Map();
+function studyPlaces(n){
+ if(studyIndex.has(n))return studyIndex.get(n);
+ const items=[];
+ function place(name,params,weight){
+   const item={name,params,weight,heading:Pocket.normal(name),text:''};items.push(item);return item;
+ }
+ CoursGeriatrie[n-1]?.parts.forEach(({heading,body},i)=>{
+   const part={partie:i+1};
+   let line=place(heading,part,4),sub=0;
+   for(const b of body){
+     if(b.sub)line=place(headingText(b.sub),{...part,sous:++sub},5);
+     else if(b.media){
+       const fig=Planches.get(b.media);
+       if(fig)fig.views.forEach((v,j)=>{
+          const name=fig.title+(fig.views.length>1?' · '+v.name:'');
+          const picture=place(name,{figure:b.media,vue:j+1},6);
+          picture.text=Pocket.normal([v.caption,v.alt].join(' '));
+       });
+       else if(b.media==='figure'&&n===13)heelLegends.forEach((caption,j)=>{
+         const picture=place(GuideEVC[n-1][10]+' · '+(j?'Talon libre':'En appui'),{figure:b.media,vue:j+1},6);
+         picture.text=Pocket.normal(caption);
+       });
+     }else{
+       const fragment=b.p||b.example||b.note||b.list?.join(' ')||b.table?.flat().join(' ')||'';
+       line.text+=' '+Pocket.normal(headingText(fragment));
+     }
+   }
+ });
+ studyIndex.set(n,items);
+ return items;
+}
+function studyMatch(n,query){
+ const q=Pocket.normal(query?.trim());
+ const chapter=CoursGeriatrie[n-1];
+ if(!chapter||q.length<2||Pocket.normal(GuideEVC[n-1][0]+' '+chapter.title).includes(q))return null;
+ const words=q.split(/\s+/);
+ let best=0,place=null;
+ for(const item of studyPlaces(n)){
+   const all=item.heading+' '+item.text;
+   if(!words.every(w=>all.includes(w)))continue;
+   const score=words.every(w=>item.heading.includes(w))?20+item.weight:
+       (all.includes(q)?8:1)+(item.params.figure?0:1);
+   if(score>best){place=item;best=score}
+ }
+ return place;
+}
+function libraryMatch(n){
+ return studyMatch(n,byId('librarySearch')?.value);
+}
+function storedChapterPlace(n){
+ const key='evc.guide.ch'+n,part=Number(getValue(key)),lesson=CoursGeriatrie[n-1];
+ if(!Number.isInteger(part)||part<1||part>(lesson?.parts.length||3))return null;
+ const at=jsonValue(key+'.point',null);
+ if(lesson&&at?.partie===part){
+   if(at.cles===1&&lesson.keys.length)return {part,name:'Points clés',params:{cles:1}};
+   const selected=studyPlaces(n).find(p=>at.figure?
+     at.figure===p.params.figure&&at.vue===p.params.vue&&lesson.parts[part-1].body.some(b=>b.media===at.figure):
+     p.params.partie===part&&p.params.sous===at.sous);
+   if(selected)return {part,name:selected.name,params:selected.params};
+ }
+ return {part,name:lesson?.parts[part-1].heading||GuideTraining[n]?.[part-1]?.[0],params:{partie:part}};
+}
 window.EvcPublic={
  matchChapter(ch,query){
    const text=chapterTerms[Number(ch.id.slice(2))-1];
@@ -21,31 +87,45 @@ window.EvcPublic={
    const n=Number(ch.id.slice(2)),last=Number(getValue('evc.guide.'+ch.id));
    const course=CoursGeriatrie[n-1];
    const state=last>=1&&last<=(course?.parts.length||3)?'Reprise au point '+last:visited?'Consulté':course?course.time+' min':'3 questions';
-   const label='Chapitre '+String(n).padStart(2,'0');
+   const label='Chapitre '+String(n).padStart(2,'0'),match=libraryMatch(n);
    return `<span class="chapterArt">${chapterEmblem(n)}</span>
     <span class="ws-chapter-copy"><span class="ws-chapter-meta">${label}${state?' · '+state:''}</span>
-    <strong class="ch-row-title">${esc(ch.t)}</strong><span class="chapterTopic">${esc(ch.topic)}</span></span>`;
+    <strong class="ch-row-title">${esc(ch.t)}</strong><span class="chapterTopic">${match?'→ '+esc(match.name):esc(ch.topic)}</span></span>`;
  },
  practice(n){sw('quiz',{n})},
  onIndex(){putRoute({mode:'synth'},true)},
  paper(id,n){putRoute({sujet:id,question:n>1?n:null},true)}
 };
-function showCh(id){
+function showCh(id,locationInChapter){
  const n=Number(String(id).replace(/^ch/,''));
  if(!Number.isInteger(n)||!GuideEVC[n-1])return sw('library');
  const key='ch'+n;
+ if(S.view==='library'&&locationInChapter===undefined){
+   const match=libraryMatch(n);
+   if(match)locationInChapter=new URLSearchParams(match.params);
+ }
  S.ch=key;
  if(!S.read.includes(key)){S.read.push(key);persist('grd',JSON.stringify(S.read))}
  persist('g_last_chapter',key);
- sw('ch',{chapter:n});
+ sw('ch',{chapter:n,locationInChapter});
 }
 function goBack(){
  if(history.state?.evcDepth>0)return history.back();
  if(S.view==='synth'&&Fiches.current)return Fiches.back();
  sw(S.view==='ch'?'library':'home',{replace:true});
 }
-function renderHome(){WorkspaceUI.renderHome()}
-function idleReading(){if(liveVoice){speechSynthesis.cancel();liveVoice=null}}
+function renderHome(){
+ WorkspaceUI.renderHome();
+ const id=getValue('g_last_chapter');
+ if(!APP_DATA.chapters.some(ch=>ch.id===id))return;
+ const mark=storedChapterPlace(+id.slice(2));
+ if(mark)byId('resumeStudy').onclick=()=>showCh(id,new URLSearchParams(mark.params));
+}
+function idleReading(){
+ // Certains moteurs déclenchent immédiatement onend lors de cancel().
+ // Invalider le segment avant d'annuler empêche le départ du suivant.
+ if(liveVoice){liveVoice=null;speechSynthesis.cancel()}
+}
 function sw(view,opts={}){
  if(!appViews.has(view))view='home';
  for(const v of ['feed','quiz','flash'])if(v!==view)appViews.get(v).replaceChildren();
@@ -56,7 +136,12 @@ function sw(view,opts={}){
  S.view=view;byId('btnBack').hidden=view==='home';byId('topLogoIcon').hidden=view!=='home';
  let route=view==='home'?{}:{mode:view};
  if(view==='synth'&&opts.fiche)route={fiche:opts.fiche,rappel:opts.recall?1:null,jour:opts.day};
- if(view==='ch')route={chapitre:S.ch};
+ if(view==='ch'){
+   route={chapitre:S.ch};
+   for(const name of ['partie','sous','figure','vue','cles']){
+     if(opts.locationInChapter?.has(name))route[name]=opts.locationInChapter.get(name);
+   }
+ }
  if(view==='quiz'&&opts.n)route={mode:view,n:opts.n};
  if(view==='presentations'&&opts.n)route={mode:view,n:opts.n,page:(opts.page||0)+1};
  if(view==='sujets'&&opts.paper)route={sujet:opts.paper,question:opts.index||null};
@@ -66,7 +151,7 @@ function sw(view,opts={}){
  window.scrollTo({top:0,behavior:'instant'});
  switch(view){
   case 'home':case 'library':renderHome();break;
-  case 'ch':renderChapter(opts.chapter);break;
+  case 'ch':renderChapter(opts.chapter,opts.locationInChapter);break;
   case 'synth':if(!opts.fiche&&Fiches.current)Fiches.back();else Fiches.render();break;
   case 'sujets':EvcAnnals.papers(opts.paper,opts.index);break;
   case 'annales':EvcAnnals.mount(opts);break;
@@ -92,7 +177,7 @@ function restoreRoute(){
   const n=Number(args.get('fiche')),paper=args.get('sujet')||(args.has('evcp')?'evcp-'+args.get('evcp'):'');
   const mode=args.get('mode');
   if(Number.isInteger(n)&&GuideEVC[n-1])return Fiches.choose(n,args.get('rappel')==='1',args.has('jour')?Number(args.get('jour')):undefined);
-  if(args.get('chapitre'))return showCh(args.get('chapitre'));
+  if(args.get('chapitre'))return showCh(args.get('chapitre'),args);
   if(EvcAnnals.paperFor(paper)||EvcAnnals.resolve(paper)||paper==='interne-2025'){
     const patterns={conf:'confus|agitation|delirium',fall:'chut|sol|tomb',nut:'denutri|nutrition|amaigrissement',dry:'deshydrat|rehydrat|hypernatrem',skin:'escarr|plaie de pression',ions:'natrem|kaliem',cog:'cognit|memoire|alzheimer',heart:'cardia|orthostati|dyspn|fibrillation',infect:'pneum|infect|antibio',renal:'renale|creatinin|urinaire|retention',auto:'fragilit|autonomie|dependance',pain:'douleur|douloure|osteoporos|fractur',eth:'palliat|consentement|directiv',diab:'diabet|glycem|insulin',brain:'avc|vasculaire cerebral|aphasie|deglutition',sensory:'surdit|auditif|vision',mood:'depress|humeur',joint:'arthrose',rx:'medicament|iatrog',urine:'incontinence',psy:'psychotrope|neurolept|hypnotiq|benzodiaz'};
     const theme=args.get('theme');
@@ -116,10 +201,14 @@ function onSearch(query){
  root.replaceChildren();
  if(!q){root.style.display='none';return}
  const list=[];
- const match=s=>q.split(/\s+/).every(v=>Pocket.normal(s).includes(v));
+ const words=q.split(/\s+/);
+ const match=s=>{const normalized=Pocket.normal(s);return words.every(v=>normalized.includes(v))};
  GuideEVC.forEach((g,i)=>{
   const n=i+1;
-  if(match(chapterTerms[i]))list.push(['Ch. '+n+' · '+g[0],()=>showCh(n)]);
+  if(match(chapterTerms[i])){
+    const place=studyMatch(n,q);
+    list.push(['Ch. '+n+' · '+g[0]+(place?' → '+place.name:''),()=>showCh(n,place?new URLSearchParams(place.params):null)]);
+  }
   if(match([g[3],GuideCases[i][2],window.Essentiels[n]?.situation,window.Essentiels[n]?.consigne].join(' ')))list.push(['Exercices '+n+' · '+g[0],()=>sw('quiz',{n})]);
   const d=window.Essentiels[n]||{};
   if(match([n,g[0],JSON.stringify(Fiches.cards[i].slice(0,6)),JSON.stringify(d.lignes)].join(' ')))list.push(['Fiche '+n+' · '+g[0],()=>Fiches.choose(n)]);
@@ -229,6 +318,8 @@ function guideTable(rows,heading){
  <tbody>${rest.map(([label,...row])=>`<tr><th scope="row">${guideText(label)}</th>${row.map((v,i)=>`<td><span class="colKey" aria-hidden="true">${esc(head[i+1])}</span>${guideText(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
 }
 function courseBody(block,n,title){
+ if(block.example)return '<aside class="guideWorked"><b>En pratique</b><p>'+guideText(block.example)+'</p></aside>';
+ if(Planches.get(block.media))return Planches.frame(block.media);
  if(block.p)return '<p>'+guideText(block.p)+'</p>';
  if(block.note)return '<aside class="guideCaution"><b>Point de vigilance</b><p>'+guideText(block.note)+'</p></aside>';
  if(block.list)return '<ul>'+block.list.map(v=>'<li>'+guideText(v)+'</li>').join('')+'</ul>';
@@ -259,31 +350,55 @@ function trainBody(n,i,row){
    <aside class="solutionWhy"><b>Raisonnement</b><p>${esc(why)}</p></aside></details>
   </div>`
 }
-function renderChapter(n){
+function renderChapter(n,locationInChapter){
  const g=GuideEVC[n-1],id='ch'+n,root=appViews.get('ch'),lesson=CoursGeriatrie[n-1];
  const parts=lesson?.parts||GuideTraining[n].map(([heading])=>({heading}));
- const refs=[...(extras[n]||[]),...(window.Essentiels[n]?.refs||[])].filter(([,url],i,a)=>a.findIndex(r=>r[1]===url)===i);
+ const refs=[...(ReferencesCours[n]||[]),...(extras[n]||[]),...(window.Essentiels[n]?.refs||[])].filter(([,url],i,a)=>a.findIndex(r=>r[1]===url)===i);
  const noteKey='grd_notes_'+id;
  const reviewKey='evc.guide.'+id;
- const marked=Number(getValue(reviewKey));
  const label=lesson?'Cours · '+lesson.time+' min':'Entraînement · 3 questions';
- const section=({heading,body},i)=>`<section class="guidePart" id="etape-${i+1}" data-index="${i+1}" tabindex="-1">
-  <h2><span>${i+1}</span>${esc(heading)}</h2>
-  ${lesson?body.map(b=>courseBody(b,n,heading)).join(''):trainBody(n,i,GuideTraining[n][i])}</section>`;
+ const plates=lesson?parts.flatMap((p,index)=>p.body.flatMap(({media})=>{
+   const fig=Planches.get(media);
+   return fig||media==='figure'?[{id:media,title:fig?.title||g[10],views:fig?.views.length||(n===13?2:1),section:index+1}]:[];
+ })):[];
+ const keys=lesson?.keys||[];
+ const mark=storedChapterPlace(n);
+ const subitems=parts.map(p=>(p.body||[]).filter(b=>b.sub).map(b=>headingText(b.sub)));
+ function planEntry({heading},i){
+   const part=i+1,rows=subitems[i],start=`<button type="button" data-part="${part}">${part} · ${esc(heading)}</button>`;
+   if(!rows.length)return start;
+   return `<div class="guidePlanGroup">${start}
+    <button type="button" class="guideDrill" data-drill="${part}" aria-expanded="false" aria-label="Sous-parties de ${esc(heading)}" aria-controls="below-${part}">
+     <span>${rows.length}</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+    </button>
+    <div id="below-${part}" class="guideBelow" hidden>${rows.map((h,k)=>`<button type="button" data-sub="${part}-${k+1}">${esc(h)}</button>`).join('')}</div>
+   </div>`;
+ }
+ const section=({heading,body},i)=>{
+   let sub=0;
+   return `<section class="guidePart" id="etape-${i+1}" data-index="${i+1}" tabindex="-1">
+    <h2><span>${i+1}</span>${esc(heading)}</h2>
+    ${lesson?body.map(b=>b.sub?
+      `<h3 class="courseSub" id="etape-${i+1}-${++sub}" data-subindex="${sub}" tabindex="-1">${guideText(b.sub)}</h3>`:
+      courseBody(b,n,heading)).join(''):trainBody(n,i,GuideTraining[n][i])}</section>`;
+ };
  root.innerHTML=`<div class="guidePage">
  <nav class="guideTop" aria-label="Lecture"><button onclick="sw('library')">‹ Sommaire</button><button id="guideBookmark" aria-pressed="${S.bm.includes(id)}" onclick="quickBm('${id}')">${S.bm.includes(id)?'★':'☆'} Favori</button>${readingTools()}</nav>
  <article class="guideChapter ${lesson?'longLesson':'trainingChapter'}">
  <div class="guideEyebrow">Chapitre ${String(n).padStart(2,'0')} · ${label}</div>
  <h1>${esc(lesson?.title||g[0])}</h1>
- ${marked>=1&&marked<=parts.length&&Number.isInteger(marked)?`<button class="continueReading" data-part="${marked}">Reprendre au point ${marked} · ${esc(parts[marked-1].heading)} ↓</button>`:''}
+ ${mark?`<button class="continueReading" data-part="${mark.part}">Reprendre au point ${mark.part} · ${esc(mark.name)} ↓</button>`:''}
  ${lesson?`<p class="courseLead">${guideText(lesson.lead)}</p>`:`<div class="guideIntro"><b>Cas fictif</b> ${esc(g[3])}</div>`}
  <div class="guideActions">
  <details class="guideOutline"><summary>${lesson?'Plan du cours':'Questions'}</summary>
-  <nav class="guidePlan" aria-label="Plan du chapitre">${parts.map(({heading},i)=>`<button data-part="${i+1}">${i+1} · ${esc(heading)}</button>`).join('')}</nav>
+  <nav class="guidePlan" aria-label="Plan du chapitre">${parts.map(planEntry).join('')}</nav>
  </details>
- <button class="guideToVisual" type="button" aria-label="Voir le schéma · ${esc(g[10])}"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.3"/><path d="M3 17l5-4 3 2 4-5 6 7"/></svg>Schéma</button>
+ <button class="guideToVisual" type="button" ${plates.length?'aria-expanded="false" aria-controls="coursePictures"':'aria-label="Voir le schéma · '+esc(g[10])+'"'}><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.3"/><path d="M3 17l5-4 3 2 4-5 6 7"/></svg>${plates.length>1?plates.length+' figures':plates.length?'1 figure':'Schéma'}</button>
+ ${plates.length?`<nav id="coursePictures" class="guidePlan" aria-label="Figures du chapitre" hidden>${plates.map((f,i)=>`<button type="button" data-picture="${f.id}"><span>${i+1}</span> <span>${esc(f.title)}<small>Partie ${f.section}${f.views>1?' · '+f.views+' vues':''}</small></span></button>`).join('')}</nav>`:''}
+ ${keys.length?`<button class="goToKeys" type="button">Points clés ↓</button>`:''}
  </div>
  ${parts.map(section).join('')}
+ ${keys.length?`<aside class="chapterKeys" tabindex="-1" aria-labelledby="courseKeys"><h2 id="courseKeys">Points clés</h2><ul>${keys.map(k=>`<li>${guideText(k)}</li>`).join('')}</ul></aside>`:''}
  ${lesson?'':buildFigureBlock(n)}
  <div class="guideChoices afterChapter"><button onclick="Fiches.choose(${n})">Fiche ${n}</button><button onclick="EvcPublic.practice(${n})">Exercices</button><a href="neurogarde/index.html#play:${g[2]}">Cas 3D associé →</a></div>
  <details class="guideNotes" ${getValue(noteKey)?'open':''}><summary>Mes notes</summary><label>Conservées sur cet appareil<textarea id="guideNotes" rows="4">${esc(getValue(noteKey))}</textarea></label><small role="status"></small></details>
@@ -300,17 +415,85 @@ function renderChapter(n){
  root.querySelector('.guideOutline').id='chapterOutline';
  byId('workspaceTitle').replaceChildren(planButton);
  planButton.onclick=()=>root.querySelector('.guideToStart').click();
- root.querySelector('.guideToVisual').onclick=()=>{
-   root.querySelector('.guideZoom').focus({preventScroll:true});
-   root.querySelector('.guideFigure').scrollIntoView({block:'center',behavior:'instant'})
+ const pictureIndex=root.querySelector('#coursePictures'),picturesButton=root.querySelector('.guideToVisual'),outline=root.querySelector('.guideOutline');
+ // Un choix explicite modifie le lien partageable sans ajouter d’étape au bouton Retour.
+ // Le simple défilement ne modifie que le repère local.
+ let lastPoint='';
+ function remember(target,changeLink=false){
+   if(S.view!=='ch'||S.ch!==id)return;
+   const v=String(target.partie);
+   if(changeLink){
+     const {partie,...details}=target;
+     putRoute({chapitre:id,...(target.figure||target.cles?details:target)},true);
+   }
+   const point=JSON.stringify(target);
+   if(lastPoint===point)return;
+   lastPoint=point;
+   if(getValue(reviewKey)!==v)persist(reviewKey,v);
+   if(getValue(reviewKey+'.point')!==point)persist(reviewKey+'.point',point);
+ }
+ function rememberPicture(el){
+   const section=el.closest('.guidePart');
+   if(section)remember({partie:+section.dataset.index,figure:el.dataset.plate||'figure',vue:Number(el.dataset.view??el.dataset.heel??0)+1},true);
+ }
+ root.querySelectorAll('.atlasFrame').forEach(f=>Planches.watch(f,()=>rememberPicture(f)));
+ const heel=root.querySelector('figure[data-heel]');
+ if(heel)heel.onView=()=>rememberPicture(heel);
+ function toggleIndex(open){
+   if(!pictureIndex)return;
+   pictureIndex.hidden=!open;
+   picturesButton.setAttribute('aria-expanded',String(open));
+   if(open)outline.open=false;
+ }
+ function focusReading(el,focus=el){
+   if(!el)return;
+   toggleIndex(false);outline.open=false;
+   focus?.focus({preventScroll:true});
+   el.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ function jumpPicture(key,view=0){
+   const f=plates.find(f=>f.id===key);
+   if(plates.length&&!f)return;
+   const el=f&&f.id!=='figure'?byId('figure-'+f.id):root.querySelector('.guideFigure:not(.atlasFrame)');
+   if(!el)return;
+   if(view>=1&&view<=f?.views&&Number.isInteger(view))el.querySelectorAll('[data-side],.guideCompare button')[view-1]?.click();
+   focusReading(el,el.querySelector('.guideZoom'));
+   rememberPicture(el);
+ }
+ picturesButton.onclick=()=>{
+   if(!pictureIndex)return jumpPicture('figure');
+   toggleIndex(pictureIndex.hidden);
+   if(!pictureIndex.hidden)root.querySelector('.guideActions').scrollIntoView({block:'start',behavior:'instant'});
  };
+ outline.ontoggle=()=>{if(outline.open)toggleIndex(false)};
+ if(pictureIndex){
+   pictureIndex.onkeydown=e=>{if(e.key==='Escape'){toggleIndex(false);picturesButton.focus()}};
+   root.querySelectorAll('[data-picture]').forEach(b=>b.onclick=()=>jumpPicture(b.dataset.picture));
+   root.querySelectorAll('[data-plates]').forEach(b=>b.onclick=()=>{
+     toggleIndex(true);
+     const btn=[...pictureIndex.querySelectorAll('button')].find(x=>x.dataset.picture===b.closest('figure').dataset.plate);
+     btn?.focus({preventScroll:true});btn?.scrollIntoView({block:'center',behavior:'instant'});
+   });
+ }
+ if(keys.length)root.querySelector('.goToKeys').onclick=()=>go({cles:1});
  root.querySelector('.guideToStart').onclick=()=>{
-   const outline=root.querySelector('.guideOutline');outline.open=true;outline.querySelector('summary').focus({preventScroll:true});outline.scrollIntoView({block:'start',behavior:'instant'})
+   const position=storedChapterPlace(n);
+   outline.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'));
+   if(position){
+     const {part,params}=position;
+     outline.querySelector('[data-part="'+part+'"]')?.setAttribute('aria-current','location');
+     if(params.sous){
+       const b=outline.querySelector('[data-drill="'+part+'"]');
+       if(b)toggleTopics(b,true);
+       outline.querySelector('[data-sub="'+part+'-'+params.sous+'"]')?.setAttribute('aria-current','location');
+     }
+   }
+   outline.open=true;outline.querySelector('summary').focus({preventScroll:true});outline.scrollIntoView({block:'start',behavior:'instant'})
  };
  if(n===13)guideStage(root.querySelector('[data-stage="2"]'));
  if(n===14)setExampleWeight(56);
  updateTextTools();
- root.querySelectorAll('.guidePart abbr[title],.guideCase abbr[title]').forEach(word=>{
+ root.querySelectorAll('.guidePart abbr[title],.guideCase abbr[title],.chapterKeys abbr[title]').forEach(word=>{
    const term=document.createElement('button');
    term.className='guideTerm';term.textContent=word.textContent;
    term.setAttribute('aria-label','Définition de '+word.textContent);
@@ -326,10 +509,69 @@ function renderChapter(n){
   if(ok)persist(noteKey+'_ts',Date.now().toString());
   e.target.parentNode.nextElementSibling.textContent=ok?'Notes enregistrées':'Stockage indisponible';
  };
- root.querySelectorAll('button[data-part]').forEach(b=>b.onclick=()=>{
-  root.querySelector('.guideOutline').open=false;
-  const section=byId('etape-'+b.dataset.part);section.focus({preventScroll:true});section.scrollIntoView({block:'start',behavior:'instant'});persist(reviewKey,b.dataset.part);
+ function go(target){
+   const f=target?.figure;
+   const part=+target?.partie,sub=+target?.sous;
+   if(f)return jumpPicture(f,+target.vue);
+   if(Number.isInteger(part)&&part>=1&&part<=parts.length){
+     const subsection=Number.isInteger(sub)&&sub>0&&sub<=subitems[part-1].length;
+     focusReading(byId('etape-'+part+(subsection?'-'+sub:'')));
+     remember(subsection?{partie:part,sous:sub}:{partie:part},true);
+   }else if(keys.length&&target?.cles!==undefined){
+     focusReading(root.querySelector('.chapterKeys'));
+     remember({partie:parts.length,cles:1},true);
+   }
+ }
+ function toggleTopics(b,open){
+   b.setAttribute('aria-expanded',String(open));
+   byId(b.getAttribute('aria-controls')).hidden=!open;
+ }
+ root.querySelectorAll('button[data-drill]').forEach(b=>b.onclick=()=>{
+   toggleTopics(b,b.getAttribute('aria-expanded')!=='true');
  });
+ outline.onkeydown=e=>{
+   if(e.key!=='Escape')return;
+   const below=e.target.closest('.guideBelow');
+   const button=below?.parentElement.querySelector('[data-drill]');
+   if(button){toggleTopics(button,false);button.focus();return}
+   outline.open=false;
+   outline.querySelector('summary').focus();
+ };
+ root.querySelectorAll('button[data-sub]').forEach(b=>b.onclick=()=>{
+   const [partie,sous]=b.dataset.sub.split('-');
+   go({partie,sous});
+ });
+ root.querySelectorAll('button[data-part]').forEach(b=>b.onclick=()=>{
+   go(b.classList.contains('continueReading')?mark.params:{partie:b.dataset.part});
+ });
+ // Le numéro de partie historique reste lisible par les versions précédentes.
+ // Le repère fin contient uniquement des identifiants de lecture, sans copie des notes.
+ const stops=[...root.querySelectorAll('.guidePart')].map(section=>({
+   section,stops:[...section.querySelectorAll('.courseSub,.atlasFrame,figure[data-heel]')]
+ }));
+ const keyBlock=root.querySelector('.chapterKeys');
+ root.rememberPlace=()=>{
+   if(S.view!=='ch'||S.ch!==id||outline.open||pictureIndex&&!pictureIndex.hidden)return;
+   const threshold=Math.max(125,Math.min(innerHeight*.33,165));
+   const part=stops.findLast(item=>item.section.getBoundingClientRect().top<=threshold);
+   const v=part?.section.dataset.index||'1';
+   const pos=planButton.querySelector('span'),count=v+' / '+stops.length;
+   if(pos.textContent!==count)pos.textContent=count;
+   if(!part)return;
+   if(keyBlock&&keyBlock.getBoundingClientRect().top<=threshold)return remember({partie:parts.length,cles:1});
+   const target={partie:+v};
+   if(part.section.getBoundingClientRect().top<40){
+     const sub=part.stops.findLast(item=>{
+       const rect=item.getBoundingClientRect();
+       return rect.top<=threshold&&(item.dataset.subindex||rect.bottom>threshold);
+     });
+     if(sub?.dataset.plate){target.figure=sub.dataset.plate;target.vue=+sub.dataset.view+1}
+     else if(sub?.dataset.heel!==undefined){target.figure='figure';target.vue=+sub.dataset.heel+1}
+     else if(sub?.dataset.subindex)target.sous=+sub.dataset.subindex;
+   }
+   remember(target);
+ };
+ if(locationInChapter)go(Object.fromEntries(locationInChapter));
 }
 
 function showPanel(view,title,content,hint=''){
@@ -351,75 +593,154 @@ function renderSlides(n,page=0){
  <button onclick="${page<3?'slide('+n+','+(page+1)+')':'Fiches.choose('+n+',true)'}">${page<3?'Suivante →':'Me tester →'}</button></nav>`);
 }
 function renderListening(){
- showPanel('podcasts','Écouter les chapitres',`<p id="voiceInfo" role="status"></p><div id="voiceTrack"></div>${chapterChoices('readAloud')}`,'Lecture du texte original avec une voix française installée sur cet appareil.');
+ showPanel('podcasts','Écouter les chapitres',`<p id="voiceInfo" role="status"></p><div id="voiceTrack"></div>${chapterChoices('readAloud')}`,'Le cours et les légendes sont lus par une voix française installée sur ton appareil.');
  byId('voiceInfo').textContent=localVoice()?'Choisis un chapitre à écouter.':'Aucune voix française locale détectée. La transcription reste accessible.';
 }
-function localVoice(){return window.speechSynthesis?.getVoices().find(v=>v.localService&&/^fr(-|_)/i.test(v.lang))}
+function localVoice(){
+ if(!window.SpeechSynthesisUtterance)return;
+ const voices=window.speechSynthesis?.getVoices().filter(v=>v.localService&&/^fr(?:[-_]|$)/i.test(v.lang))||[];
+ return voices.find(v=>v.default)||voices.find(v=>/^fr[-_]fr$/i.test(v.lang))||voices[0];
+}
 function listeningSegments(n){
  const g=GuideEVC[n-1],lesson=CoursGeriatrie[n-1];
  const queue=[];
- function add(part,text){
+ let place={};
+ function add(part,text,where=place){
    const unstyled=text.replaceAll('**','').replace(/\s+/g,' ').trim();
    if(!unstyled)return;
    for(const sentence of unstyled.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ü«])/u)){
      let block='';
      for(const word of sentence.split(' ')){
-       if(block.length+word.length>195){queue.push([part,block]);block=''}
+       if(block&&block.length+word.length>=195){queue.push([part,block,where]);block=''}
        block+= (block?' ':'')+word
      }
-     if(block)queue.push([part,block]);
+     if(block)queue.push([part,block,where]);
    }
  }
  const title=lesson?.title||g[0];add(title,title);add(title,lesson?.lead||g[3]);
- if(lesson)for(const {heading,body} of lesson.parts){
+ if(lesson)for(const [part,{heading,body}] of lesson.parts.entries()){
+    let sub=0;
+    place={partie:part+1};
     add(heading,heading);
     for(const b of body){
-      if(b.p||b.note)add(heading,b.p||b.note);
+      if(b.sub)place={partie:part+1,sous:++sub};
+      if(b.p||b.note||b.sub||b.example)add(heading,b.p||b.note||b.sub||b.example);
+      const plate=Planches.get(b.media);
+      if(plate){
+        add(heading,plate.title,{figure:b.media,vue:1});
+        for(const [j,v] of plate.views.entries())add(heading,(plate.views.length>1?v.name+'. ':'')+v.caption,{figure:b.media,vue:j+1});
+      }
       if(b.list)for(const li of b.list)add(heading,li);
       if(b.table){
         const [labels,...rows]=b.table;
         for(const [name,...values] of rows)add(heading,name+'. '+values.map((v,i)=>labels[i+1]+'. '+v).join('. '))
       }
-      if(b.media==='figure')add(heading,g[11]);
+      if(b.media==='figure'&&n===13)heelLegends.forEach((v,j)=>add(heading,v,{figure:b.media,vue:j+1}));
+      else if(b.media==='figure')add(heading,g[11]);
       if(b.media==='stages')for(const row of Pansements.stages)add(heading,row.join('. '));
       if(b.media==='supplies')for(const row of woundExamples)add(heading,row.slice(0,3).join('. '))
     }
- }else for(const [head,story,question] of GuideTraining[n]){
-    add(head,head+'. '+story+' '+question)
+ }else for(const [j,[head,story,question]] of GuideTraining[n].entries()){
+    add(head,head+'. '+story+' '+question,{partie:j+1})
  }
+ if(lesson?.keys.length){place={cles:1};add('Points clés','Points clés');for(const line of lesson.keys)add('Points clés',line)}
  return queue;
 }
 function readAloud(n){
  idleReading();
- const voice=localVoice(),track=byId('voiceTrack'),lines=listeningSegments(n);
- track.innerHTML=`<h2>${esc(lines[0][1])}</h2><div class="guideChoices"><button id="speechToggle" ${voice?'':'disabled'}>Pause</button><button onclick="showCh(${n})">${n<=17?'Lire le chapitre':'Ouvrir les questions'}</button></div><b id="listenSection"></b><p id="listenText">${esc(lines[1][1])}</p>`;
- track.scrollIntoView({block:'start'});
- if(!voice){byId('voiceInfo').textContent='Voix locale indisponible. Le texte reste disponible à la lecture.';return}
- const btn=byId('speechToggle'),info=byId('voiceInfo');
- let i=0,stopped=false;
- function next(){
-  const [heading,text]=lines[i];
-  const speech=liveVoice=new SpeechSynthesisUtterance(text);
-  speech.voice=voice;speech.lang=voice.lang;speech.rate=.97;
-  info.textContent='En écoute · Chapitre '+n;
-  byId('listenSection').textContent=heading;byId('listenText').textContent=text;
-  speech.onend=speech.onerror=e=>{
-   if(liveVoice!==speech)return;
-   if(e.type==='end'&&++i<lines.length)return next();
-   info.textContent=e.type==='end'?'Lecture terminée.':'Lecture locale interrompue.';
-   btn.textContent='Réécouter';btn.onclick=()=>readAloud(n);liveVoice=null;
-  };
-  speechSynthesis.speak(speech);
-  if(stopped)speechSynthesis.pause()
+ const track=byId('voiceTrack'),lines=listeningSegments(n);
+ // Une seule piste pour le chapitre. Les repères ouvrent la partie ou la vue lue.
+ const sections=lines.flatMap(([label],i)=>i&&lines[i-1][0]===label?[]:[{label,start:i}]);
+ const info=byId('voiceInfo');
+ track.innerHTML=`<h2 tabindex="-1">${esc(lines[0][1])}</h2>
+  <label for="listenAt">Commencer à</label>
+  <select id="listenAt">${sections.map(({label,start},j)=>`<option value="${start}">${j===0?'Introduction':esc(label)}</option>`).join('')}</select>
+  <div class="listenButtons">
+    <button id="listenPrev" aria-label="Partie précédente">‹</button>
+    <button id="speechToggle">Écouter</button>
+    <button id="listenNext" aria-label="Partie suivante">›</button>
+  </div>
+  <p id="listenState" role="status"></p>
+  <b id="listenSection"></b>
+  <div id="listenView" hidden></div>
+  <p id="listenText"></p>
+  <button id="listenRead" type="button"></button>`;
+ info.textContent='';
+ const btn=byId('speechToggle'),select=byId('listenAt'),prev=byId('listenPrev'),next=byId('listenNext'),
+       state=byId('listenState'),open=byId('listenRead'),drawing=byId('listenView');
+ let i=0,section=0,playing=false,done=false;
+ function display(){
+   const [heading,text,point]=lines[i];
+   section=sections.findLastIndex(s=>s.start<=i);
+   select.value=String(sections[section].start);
+   prev.disabled=!section;next.disabled=section+1===sections.length;
+   byId('listenSection').textContent=section?heading:'';
+   byId('listenText').textContent=heading===text&&lines[i+1]?.[0]===heading?lines[i+1][1]:text;
+   const picture=point.figure?point.figure+'/'+point.vue:'';
+   if((drawing.dataset.picture||'')!==picture){
+     drawing.dataset.picture=picture;drawing.hidden=!picture;
+     drawing.innerHTML=!picture?'':point.figure==='figure'?
+       `<div class="guideDrawing">${illustration(n,point.vue-1)}</div>`:
+       Planches.preview(point.figure,point.vue-1);
+   }
+   open.textContent=point.figure?'Voir la figure dans le cours':point.cles?'Lire les points clés':
+     n>17?'Ouvrir les questions':point.partie?'Lire ce passage':'Lire le chapitre';
+   open.onclick=()=>showCh(n,new URLSearchParams(point));
  }
+ function refresh(){
+   const available=!!localVoice();
+   btn.disabled=!available&&!liveVoice;
+   btn.textContent=playing?'Pause':done?'Réécouter':liveVoice?'Reprendre':'Écouter';
+   const message=btn.disabled?'Voix française locale indisponible. Tu peux lire le texte.':
+    playing?'Lecture en cours':done?'Lecture terminée':liveVoice?'En pause':'Prêt à écouter';
+   if(state.textContent!==message)state.textContent=message;
+ }
+ function speak(){
+   const voice=localVoice();
+   if(!voice||S.view!=='podcasts'){playing=false;refresh();return}
+   const speech=liveVoice=new SpeechSynthesisUtterance(lines[i][1]);
+   speech.voice=voice;speech.lang=voice.lang;speech.rate=.97;
+   speech.onend=speech.onerror=e=>{
+     if(liveVoice!==speech)return;
+     liveVoice=null;
+     if(e.type==='end'&&i<lines.length-1){
+       ++i;display();
+       if(playing)return speak();
+     }else{
+       playing=false;done=e.type==='end';
+     }
+     refresh();
+     if(e.type==='error')state.textContent='Lecture interrompue. Le texte reste disponible.';
+   };
+   refresh();
+   speechSynthesis.speak(speech);
+ }
+ function move(index){
+   idleReading();done=false;i=index;display();
+   if(playing){speechSynthesis.resume();speak()}else refresh();
+ }
+ select.onchange=()=>move(+select.value);
+ prev.onclick=()=>move(sections[section-1].start);
+ next.onclick=()=>move(sections[section+1].start);
  btn.onclick=()=>{
-  stopped=!stopped;
-  if(stopped){speechSynthesis.pause();btn.textContent='Reprendre'}
-  else{speechSynthesis.resume();btn.textContent='Pause'}
+   if(playing){playing=false;speechSynthesis.pause();refresh();return}
+   if(done){i=0;display();done=false}
+   playing=true;
+   speechSynthesis.resume();
+   if(liveVoice)refresh();else speak();
  };
- speechSynthesis.resume();next()
+ track.refreshVoice=refresh;
+ track.querySelector('h2').focus({preventScroll:true});
+ track.scrollIntoView({block:'start',behavior:'instant'});
+ display();refresh();
+ if(!btn.disabled)btn.click();
 }
-window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{if(byId('voiceInfo')&&localVoice()&&!liveVoice)byId('voiceInfo').textContent='Choisis un chapitre à écouter.'});
+window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{
+ if(S.view!=='podcasts')return;
+ const track=byId('voiceTrack');
+ if(track?.refreshVoice)track.refreshVoice();
+ else if(byId('voiceInfo')&&localVoice())byId('voiceInfo').textContent='Choisis un chapitre à écouter.';
+});
 function guideQuestion(n){
  const g=GuideEVC[n-1];
  const [title,why,ask,answers]=GuideCases[n-1];
@@ -569,11 +890,7 @@ function boot(){
    const p=byId('readingProgress');
    if(S.view!=='ch'){p.style.width='0';return}
    p.style.width=Math.max(0,Math.min(100,scrollY*100/Math.max(1,document.documentElement.scrollHeight-innerHeight)))+'%';
-   const parts=appViews.get('ch').querySelectorAll('.guidePart');
-   const current=[...parts].filter(s=>s.getBoundingClientRect().top<=Math.max(125,Math.min(innerHeight*.33,165))).pop();
-   if(current){const k='evc.guide.'+S.ch,v=current.dataset.index;if(getValue(k)!==v)persist(k,v)}
-   const pos=byId('chapterPosition')?.querySelector('span'),count=(current?.dataset.index||1)+' / '+parts.length;
-   if(pos&&pos.textContent!==count)pos.textContent=count;
+   appViews.get('ch').rememberPlace?.();
  },{passive:true});
  window.addEventListener('pagehide',idleReading);
  restoreRoute();

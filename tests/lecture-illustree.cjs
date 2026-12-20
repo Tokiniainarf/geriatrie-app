@@ -29,14 +29,14 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
  assert.match(p.url(),/chapitre=ch13/);
  for(const i of [1,0]){
    await l('#vCh .guideCompare button').nth(i).tap();
-   assert.equal(await l('#vCh .guideFigure').getAttribute('data-heel'),String(i));
-   const img=await l('#vCh .guideDrawing image').getAttribute('href');
+   assert.equal(await l('#vCh .guideFigure[data-heel]').getAttribute('data-heel'),String(i));
+   const img=await l('#vCh [data-heel] .guideDrawing image').getAttribute('href');
    assert(img.endsWith('-'+i+'.webp'));
    assert.deepEqual(await p.evaluate(async url=>{
      const x=new Image();x.src=url;await x.decode();return [x.naturalWidth,x.naturalHeight];
    },img),[864,600]);
  }
- await l('#vCh .guideZoom').press('Enter');
+ await l('#vCh [data-heel] .guideZoom').press('Enter');
  const zoom=l('.guideDialog');
  assert.equal(await zoom.locator('output').innerText(),'150 %');
  for(let i=0;i<3;i++)await zoom.locator('button[aria-label="Agrandir le schéma"]').press('Enter');
@@ -45,8 +45,8 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
  await zoom.locator('.guideCompare button').nth(1).tap();await save('zoom');
  await p.keyboard.press('Escape');
  await zoom.waitFor({state:'detached'});
- assert(await l('#vCh .guideZoom').evaluate(el=>el===document.activeElement));
- assert.equal(await l('#vCh .guideFigure').getAttribute('data-heel'),'1');
+ assert(await l('#vCh [data-heel] .guideZoom').evaluate(el=>el===document.activeElement));
+ assert.equal(await l('#vCh .guideFigure[data-heel]').getAttribute('data-heel'),'1');
  await save('talon');
  const slices=[];
  for(const [i,expected] of [/Peau intacte/,/Derme/,/Graisse visible/,/Structure profonde/,/Profondeur masquée/].entries()){
