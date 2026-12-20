@@ -1,4 +1,6 @@
 import {append} from './round.js';
+import {showActions} from './round-acts.js';
+import {clinicalRounds} from './round-clinical.js';
 import {mobility} from './round-mobility.js';
 import {skinCases,upgradeSkin} from './skin-cases.js';
 import {enrichFloor} from "./floor-story.js";
@@ -14,8 +16,8 @@ import {deepen} from './evolution.js';
 import {strength} from './strength.js';
 import {consult,extras} from './consult.js';
 import {additions,bedsideCase} from './bedside-cases.js';
-const followups={...mobility};
-const original=[...[...clinical,...annals.map(timeline)].map(revise).map(deepen),strength,...extras].map(consult).map(bedsideCase).concat(additions).map(roundChecks).map(followUp).map(enrichFloor).map(skinCases).map(c=>append(c,followups));
+const followups={...mobility,...clinicalRounds};
+const original=[...[...clinical,...annals.map(timeline)].map(revise).map(deepen),strength,...extras].map(consult).map(bedsideCase).concat(additions).map(roundChecks).map(followUp).map(enrichFloor).map(skinCases).map(showActions).map(c=>append(c,followups));
 export const all=original.filter(c=>c.id!=='sacrum');
 export const ids=Object.fromEntries(all.map(c=>[c.id,c]));
 // Uniquement pour rouvrir l'ancienne partie, ses erreurs ou son texte libre.

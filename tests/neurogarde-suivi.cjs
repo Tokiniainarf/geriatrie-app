@@ -9,12 +9,14 @@ const game=new URL('neurogarde/index.html',root).href;
 const sha=data=>createHash('sha256').update(data).digest('hex');
 const gameFile=require.resolve('../neurogarde/game.js');
 const reduced=!!process.env.STILL;
+const standalone=!!process.env.GESTES;
 (async()=>{
  const {all}=await import('../neurogarde/src/programme.js');
  const {views,rooms}=await import('../neurogarde/src/round.js');
  const {transfer}=await import('../neurogarde/src/round-scene.js');
  const names=process.argv.slice(2);
- const cases=all.filter(c=>c.extraStart&&(!names.length||names.includes(c.id)));
+ const visits=all.filter(c=>!names.length||names.includes(c.id));
+ const cases=standalone?visits.flatMap(c=>c.steps.slice(0,c.extraStart??c.steps.length).flatMap((s,i)=>s.round?[{...c,extraStart:i,until:i+1}]:[])):visits.filter(c=>c.extraStart);
  assert(cases.length);
  // Chevilles immobiles et plantes horizontales pendant le transfert.
  for(let i=0;i<=3000;i++){
@@ -25,9 +27,9 @@ const reduced=!!process.env.STILL;
    assert(Math.abs(x-1.156)<1e-8&&Math.abs(height-.179)<1e-8);
  }
  for(const c of cases){
-  assert(c.roundSources.length&&c.roundSources.every(([label,url])=>label&&new URL(url).protocol==='https:'));
+  assert((!c.roundSources&&standalone)||c.roundSources?.length&&c.roundSources.every(([label,url])=>label&&new URL(url).protocol==='https:'));
   assert(new Set(c.steps.map(x=>x.ask)).size===c.steps.length,c.id+' question en double');
-  for(const s of c.steps.slice(c.extraStart)){
+  for(const s of c.steps.slice(c.extraStart,c.until)){
    const r=s.round;
    assert(rooms[r.place]&&views[r.voice]&&views[r.action],c.id);
    assert(r.at&&r.cue&&s.event&&s.evc[0]&&s.why&&r.miss[1]&&r.miss[2],c.id);
@@ -89,7 +91,7 @@ const reduced=!!process.env.STILL;
    await p.evaluate(id=>location.hash='play:'+id,id);
    await l('#panel h1').waitFor();
    let score=0;
-   for(let i=c.extraStart;i<c.steps.length;i++){
+   for(let i=c.extraStart;i<(c.until||c.steps.length);i++){
     const s=c.steps[i],r=s.round,name=id+'-'+i;
     await step(116);await step(548);
     await fit(name);
@@ -97,6 +99,7 @@ const reduced=!!process.env.STILL;
     const btn=j=>l('.eChoice').filter({hasText:s.opts[j]}).first();
     const text=()=>l('#stage').innerText();
     assert((await text()).includes(s.ask),name+' question');
+    if(standalone)assert(!(await l('#stage').ariaSnapshot()).includes(s.event),name+' résultat déjà annoncé');
     assert((await text()).includes(r.cue),name+' faits');
     assert(!(await text()).includes(s.event),name+' évolution prématurée');
     assert(!(await text()).includes(s.evc[0]));
@@ -145,6 +148,7 @@ const reduced=!!process.env.STILL;
     if(i<c.steps.length-1)assert.equal((await data()).i,i+1);
     count++
    }
+   if(standalone){console.log(id+' · '+c.steps[c.extraStart].round.action+' en un choix, puis étape '+(c.extraStart+2));continue}
    await l('.eFinish').waitFor();
    const done=await p.evaluate(id=>JSON.parse(localStorage['evc.garde30.1']).done[id],id);
    assert.equal(done.stepCount,c.steps.length);

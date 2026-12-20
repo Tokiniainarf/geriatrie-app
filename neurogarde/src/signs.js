@@ -91,13 +91,15 @@ export const signs = [
  },
  {
   id:'memory',label:'En consultation',duration:7.5,focus:'talk',
-  context:'Depuis un an, Aline oublie certaines factures. Son fils l’accompagne. Elle vient de te poser une question.',
+  context:'Depuis un an, Aline oublie certaines factures. Sa fille l’accompagne. Elle vient de te poser une question.',
   question:'Quel renseignement aide le plus à apprécier le retentissement au quotidien ?',
-  description:'Aline demande le jour du rendez-vous, écoute, puis repose la même question. Son fils dit l’aider.',
-  options:['Ce qu’elle gérait seule avant et ce que son fils doit faire aujourd’hui','Le nombre de questions posées pendant la consultation','Le seul score d’un test de mémoire'],
+  description:'Aline demande le jour du rendez-vous, écoute, puis repose la même question. Sa fille dit l’aider.',
+  options:['Ce qu’elle gérait seule avant et ce que sa fille doit faire aujourd’hui','Le nombre de questions posées pendant la consultation','Le seul score d’un test de mémoire'],
   why:'Avec son accord, comparer la gestion des paiements, des médicaments, du téléphone et des transports avant et maintenant. Préciser pourquoi l’aide est devenue nécessaire. La répétition seule ne suffit pas pour classer le trouble.'
  }
 ];
+// La répétition du récit d’Aline est interprétée après correction de l’audition.
+export const filmAt={p11:1,stroke:0,p5:1,strength:6,quiet:2,fracture:0,swallow:0,low:0,comfort:1,lung:0,agitation:0,memory:5};
 export const signById=Object.fromEntries(signs.map(s=>[s.id,s]));
 
 // A frame-based clock keeps slow devices from skipping the finding during GPU warm-up.

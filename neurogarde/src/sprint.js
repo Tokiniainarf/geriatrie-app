@@ -21,7 +21,7 @@ import {careView,careError,pressureLabel,careLog,trayBook,scalesBook,careSequenc
 import {woundSources} from './skin-plan.js';
 import {cartFor,bedsideSequence} from './bedside-tools.js';
 import {start,setState,tray,cameraAction,bedside,replay,showCare} from './ward.js';
-import {signById,makePlayback} from './signs.js';
+import {signById,makePlayback,filmAt} from './signs.js';
 import {mixer} from './measure.js';
 const $=s=>document.querySelector(s),head=$('#head'),panel=$('#panel'),modal=$('#modal'),stage=$('#stage');
 const hub=document.createElement('main');hub.id='eHub';stage.after(hub);
@@ -350,7 +350,6 @@ function themeTile(k){
 let signScene=null;
 // Une animation apporte un élément clinique au moment où il sert à la décision.
 // Le cas conserve sa consigne, son identifiant, son score et sa reprise habituels.
-const filmAt={p11:1,stroke:0,p5:1,strength:6,quiet:2,fracture:0,swallow:0,low:0,comfort:1,lung:0,agitation:0,memory:1};
 function endFilm(){
  if(!signScene)return;
  signScene.player.playing=false;
@@ -936,7 +935,7 @@ function playRound(){
  const r=s.round;
  if(!r||examMovie||reply&&!reply.ok)return;
  const at=idx,captured=caseData;
- const length=r.action==='lever'||r.sit?3680:r.action==='tel'?2580:spoken(r.action)?0:2460;
+ const length=r.duration||(r.action==='lever'||r.sit?3680:r.action==='tel'?2580:spoken(r.action)?0:2460);
  function done(){
   if(at!==idx||caseData!==captured)return;
   stopExam();roundStill=!!length;
@@ -973,7 +972,7 @@ function renderRound(c,playing=false){
  tray(null);
  bedside(c.id,idx,'round',role,'',0,r.place==='dom',{round});
  if(playing){
-   const label=r.sit?'Retour au fauteuil':r.action==='lever'?'Transfert accompagné':r.action==='tel'?'Appel en cours':'Consultation du dossier';
+   const label=r.play||({diurese:'Lecture de la poche',auditif:'Mise en place de l’appareil',lunettes:'Remise des lunettes',boites:'Lecture des boîtes'})[r.action]||(r.sit?'Retour au fauteuil':r.action==='lever'?'Transfert accompagné':r.action==='tel'?'Appel en cours':'Consultation du dossier');
    panel.innerHTML='<section class="eStep eExam roundMovie" role="status"><div class="roundTime">'+esc(label)+'</div><h1>'+esc(s.opts[0])+'</h1><div class="examTransport">'+B('examSkip','Voir le résultat','examSkip')+'</div></section>';
    fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;world.tabIndex=-1;world.focus({preventScroll:true});return
  }

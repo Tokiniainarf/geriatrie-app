@@ -118,6 +118,7 @@ export function createSculptor({T,geo,mesh,group,ball,pipe,ring,compact}){
   });
   haircut(face,hair,woman?(variant%4===0?'bob':'bun'):'crop');
   const end=woman?0xffdda0:shadow;
+  const glasses=specs?group(face,0,0,0):null;
   for(const side of [-1,1]){
    ball(face,skin,.469*side,-.102,.003,.075,.132,.065);
    ball(face,rose,.486*side,-.099,.048,.042,.083,.024);
@@ -148,14 +149,14 @@ export function createSculptor({T,geo,mesh,group,ball,pipe,ring,compact}){
    const blush=ball(face,rose,side*.309,-.181,.377,.067,.021,.006);blush.rotation.y=side*.78;
    const spot=ball(face,0xe64642,side*.247,-.225,.41,.035,.021,.015);spot.rotation.y=side*.58;spots.push(spot);
    if(specs){
-    const gl=group(face,side*.203,-.038,.506);gl.rotation.y=side*.36;
+    const gl=group(glasses,side*.203,-.038,.506);gl.rotation.y=side*.36;
     ring(gl,rim,0,0,0,.164,.014).scale.y=.885;
     ball(gl,0xf3b568,side*.166,.031,0,.021);
-    pipe(face,rim,[[side*.353,.012,.46],[side*.456,.019,.255],[side*.491,.01,.036]],.011);
+    pipe(glasses,rim,[[side*.353,.012,.46],[side*.456,.019,.255],[side*.491,.01,.036]],.011);
     pipe(gl,0x98b4c9,[[-.128,.051,.011],[-.109,.083,.013],[-.082,.107,.012]],.006);
    }
   }
-  if(specs)pipe(face,rim,[[-.052,.008,.559],[0,.024,.571],[.052,.008,.559]],.012);
+  if(specs)pipe(glasses,rim,[[-.052,.008,.559],[0,.024,.571],[.052,.008,.559]],.012);
   for(const side of [-1,1]){
    const nostril=ball(face,shadow,side*.052,-.207,.486,.015,.007,.008);
    nostril.rotation.z=-side*.14;
@@ -192,7 +193,7 @@ export function createSculptor({T,geo,mesh,group,ball,pipe,ring,compact}){
   }
   express();
   const openLip=ball(mouth,0x592738,0,-.006,-.009,.095,.032,.016);
-  return {eyelids,brows,irises,pupils,lights,spots,mouth,openLip,lips,express};
+  return {eyelids,brows,irises,pupils,lights,spots,mouth,openLip,lips,express,glasses};
  }
  return {portrait,shape};
 }

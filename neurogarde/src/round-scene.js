@@ -1,5 +1,6 @@
 // Une consultation, une parole ou un résultat dans la chambre existante.
 // Cette scène ne lit et n'écrit aucun score. Elle suit la décision déjà prise.
+import {instrumentsOfVisit,physical} from './round-tools.js';
 import {reach} from './drink.js';
 import {createGlove} from './glove.js';
 import {followRoom} from './round-rooms.js';
@@ -163,12 +164,12 @@ export function createRoundScene(deps){
  const {props,actor,shade,group}=deps;
  const grips=[-1,1].map(side=>new deps.T.Vector3(side*.69,1.029,.926));
  const main=group(props),actors={},sets={},shadow=shade(main,0,.026,0,1.34,.88,.57);
- let data,tool,human,poseOnly=false;
+ let data,tool,human,manual,poseOnly=false;
  function enter(spec){
    data=spec;main.visible=!!spec;
    for(const a of Object.values(actors))a.root.visible=false;
    for(const p of Object.values(sets))p.visible=false;
-   tool?.hide();human=null;shadow.visible=false;
+   tool?.hide();manual?.enter(null);human=null;shadow.visible=false;
    if(!data)return;
    poseOnly=data.still;
    if(data.place==='kine'||data.place==='cab'){
@@ -180,7 +181,9 @@ export function createRoundScene(deps){
      human=actors[helper]??=actor(helper==='fam'?0:2,main,helper==='fam');
      human.root.visible=shadow.visible=true;
    }
-   if(bedsideTools.includes(data.role)){
+   if(physical.includes(data.role)){
+     manual??=instrumentsOfVisit(deps,main);manual.enter(data)
+   }else if(bedsideTools.includes(data.role)){
      tool??=material(deps,main);tool.enter(data)
    }
  }
@@ -234,7 +237,8 @@ export function createRoundScene(deps){
    const d=max(h/span,(full?3.64:kit?3.8:focus?2.45:2.59)/(span*aspect));
    camera.position.set(x+d*sin(spin)*cos(elevation),y+d*sin(elevation),z+d*cos(spin)*cos(elevation));
    camera.lookAt(x,y,z);camera.updateMatrixWorld();
-   if(kit)tool.frame(camera,t,slow||poseOnly)
+   if(kit)tool.frame(camera,t,slow||poseOnly);
+   else if(physical.includes(role))manual.frame(pt,camera,t)
  }
  return {enter,frame};
 }

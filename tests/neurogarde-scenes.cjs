@@ -135,8 +135,8 @@ async function run(browser){
   console.log(kind,rows.length,'étapes OK');
  }
  if(!caseId&&(!only||only==='film')){
-  const {signs}=await import('../neurogarde/src/signs.js');
-  const at={p11:1,stroke:0,p5:1,strength:6,quiet:2,fracture:0,swallow:0,low:0,comfort:1,lung:0,agitation:0,memory:1};
+  const {signs,filmAt:at}=await import('../neurogarde/src/signs.js');
+  assert.equal(at.memory,5,'Cognition interprétée après correction de l’audition');
   assert.equal(Object.keys(at).length,signs.length);
   await seed(Object.entries(at));
   for(const sign of signs){

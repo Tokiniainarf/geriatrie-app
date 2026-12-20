@@ -12,6 +12,7 @@ let fallSet,homeInterior,scene=null;
 import {createActivity} from './bedside-play.js';
 import {poseSign} from './signs.js';
 import {gaitSpace,gaitSeconds} from './gait.js';
+import {hearingAid} from './round-tools.js';
 import {createRoundScene} from './round-scene.js';
 let track,walking=false,readTrack,roundScene,round;
 let activity,lastTrace=-1,film=null,cart;
@@ -203,7 +204,9 @@ function patient(idx,staff=null,relative=false){
  let bracelet;
  const shoulders=[],sleeves=[],arms=[],wrists=[],sweat=[],hands=[],fingertips=[];
  const face=group(head,0,.334,0);face.scale.setScalar(woman?.549:.561);
- const {eyelids,brows,lips,irises,spots,pupils,lights,mouth,openLip,express}=portrait(face,{woman,skin,hair,specs,variant:idx,older:!staff});
+ const {eyelids,brows,lips,irises,spots,pupils,lights,mouth,openLip,express,glasses}=portrait(face,{woman,skin,hair,specs,variant:idx,older:!staff});
+ const earpiece=!staff&&idx===8?hearingAid({group,pipe,ball},face):null;
+ if(earpiece){earpiece.visible=false;batch(earpiece)}
  const dental=group(mouth,0,-.013,.003);
  ball(dental,0x522736,0,0,0,.155,.095,.028);
  ball(dental,0xbd5c62,0,-.051,.019,.117,.034,.014);
@@ -349,14 +352,15 @@ function patient(idx,staff=null,relative=false){
  for(let i=0;i<2;i++){
   batch(eyelids[i],irises[i],lights[i]);batch(irises[i],pupils[i]);batch(brows[i])
  }
- batch(face,...eyelids,...brows,...sweat,...spots,mouth);
+ if(glasses)batch(glasses);
+ batch(face,...eyelids,...brows,...sweat,...spots,mouth,glasses,earpiece);
  // Les petites ombres portées de la monture et des mèches ressemblaient à
  // des ecchymoses à l’échelle du visage. Garder les ombres sur le décor.
  face.traverse(o=>{if(o.isMesh)o.receiveShadow=false});
  batch(jacket);batch(body,head,...shoulders,...patches,abdomen,jacket);
  for(const sleeve of sleeves)batch(sleeve);
  for(const wrist of wrists)batch(wrist,bracelet,...spots);
- return {root,body,face,head,abdomen,jacket,gel,express,legs,shoulders,sleeves,hands,wrists,bracelet,fingertips,dental,skin,pupils,lights,sweat,fever,column,lesion,patches,grip,needle,jaw,red,arms,eyelids,brows,lips,openLip,irises,spots}
+ return {root,body,face,head,abdomen,jacket,gel,express,glasses,earpiece,legs,shoulders,sleeves,hands,wrists,bracelet,fingertips,dental,skin,pupils,lights,sweat,fever,column,lesion,patches,grip,needle,jaw,red,arms,eyelids,brows,lips,openLip,irises,spots}
 }
 // Each episode has a floor or chair pose, a bedside action and an exam target.
 let compareView=false,examPart=0;
@@ -697,6 +701,11 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  activity?.enter(film||scene?null:task);
  if(shot?.spoken)instruments.visible=false;
  if(shot?.spoken)actUntil=shot.role==='patient'&&!reduced.matches?shotBegan+2800:0;
+ if(pt.earpiece)pt.earpiece.visible=id==='memory'&&step>1;
+ if(pt.glasses){
+   pt.glasses.visible=id!=='agitation'||step>3||step===3&&round?.answered;
+   pt.glasses.position.set(0,0,0);pt.glasses.rotation.set(0,0,0)
+ }
  if(round){
   actUntil=0;sideTable.visible=infusion.visible=plate.visible=water.visible=papers.visible=instruments.visible=false;
   for(const leg of pt.legs){
@@ -1195,6 +1204,8 @@ export function setState(i,m,v){requestResize();if(!pt||i!==current)changePatien
 export function markers(html,speaker='',spot=''){
  if(walking){walking=false;track.main.visible=false;staticRoom.visible=true;readTrack=null}
  if(round){round=null;roundScene.enter(null)}
+ if(pt.earpiece)pt.earpiece.visible=false;
+ if(pt.glasses){pt.glasses.visible=true;pt.glasses.position.set(0,0,0);pt.glasses.rotation.set(0,0,0)}
  cart?.exit();
  requestResize();propsExam.enter('',null,0);tissue.enter('',null);
  const task=speaker?{speaker,shot:{spot:'talk',spoken:true,role:speaker}}:null;
