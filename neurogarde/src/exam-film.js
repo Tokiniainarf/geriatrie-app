@@ -1,5 +1,6 @@
 // Une seule décision, suivie d'un plan par observation. L'horloge ne sert
 // qu'à la mise en scène. Elle n'intervient ni dans le score ni dans le soin.
+import {visibleTime} from './screen-time.js';
 import {equipment,examShot,protocol} from './instruments.js';
 const scenes={
   p1:['Palpation sus-pubienne','Échographie vésicale'],
@@ -41,23 +42,31 @@ export function sequence(c,s){
 
 // Le lecteur ne détient aucune référence à la base de progression. Une
 // relecture, une interruption ou le retour au menu n'accordent aucun point.
-export function examPlayer(frames,{show,blocked,done}){
- let index=0,held=false,timer,stopped=false,previous,remaining;
+export function examPlayer(frames,{show,blocked,done,reveal},clock=visibleTime){
+ let index=0,held=false,timer,stopped=false,previous,remaining,began,seen;
  function run(){
    if(stopped)return;
    if(index===frames.length){finish();return}
    remaining=frames[index].length;show(frames[index],index,frames.length);
-   previous=performance.now();timer=setTimeout(tick,90)
+   began=previous=clock.now();seen=!reveal;timer=setTimeout(tick,60)
  }
  function tick(){
    if(stopped)return;
-   const now=performance.now();
-   if(!held&&!blocked())remaining-=Math.min(240,Math.max(0,now-previous));
+   const now=clock.now();
+   const waiting=blocked(),frame=frames[index];
+   if(!held&&!waiting)remaining-=Math.max(0,now-previous);
    previous=now;
-   if(remaining>0){timer=setTimeout(tick,90);return}
+   // Même si le navigateur n'a calculé que quelques images, il faut
+   // avoir vu le geste avant d'annoncer le constat. La commande « Garder
+   // cette vue » maintient ce plan et laisse le geste aller à son terme.
+   if(!seen&&!waiting&&now-began>=frame.delay*1000){
+     seen=true;reveal(frame,index);
+     remaining=Math.max(remaining,Math.min(2200,Math.max(1000,frame.detail.length*24)))
+   }
+   if(!seen||waiting||held||remaining>0){timer=setTimeout(tick,60);return}
    index++;run()
  }
  function cancel(){stopped=true;clearTimeout(timer)}
  function finish(){if(!stopped){cancel();done()}}
- return {start:run,cancel,finish,hold(){held=!held;return held}}
+ return {start:run,cancel,finish,hold(){previous=clock.now();held=!held;return held}}
 }

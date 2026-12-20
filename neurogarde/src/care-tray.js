@@ -1,3 +1,4 @@
+import {visibleTime} from './screen-time.js';
 import {createOptics} from './care-camera.js';
 import {firstPerson} from './nursing-hands.js';
 import {careModels} from './care-models.js';
@@ -106,7 +107,7 @@ export function createCareTray(deps){
    const b=document.querySelector('#room .careLens');
    if(!b||detail===active)return;
    detail=active;turn=tilt=0;layout=null;repaint=true;
-   lensStart=reduced.matches?0:performance.now();
+   lensStart=reduced.matches?0:visibleTime.now();
    canvas.closest('#view').classList.toggle('careDetail',detail);
    b.setAttribute('aria-pressed',String(detail));
    b.setAttribute('aria-label',detail?'Revenir au matériel de soin':'Examiner la peau de près');
@@ -158,7 +159,7 @@ export function createCareTray(deps){
    overlay.innerHTML=cfg.buttons;
    aimDots=[...overlay.querySelectorAll('.wAim')];
    optics.enter(next,{active:!!next.work,foot:isHeel(next.data.subject),surface:!!next.work});
-   t0=cfg.work?(cfg.work.animate?-1:0):cfg.done&&keep?performance.now():0;
+   t0=cfg.work?(cfg.work.animate?-1:0):cfg.done&&keep?visibleTime.now():0;
    if(t0)startFilm();
    repaint=true
  }
@@ -205,7 +206,8 @@ export function createCareTray(deps){
    layout={centres,centreY,toolsY,W,H,lane,worldY,y,unit,zoom,top,area,h};
    return true
  }
- function frame(now,changed,webgl){
+ function frame(stamp,changed,webgl){
+   const now=visibleTime.now(stamp);
    if(!cfg||!repaint&&!changed&&!t0&&!lensStart&&!optics.moving)return false;
    if(!repaint&&!changed&&now-last<(webgl?26:59))return false;
    if((!layout||changed)&&!bounds())return false;
@@ -217,7 +219,7 @@ export function createCareTray(deps){
    const length=bedside?({patches:3850,patchRecord:3170,gly62:3660,sole:2670,volume:2120,meal:2950}[cfg.data.subject]||2480):cfg.work?.reject?pickup:pickup+(cfg.work?.secondary?4510:['alginate','cmc'].includes(cfg.work?.action)?3470:
      cfg.work?.action==='blanch'?3100:cfg.work?.lift?2340:cfg.work?.action==='adjust'?2320:
      cfg.work?.action||cfg.work?.remove?2710:cfg.work||isHeel(cfg.data.subject)?1540:1000);
-   if(t0===-1)t0=now||performance.now();
+   if(t0===-1)t0=now||visibleTime.now();
    const elapsed=t0&&!reduced.matches?Math.max(0,now-t0):length;
    const taking=elapsed<pickup;
    const fraction=length!==1000?clamp((elapsed-pickup)/Math.max(1,length-pickup),0,1):ease((elapsed-152)/597),over=elapsed>=length;

@@ -100,7 +100,7 @@ async function run(browser){
     if(!await loc('#verdict.yay').count()){
       await loc('.examMovie').waitFor();
       assert.equal(await loc('#pins button,[data-cmd="perform"],[data-cmd^="endExam:"]').count(),0);
-      assert((await loc('.examReadout').innerText()).includes('Constat'));
+      await loc('.examReadout').filter({hasText:'Constat'}).waitFor();
       if(c.id==='stroke'){
        assert(!(await loc('#view,#panel').allInnerTexts()).join('').includes('7 h 45'));
        await shot('sourire')

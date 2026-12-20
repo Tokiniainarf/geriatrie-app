@@ -382,3 +382,29 @@ assert.equal(films.size,12,'Douze scènes intégrées aux décisions sans exerci
 
 assert.deepEqual(commands,{intros:14,inspect:24,interview:24,exam:20,pick:7});
 console.log('Une commande dans la scène par geste, question ou boîte',commands);
+
+// Une forte charge du GPU ne doit pas obliger à relancer la scène.
+// Le dossier et le passage dans un autre onglet suspendent réellement le geste.
+{
+ const {screenTime}=await import('./src/screen-time.js');
+ const {examPlayer}=await import('./src/exam-film.js');
+ let now=0,timer=null,finished=0,steps=[];
+ const saved={setTimeout,clearTimeout},clock=screenTime(()=>now);
+ const advance=ms=>{now+=ms;const fn=timer;timer=null;fn?.()};
+ try{
+   globalThis.setTimeout=fn=>{timer=fn;return fn};
+   globalThis.clearTimeout=fn=>{if(fn===timer)timer=null};
+   const player=examPlayer([{length:2230},{length:6130}],{
+     show:(frame,i)=>steps.push(i),blocked:()=>false,done:()=>finished++
+   },clock);
+   player.start();advance(1510);assert.deepEqual(steps,[0]);
+   clock.pause(true);advance(9000);clock.pause(true);advance(1000);
+   clock.pause(false);advance(719);assert.deepEqual(steps,[0]);
+   advance(1);assert.deepEqual(steps,[0,1]);
+   player.hold();advance(8000);assert.equal(finished,0);
+   player.hold();advance(6010);assert.equal(finished,0);
+   advance(155);player.finish();advance(480);
+   assert.equal(finished,1);assert.equal(timer,null);
+   console.log('Temps visible, rendu lent, dossier et pause · un seul dénouement.');
+ }finally{Object.assign(globalThis,saved)}
+}

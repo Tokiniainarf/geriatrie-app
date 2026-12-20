@@ -4,6 +4,7 @@ import {floorView,timeline,consequence} from './floor-play.js';
 import {story,sourcesFloor} from './floor-story.js';
 import {limitCard,leafletUrl,palierSteps,dosage} from './paliers.js';
 import {testimony,examAnswer} from './instruments.js';
+import {visibleTime} from './screen-time.js';
 import {sequence,examPlayer} from './exam-film.js';
 import {arrows} from './arrows.js';
 import {course} from './suite.js';
@@ -56,7 +57,17 @@ function speak(text){
  window.speechSynthesis.speak(line);
 }
 window.addEventListener('pagehide',stopDialogue);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDialogue()});
+function updateClock(){
+ const paused=document.hidden||modal.open;
+ visibleTime.pause(paused);
+ for(const a of document.querySelector('.eExam')?.getAnimations?.({subtree:true})||[]){
+    if(paused&&a.playState==='running')a.pause();
+    else if(!paused&&a.playState==='paused')a.play()
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDialogue();updateClock()});
+modal.addEventListener('close',updateClock);
+updateClock();
 function chime(win=false){
  if(!db.sound||!window.AudioContext)return;
  try{
@@ -109,7 +120,7 @@ function header(title,up,action=homeBtn()){
 }
 function show(title,body,close='Fermer'){
  modal.className='eDialog';modal.innerHTML=`<div class="mHead"><h2>${title}</h2>${B('close',glyph('close'),'ico','aria-label="Fermer"')}</div><div class="mBody">${body}${close?secondary('close',close,'check'):''}</div>`;
- if(!modal.open)modal.showModal();modal.scrollTop=0
+ if(!modal.open)modal.showModal();updateClock();modal.scrollTop=0
 }
 function note(msg){let n=$('#toast');n.textContent=msg;n.className='toast show';clearTimeout(note.timer);note.timer=setTimeout(()=>n.className='toast',2300)}
 function page(name,html,up='home',right){
@@ -651,7 +662,18 @@ function playExam(resume=false){
    if(!reply){state.gesture={i:idx,n:frame.n};save()}
    presentExam(captured,frame,j+offset,frames.length)
  };
- examMovie=examPlayer(frames.slice(offset),{show,blocked:()=>document.hidden||modal.open,done});
+ const reveal=frame=>{
+   const results=$('.examReadout');
+   if(!results||captured!==caseData||idx!==at)return;
+   $('#world').setAttribute('aria-label',frame.title+'. '+frame.detail);
+   // Les volumes, valeurs et légendes de résultat deviennent visibles
+   // ensemble, visuellement comme dans l'arbre d'accessibilité.
+   $('.eExam').classList.remove('inProgress');
+   $('.examWaiting')?.remove();
+   results.innerHTML='<b>Constat</b><p>'+esc(frame.detail)+'</p>';
+   fitScene()
+ };
+ examMovie=examPlayer(frames.slice(offset),{show,reveal,blocked:()=>document.hidden||modal.open,done});
  examMovie.start()
 }
 function presentExam(c,frame,j,count){
@@ -661,7 +683,7 @@ function presentExam(c,frame,j,count){
  $('#view').classList.remove('careView','careDone','visitView','speaking','packView','talkView','wPosition');
  $('#view').classList.add('examActive','examMovie');
  document.body.classList.remove('hasResult');
- world.setAttribute('aria-label',frame.title+'. '+frame.detail);
+ world.setAttribute('aria-label',frame.title+' · geste en cours.');
  $('#room').innerHTML='<span class="roomtag">'+glyph('scope',17)+' '+esc(c.patient.split(' ·')[0])+'</span>';
  $('#feedback').innerHTML=$('#tools').innerHTML=$('#hud').innerHTML='';
  let prior=c.steps.slice(0,idx).reverse().find(x=>x.mood||x.frame);
@@ -670,9 +692,9 @@ function presentExam(c,frame,j,count){
  const home=c.id==='stroke'||c.id==='fracture'||c.id==='trauma'&&idx<2||c.id==='sugar';
  bedside(c.id,idx,'armed',s.focus,'',frame.n,home,{shot:frame.shot});
  panel.innerHTML='<div class="ePhase"><b>Examen · '+(j+1)+' / '+count+'</b><small>Cas fictif</small></div>'+
-   progress(j+1,count)+'<div class="eStep eExam" style="--at:'+frame.delay+'s"><div role="status" aria-atomic="true"><h1>'+esc(frame.title)+'</h1>'+
-   (frame.delay>1?'<div class="examWaiting" aria-hidden="true">'+(c.id==='sip'?'Observation de la prise de boisson…':c.id==='p11'?'Comptage sur 15 secondes simulées…':s.focus==='walk'||c.id==='frail'?'Chronométrage de la marche…':'Observation du mouvement…')+'</div>':'')+
-   frame.image+'<div class="examReadout"><b>Constat</b><p>'+esc(frame.detail)+'</p></div></div>'+
+   progress(j+1,count)+'<div class="eStep eExam inProgress" style="--at:'+frame.delay+'s"><div role="status" aria-atomic="true"><h1>'+esc(frame.title)+'</h1>'+
+   (frame.delay>1?'<div class="examWaiting" aria-hidden="true">'+(c.id==='sip'?'Observation de la prise de boisson…':c.id==='p11'?'Comptage sur 15 secondes simulées…':s.focus==='walk'||c.id==='frail'?'Marche sur 4 m · vue accélérée…':'Observation du mouvement…')+'</div>':'')+
+   frame.image+'<div class="examReadout"></div></div>'+
    '<div class="examTransport">'+(count>1?B('examHold','Garder cette vue','examHold','aria-pressed="false"'):'')+
    B('examSkip','Voir le résultat','examSkip')+'</div></div>';
  fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;

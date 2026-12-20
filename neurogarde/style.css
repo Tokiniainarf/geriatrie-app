@@ -979,18 +979,19 @@ body:not(.sprint) #pins .pin{min-width:44px;min-height:44px}
  .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.examMovie){grid-template-rows:clamp(min(32dvh,200px),var(--room-available,46dvh),min(57dvh,112vw)) minmax(0,1fr)}
  .sprint.inPlay.hasResult:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.speaking):has(.examQuote){grid-template-rows:clamp(204px,39dvh,99vw) minmax(0,1fr)}
 }
+.sprint .eExam.inProgress :is(.examReadout,.meterPair,.cupTest,.scopeValue,.patchTest,.ankles){visibility:hidden}
+.sprint .eExam.inProgress .examReadout{min-height:6.25em}
 @keyframes showExamValue{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){
- .sprint .eExam .examReadout,.sprint .eExam .cupTest,.sprint .eExam .scopeValue,.sprint .eExam .patchTest{
-  animation:showExamValue .19s var(--at,0s) backwards
+ .sprint .eExam:not(.inProgress) :is(.examReadout,.cupTest,.scopeValue,.patchTest){
+  animation:showExamValue .19s backwards
  }
 }
 @keyframes examining{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes cueEnd{from{visibility:visible}to{visibility:hidden}}
 .sprint .examWaiting{display:none}
 @media(prefers-reduced-motion:no-preference){
  .sprint .eExam{position:relative}
- .sprint .examWaiting{display:block;position:absolute;bottom:65px;width:100%;font-size:.96rem;font-weight:700;color:#194966;visibility:hidden;animation:cueEnd var(--at) steps(1,end) backwards}
+ .sprint .examWaiting{display:block;position:absolute;bottom:65px;width:100%;font-size:.96rem;font-weight:700;color:#194966;visibility:visible}
  .sprint .examWaiting:after{content:'';display:block;margin-top:8px;width:100%;height:4px;background:#1ba99c;border-radius:4px;transform-origin:left;animation:examining var(--at) linear forwards}
 }
 @media(max-width:850px) and (orientation:portrait){

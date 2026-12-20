@@ -20,7 +20,7 @@ const tests={
  p1:[['Palper prudemment','Il désigne le bas du ventre. Pas de miction depuis hier.'],['Mesurer le volume vésical','Bombement douloureux au-dessus du pubis.'],['Consigner le volume','Échographie vésicale simulée · 780 mL.']],
  p0:[['Évaluer la douleur et le transit','Soins interrompus. L’équipe reste auprès de Madeleine.'],['Contrôler la vessie','Pas de grimace douloureuse au repos, transit habituel.'],['Interroger la soignante','Pas de distension vésicale. L’attention reste habituelle.']],
  low:[['Mesurer au doigt','Le lecteur est prêt. André présente un malaise.'],['Questionner sur la déglutition','Glycémie 0,52 g/L. Il répond aux questions.']],
- sip:[['Observer la prise du verre','Un verre de 150 mL est à côté de la carafe, hors de portée.'],['Rapprocher le verre','Elle ne peut pas soulever la carafe, mais peut prendre le verre.'],['Relever ce qui reste','Il reste 70 mL dans le verre. Aucune fausse route observée.']],
+ sip:[['Observer la prise du verre','Un verre de 150 mL est à côté de la carafe, hors de portée.'],['Rapprocher le verre','La carafe est trop lourde. Léonie saisit le verre contenant 150 mL.'],['Relever ce qui reste','Il reste 70 mL dans le verre. Aucune fausse route observée.']],
  weight:[['Retrouver la pesée précédente','Le service utilise la même balance à chaque pesée.'],['Peser aujourd’hui','Il y a un mois · 70 kg, sur la balance du service.'],['Consigner les poids','Aujourd’hui · 63 kg. Pas d’œdèmes.']],
  p13:[['Lire le QT corrigé','Le compte rendu de l’électrocardiogramme est disponible.'],['Vérifier les ions et les traitements','QT corrigé · 516 ms.'],['Consigner les risques','Potassium · 3,0 mmol/L. Escitalopram en cours.']],
  patch:[['Inspecter le premier site','L’équipe recherche les dispositifs encore en place.'],['Vérifier l’autre côté','Un patch daté de ce matin. La veille, le site était différent.'],['Compter les dispositifs','Le patch d’hier est encore en place, en plus de celui du jour.']],
@@ -31,7 +31,7 @@ const tests={
  p10:[['Lire la ligne prescrite','La prescription du soir de Denise est disponible.'],['Lire la feuille d’administration','Imovane 3,75 mg au coucher.'],['Vérifier auprès de l’équipe','Ligne signée à 22 h.']],
  withdrawal:[['Lire le traitement de ville','Les ordonnances de ville et du service sont disponibles.'],['Lire le traitement du service','Xanax chaque jour depuis deux ans.'],['Appeler la pharmacie','Le traitement a disparu de la feuille à l’admission.']],
  fear:[['Observer le tronc','Le kiné est présent, le bilan lésionnel est rassurant.'],['Interroger sur la peur','Le centre du corps recule au lieu d’avancer pendant le transfert. Elle s’agrippe.']],
- frail:[['Chronométrer la marche','Mesure à allure habituelle, avec un parcours sécurisé.'],['Vérifier les autres critères','Progression lente à pas courts. Le résultat est inférieur aux références adaptées pour sa vitesse.']],
+ frail:[['Chronométrer la marche','Mesure à allure habituelle, avec un parcours sécurisé.'],['Vérifier les autres critères','Quatre mètres en 8 secondes à petits pas, soit 0,50 m/s. La marche est lente.']],
  trauma:[['Tester la réponse aux consignes','Recherche de lésions et surveillance médicale en cours.'],['Examiner les pupilles','Le patient est orienté et suit les consignes.'],['Comparer les deux côtés','Pupilles symétriques et réactives. Pas de déficit moteur évident.']],
  swallow:[['Observer la respiration','Le repas est interrompu, aucune nouvelle gorgée.'],['Écouter la voix','Elle respire, peut parler et tousse efficacement.'],['Transmettre l’observation','Sa voix reste humide, comme gargouillante.']]
 };
@@ -84,7 +84,7 @@ function picture(c,s,step){
  <g fill="#ffcfaa" stroke="#ae6b48" stroke-width="2"><path d="M104 56l-19 -9q-13 -2 -12 7q1 7 28 13q20 4 20 -10Z"/><rect x="179" y="54" width="21" height="32" rx="10"/></g>
  <g font-size="12" font-weight="bold" fill="#26465d"><text x="20" y="32">Droite</text><text x="233" y="32">Gauche</text></g>
  ${a===2?'<path d="M97 36Q77 24 65 43l-1 -11m1 11 11 -1" stroke="#ba5018" stroke-width="3" fill="none"/>':''}</svg></div>`;
- if(id==='p11'&&a)return `<div class="breathLine"><svg viewBox="0 0 290 68" role="img" aria-label="Deux cycles en quinze secondes"><path d="M5 46 Q22 46 37 16 T80 28 T124 46 L146 46 Q163 46 178 16 T221 28 T265 46 L285 46"/><text x="5" y="65">0 s</text><text x="255" y="65">15 s</text></svg></div>`;
+ if(id==='p11'&&a)return `<div class="breathLine"><svg viewBox="0 0 290 68" aria-hidden="true"><path d="M5 46 Q22 46 37 16 T80 28 T124 46 L146 46 Q163 46 178 16 T221 28 T265 46 L285 46"/><text x="5" y="65">0 s</text><text x="255" y="65">15 s</text></svg></div>`;
  if(id==='sip')return `<div class="cupTest"><i style="--level:${a<2?88:41}%"></i>${a<2?'150':'70'} mL</div>`;
  if(id==='stand'&&a)return box('mmHg',a===1?'148 / 82':'120 / 70',a===1?'Couché':'Debout');
 

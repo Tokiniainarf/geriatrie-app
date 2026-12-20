@@ -1,4 +1,5 @@
 import {anatomicalFoot,addFinding} from './foot-model.js';
+import {visibleTime} from './screen-time.js';
 import {createCareTray} from './care-tray.js';
 import {tissueModel} from './tissue-model.js';
 import {cupMotion} from './drink.js';
@@ -345,7 +346,7 @@ const restingTint=new T.MeshLambertMaterial({vertexColors:true});
 const pressureTint=new T.MeshLambertMaterial({vertexColors:true,color:0xfff1ee});
 const seatedCases=['fluid','pe','footDM','sugar','fragileDM','wardfall','strength','fear','stand','frail','home','heel','knee'];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let steadyHands,propsExam,tissue,salon,cane,bedSet,props,chair,mat,plate,water,papers,contact,instruments,story='',sceneStart=0,examStart=0,procedure='',examMode='',lastScene='',storyStep=0;
+let steadyHands,propsExam,tissue,salon,cane,bedSet,props,chair,mat,plate,water,papers,contact,instruments,story='',sceneStart=0,examStart=0,visibleExam=0,procedure='',examMode='',lastScene='',storyStep=0;
 const clamp1=x=>clamp(x,0,1),smooth=x=>{x=clamp1(x);return x*x*(3-2*x)};
 function limbs(root,gown,skin){
  const pair=[];
@@ -619,7 +620,7 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  const begin=id!==story||step===0&&storyStep>0;
  if(begin){sceneStart=performance.now();compareView=false;story=id;cameraAction('home')}
  story=id;storyStep=step;procedure=focus;examMode=mode;examPart=n;
- if([id,step,mode,n,focus].join('/')!==lastScene){examStart=performance.now();lastScene=[id,step,mode,n,focus].join('/')}
+ if([id,step,mode,n,focus].join('/')!==lastScene){examStart=performance.now();visibleExam=visibleTime.now(examStart);lastScene=[id,step,mode,n,focus].join('/')}
  const lying=onFloor();cane.visible=lying;
  const seat=seatedCases.includes(id)||atHome&&!lying,ambulating=(id==='strength'&&step>=5||id==='frail'&&step===0)&&mode!=='';
  const upright=assisted();
@@ -1043,7 +1044,8 @@ function tick(tms){
  camera.position.set(target.x+d*sin(angle)*cos(tilt),target.y+d*sin(tilt),target.z+d*cos(angle)*cos(tilt));camera.lookAt(target);camera.updateMatrixWorld();
  const frame=film?.frame(tms);drawnFilm=film;drawnFrame=frame;
  const poseTime=film?frame*5:reduced.matches?0:t;
- animatePatient(poseTime);motion(poseTime,tms,frame);clinicalMotion(film?poseTime:t,film?examStart+poseTime*1000:tms);
+ const examStamp=examStart+Math.max(0,visibleTime.now(tms)-visibleExam);
+ animatePatient(poseTime);motion(poseTime,examStamp,frame);clinicalMotion(film?poseTime:t,film?examStart+poseTime*1000:examStamp);
  if(film){
    poseSign(story,pt,frame);
    if(story==='fracture'){
@@ -1055,7 +1057,7 @@ function tick(tms){
    }
  }
  pt.express();
- steadyHands.show(pt,{id:story,spot:shot?.spoken?null:shot?.spot,mode:examMode,n:examPart,elapsed:(tms-examStart)/1000,
+ steadyHands.show(pt,{id:story,spot:shot?.spoken?null:shot?.spot,mode:examMode,n:examPart,elapsed:(examStamp-examStart)/1000,
   probe:instruments,scan:propsExam.scan,meter:propsExam.meter,papers,water,slow:reduced.matches});
  if(shot)closeUp(tms);
  if(bedSet.visible&&(tms-lastTrace>85||lastTrace<0||film&&!film.playing)){monitorUpdate(poseTime);lastTrace=tms}
