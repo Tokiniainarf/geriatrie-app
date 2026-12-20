@@ -702,6 +702,9 @@ body:not(.sprint) #pins .pin{min-width:44px;min-height:44px}
 .evcLines{padding-left:22px;margin:6px 0;line-height:1.32}
 .evcLines li{padding-left:3px;margin:6px 0}
 .evcLines li::marker{font-weight:850;color:#087864}
+/* La phrase clinique reste lisible sur une seule colonne, même en petit écran. */
+.sprint .eVerdict.yay .eGiven,.sprint .eVerdict.yay .evcLines{font:620 1.02rem/1.39 Nunito,sans-serif;letter-spacing:normal;color:#183451;overflow-wrap:anywhere}
+.sprint .eVerdict.yay .evcLines li{color:inherit}
 .evcLines li:only-child{list-style:none;margin-left:-23px}
 .eVerdict h2{margin:10px 0 0;font:800 1.07rem/1.2 Outfit,sans-serif;color:#055a53}
 .sprint .storyView #pins .gAction.rejected:disabled{background:#8c3941;text-decoration:line-through}

@@ -38,7 +38,10 @@ for(const group of new Set(ctl.all.map(c=>c.group))){
  caseButtons.push(...Array.from(ctl.hub.innerHTML.matchAll(/data-cmd="play:([^":]+)"/g),m=>m[1]));
 }
 assert.deepEqual(caseButtons.sort(),ctl.all.map(c=>c.id).sort());
-let count=0,bilans=0;
+let count=0,bilans=0,written=0;
+const {writtenByCase}=await import('./src/evc-answers.js');
+const keyOf=(c,i)=>c.id+' · '+(i+1);
+const containsAnswer=(markup,s)=>s.evc.every(t=>markup.includes(t));
 const commands={intros:0,direct:0,inspect:0,interview:0,exam:0,pick:0};
 function singleCommand(key){
  const test='data-cmd="'+key+'"';
@@ -107,6 +110,13 @@ for(const c of ctl.all){
       assert(!s.ask.includes(s.event));
     }
     assert.equal(ctl.idx,i,c.id);
+    if(s.written){
+      assert(!s.round&&!s.treatment&&!cartFor(c,i)&&s.opts&&['act','decide'].includes(s.kind),keyOf(c,i));
+      assert(!containsAnswer(ctl.panel.innerHTML,s),keyOf(c,i));
+      assert(s.evc.length&&s.evc.every(t=>typeof t==='string'&&t.trim()===t&&/[.!?]$/.test(t)));
+      assert(!s.opts.includes(s.evc.join(' ')),keyOf(c,i));
+      written++;
+    }
     if(!i&&s.round?.direct){
       commands.direct++;
       assert(!ctl.panel.innerHTML.includes('eHandover'));
@@ -232,7 +242,20 @@ for(const c of ctl.all){
        action('retry');select(1);select(2);assert(!ctl.reply);
        assert.deepEqual(ctl.order,slots);
       }
+      if(s.written){
+        assert(!containsAnswer(ctl.panel.innerHTML,s));
+        select(2);noSpoiler(s);action('retry');
+        assert.deepEqual(ctl.order,slots);
+        assert(!containsAnswer(ctl.panel.innerHTML,s));
+      }
       select(0);
+      if(s.written){
+        assert.equal(ctl.reply?.ok,true,keyOf(c,i));
+        assert(containsAnswer(ctl.panel.innerHTML,s),keyOf(c,i));
+        if(s.evc.length>1)assert(ctl.panel.innerHTML.includes('<ol class="evcLines">'));
+        const saved=JSON.stringify(ctl.db.runs[c.id]);
+        select(0);assert.equal(JSON.stringify(ctl.db.runs[c.id]),saved);
+      }
       if(care&&s.kind!=='exam'){
         assert.equal(ctl.reply?.ok,true);
         const first=ctl.reply;
@@ -281,10 +304,14 @@ for(const c of ctl.all){
   assert(ctl.db.done[c.id]);clean(ctl.hub.innerHTML);
   const html=ctl.hub.innerHTML;
   noExamLabels(html);distinctSources(html,c.id);
+  for(const [i,s] of c.steps.entries())if(s.written)assert(containsAnswer(html,s),keyOf(c,i));
   assert.equal(html.split('<summary>Corrigé du cas').length,2,c.id);
   assert.doesNotMatch(html,/Mes points à revoir|Correction étape par étape/);
   assert.equal((html.match(/<span class="eTag">À revoir/g)||[]).length,new Set(ctl.db.done[c.id].missed).size,c.id);
 }
+assert.equal(written,Object.values(writtenByCase).flatMap(Object.keys).length);
+assert.equal(written,210);
+console.log(written,'corrigés rédigés vérifiés après deux erreurs, au succès et dans le bilan.');
 assert.equal(ctl.db.done.floor.n,9);
 assert.equal(Object.keys(ctl.db.done.floor.storyPath).length,10);
 const {story,sourcesFloor}=await import('./src/floor-story.js');

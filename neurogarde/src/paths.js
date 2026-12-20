@@ -43,7 +43,7 @@ const plans={
 };
 const leads={
  p0:['En premier, pendant cette toilette ?','Interrompre le geste, mettre à distance et apaiser','Finir le soin à deux avant de chercher la cause','Prévoir immédiatement une prémédication pour les soins','La sécurité de chacun passe en premier. Interrompre, parler calmement, puis rechercher une cause traitable.'],
- p10:['Comment répondre à la demande ?','Ne pas redonner de dose et accompagner le lever','Donner la moitié de la première dose','Remplacer la seconde prise par du zolpidem','La zopiclone ne doit pas être redonnée la même nuit. Évaluer les vertiges et sécuriser le déplacement.'],
+ p10:['Comment répondre à la demande ?','Ne pas redonner de dose et accompagner le lever','Donner la moitié de la première dose','Remplacer la seconde prise par du zolpidem','Une nouvelle prise au cours de la même nuit majorerait la sédation et le risque de chute lors du lever.'],
  p11:['Quelle décision immédiate ?','Alerte urgente, soutien respiratoire et aucun sédatif supplémentaire','Essayer un anxiolytique à demi-dose sous contrôle de la saturation','Différer l’anxiolytique et repasser au prochain tour','Une dépression respiratoire sous opioïde est possible. Alerter, soutenir les fonctions vitales et appliquer le protocole d’urgence sans attendre.'],
  haldrop:['Qu’est-ce qui conditionne l’utilisation du flacon ?','Indication, terrain, interactions et dispositif','Concentration et concordance de la dose prescrite','Durée de conservation et dernière dose reçue','Vérifie d’abord si la prise est justifiée et possible chez ce patient.']
 };

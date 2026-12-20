@@ -383,6 +383,12 @@ function resources(c,shownUrl='',through=Infinity){
  if(c.id==='stand')add('https://www.sfhta.eu/wp-content/uploads/2012/07/Consensus_d_experts_decembre_2014_SFHTA.pdf#page=2','SFHTA · Mesure en orthostatisme');
  if(c.id==='patch')add('https://www.ema.europa.eu/en/documents/product-information/exelon-epar-product-information_en.pdf#page=117','EMA · Exelon, dispositifs transdermiques');
  if(['p0','p1','quiet','anti','mixed','kidney'].includes(c.id))add('https://www.has-sante.fr/jcms/c_819663/fr/confusion-aigue-chez-la-personne-agee-recommandations#page=13','HAS · Confusion aiguë, facteurs déclenchants et rétention urinaire');
+ if(['p2','p6','p8'].includes(c.id))add('https://www.has-sante.fr/upload/docs/application/pdf/2017-10/depression_adulte_fiche_de_synthese_pec.pdf','HAS · Épisode dépressif caractérisé, traitement et suivi');
+ if(c.id==='resist')add('https://pmc.ncbi.nlm.nih.gov/articles/PMC6712810/','Consensus français d’experts · Dépression résistante de l’adulte, conditions d’association');
+ if(c.id==='p0')add('https://www.has-sante.fr/jcms/c_819687/fr/recommandation-maladie-d-alzheimer-troubles-du-comportement-perturbateurs','HAS · Troubles du comportement, démarche et réévaluation des traitements');
+ if(['kidney','metformin'].includes(c.id))add('https://kdigo.org/wp-content/uploads/2019/01/KDIGO-2012-AKI-Guideline-English.pdf#page=22','KDIGO · Critères de classement des atteintes rénales aiguës, tableau 2');
+ if(c.id==='frail')add('https://doi.org/10.1093/gerona/56.3.M146','Fried et coll. · Phénotype de fragilité physique');
+ if(c.id==='mixed')add('https://www.has-sante.fr/jcms/c_819563/fr/confusion-aigue-chez-la-personne-agee-argumentaire','HAS · Repérage et critères de la confusion aiguë');
  if(c.id==='potassium')add(sourcesFloor.potassium[1],sourcesFloor.potassium[0]);
  if(c.id==='stroke')add('https://www.has-sante.fr/upload/docs/application/pdf/2025-10/dir2/avc_-_guide_du_parcours_de_sante.pdf#page=21','HAS · Alerte et parcours AVC, 2025');
  if(['dressing','sacrum','heel'].includes(c.id)){
@@ -1214,6 +1220,10 @@ function question(film){
  return `<div class="eStep">${situation(film)}${device()}<h1>${title}</h1>${opts}</div>`
 }
 const trapCard=t=>'<div class="trap"><b>Piège EVC</b> '+t+'</div>';
+function formattedAnswer(lines){
+ if(lines.length===1)return '<p class="eGiven">'+esc(lines[0])+'</p>';
+ return '<ol class="evcLines">'+lines.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol>';
+}
 function result(care=null){
  const a=reply,c=caseData,last=idx===c.steps.length-1;
  if(!a.ok){
@@ -1229,7 +1239,7 @@ function result(care=null){
  }
  const title=s.scale?s.scale.name+' · '+s.value+'/'+s.unit.slice(2):s.treatment?.arrival?'Test du blanchiment':s.entries?(s.kind==='interview'?'Entretien terminé':'Examen terminé'):'Réponse validée';
  const heading=s.scale?'Plan de prévention':s.treatment?.arrival?'Observation':s.items?'Résultats du bilan':s.kind==='exam'?'Résultat de l’examen':s.kind==='pour'&&c.rx?'Ordonnance simulée':'Évolution';
- const response=delivery?'<p class="eGiven">'+esc(delivery.answer)+'</p>':s.round?'<p class="eGiven">'+esc(s.evc[0])+'</p>':s.treatment?'<p class="eGiven">'+esc(writtenCare(s,a.n))+'</p>':care?'<p class="eGiven">'+esc(care.answer)+'</p>':s.items?'<ol class="evcLines">'+s.items.slice(0,s.count).map(t=>'<li>'+t+'</li>').join('')+'</ol>':
+ const response=delivery?'<p class="eGiven">'+esc(delivery.answer)+'</p>':s.written||s.round?formattedAnswer(s.evc):s.treatment?'<p class="eGiven">'+esc(writtenCare(s,a.n))+'</p>':care?'<p class="eGiven">'+esc(care.answer)+'</p>':s.items?'<ol class="evcLines">'+s.items.slice(0,s.count).map(t=>'<li>'+t+'</li>').join('')+'</ol>':
   s.scale?'<p class="eGiven">'+esc(s.why)+'</p>':s.entries?'<p>'+synthesis(c,s)+'</p>':'<p class="eGiven">'+(examAnswer(c,s)||s.opts?.[0]||a.choice)+'</p>';
  // The short answer follows the requested verb and number of elements. The
  // rationale, clinical course and references have separate roles.
@@ -1358,8 +1368,8 @@ function finish(c,d){
  const steps=c.steps.slice(0,end).map((x,n)=>{
    const care=cartFor(c,n);
    const preparation=prepShot(c,x,n);
-   const answer=preparation?.answer||writtenCare(x,score.careNotes?.[n]?.n)||x.evc?.join('<br>')||examAnswer(c,x)||care?.answer||x.opts?.[0]||x.items?.slice(0,x.count).join(' · ')||synthesis(c,x)||(x.kind==='dose'?fmt(x.value)+' '+x.unit:'');
-   const lines=[...new Set([answer,preparation?.choices||x.kind==='pick'?null:x.why,x.event].filter(Boolean))];
+   const answer=preparation?.answer||writtenCare(x,score.careNotes?.[n]?.n)||(x.written?x.evc.map((t,i)=>(x.evc.length>1?(i+1)+'. ':'')+esc(t)).join('<br>'):x.evc?.join('<br>'))||examAnswer(c,x)||care?.answer||x.opts?.[0]||x.items?.slice(0,x.count).join(' · ')||synthesis(c,x)||(x.kind==='dose'?fmt(x.value)+' '+x.unit:'');
+   const lines=[...new Set([answer,x.written||preparation?.choices||x.kind==='pick'?null:x.why,x.event].filter(Boolean))];
    if(c.id==='floor'&&(score.storyPath?.[n]?.ok===false||score.storyPath?.[n]?.error))lines.unshift('<span class="gRisk">'+consequence(n,score.storyPath[n])+'</span>');
    return `<p>${missed.has(n)?'<span class="eTag">À revoir</span><br>':''}<b>${n+1}. ${preparation?.question||care?.question||x.ask}</b><br>${lines.join('<br>')}</p>`;
  }).join('');
