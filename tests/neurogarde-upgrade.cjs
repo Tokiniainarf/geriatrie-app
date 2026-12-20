@@ -130,7 +130,8 @@ async function main(){
  for(let j=0;j<3;j++)await tap((previous?'#pins ':'#panel ')+cmd('observe:'+j));
  if(!previous)await act('collected');
  await act('continue');
- for(const s of ids.p4.steps.slice(1))await answer(s.opts[0]);
+ // La version de départ ne connaît pas les visites de suivi.
+ for(const s of ids.p4.steps.slice(1,ids.p4.extraStart))await answer(s.opts[0]);
  await page.locator('.eFinish').waitFor();
  const witness=(await data()).done.p4;
  assert.equal(witness.n,5);
@@ -254,6 +255,17 @@ async function main(){
  assert.equal((await data()).runs.floor.i,3);
  assert.deepEqual((await data()).done.p4,witness);
  await shot('arrivee-urgences');
+ await page.goto(game+'#finish:p4');
+ await page.locator('.eFinish').waitFor();
+ const oldReview=await page.locator('#eHub').textContent();
+ assert(oldReview.includes(witness.n+' / '+witness.total));
+ assert.match(oldReview,/Bilan de la partie précédente conservé/);
+ for(const step of ids.p4.steps.slice(ids.p4.extraStart)){
+   assert(!oldReview.includes(step.ask));
+   assert(!oldReview.includes(step.evc[0]))
+ }
+ assert.deepEqual((await data()).done.p4,witness);
+ console.log('Jeanne · bilan de l’ancienne partie conservé, sans le corrigé des '+(ids.p4.steps.length-ids.p4.extraStart)+' nouvelles visites.');
  if(legacyWorker){
   for(const n of [9,14,16]){
    await study('fiche='+n);

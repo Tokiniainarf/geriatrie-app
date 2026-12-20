@@ -65,12 +65,23 @@ function tip(bone,f){
 export function reach(grip=1,point=0){
  const m=bones();pose(m,grip,point);return m.map((_,f)=>tip(m,f))
 }
-export function createGlove({group,cyl},parent,right=true){
+export function createGlove({group,cyl},parent,right=true,bare=false){
  const {faces,skin,rgb,attachments}=rest();
  const root=group(parent,0,0,0),hand=group(root,0,0,0);
  const g=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(count*3),3);
- g.setAttribute('position',pos);g.setAttribute('color',new T.Float32BufferAttribute(skin,3));
- g.userData.rgb=rgb;
+ g.setAttribute('position',pos);
+ let palette=skin,tones=rgb;
+ if(bare){
+  // Pas de gant de soin pour utiliser le téléphone ou le dossier.
+  palette=[];tones=[];
+  const base=new T.Color(0xc78258);
+  for(let j=0;j<count;j++){
+    const c=base.clone().multiplyScalar(skin[3*j+2]/.743);
+    palette.push(...c.toArray());tones.push(...c.convertLinearToSRGB().multiplyScalar(255).toArray());
+  }
+ }
+ g.setAttribute('color',new T.Float32BufferAttribute(palette,3));
+ g.userData.rgb=bare?new Uint8ClampedArray(tones):tones;
  g.setIndex(new T.BufferAttribute(faces,1));
  const latex=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));
  latex.frustumCulled=false;hand.add(latex);
@@ -79,10 +90,16 @@ export function createGlove({group,cyl},parent,right=true){
  // Le poignet se prolonge au-delà du champ. L'extérieur du gant recouvre la manche.
  const cuff=group(hand,.009,-.224,-.075);
  const part=(c,y,w,h,b=w)=>{const a=cyl(cuff,c,0,y,0,w,h,b);a.scale.z=.735;return a};
- part(0x206b91,-3.36,.259,6.51,.546);
- part(0x3ca0c9,-.127,.277,.211,.292);
- part(0x80cbe3,-.041,.277,.045,.276);
- part(0x6bbfdc,-.222,.299,.043,.303);
+ if(bare){
+  part(0xc78258,-3.36,.242,6.65,.528);
+  part(0xe4f1f8,-4.26,.386,5.08,.584);
+  part(0x3e7995,-1.732,.381,.054,.39)
+ }else{
+  part(0x206b91,-3.36,.259,6.51,.546);
+  part(0x3ca0c9,-.127,.277,.211,.292);
+  part(0x80cbe3,-.041,.277,.045,.276);
+  part(0x6bbfdc,-.222,.299,.043,.303);
+ }
  const matrices=bones();
  let last=-1,aim=-1;
  function bend(grip,point){

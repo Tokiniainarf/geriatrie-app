@@ -1006,3 +1006,33 @@ body:not(.sprint) #pins .pin{min-width:44px;min-height:44px}
  }
 }
 .sprint .showGesture .careAgain{display:none}
+/* Suivi du même cas. Le repère temporel reste distinct de la parole. */
+.sprint .roundView :is(#tools,#hud){display:none}
+.sprint .roundView #room{pointer-events:none;top:11px;left:11px;max-width:90%}
+.sprint .roundView #room .roomtag{font-size:.92rem;padding:8px 11px;color:#0b4a57}
+.sprint .roundView #world{cursor:default}
+.roundTime{font-weight:780;color:#09675e;line-height:1.26;font-size:.99rem;margin:10px 0 7px}
+.sprint #view.roundView.speaking #feedback{bottom:4%;pointer-events:none}
+.sprint #view.roundView.speaking .speech span{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:850px) and (orientation:portrait){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.roundView){
+  grid-template-rows:clamp(209px,39dvh,95vw) minmax(0,1fr)
+ }
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.roundView.speaking){
+  grid-template-rows:clamp(239px,45dvh,104vw) minmax(0,1fr)
+ }
+ .sprint #view.roundView.speaking #feedback{bottom:8px;left:10px;right:10px}
+ .sprint .roundView #room .roomtag{font-size:.82rem;padding:6px 9px}
+ .sprint .roundView .speech{padding:9px 13px;font-size:.966rem;line-height:1.213;gap:3px}
+ .sprint .roundView #room{top:8px;left:9px}
+ .roundTime{margin:9px 0 4px;font-size:.955rem}
+}
+@media(max-height:610px){
+ .sprint .roundView .speech{font-size:.891rem;gap:1px;padding:7px 10px}
+ .sprint .roundView .speech b{font-size:.851rem}
+}
+@media(max-width:850px) and (orientation:portrait){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.roundMovie){
+  grid-template-rows:clamp(251px,var(--room-available,50dvh),min(115vw,60dvh)) minmax(0,1fr)
+ }
+}

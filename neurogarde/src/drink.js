@@ -5,9 +5,9 @@ const v=(...p)=>new T.Vector3(...p);
 const step=T.MathUtils.smoothstep;
 const point=v(),goal=v(),bend=v(),handAxis=v(),elbow=v(),axis=v();
 const align=new T.Quaternion(),rotate=new T.Quaternion();
-function reach(pt,grip,progress){
+export function reach(pt,grip,progress,joint=1,armrest=false){
  if(progress<.001)return;
- const shoulder=pt.shoulders[1],arm=pt.arms[1],wrist=pt.wrists[1];
+ const shoulder=pt.shoulders[joint],arm=pt.arms[joint],wrist=pt.wrists[joint];
  // Deux segments de longueur constante. Le coude descend et s'écarte au
  // lieu d'allonger l'avant-bras pour atteindre un objet encore éloigné.
  goal.copy(grip);pt.body.worldToLocal(goal);goal.sub(shoulder.position);
@@ -16,14 +16,19 @@ function reach(pt,grip,progress){
  const b=handAxis.length(),d=T.MathUtils.clamp(goal.length(),Math.abs(a-b)+.02,a+b-.006);
  axis.copy(goal).normalize();goal.copy(axis).multiplyScalar(d);
  const x=(d*d+a*a-b*b)/(2*d),y=Math.sqrt(Math.max(0,a*a-x*x));
- bend.set(.42,-1,.16);bend.addScaledVector(axis,-bend.dot(axis)).normalize();
+ if(armrest)bend.set((joint?1:-1)*.172,-.684,-1);else bend.set(.42,-1,.16);
+ bend.addScaledVector(axis,-bend.dot(axis)).normalize();
  elbow.copy(axis).multiplyScalar(x).addScaledVector(bend,y);
  align.setFromUnitVectors(point.copy(arm.position).normalize(),bend.copy(elbow).normalize());
  rotate.copy(align).invert();
  handAxis.normalize();
  const relative=goal.sub(elbow).applyQuaternion(rotate).normalize();
  rotate.setFromUnitVectors(handAxis,relative);
- shoulder.quaternion.slerp(align,progress);arm.quaternion.slerp(rotate,progress)
+ shoulder.quaternion.slerp(align,progress);arm.quaternion.slerp(rotate,progress);
+ if(armrest){
+  wrist.getWorldQuaternion(rotate);rotate.invert();
+  pt.hands[joint].quaternion.slerp(rotate,progress)
+ }
 }
 export function cupMotion(water,pt,time,stage,active,done,slow){
  const t=slow?12:time;

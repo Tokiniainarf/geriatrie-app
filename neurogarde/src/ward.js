@@ -12,7 +12,8 @@ let fallSet,homeInterior,scene=null;
 import {createActivity} from './bedside-play.js';
 import {poseSign} from './signs.js';
 import {gaitSpace,gaitSeconds} from './gait.js';
-let track,walking=false,readTrack;
+import {createRoundScene} from './round-scene.js';
+let track,walking=false,readTrack,roundScene,round;
 let activity,lastTrace=-1,film=null,cart;
 import * as T from "three";
 import {RoundedBoxGeometry} from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -195,8 +196,8 @@ const looks=[
 // Variation modérée et constante par avatar, dans toutes ses postures.
 // Le tronc et le bassin varient ensemble, sans étirer le visage.
 const builds=[.985,1.04,1.018,.963,1.072,.985,.953,1.04,1.026,1.092,.94,.962,1.05,1.078];
-function patient(idx,staff=null){
- const [woman,skin,hair,gown,specs]=staff?[1,0x99573b,0x33223b,0x148b8a,0]:looks[idx%looks.length];
+function patient(idx,staff=null,relative=false){
+ const [woman,skin,hair,gown,specs]=staff?(relative?[1,0xd18c60,0x51312b,0xb35e8e,1]:[1,0x99573b,0x33223b,0x148b8a,0]):looks[idx%looks.length];
  const root=group(staff||room,0,1.24,.375),body=group(root,0,0,0),head=group(body,0,.926,-.014);
  const cloth=new T.Color(gown).multiplyScalar(.64).getHex();
  let bracelet;
@@ -280,13 +281,15 @@ function patient(idx,staff=null){
   const legs=limbs(root,0xe5f3f5,skin,true);
   bracelet.visible=openLip.visible=false;
   spots.forEach(dot=>dot.visible=false);
+  if(!relative){
   for(const a of [-1,1])box(jacket,ivory,a*.26,.483,.183,.143,.112,.024,.016).rotation.y=a*.409;
   box(jacket,navy,-.26,.499,.196,.137,.036,.023,.009).rotation.y=-.409;
   pipe(jacket,navy,[[0,.54,.277],[.122,.699,.201],[.131,.801,.112]],.016);
   pipe(jacket,navy,[[0,.54,.277],[-.122,.699,.201],[-.131,.801,.112]],.016);
-  express();batch(body,head,...shoulders,...spots,bracelet);batch(face,...spots,mouth,...lights);
+  }
+  express();batch(body,head,...shoulders,...spots,bracelet);batch(face,...spots,mouth,...lights,...eyelids);
   shoulders.forEach((s,i)=>{batch(s,arms[i]);batch(arms[i],bracelet,...spots)});
-  return {root,body,head,legs,arms,shoulders};
+  return {root,body,face,head,legs,arms,shoulders,openLip,eyelids};
  }
  const patches=shoulders.map((joint,i)=>{
   const side=i?1:-1;
@@ -611,7 +614,7 @@ function closeUp(now){
 }
 export function showCare(config){
  if(!cart)cart=createCareTray({T,actor:patient,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,paint,batch,shade,canvas,overlay,reduced,fire:listen});
- activity?.enter(null);prepareShot(null);scene=film=pdown=null;pins=[];
+ activity?.enter(null);prepareShot(null);scene=film=pdown=round=null;roundScene?.enter(null);pins=[];
  cart.enter({...config,skin:looks[config.avatar%looks.length][1]});requestResize();
 }
 export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
@@ -633,13 +636,16 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  sideTable.visible=!scene;
  infusion.visible=!scene;
  film=task?.player||null;lastShadow=-Infinity;
+ round=task?.round;
+ if(round&&!roundScene)roundScene=createRoundScene({T,props,actor:patient,group,box,ball,cyl,pipe,plane,paint,shade,batch,ring,rod,garden});
+ roundScene?.enter(round);
  salon.visible=atHome;
  const begin=id!==story||step===0&&storyStep>0;
  if(begin){sceneStart=performance.now();compareView=false;story=id;cameraAction('home')}
  story=id;storyStep=step;procedure=focus;examMode=mode;examPart=n;
- if([id,step,mode,n,focus].join('/')!==lastScene){examStart=performance.now();visibleExam=visibleTime.now(examStart);lastScene=[id,step,mode,n,focus].join('/')}
+ if(round||[id,step,mode,n,focus].join('/')!==lastScene){examStart=performance.now();visibleExam=visibleTime.now(examStart);lastScene=[id,step,mode,n,focus].join('/')}
  const lying=onFloor();cane.visible=lying;
- const seat=seatedCases.includes(id)||atHome&&!lying,ambulating=(id==='strength'&&(step===5||step===6)||id==='frail'&&step===0)&&mode!=='';
+ const seat=round?(round.place!=='lit'||round.standing||round.sit||round.action==='lever'):(seatedCases.includes(id)||atHome&&!lying),ambulating=(id==='strength'&&(step===5||step===6)||id==='frail'&&step===0)&&mode!==''&&!round;
  walking=ambulating;
  readTrack=walking?task?.readTrack:null;
  if(walking&&!track)track=gaitSpace({props,group,box,ball,cyl,pipe,label,shade,batch,actor:patient,garden});
@@ -691,6 +697,17 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  activity?.enter(film||scene?null:task);
  if(shot?.spoken)instruments.visible=false;
  if(shot?.spoken)actUntil=shot.role==='patient'&&!reduced.matches?shotBegan+2800:0;
+ if(round){
+  actUntil=0;sideTable.visible=infusion.visible=plate.visible=water.visible=papers.visible=instruments.visible=false;
+  for(const leg of pt.legs){
+    leg.shoe.visible=true;leg.foot.visible=leg.ankle.visible=leg.swelling.visible=false;
+    leg.knee.scale.set(1,1,1);leg.thigh.position.y=0
+  }
+  pt.patches.forEach(o=>o.visible=false);
+  for(const o of [...pt.sweat,pt.fever,pt.dental,pt.lesion])o.visible=false;
+  staticRoom.visible=round.place==='lit';
+  contact.visible=seat;
+ }
 }
 function zone(spot){
  const active=spot||(shot?.protocol&&shot.spot)||procedure;
@@ -725,6 +742,7 @@ function motion(t,ms,frame){
  contact.position.set(0,.054,1.08);contact.scale.set(1,1,1);
  if(walking)return;
  for(const leg of legs){leg.shoe.rotation.x=0;leg.shoe.position.set(0,0,0)}
+ if(round)return;
  if(lying){
   // Supine and still. Only the camera moves during inspection.
   root.position.set(0,.345,1.51);root.rotation.set(-pi/2,0,0,'YXZ');
@@ -966,6 +984,7 @@ function animatePatient(t){
  spots.forEach(o=>o.visible=mood==='rash');
  body.rotation.y=0;body.scale.z=1;arms.forEach(a=>{a.rotation.y=0;a.rotation.z=0});
  pt.bracelet.visible=!salon.visible;pt.wrists[1].rotation.z=0;pt.wrists[1].rotation.x=0;
+ pt.hands.forEach((a,j)=>a.rotation.set(0,j?.065:-.065,0));
  pt.shoulders.forEach(a=>a.rotation.set(0,0,0));pt.sleeves.forEach(s=>{s.scale.y=1;s.position.y=0})
 }
 function changePatient(i){if(pt){room.remove(pt.root);pt.root.traverse(m=>{if(m.geometry?.type==='TubeGeometry'||m.material===joinedMaterial)m.geometry.dispose();if(pt.fingertips.includes(m))m.material.dispose()})}pt=patient(i);current=i}
@@ -1067,7 +1086,7 @@ function tick(tms){
  const frame=film?.frame(tms);drawnFilm=film;drawnFrame=frame;
  const poseTime=film?frame*5:reduced.matches?0:t;
  const examStamp=examStart+Math.max(0,visibleTime.now(tms)-visibleExam);
- animatePatient(poseTime);motion(poseTime,examStamp,frame);clinicalMotion(film?poseTime:t,film?examStart+poseTime*1000:examStamp);
+ animatePatient(poseTime);motion(poseTime,examStamp,frame);if(!round)clinicalMotion(film?poseTime:t,film?examStart+poseTime*1000:examStamp);
  if(film){
    poseSign(story,pt,frame);
    if(story==='fracture'){
@@ -1081,13 +1100,14 @@ function tick(tms){
  pt.express();
  steadyHands.show(pt,{id:story,spot:shot?.spoken?null:shot?.spot,mode:examMode,n:examPart,elapsed:(examStamp-examStart)/1000,
   probe:instruments,scan:propsExam.scan,meter:propsExam.meter,papers,water,slow:reduced.matches});
- if(walking){
+ if(round)roundScene.frame(pt,camera,Math.max(0,(examStamp-examStart)/1000),reduced.matches);
+ else if(walking){
    const duration=gaitSeconds[story];
    const u=film?frame:examMode==='done'||reduced.matches?1:clamp1((examStamp-examStart)/(1000*duration));
    const gait=track.frame(pt,camera,story,u);
    readTrack?.(duration*u,gait.step/1.8);
  }else if(shot)closeUp(tms);
- if(bedSet.visible&&(tms-lastTrace>85||lastTrace<0||film&&!film.playing)){monitorUpdate(poseTime);lastTrace=tms}
+ if(!round&&bedSet.visible&&(tms-lastTrace>85||lastTrace<0||film&&!film.playing)){monitorUpdate(poseTime);lastTrace=tms}
  if(drug?.visible&&boxes.length>1)positionTray();
  else if(drug?.visible){drug.position.y=(innerWidth<=850?2.026:1.88)+.018*sin(2*t);drug.rotation.y=angle+.035*sin(t*1.43);drug.position.x=.17+sin(angle)*.92}
   if(overlay.firstElementChild?.classList.contains('talkList')){
@@ -1174,6 +1194,7 @@ export function cameraAction(which){
 export function setState(i,m,v){requestResize();if(!pt||i!==current)changePatient(i);mood=m;vitals=v}
 export function markers(html,speaker='',spot=''){
  if(walking){walking=false;track.main.visible=false;staticRoom.visible=true;readTrack=null}
+ if(round){round=null;roundScene.enter(null)}
  cart?.exit();
  requestResize();propsExam.enter('',null,0);tissue.enter('',null);
  const task=speaker?{speaker,shot:{spot:'talk',spoken:true,role:speaker}}:null;
