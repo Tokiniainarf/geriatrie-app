@@ -1,3 +1,5 @@
+import {alignDrawer,alignPack} from './shelf-target.js';
+import {prescription,prescriptionMiss} from './prescription.js';
 import {readingAt} from './pressure-time.js';
 import {clockAt,phaseAt} from './timed-gait.js';
 import {rooms,views} from './round.js';
@@ -22,7 +24,7 @@ import {isWound as isWoundModel} from './wound-model.js';
 import {careView,careError,pressureLabel,careLog,trayBook,scalesBook,careSequence} from './skin-play.js';
 import {woundSources} from './skin-plan.js';
 import {cartFor,bedsideSequence} from './bedside-tools.js';
-import {start,setState,tray,cameraAction,bedside,replay,showCare} from './ward.js';
+import {start,setState,cameraAction,bedside,replay,showCare} from './ward.js';
 import {signById,makePlayback,filmAt} from './signs.js';
 import {mixer} from './measure.js';
 import {prepShot,quantityName} from './preparation.js';
@@ -189,7 +191,6 @@ function renderVisit(c,v){
  }
  let prior=c.steps.slice(0,idx).reverse().find(x=>x.mood||x.frame);
  setState(c.avatar,s.frame?.[1]||prior?.mood||prior?.frame?.[1]||c.mood,currentVitals());
- tray(null);
  const home=inStory()||c.id==='fracture'||c.id==='trauma'&&idx<2||c.id==='stroke'&&idx<4||c.id==='sugar';
  if(inStory())ui.task.scene={index:idx,keys:story[idx].objects,selected:seen,order:labOrder};
  bedside(c.id,idx,'observed',v.spot,'',v.protocol?examStage:0,home,ui.task);
@@ -248,7 +249,7 @@ function requestLab(c,focus){
  panel.innerHTML=badge()+(reply?'<div id="labTask" class="labPrompt">'+esc(s.ask)+'</div>'+result():
   '<section class="eStep labQuestion" id="labQ"><h1 id="labTask">'+esc(s.ask)+'</h1>'+
     (s.context?'<p>'+esc(s.context)+'</p>':'')+'<p class="labNotice" role="status">'+note+'</p></section>');
- setState(c.avatar,c.mood,currentVitals());tray(null);
+ setState(c.avatar,c.mood,currentVitals());
  const round={role:'bonExamen',patient:name,place:'lit',text:s.ask,n:seen.length,count:s.count,still:true};
  bedside(c.id,idx,'round',round.role,board,0,false,{round});
  fitScene();
@@ -295,10 +296,14 @@ function device(){
  return `<svg class="skinRead" viewBox="0 0 284 76" role="img" aria-label="Schéma de plaie, humidité et fond simulés"><rect width="284" height="76" rx="14" fill="${bg}"/><path d="M56 19Q86 3 114 23T139 51Q129 69 92 61T53 52Q37 33 56 19" fill="${fill}" stroke="#fff4" stroke-width="8"/>${Array.from({length:n},(_,i)=>`<path fill="#fff9" d="M${59+i*10} ${i%2?27:35}q-8 12 0 12t0 -12"/>`).join('')}<text x="177" y="41" fill="#613328" font-weight="700" font-size="12">Schéma</text></svg>`;
 }
 
-function resources(c,shownUrl=''){
+function resources(c,shownUrl='',through=Infinity){
  // Les scénarios sont fictifs. Conserver les références cliniques une seule fois.
  const refs=new Map();
+ // Une référence peut rester consultable sans inscrire dans son titre
+ // la spécialité ou la substance de la question suivante.
+ const hideName=c.steps?.some((q,i)=>i>through&&(q.kind==='select'||q.kind==='pick'));
  function add(url,title){
+  if(hideName&&url?.includes('base-donnees-publique.medicaments.gouv.fr/'))title='RCP · produit étudié';
   if(url&&url!==shownUrl)refs.set(url,title||new URL(url).hostname.replace('www.',''));
  }
  for(const [label,url] of c.roundSources||[])add(url,label);
@@ -594,7 +599,7 @@ function step(n,resuming=false){
  woundMode={};woundAnimate='';
  roundStill=resuming&&!!state.answer?.ok;
  idx=n;s=caseData.steps[n];seen=resuming&&state.collection?.step===idx?[...state.collection.seen]:[];labOrder=s.items?mixup(s.items.map((_,j)=>j)):[];reply=resuming?state.answer||null:null;order=mixup([0,1,2]);mix=0;trial=0;examStage=resuming&&state.gesture?.i===n?state.gesture.n:0;unmasked=false;
- delivery=prepShot(caseData,s,n)||s.calculation||null;
+ delivery=prepShot(caseData,s,n)||s.calculation||prescription(caseData,s);
  freeMix=!!db.blind;
  if(delivery?.choices&&state.mixing?.i===n){
    const memo=state.mixing;
@@ -620,14 +625,14 @@ function step(n,resuming=false){
    else if(t.equipment){const keys=Object.keys(materialNames);order.sort((a,b)=>keys.indexOf(t.equipment[a])-keys.indexOf(t.equipment[b]))}
    else order=mixup(order);
  }
- if((s.treatment||care)&&resuming&&state.tray?.step===idx&&Array.isArray(state.tray.order)&&state.tray.order.slice().sort().join()===order.slice().sort().join()){
+ if((s.treatment||care||delivery?.record||s.kind==='pick')&&resuming&&state.tray?.step===idx&&Array.isArray(state.tray.order)&&state.tray.order.slice().sort().join()===order.slice().sort().join()){
    order=state.tray.order.slice();
  }
  if(retrying()){
    if(state.attempt.order?.length===order.length)order=[...state.attempt.order];else state.attempt.order=[...order];
    labOrder=[...state.attempt.labOrder];unmasked=true;trial=1;
  }
- if(care||s.treatment)state.tray={step:idx,order:order.slice()};
+ if(care||s.treatment||delivery?.record||s.kind==='pick')state.tray={step:idx,order:order.slice()};
  // Une partie de la version précédente peut déjà avoir une réponse,
  // sans l'indice de l'objet 3D. Ne jamais rejouer la décision ni créditer son XP.
  if(inStory()&&reply&&s.opts&&!Number.isInteger(reply.n)){
@@ -739,7 +744,6 @@ function presentExam(c,frame,j,count){
  $('#feedback').innerHTML=$('#tools').innerHTML=$('#hud').innerHTML='';
  let prior=c.steps.slice(0,idx).reverse().find(x=>x.mood||x.frame);
  setState(c.avatar,s.frame?.[1]||prior?.mood||prior?.frame?.[1]||c.mood,currentVitals());
- tray(null);
  const home=c.id==='stroke'||c.id==='fracture'||c.id==='trauma'&&idx<2||c.id==='sugar';
  const readTrack=frame.time?(seconds,meters)=>{
    const clock=panel.querySelector('.stride time');
@@ -824,7 +828,6 @@ function renderStory(c){
  $('#tools').innerHTML='';$('#hud').innerHTML='';
  panel.innerHTML=view.html;
  setState(c.avatar,idx===9?'well':idx===8?'calm':c.mood,currentVitals());
- tray(null);
  bedside(c.id,idx,'','',view.pins,0,idx<3||idx===9,{scene:view.task});
  fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;
  if(reply)$('#verdict')?.focus({preventScroll:true});
@@ -1047,8 +1050,20 @@ function renderRound(c,playing=false){
  const round={...r,role,text,subject,answered,playing,slot:order.indexOf(0),packsPicked:s.boxes&&order.map(k=>s.boxes[k]),values:answered?r.values:r.read,patient:name,still:roundStill,
     standing:r.standing&&!r.sit||!!r.sit&&!answered,returnToSeat:r.sit&&answered};
  setState(c.avatar,reply&&!answered?'sad':r.mood||'calm',currentVitals());
- tray(null);
- bedside(c.id,idx,'round',role,'',0,r.place==='dom',{round});
+ let pins='';
+ if(r.record){
+   if(answered)round.drugSlots=order.map(n=>s.opts[n]);
+   else{
+     pins=order.map((n,j)=>B('pick:'+j,'<span>'+esc(s.opts[n])+'</span>','drugLabel',
+       'data-drug="'+j+'"'+(excluded().includes(n)?' disabled':''))).join('');
+     round.align=alignDrawer
+   }
+ }
+ $('#view').classList.toggle('drugView',!!pins);
+ if(r.action==='lot'&&!answered){
+   pins=sceneButtons();round.align=alignPack;$('#view').classList.add('packView')
+ }
+ bedside(c.id,idx,'round',role,pins,0,r.place==='dom',{round});
  if(playing){
    const label=r.play||({diurese:'Lecture de la poche',auditif:'Mise en place de l’appareil',lunettes:'Remise des lunettes',boites:'Lecture des boîtes'})[r.action]||(r.sit?'Retour au fauteuil':r.action==='lever'?'Transfert accompagné':r.action==='tel'?'Appel en cours':'Consultation du dossier');
    const title=r.action==='brassard'?'<span class="tugPhase">Au lit · après 5 min</span><span class="bpMonitor"></span>':r.action==='tug'?'<span class="tugPhase">Départ assis</span><span class="tugDial" aria-hidden="true">0,0 s</span>':esc(decision);
@@ -1084,8 +1099,8 @@ function render(){
  $('#view').classList.remove('showEarlier');
  $('#view').classList.toggle('careDone',!!((care||s.treatment)&&reply?.ok));
  $('#view').classList.remove('requisition');
- const showDelivery=delivery&&(reply?.ok||s.kind==='pour'||!!s.calculation?.voice)||s.report&&reply?.ok&&!inStory();
- $('#view').classList.remove('doseQuestion');
+ const showDelivery=delivery&&(reply?.ok||s.kind==='pour'||!!s.calculation?.voice||s.kind==='pick'&&!reply||delivery.record&&!reply&&(!db.blind||unmasked))||s.report&&reply?.ok&&!inStory();
+ $('#view').classList.remove('doseQuestion','drugView');
  $('#view').classList.toggle('roundView',!!(s.round||showDelivery));
  if(s.round||showDelivery)return renderRound(c);
  $('#view').classList.remove('transfer');
@@ -1104,7 +1119,6 @@ function render(){
  if(reply?.ok&&idx===c.steps.length-1&&['plate','fear','comfort','heel','agitation'].includes(c.id))mood='well';
  let v=currentVitals();
  setState(c.avatar,mood,v);
- tray(s.kind==='pick'&&!reply?order.map(i=>med[s.boxes[i]]):null);
  const falling=c.id==='floor'&&idx<3||c.id==='fracture'&&idx<2;
  const atHome=falling||c.id==='trauma'&&idx<2||c.id==='stroke'&&idx<4||c.id==='sugar';
  const activeShot=s.kind==='exam'&&reply?.ok?sequence(c,s).at(-1)?.shot:null;
@@ -1152,6 +1166,7 @@ function question(film){
  if(s.kind==='pick')return `<div class="eStep">${situation()}<h1>${s.ask}</h1><p>Touche la boîte sur le plateau ou sélectionne-la au clavier.</p></div>`;
  const prompt=film?.id==='p11'?'Quelle fréquence par minute ?':film?.id==='fracture'?'Fonctions vitales contrôlées. Que transmets-tu au 15 ?':s.ask;
  if(s.opts&&db.blind&&!unmasked&&!caseData.training&&s.kind!=='pick')return `<div class="eStep">${situation(film)}<h1>${prompt}</h1><p>Formule ta réponse à voix haute avant de comparer.</p>${secondary('unmask','Afficher les choix','list')}</div>`;
+ if(delivery?.record)return `<div class="eStep">${situation()}<h1>${esc(s.ask)}</h1><p>Sélectionne le tiroir de la molécule.</p></div>`;
  let title=s.kind==='pour'?'Prépare '+s.ask:prompt;
  const opts=s.opts?`<div class="eOpts">${order.map((n,j)=>B('pick:'+j,`<i>${'ABC'[j]}</i><span>${s.opts[n]}</span>`,'eChoice',excluded().includes(n)?'disabled':'')).join('')}</div>`:
  s.kind==='dose'?`<form id="eDose"><label><input id="doseInput" maxlength="7" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Valeur" autocomplete="off" aria-label="Réponse en ${s.unit}"><b>${s.unit}</b></label><p role="alert" id="eErr"></p>${mainBtn('submit',s.scale||delivery?.action==='gcsNote'?'Noter le score':s.custom?'Vérifier mon calcul':'Vérifier ma dose','check')}</form>`:
@@ -1163,7 +1178,8 @@ function result(care=null){
  const a=reply,c=caseData,last=idx===c.steps.length-1;
  if(!a.ok){
    const wrong=care?.options[a.n??s.opts.indexOf(a.choice)];
-   const msg=s.report?esc(s.report.miss):s.round?esc(s.round.miss[a.n]||'Ce choix pose un problème. Reprends la décision.'):s.treatment?esc(a.legacy?'Choix incorrect. Réessaie avec le chariot actuel.':careError(s,a.n)):wrong?esc(wrong.observation):s.items?'Ce bilan ne correspond pas à la demande. Modifie ta sélection.':
+   const reflection=prescriptionMiss(c,s,a.n);
+   const msg=reflection?esc(reflection):s.report?esc(s.report.miss):s.round?esc(s.round.miss[a.n]||'Ce choix pose un problème. Reprends la décision.'):s.treatment?esc(a.legacy?'Choix incorrect. Réessaie avec le chariot actuel.':careError(s,a.n)):wrong?esc(wrong.observation):s.items?'Ce bilan ne correspond pas à la demande. Modifie ta sélection.':
     s.kind==='dose'?'Cette valeur est incorrecte. Reprends le calcul et vérifie l’unité.':
     s.kind==='pour'?(delivery?.action==='pipette'?'La graduation ne correspond pas à la dose demandée. Relis l’unité du dispositif.':delivery?.action==='gouttes'?'Le compte ne correspond pas à la dose recherchée. Relis la quantité par goutte.':'La quantité ne correspond pas à la prescription. Vérifie le dosage d’une unité.'):
     s.kind==='pick'?'La substance de cette boîte ne correspond pas à la molécule recherchée. Essaie une autre boîte.':
@@ -1187,7 +1203,7 @@ function result(care=null){
    (s.level!=null?limitCard(med[s.drug],true):'')+'</section>'+
    mainBtn('continue',master?'Retour au bilan':last?'Voir mon résultat':'Étape suivante','check')+
    (s.round||delivery||s.report?secondary('roundReplay','Revoir la scène','play'):s.kind==='exam'?secondary('examReplay','Revoir l’examen','play'):'')+why+
-   resources(c,s.level!=null?leafletUrl(med[s.drug]):'');
+   resources(c,s.level!=null?leafletUrl(med[s.drug]):'',idx);
 }
 function record(ok,choice,explain,n){
  if(reply)return;

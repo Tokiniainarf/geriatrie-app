@@ -649,7 +649,7 @@ dialog.academy.labMode{width:min(1120px,97vw);max-width:97vw;overflow:hidden}
 #pins .askPatient:hover,#pins .askPatient:focus-visible{background:#1354a1}
 #pins .askPatient:only-child,#pins .askPatient:last-child:nth-child(odd){grid-column:1/-1}
 #pins .packPin{
- top:0;left:0;display:grid;place-items:center;z-index:3;min-height:44px;
+ transition:background .16s,box-shadow .16s,color .16s;top:0;left:0;display:grid;place-items:center;z-index:3;min-height:44px;
  font:750 1rem/1.06 Outfit,sans-serif;color:#12294a;background:transparent;
  border:0;border-radius:6px;box-shadow:none;padding:0 1px 5px;overflow-wrap:anywhere;white-space:normal
 }
@@ -1234,3 +1234,20 @@ dialog.academy.labMode[open]{animation:none}
 .sprint .bpMonitor{display:block;color:#9efad9;background:#12344a;padding:.48em .62em;margin-top:.35em;border-radius:11px;font:bold 1.13rem/1.26 ui-monospace,monospace;text-align:center;white-space:nowrap;letter-spacing:-.03em}
 .sprint .bpMonitor:empty::after{content:"Mesure en cours"}
 @media (max-width:380px),(max-height:430px){.sprint .bpMonitor{font-size:1rem}}
+.sprint #pins .drugLabel{
+  pointer-events:auto;position:absolute;box-sizing:border-box;left:50%;top:29%;transform:translate(-50%,-50%);
+  display:flex;align-items:center;justify-content:flex-start;min-height:44px;width:78%;height:21%;padding:0;
+  background:transparent;border:0;color:#133852;line-height:1.04;font-size:clamp(1.02rem,min(5.42vw,3.8vh),1.85rem);font-weight:850;
+  transition:background .16s,box-shadow .16s,color .16s;
+}
+.sprint #pins .drugLabel span{
+  width:76%;margin-left:5.7%;box-sizing:border-box;min-height:36px;height:63%;display:grid;place-items:center;
+  border-radius:7px;background:#f6fffe;border:2px solid #29687a;box-shadow:0 2px 3px #18394a25
+}
+.sprint #pins .drugLabel[data-drug="1"]{top:53%}
+.sprint #pins .drugLabel[data-drug="2"]{top:77%}
+.sprint #pins .drugLabel:is(:hover,:focus-visible):not(:disabled) span{background:#d6fff5;color:#006058;outline:3px solid #ffbc29;outline-offset:2px}
+.sprint #pins .drugLabel:disabled span{background:#ffefeb;color:#863e39;text-decoration:line-through;border-color:#e4b7b2}
+@media (max-width:850px) and (orientation:portrait){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.roundView.drugView){grid-template-rows:clamp(247px,47dvh,100vw) minmax(0,1fr)}
+}

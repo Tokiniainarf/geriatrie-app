@@ -10,7 +10,7 @@ const get=id=>{if(!ui.has(id))ui.set(id,makeNode());return ui.get(id)};
 const store=new Map();
 Object.assign(globalThis,{innerWidth:390,document:{getElementById:id=>get("#"+id),createElement:makeNode,body:makeNode(),querySelector:get,addEventListener(){}},window:{addEventListener(){}},location:{hash:'',pathname:'/',search:''},history:{pushState(){},replaceState(){}},localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}});
 let code=fs.readFileSync(new URL('./src/sprint.js',import.meta.url),'utf8')
-  .replace(/^import .* from '\.\/ward\.js';$/m,'const start=()=>{},setState=start,tray=start,cameraAction=start,showCare=x=>document.querySelector("#pins").innerHTML=x.buttons,bedside=(a,b,c,d,pins)=>document.querySelector("#pins").innerHTML=pins,replay=start;')
+  .replace(/^import .* from '\.\/ward\.js';$/m,'const start=()=>{},setState=start,cameraAction=start,showCare=x=>document.querySelector("#pins").innerHTML=x.buttons,bedside=(a,b,c,d,pins)=>document.querySelector("#pins").innerHTML=pins,replay=start;')
   .replace(/from '(\.\/.+\.js)'/g,(_,p)=>"from '"+new URL(p,new URL('./src/',import.meta.url)).href+"'");
 code+='\nexport {all,go,db,order,idx,s,reply,examStage,hub,handle,modal,seen,panel,caseData,visit};';
 const ctl=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')).catch(e=>{throw Error(e.message)});
@@ -205,6 +205,7 @@ for(const c of ctl.all){
        action('care:autre:'+i+':0');assert(!ctl.reply);
       }
       const select=n=>action((care?'care:'+c.id+':'+i+':':'pick:')+ctl.order.indexOf(n));
+      if(s.kind==='select')for(const j of [0,1,2])singleCommand('pick:'+j);
       if(s.kind==='pick'){
         commands.pick++;
         for(const j of [0,1,2])singleCommand('pick:'+j)

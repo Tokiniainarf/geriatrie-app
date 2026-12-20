@@ -5,7 +5,8 @@ import {speech} from './encounter.js';
 import {wardShot} from './ward-actions.js';
 import {examPlayer} from './exam-film.js';
 import {visibleTime} from './screen-time.js';
-import {start,bedside,markers,setState,tray,cameraAction} from './ward.js';
+import {alignPack} from './shelf-target.js';
+import {start,bedside,markers,setState,cameraAction} from './ward.js';
 import {book,drills,families,sources} from './data.js';
 import {cases,chapters,interim} from './cases.js';
 import {actions,diagram} from './targets.js';
@@ -78,17 +79,22 @@ function hud(){
  $('#room').innerHTML=`<div class="roomtag">${I('bed',22)} Chambre ${C.i+101}<em></em><span>${I('time',17)}${outcome?outcome[0]:'Arrivée'}</span></div>`;
  $('#tools').innerHTML=icon('cam:out','out','Dézoomer')+icon('cam:home','cam','Recentrer la vue 3D')+icon('cam:in','in','Zoomer');
  $('#hud').innerHTML=[['heart','FC',v[0],'bpm'],['pulse','TA',v[1]+'/'+v[2],'mmHg'],['oxygen','SpO₂',v[3],'%'],['temp','Temp.',Number(v[4]).toFixed(1).replace('.',','),'°C']].map(([ic,k,val,u],j)=>`<div class="val v${j}"><span>${I(ic,17)} ${k}</span><b>${val}</b> <small>${u}</small></div>`).join('');
- const choosing=step==='decide'&&!!C.dose;
+ const choosing=step==='decide'&&!!C.dose,holding=step==='dose'&&!!C.dose;
+ if(choosing||holding)$('#room').innerHTML='<div class="roomtag">Pharmacie · '+C.name.split(' ')[0]+'</div>';
  const talking=step==='assess'&&openSpot==='chat';
  const statement=C.chat.match(/« (.+?) »/);
  $('#view').classList.toggle('advancedChat',talking);
  $('#view').classList.toggle('speaking',talking);
- $('#view').classList.toggle('packView',choosing);
+ $('#view').classList.toggle('packView',choosing||holding);
  markers(step==='assess'?['obs','chat','rx'].map(s=>button('spot:'+s,I(seen.has(s)?'check':s,19)+'<span>'+(s==='chat'&&C.i===12?'Sa fille':spots[s][0])+'</span>',
   'pin '+s+(seen.has(s)?' done':''),`title="${spots[s][0]}" aria-label="${s==='chat'&&C.i===12?'Interroger sa fille':spots[s][0]} en 3D"${seen.has(s)?' disabled':''}`)).join(''):
   choosing?order.map((n,j)=>button('pick:'+j,book[C.choices[n]].brand,'packPin','data-pack="'+j+'"'+blocked('decide',n))).join(''):'',talking?(statement?'patient':'proche'):'',step==='assess'?openSpot:'');
  setState(C.i,outcome?outcome[1]:C.mood,v);
- tray(step==='decide'&&C.dose?order.map(i=>book[C.choices[i]]):step==='dose'?[book[C.id]]:null);
+ if(choosing||holding){
+   const round={place:'lit',role:'lot',answered:holding,still:holding,playing:false,
+     slot:order.indexOf(0),packsPicked:order.map(i=>C.choices[i]),align:alignPack,text:''};
+   bedside('ward',0,'round','lot',$('#pins').innerHTML,0,false,{round})
+ }
  $('#feedback').innerHTML=talking?speech(statement?C.name.split(' ')[0]:'Sa fille',statement?.[1]||'Cette raideur est nouvelle.') :outcome?`<div class="effect ${step==='wrong'?'risk':''}">${I('pulse')} ${names[outcome[1]]}</div>`:''
 }
 function render(){
@@ -225,7 +231,7 @@ function playDecision(selecting=false,guided=false,replay=false){
      }else{
        $('#view').classList.remove('packView','speaking','advancedChat');
        for(const sel of ['#hud','#room','#tools','#feedback'])$(sel).innerHTML='';
-       setState(C.i,C.mood,C.v);tray(null);bedside('ward',1,'round',scene.role,'',0,false,{round:scene})
+       setState(C.i,C.mood,C.v);bedside('ward',1,'round',scene.role,'',0,false,{round:scene})
      }
      world.setAttribute('aria-label',C.name+'. '+plan.label+'. '+plan.text)
    },

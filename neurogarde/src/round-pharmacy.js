@@ -21,12 +21,20 @@ function pack({deck,deps}){
  plane(base,top,0,.155,0,1.636,.727).rotation.x=-PI/2;
  const g=top.map.image.getContext('2d');
  let last='';
- function print(m){
-  if(last===m.id)return;
-  last=m.id;
-  const color=m.color||'#197674';
+ function print(m,closed=false){
+  const key=m.id+'/'+closed;
+  if(last===key)return;
+  last=key;
+  const color=closed?'#2d6589':m.color||'#197674';
   g.fillStyle='#feffff';g.fillRect(0,0,795,353);
-  g.fillStyle=color;g.fillRect(0,0,795,34);g.fillRect(0,238,795,115);
+  g.fillStyle=color;g.fillRect(0,0,795,34);g.fillRect(0,closed?280:238,795,115);
+  if(closed){
+    // L'étiquette de marque est le bouton. La face indiquant la substance
+    // et la présentation ne devient lisible qu'en soulevant la bonne boîte.
+    g.fillStyle='white';g.font='bold 49px Arial';g.fillText('EXERCICE',37,335);
+    g.fillRect(683,313,79,10);g.fillRect(718,289,10,57);
+    delete top.map.userData.bytes;top.map.needsUpdate=true;return
+  }
   g.fillStyle='#1b3d58';g.font='bold 92px Arial';g.fillText(m.brand,32,132,695);
   g.fillStyle='#405a68';g.font='bold 63px Arial';g.fillText(m.dci,35,206,697);
   const title=m.type==='patch'?'4,6 mg / 24 h':m.type==='cp'?fmt(m.strength)+' mg':m.type==='gel'?fmt(m.strength)+' mg':m.form;
@@ -38,35 +46,63 @@ function pack({deck,deps}){
 }
 function identifyBox(set){
  const {deck,deps,hands,counter,vec,look}=set;
- const {group,box,shade,batch}=deps;
- counter(0xc9dce6);
+ const {group,box,shade,batch,cyl}=deps;
+ box(deck,0xacc6d0,0,-.055,0,15,.109,17);
  const shelf=group(deck);
  shade(deck,0,.005,0,3.661,2.117,.25);
- box(shelf,0x3e6687,0,.081,0,3.385,.145,1.428,.045);
- box(shelf,0xeafeff,0,.159,0,3.335,.093,1.362,.037);
+ box(shelf,0x34506b,0,.081,0,3.416,.145,1.508,.046);
+ box(shelf,0x438489,0,.159,0,3.335,.093,1.362,.037);
+ for(const d of [-1,0,1]){
+   box(shelf,0x9acfcb,1.077*d,.198,-.003,1.023,.018,.994,.009);
+   shade(deck,1.074*d,.212,.025,1.126,.683,.64);
+   for(let j=0;j<2;j++)box(shelf,0x3d8789,1.074*d,.209,.285+.091*j,1.01,.006,.02,.003)
+ }
+ box(shelf,0x2d5872,0,.211,-.696,3.412,.327,.134,.042);
+ box(shelf,0x6da4ad,0,.153,.713,3.401,.144,.087,.031);
+ // Rebord du chariot et bacs voisins, hors du champ de lecture.
+ box(shelf,0x7f9da8,0,.028,-1.417,10.451,.045,.086);
+ for(const side of [-1,1]){
+  const rack=group(shelf,side*1.445,.121,-1.543);
+  box(rack,0xe9f7fe,0,.13,0,2.733,.576,.619,.049);
+  box(rack,0xa0bcc9,0,.382,.275,2.707,.097,.123,.028);
+  for(let j=0;j<5;j++)cyl(rack,[0xb0cad4,0x6ab5bb,0x9bced1][j%3],(j-2)*.488,.398,0,.147,.147)
+ }
  for(const d of [-1,1]){
-  box(shelf,0x65819a,.54*d,.286,0,.031,.18,1.363,.009);
+  box(shelf,0xd3e4eb,.54*d,.263,0,.032,.136,1.363,.009);
+  box(shelf,0x416782,1.668*d,.215,0,.072,.296,1.431,.034);
 
  }
  batch(shelf);
  const parcels=[pack(set),pack(set),pack(set)];
- return (camera,t,{medicine,slot,packsPicked})=>{
+ const rest=.325,tilt=.113;
+ return (camera,t,{slot,packsPicked,answered,align})=>{
   const parcel=parcels[slot];
+  if(!answered)t=0;
   const turn=smooth((t-.76)/.83);
   for(let i=0;i<3;i++){
    const other=parcels[i];
-   other.print(med[packsPicked[i]]);
-   if(i===slot)continue;
+   other.print(med[packsPicked[i]],!answered||i!==slot||t<.84);
+   if(answered&&i===slot)continue;
    other.base.scale.setScalar(.594);
-   other.base.position.set((i-1)*1.074,.44,0);
-   other.base.rotation.x=.383
+   other.base.position.set((i-1)*1.074,rest,0);
+   other.base.rotation.set(tilt,0,0)
+  }
+  if(!answered){
+   look(camera,0,rest,0,2.489,3.628,0,1.036);
+   hands.right.hide();
+   for(const [i,p] of parcels.entries()){
+    const v=p.base.localToWorld(vec(0,.155,-.026)).project(camera),x=v.x,y=v.y;
+    const w=p.base.localToWorld(vec(.843,.155,-.026)).project(camera).x-x;
+    align?.(i,(x+1)*50,(1-y)*50,w*100)
+   }
+   return
   }
   const reach=1-smooth(t/.656),lift=smooth((t-.615)/.901),face=smooth((t-.825)/1.046);
   const scale=.59+.41*face;
   parcel.base.scale.setScalar(scale);
-  parcel.base.position.set((slot-1)*1.074*(1-turn)-.053*lift,.44+.591*lift,-.029+.382*lift);
-  parcel.base.rotation.set(.383*(1-face)+.135*face,.053*(1-face)-.113*sin(PI*lift),.033*lift);
-  look(camera,(slot-1)*.92*lift*(1-turn),.403+.625*lift,.009+.319*lift,2.489-.896*face,3.561-1.447*lift,-.079*(1-face),.879+.313*face);
+  parcel.base.position.set((slot-1)*1.074*(1-turn)-.053*lift,rest+.701*lift,.353*lift);
+  parcel.base.rotation.set(tilt*(1-face)+.135*face,.053*(1-face)-.113*sin(PI*lift),.033*lift);
+  look(camera,(slot-1)*.92*lift*(1-turn),rest+.703*lift,.328*lift,2.489-.896*face,3.628-1.514*lift,-.059*sin(PI*face),1.036+.271*face);
   hands.right.place(parcel.base.localToWorld(vec(.748+1.93*reach,.05+.491*reach,.252+.771*reach)),
    {size:.4,anchor:'pinch',angle:1.088,tilt:-.36,grip:.518-.257*reach,roll:.463,camera:camera.quaternion})
  }

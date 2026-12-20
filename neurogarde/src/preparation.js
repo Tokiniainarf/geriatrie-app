@@ -31,7 +31,7 @@ export function prepShot(c,s,i){
  const base={place:'lit',location:'Contrôle',at:'Calcul sur une prescription fictive'};
  if(s.kind==='pick'){
   const m=med[s.boxes[0]];
-  return {...base,action:'lot',medicine:m.id,subject:'Identification',location:'Pharmacie',
+  return {...base,action:'lot',voice:'lot',label:'Choisir la boîte',cue:'Touche le nom sur la boîte.',medicine:m.id,subject:'Identification',location:'Pharmacie',
     at:'Contrôle du produit',play:'Vérification de la boîte',duration:2640,
     decision:s.opts[0],effect:m.brand+' · '+m.dci,answer:'La boîte de '+m.brand+' correspond à la molécule recherchée ('+m.dci.toLowerCase()+').'}
  }
