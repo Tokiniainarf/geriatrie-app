@@ -4,7 +4,7 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="0b2f78af0f57ed86";
+const version="d89961320cff7427";
 const manifest={
   "clinical-assistant.js": "cb1bb0afe6d116454cdc40abf302cb003422c72f6c45b2d16824ac55f583cf00",
   "clinical-pathways.js": "7a7254c4575510c5290fa28c05dc67e07b6f822a8f476fbd2e300807287c3086",
@@ -67,7 +67,7 @@ const manifest={
   "diffusion/evc-pub-annales.js": "62a0f58d2fa0409883405223dbb5cd19693ae7fb00272e95a55e9aeaa1e960ba",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
   "diffusion/evc-pub-application.js": "408c3a2991ffaf19dab99b9ab671ce3588b69a5d9d27b8b5ca756023615aa0eb",
-  "diffusion/evc-pub-base.js": "0e305d4d04097e48f6c95a8b51b1defb16c2b1aa0f1a980b9259ed4924900f43",
+  "diffusion/evc-pub-base.js": "5d66a7e58ae1d8ed698daf3b6e41c15451736f1193e74d17042b818acd917818",
   "diffusion/evc-pub-cognition.js": "f831f3eceaa1fa60fedc6424dc10d1e42f89ab99928da2cd2de0ebb1d8d210fa",
   "diffusion/evc-pub-cours.js": "f13d3aaf1376ed1a7d6945ff6560e7f812ac2c18aa46730c54d363d66645a7b1",
   "diffusion/evc-pub-ecg.png": "c88d4d12d1cb417a6d759d004cc229bc8af89e285f202cbd66a2fb38bf5e799a",
@@ -75,7 +75,7 @@ const manifest={
   "diffusion/evc-pub-fonctions.js": "2418326a6e0608adca6f65d3498eb4771fbca53276fc180e5ce6dac8622dcf19",
   "diffusion/evc-pub-icone.svg": "62d3757e8f616c8747c3046852c57ccd9ff23f073d1e15d7d034a0d4b51fbb8d",
   "diffusion/evc-pub-images.js": "3551884f2dae3e249a7f85e8b2fc211955e9cabc344fe69c803ba500cec56534",
-  "diffusion/evc-pub-lecture.css": "7e08d2dc73bd0d8f79e865d2a5787f7c59a71c934263dece229d7d194812fa38",
+  "diffusion/evc-pub-lecture.css": "e44f36240e7c0a931a4e8d5bbdee84f1361d70afe1ab74898dc14876e55ab46c",
   "diffusion/evc-pub-manuel.js": "50e4ac948c3b53926cf32aabe341622da386f6d87bafb66aec3389cb617567fe",
   "diffusion/evc-pub-mouvement.js": "97f99339b352dfb8c40897ae054ff301afbba8fe4e7b1934014d3ebc0d421cf5",
   "diffusion/evc-pub-pharmacie.js": "b7981bde3c995cd437ad842ce63b712a9091e708eef527f131920f7aaab22b50",
@@ -112,7 +112,7 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "7c78166a3a3354adeb17e60b25ca399931be24df5140ebc58621b32e8911cc1e",
-  "index.html": "aba26fed7af6a72a8570c707aa4c79091278bf70d6033555898fc661c5ef9141",
+  "index.html": "eebcdbe4abdc6c5b20c0594b073c0a8dbed83cc62370142bc306cf4ce886e2f6",
   "neurogarde/index.html": "8c612f7df0878e71ef77a7b480d29a9d2cbbb589bab74418ee9939a783dd4c9f",
   "actualiser.html": "d7310cf222905c5904add2d6f59905359431e700e224663279b9e2dff16be3ed"
 };

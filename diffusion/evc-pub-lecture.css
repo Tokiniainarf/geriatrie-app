@@ -293,6 +293,7 @@ body:has(.guideDialog[open]){overflow:hidden}
 .publicEdition .plateTabs{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
 .publicEdition .plateTabs button{flex:1 1 auto;min-height:44px;padding:7px 10px;font-size:clamp(15px,.87em,21px);font-weight:680;color:var(--text2);background:var(--bg-deep);border:1px solid var(--border);border-radius:10px;justify-content:center;text-align:center;line-height:1.26}
 .publicEdition .plateTabs button[aria-pressed=true]{color:white;border-color:#096c65;background:#096c65}
+.publicEdition :is(.plateTabs,.guideCompare,.guideGrades,.guideWeights) button{transition:none}
 .publicEdition .atlasFrame .guideDrawing>svg{max-height:none;max-width:540px;margin:auto}
 .publicEdition .atlasFrame .guideZoom{background:#f2f7fa}
 .publicEdition .atlasFrame:has([data-clinical=true]) .guideZoom{background:#101820}

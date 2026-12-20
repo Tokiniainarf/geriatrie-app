@@ -58,6 +58,7 @@ async function test(browser){
  assert.match(await loc('.publicArchive a').getAttribute('href'),/^https:\/\/www\.cng\.sante\.fr\//);
  assert.equal(await loc('#vAnnales .wrArticle img').count(),0);
  await loc('#vAnnales .wrAnswer summary').first().tap();
+ await loc('#vAnnales .wrAnswer').first().locator('.wrBody').waitFor({state:'visible'});
  assert.equal(await loc('#vAnnales .wrAnswer[open]').count(),1);
  const counts=await page.evaluate(()=>[EvcAnnals.catalogue().length,EvcAnnals.trainingCatalogue().length]);
  assert.deepEqual(counts,[438,276]);
@@ -79,6 +80,11 @@ async function test(browser){
  await loc('#librarySearch').fill('escarres');
  await tap('[data-chapter=ch13] .ws-chapter-open');
  await tap('#guideBookmark');
+ assert.equal(await loc('#guideBookmark').getAttribute('aria-pressed'),'true');
+ await tap('#chapterPosition');
+ assert(await loc('#chapterOutline').evaluate(el=>el.open));
+ await page.keyboard.press('Escape');
+ assert(await loc('#chapterOutline').evaluate(el=>!el.open));
  await tap('button[aria-label="Agrandir le texte"]');
  await tap('.guideNotes summary');await loc('#guideNotes').fill('Mon rappel de révision.');
  await loc('#vCh .guideFigure[data-heel]').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await shot('talon');

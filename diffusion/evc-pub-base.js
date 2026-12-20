@@ -99,9 +99,15 @@ function toggleTheme(){S.th=S.th==='dark'?'light':'dark';persist('gth',S.th);doc
 document.documentElement.dataset.theme=S.th;
 function quickBm(id){
   S.bm=S.bm.includes(id)?S.bm.filter(t=>t!==id):[...S.bm,id];
-  persist('gbm',JSON.stringify(S.bm));WorkspaceUI.renderHome();
+  persist('gbm',JSON.stringify(S.bm));
+  // Le rendu du sommaire réinitialise le titre et supprimerait le bouton Plan.
+  // Les listes sont déjà rafraîchies quand on quitte le cours.
+  if(S.view==='home'||S.view==='library')return renderHome();
   const button=byId('guideBookmark');
-  if(button){button.textContent=S.bm.includes(id)?'★ Favori':'☆ Favori';button.setAttribute('aria-pressed',String(S.bm.includes(id)))}
+  if(button&&S.view==='ch'&&S.ch===id){
+    button.textContent=S.bm.includes(id)?'★ Favori':'☆ Favori';
+    button.setAttribute('aria-pressed',String(S.bm.includes(id)));
+  }
 }
 const heelLegends=[
  'Le talon rouge touche encore le matelas. La pression se concentre sur une petite surface.',
