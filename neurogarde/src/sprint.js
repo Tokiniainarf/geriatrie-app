@@ -301,6 +301,7 @@ function resources(c,shownUrl=''){
  }
  for(const [label,url] of c.roundSources||[])add(url,label);
  for(const [label,url] of c.labSources||[])add(url,label);
+ if(c.calculationSource)add(c.calculationSource[1],c.calculationSource[0]);
  if(c.id==='floor'){
   for(const [title,url] of Object.values(sourcesFloor))add(url,title);
  }else for(const key of [c.source,...(c.refs||[])])add(links[key],refTitles[key]);
@@ -591,7 +592,7 @@ function step(n,resuming=false){
  woundMode={};woundAnimate='';
  roundStill=resuming&&!!state.answer?.ok;
  idx=n;s=caseData.steps[n];seen=resuming&&state.collection?.step===idx?[...state.collection.seen]:[];labOrder=s.items?mixup(s.items.map((_,j)=>j)):[];reply=resuming?state.answer||null:null;order=mixup([0,1,2]);mix=0;trial=0;examStage=resuming&&state.gesture?.i===n?state.gesture.n:0;unmasked=false;
- delivery=prepShot(caseData,s,n);
+ delivery=prepShot(caseData,s,n)||s.calculation||null;
  freeMix=!!db.blind;
  if(delivery?.choices&&state.mixing?.i===n){
    const memo=state.mixing;
@@ -667,7 +668,7 @@ function situation(film){
  }
  const c=caseData;
  if(s.frame)return `<p class="eBrief"><b>${s.frame[0]}.</b> ${s.frame[3]}</p>`;
- if(s.kind==='dose'&&!s.custom)return `<p class="eBrief">${med[s.drug].brand} · ${med[s.drug].dci} · Voie orale</p>`;
+ if(s.kind==='dose'&&!s.custom)return `<p class="eBrief">${med[s.drug].brand} · ${med[s.drug].dci} · Voie orale${s.context?'<br>'+esc(s.context):''}</p>`;
  if(s.kind==='pour')return `<p class="eTaskNote">${s.label}${s.challenge?' · Vérifie la quantité avant de valider.':''}</p>`;
  if(s.kind==='name')return '';
  const prev=c.steps[idx-1];
@@ -1001,12 +1002,12 @@ function renderRound(c,playing=false){
  const r=s.round||delivery||s.report,answered=playing||!!reply?.ok;
  const decision=delivery?.decision||s.report?.decision||s.opts?.[0];
  if(delivery||s.report){
-  $('#view').classList.remove('storyView','requisition');panel.classList.remove('storyPanel');
+  $('#view').classList.remove('storyView','requisition','careView','careDone','woundView');panel.classList.remove('storyPanel');
   document.body.classList.remove('practiceOnly','mixing');
   document.body.classList.toggle('hasResult',!!reply&&!playing);
   $('#view').classList.add('roundView');
   $('#view').classList.remove('packView');
-  $('#view').classList.toggle('doseQuestion',!answered&&s.kind==='pour')
+  $('#view').classList.toggle('doseQuestion',!answered&&(s.kind==='pour'||s.kind==='dose'))
  }
  const role=answered?r.action:r.voice,text=answered?(s.event||r.effect):r.cue;
  const talk=!playing&&spoken(role),name=c.training?'Exercice':c.patient.split(' ·')[0],speaker=role==='p'?name:views[role];
@@ -1060,7 +1061,7 @@ function render(){
  $('#view').classList.remove('showEarlier');
  $('#view').classList.toggle('careDone',!!((care||s.treatment)&&reply?.ok));
  $('#view').classList.remove('requisition');
- const showDelivery=delivery&&(reply?.ok||s.kind==='pour')||s.report&&reply?.ok&&!inStory();
+ const showDelivery=delivery&&(reply?.ok||s.kind==='pour'||!!s.calculation?.voice)||s.report&&reply?.ok&&!inStory();
  $('#view').classList.remove('doseQuestion');
  $('#view').classList.toggle('roundView',!!(s.round||showDelivery));
  if(s.round||showDelivery)return renderRound(c);
@@ -1130,7 +1131,7 @@ function question(film){
  if(s.opts&&db.blind&&!unmasked&&!caseData.training&&s.kind!=='pick')return `<div class="eStep">${situation(film)}<h1>${prompt}</h1><p>Formule ta réponse à voix haute avant de comparer.</p>${secondary('unmask','Afficher les choix','list')}</div>`;
  let title=s.kind==='pour'?'Prépare '+s.ask:prompt;
  const opts=s.opts?`<div class="eOpts">${order.map((n,j)=>B('pick:'+j,`<i>${'ABC'[j]}</i><span>${s.opts[n]}</span>`,'eChoice',excluded().includes(n)?'disabled':'')).join('')}</div>`:
- s.kind==='dose'?`<form id="eDose"><label><input id="doseInput" maxlength="7" type="text" inputmode="decimal" placeholder="Valeur" autocomplete="off" aria-label="Réponse en ${s.unit}"><b>${s.unit}</b></label><p role="alert" id="eErr"></p>${mainBtn('submit',s.custom?'Vérifier mon calcul':'Vérifier ma dose','check')}</form>`:
+ s.kind==='dose'?`<form id="eDose"><label><input id="doseInput" maxlength="7" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Valeur" autocomplete="off" aria-label="Réponse en ${s.unit}"><b>${s.unit}</b></label><p role="alert" id="eErr"></p>${mainBtn('submit',s.scale||delivery?.action==='gcsNote'?'Noter le score':s.custom?'Vérifier mon calcul':'Vérifier ma dose','check')}</form>`:
  `<div id="eMix">${mixer(med[s.drug],mix,B,true)}</div>${mainBtn('submit','Vérifier la préparation','check')}`;
  return `<div class="eStep">${situation(film)}${device()}<h1>${title}</h1>${opts}</div>`
 }
@@ -1148,7 +1149,7 @@ function result(care=null){
      mainBtn('retry',s.items?'Modifier mon bilan':'Réessayer','play');
  }
  const title=s.scale?s.scale.name+' · '+s.value+'/'+s.unit.slice(2):s.treatment?.arrival?'Test du blanchiment':s.entries?(s.kind==='interview'?'Entretien terminé':'Examen terminé'):'Réponse validée';
- const heading=s.treatment?.arrival?'Observation':s.items?'Résultats du bilan':s.kind==='exam'?'Résultat de l’examen':s.kind==='pour'&&c.rx?'Ordonnance simulée':'Évolution';
+ const heading=s.scale?'Plan de prévention':s.treatment?.arrival?'Observation':s.items?'Résultats du bilan':s.kind==='exam'?'Résultat de l’examen':s.kind==='pour'&&c.rx?'Ordonnance simulée':'Évolution';
  const response=delivery?'<p class="eGiven">'+esc(delivery.answer)+'</p>':s.round?'<p class="eGiven">'+esc(s.evc[0])+'</p>':s.treatment?'<p class="eGiven">'+esc(writtenCare(s,a.n))+'</p>':care?'<p class="eGiven">'+esc(care.answer)+'</p>':s.items?'<ol class="evcLines">'+s.items.slice(0,s.count).map(t=>'<li>'+t+'</li>').join('')+'</ol>':
   s.scale?'<p class="eGiven">'+esc(s.why)+'</p>':s.entries?'<p>'+synthesis(c,s)+'</p>':'<p class="eGiven">'+(examAnswer(c,s)||s.opts?.[0]||a.choice)+'</p>';
  // The short answer follows the requested verb and number of elements. The

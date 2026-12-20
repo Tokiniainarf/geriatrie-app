@@ -610,7 +610,7 @@ export function careModels({T,actor,group,box,ball,cyl,pipe,ring,rod,mesh,label,
      if(control)control.visible=done;
      if(meal)meal.visible=done;
      const pass=rise(f,.013,.371);
-     glucose.visible=f>0&&!done;clock.visible=f>.415&&!done;
+     glucose.visible=f>0&&!done;clock.visible=subject!=='gly54'&&f>.415&&!done;
      glucose.position.set(.735+1.106*(1-pass),.164-.549*(1-pass),.365-.357*pass);
      handAt(glucose,.161,-.123,.111,f,{start:0,end:.615,release:.388})
     }

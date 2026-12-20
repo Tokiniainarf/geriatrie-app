@@ -1122,3 +1122,31 @@ body:not(.sprint) #pins .pin{min-width:44px;min-height:44px}
 .sprint .roundMovie .examTransport{justify-content:center}
 .sprint .roundMovie .examSkip{flex:none;padding:6px 12px;color:#0f5267;background:transparent;border-color:transparent;font-size:.95rem}
 .sprint .roundMovie .examSkip:hover{background:#e8f4f6}
+/* Saisie des calculs. L'unité reste visible à côté du champ. */
+.sprint #panel #eErr:empty{display:none}
+.sprint #panel :is(#eDose label,#eDose button){min-height:46px}
+@media (max-width:850px) and (orientation:portrait){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.woundView):has(.wScale):has(#eDose){grid-template-rows:clamp(154px,calc(100dvh - 445px),39dvh) minmax(0,1fr)}
+ .sprint #panel #eDose{display:grid;grid-template-columns:minmax(0,1fr) min(48%,164px);align-items:stretch;gap:7px}
+ .sprint #panel #eDose label{padding:5px 10px;gap:3px;margin:0;font-size:.941rem}
+ .sprint #panel #eDose :is(input,button){margin:0}
+ .sprint #panel #eDose button{padding:5px;line-height:1.13;font-size:1rem}
+ .sprint #panel #eDose input{font-size:1.25rem}
+ .sprint #panel #eErr{grid-column:span 2;grid-row:2}
+ .sprint #panel .eStep:has(#eDose) h1{font-size:clamp(1.09rem,5.17vw,1.35rem);line-height:1.165;margin:7px 0 11px}
+ .sprint #panel .eStep:has(#eDose) p{font-size:1rem;line-height:1.25;margin:6px 0}
+ .sprint #panel .wScale{margin:8px 0;gap:6px}
+ .sprint #panel .wScale li{margin:0;line-height:1.16;font-size:.91rem;padding:5px 8px;min-height:41px}
+}
+@media(max-width:850px) and (orientation:portrait) and (max-height:680px){
+ .sprint #panel #eDose button svg{display:none}
+ .sprint #panel .wScale li{font-size:.875rem;min-height:37px}
+ .sprint #panel .eStep:has(#eDose) h1{font-size:1.05rem}
+ .sprint #panel .eStep:has(#eDose) p{font-size:.947rem;line-height:1.15;margin:5px 0}
+}
+@media(max-width:850px) and (orientation:landscape) and (max-height:525px){
+ .sprint #stage:has(#eDose) #drawer{scroll-padding-bottom:16px}
+ .sprint #panel #eDose label{padding:5px 10px}
+ .sprint #panel .eStep:has(#eDose) h1{font-size:1.055rem;margin:6px 0 8px}
+ .sprint #panel .eStep:has(#eDose) p{font-size:.951rem;line-height:1.17;margin:4px 0}
+}

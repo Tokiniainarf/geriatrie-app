@@ -463,3 +463,38 @@ console.log('Une commande dans la scène par geste, question ou boîte',commands
  }
  console.log('21 décisions en scène et 55 présentations, 110 erreurs, calcul libre et relecture sans second crédit.')
 }
+
+// L'unité de la saisie et le calcul affiché doivent rester concordants.
+// Les notes d'exercice ne sont pas des prescriptions. Les échelles de
+// prévention ont des dénominateurs différents et la motricité du GCS
+// correspond à la meilleure réponse.
+{
+ const entries=ctl.all.flatMap(c=>c.steps.map((s,i)=>[c,s,i])).filter(([,s])=>s.calculation);
+ const {prepShot}=await import('./src/preparation.js');
+ assert.equal(entries.length,19);
+ assert.equal(ctl.all.flatMap(c=>c.steps).filter(s=>s.kind==='dose').length,21);
+ for(const [c,s,i] of entries){
+   assert.equal(s.kind,'dose');
+   assert.equal(prepShot(c,s,i),null);
+   const r=s.calculation;
+   assert(r.answer&&r.effect&&r.decision&&r.play&&r.duration>0);
+   if(r.drug){
+     assert.equal(r.drug,med[s.drug||c.drug].dci);
+     assert.equal(r.quantity,String(s.value).replace('.',',')+' '+s.unit);
+     assert(r.answer.includes(r.quantity.replace('/j','')),c.id+' '+i);
+     if(s.unit.endsWith('/j'))assert.match(r.answer,/par jour/,c.id);
+     assert.doesNotMatch(s.why,/en milligrammes est correcte|dose est validée/);
+   }
+   if(s.scale){
+     assert.equal(s.value,r.points.reduce((n,[,v])=>n+v,0));
+     assert.equal(r.total,c.id==='heel'?'12/20':'11/23')
+   }
+   if(r.signs)assert.equal(s.value,r.signs.reduce((sum,n)=>sum+n,0));
+   if(r.action==='glucose'){
+     assert.equal(s.value,15);assert(s.event.includes(r.value+' g/L'));
+     assert(cartFor(c,i+1).context.includes(r.value+' g/L'))
+   }
+ }
+ assert.equal(entries.filter(([,s])=>s.calculation.drug).length,11);
+ console.log('19 calculs en situation, 11 doses, cohérence des unités, scores et glycémie de contrôle.')
+}

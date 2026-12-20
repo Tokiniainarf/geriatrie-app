@@ -109,8 +109,8 @@ Object.assign(cartSteps,{
  },
  sugar:{
   1:scene('gly54','Glycémie · domicile','Alice est éveillée, avale sans danger et sa glycémie capillaire est à 0,54 g/L.',
-   'Que faire d’abord ?',[glucose,tools('vial','Attendre la biologie','La mesure capillaire et les symptômes sont déjà concordants.'),biscuit],
-   'Je l’installe au repos, la garde accompagnée et donne du sucre rapide par voie orale après vérification de la déglutition.','sugar'),
+   'Que faire d’abord ?',[tools('glucose','Sucre rapide','Alice est installée au repos. Sa voisine reste auprès d’elle pendant la préparation du resucrage oral.'),tools('vial','Attendre la biologie','La mesure capillaire et les symptômes sont déjà concordants.'),biscuit],
+   'Je l’installe au repos, la garde accompagnée et choisis le resucrage oral rapide après vérification de sa vigilance et de sa déglutition.','sugar'),
   5:scene('gly62','Premier contrôle','Quinze minutes plus tard, la glycémie est à 0,62 g/L. Les tremblements diminuent. Alice est toujours vigilante et avale normalement.',
    'Quelle est la suite ?',[repeat,tools('pen','Injecter de l’insuline','L’insuline abaisserait encore la glycémie. L’injection est bloquée.'),tools('door','La laisser seule','L’amélioration des tremblements ne garantit pas la correction de la glycémie.')],
    'Je renouvelle le resucrage rapide et le contrôle glycémique, sans laisser Alice seule. J’alerte les secours si l’hypoglycémie persiste ou si l’état se dégrade.','sugar')
@@ -181,6 +181,7 @@ const cartClips={
  drinking:['La prise est interrompue','Le verre est écarté'],
  volume:['Volume servi et fond du verre','Inscription du volume réellement bu'],
  access:['Le verre est rapproché','La personne peut le saisir avec aide'],
+ gly54:['Mise au repos et surveillance','Préparation du resucrage oral'],
  glucose:['Resucrage oral en sécurité','Surveillance et nouveau contrôle'],
  gly62:['Nouveau resucrage oral','Contrôle après un nouvel intervalle de surveillance','Le repas est disponible'],
  longRelease:['Prise suspendue, gélule intacte','Appel au pharmacien'],

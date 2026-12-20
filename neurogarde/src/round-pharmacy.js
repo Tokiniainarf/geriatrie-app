@@ -93,7 +93,7 @@ function fragment({deps},parent,quarter,i){
  if(i===0)base.rotation.y=PI;
  return base
 }
-function packet(set,p,sugar){
+export function packet(set,p,sugar){
  const {box,batch}=set.deps;
  const w=sugar?.32:.51,h=sugar?.493:.573;
  box(p,0xf2f5ee,0,0,0,w,.043,h,.022);
