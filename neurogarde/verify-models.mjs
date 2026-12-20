@@ -174,3 +174,34 @@ console.log('Pieds droit et gauche, cinq orteils, voûte plantaire, quatre signe
  }
  console.log('Deux mains, cinq doigts, pince pouce-index, enroulement de la mousse et cadrages automatiques contrôlés.');
 }
+
+// Le trait est construit par 65 lancers de rayon sur le maillage, jamais
+// superposé dans l'écran. Il doit rester sur l'os pendant la rotation.
+{
+ const {femur}=await import('./src/round-femur.js');
+ const deck=new T.Group();
+ let mark;
+ const pipe=(parent,color,path)=>{
+  if(color===0xed5849)mark={parent,path}
+ };
+ const frame=femur({deck,deps:{T,group,box:noop,ball:noop,pipe,batch:noop},label:noop,
+  look:(camera,...target)=>assert(target.every(Number.isFinite))});
+ const geometry=deck.children[0].children.find(o=>o.isMesh).geometry;
+ assert(geometry.attributes.position.count>2000);
+ assert(geometry.index.count>15000);
+ const vertices=geometry.attributes.position;
+ assert(vertices.array.every(Number.isFinite));
+ assert(geometry.index.array.every(i=>i<vertices.count));
+ assert.equal(mark.path.length,65,'Trait continu sur le col du fémur');
+ let prev=new T.Vector3().fromArray(mark.path.at(-1));
+ for(const xyz of mark.path){
+  const pos=new T.Vector3().fromArray(xyz);
+  assert(pos.distanceTo(prev)<.1,'Repères consécutifs sur une même surface');
+  prev=pos
+ }
+ frame({},0);assert(!mark.parent.visible);
+ const rotation=deck.children[0].rotation.y;
+ frame({},2.6);assert(mark.parent.visible);assert.notEqual(deck.children[0].rotation.y,rotation);
+ frame({},13);assert(mark.parent.visible);
+ console.log('Fémur, '+geometry.index.count/3+' triangles et '+mark.path.length+' points de repérage contrôlés.')
+}

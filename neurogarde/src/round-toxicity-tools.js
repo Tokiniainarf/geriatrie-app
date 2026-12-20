@@ -4,7 +4,7 @@ export const toxicityTools={tracé:compareQT,horaire:planning,patchUse:fold,pose
 
 // Panneau de mesures. Les deux valeurs sont des intervalles corrigés,
 // jamais des durées lues sur une bande ECG fictive à fréquence imposée.
-function instrument({deck,deps,counter,mat,ink},dark){
+export function instrument({deck,deps,counter,mat,ink},dark){
  const {group,cyl,box,plane,paint,batch,shade}=deps;
  counter(dark?0xc0d4db:0xdcb98a);mat(dark?0x9dbabd:0x9acaea,dark?0x568691:0x346080);
  const device=group(deck,0,.051,0);
@@ -36,7 +36,7 @@ function instrument({deck,deps,counter,mat,ink},dark){
  function pill(x,y,w,h,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,h*.22);g.fill()}
  return {device,g,begin,finish,txt,line,dot,pill}
 }
-function stylus({deps,deck,hands,vec},color){
+export function stylus({deps,deck,hands,vec},color){
  const {group,cyl,ring,batch}=deps;
  const pen=group(deck);
  cyl(pen,0x293f4f,0,.027,0,.019,.054,.006);

@@ -1119,7 +1119,7 @@ function record(ok,choice,explain,n){
    const error=prior?.error||(!prior?.ok&&prior?prior:undefined);
    state.storyPath[idx]={ok,n,selected:s.items?[...seen]:undefined,...(error?{error}:{})};
  }
- save();cameraAction('home');render();if(ok){chime(true);cameraAction('success')}
+ save();cameraAction('home');render();if(ok)chime(false)
 }
 function choose(j){
  if(inStory()||s.treatment||!s.opts||reply||examStage||examMovie)return;

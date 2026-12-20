@@ -1,7 +1,9 @@
 // Gestes intégrés à des décisions qui existaient déjà. L'identifiant de
 // l'étape et l'ordre logique des réponses restent stables pour la reprise.
 import {R} from './round.js';
+import {careVisits} from './round-acts-care.js';
 export const bedsideActs={
+ ...careVisits,
  p10:{
   4:R('lit/ide','Revue de l’ordonnance après le lever','La seule prise d’Imovane remonte à 22 h. Un sirop antitussif contenant un opioïde vient d’apparaître sur la feuille. Je ne l’ai pas donné.',
    'Quelle interaction faut-il faire réévaluer avant les prochaines prises ?',

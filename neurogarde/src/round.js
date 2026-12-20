@@ -1,6 +1,26 @@
 // Une suite est appendue au cas d'origine. Les indices historiques restent
 // stables, y compris les erreurs à réviser et les observations déjà cotées.
 export const references={
+ humeur:['NICE NG222 · Dépression et suivi du risque suicidaire','https://www.nice.org.uk/guidance/NG222/chapter/recommendations'],
+ crise:['HAS · Reconnaître et prendre en charge une crise suicidaire','https://www.has-sante.fr/jcms/c_271964/fr/la-crise-suicidaire-reconnaitre-et-prendre-en-charge'],
+ protection:['NICE NG225 · Plan de sécurité et limites des scores','https://www.nice.org.uk/guidance/NG225/chapter/recommendations'],
+ hypoNa:['ESE, ESICM, ERA · Diagnostic et traitement de l’hyponatrémie','https://academic.oup.com/ejendo/article/170/3/G1/6668028'],
+ resistance:['Experts français · Dépression résistante de l’adulte, stratégies de recours','https://pmc.ncbi.nlm.nih.gov/articles/PMC6712810/'],
+ serotonine:['Chiew et Isbister · Toxicité sérotoninergique, prise en charge','https://pmc.ncbi.nlm.nih.gov/articles/PMC11862804/'],
+ temoins:['CSP R. 1111-17 · Directives et impossibilité d’écrire','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043588077'],
+ recours:['CSP R. 4127-37-1 · Non-application des directives anticipées','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000032970238'],
+ autoEval:['HAS · Auto-évaluation et hétéro-évaluation de la douleur','https://www.has-sante.fr/jcms/c_267238/fr/douleur-du-sujet-age-avec-troubles-de-la-communication-verbale-rapport-complet-pdf#page=19'],
+ volonte:['CSP L. 1111-4 · Consentement et refus de traitement','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054137430'],
+ proche:['CSP L. 1111-6 · Désignation de la personne de confiance','https://www.legifrance.gouv.fr/affichCodeArticle.do?categorieLien=cid&cidTexte=LEGITEXT000006072665&dateTexte=&idArticle=LEGIARTI000006685772'],
+ directives:['CSP L. 1111-11 · Directives anticipées','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054137791'],
+ collegiale:['CSP L. 1110-5-1 · Concertation pluridisciplinaire et obstination déraisonnable','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054137468'],
+ consultant:['CSP R. 4127-37-2 · Avis du consultant et décision motivée','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043588182'],
+ sedProfonde:['CSP L. 1110-5-2 · Sédation profonde et continue maintenue jusqu’au décès','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054137619'],
+ sedProp:['HAS · Pratiques sédatives en situation palliative','https://www.has-sante.fr/upload/docs/application/pdf/2020-02/reco_fin_vie_med.pdf#page=16'],
+ controlePSE:['HAS · Contrôle des perfusions et du débit','https://www.has-sante.fr/upload/docs/application/pdf/2011-10/guide_outils_securisation_autoevaluation_administration_medicaments_partie2_mettre_en_oeuvre.pdf#page=40'],
+ algo:['Rat et coll. · Validation d’Algoplus pour la douleur aiguë','https://pubmed.ncbi.nlm.nih.gov/20638878/'],
+ plainte:['HAS · Douleur et troubles de la communication verbale','https://www.has-sante.fr/upload/docs/application/pdf/doulpersag.pdf#page=30'],
+ colFemur:['NICE CG124 · Fracture occulte, analgésie et mobilisation','https://www.nice.org.uk/guidance/cg124/chapter/Recommendations'],
  zolpidem:['Base publique · Stilnox, vigilance et comportements complexes du sommeil','https://base-donnees-publique.medicaments.gouv.fr/medicament/63179285/extrait'],
  oxazepam:['Base publique · Seresta, oxazépam et opioïdes','https://base-donnees-publique.medicaments.gouv.fr/medicament/60351986/extrait'],
  pls:['Croix-Rouge · Contrôle de la respiration et position latérale de sécurité','https://www.croix-rouge.fr/les-gestes-de-premiers-secours/inconscience'],
@@ -98,7 +118,7 @@ export const references={
 };
 export const rooms={cab:'Consultation',lit:'Chambre',dom:'Domicile',kine:'Rééducation'};
 export const views={p:'Patient',ide:'Infirmière',fam:'Proche',tel:'Appel',obs:'Observation',doc:'Dossier',
- bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie',stylos:'Stylos d’insuline',semelle:'Chaussure',glucagon:'Glucagon nasal',scope:'Moniteur',echo:'Échographie',scanner:'Scanner',lame:'Microscopie',voie:'Voies urinaires',posePatch:'Pose du patch',patchUse:'Après retrait',tracé:'ECG',horaire:'Heures de prise',journal:'Agenda du sommeil',trajet:'Trajet de nuit',semainier:'Pilulier',resp:'Ventilation'};
+ bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie',stylos:'Stylos d’insuline',semelle:'Chaussure',glucagon:'Glucagon nasal',scope:'Moniteur',echo:'Échographie',scanner:'Scanner',lame:'Microscopie',voie:'Voies urinaires',posePatch:'Pose du patch',patchUse:'Après retrait',tracé:'ECG',horaire:'Heures de prise',journal:'Agenda du sommeil',trajet:'Trajet de nuit',semainier:'Pilulier',resp:'Ventilation',pse:'Pousse-seringue',feuillets:'Documents',courbe:'Évolution',imagerie:'Hanche'};
 export function R(where,at,cue,ask,options,destination,event,evc,why,miss1,miss2,extra={}){
  const [place,voice]=where.split('/');
  const [action,subject]=destination.split('/');

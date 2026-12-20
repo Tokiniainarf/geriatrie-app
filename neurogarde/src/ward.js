@@ -1215,7 +1215,6 @@ export function cameraAction(which){
  }
  if(shot&&['left','right'].includes(which)){shot.drag=true;pan=clamp(pan+(which==='left'?-.34:.34),-1.13,1.13);return}
  if(which.startsWith('apply:')){activity?.apply(+which.split(':')[1]);return}
- if(which==='success'){activity?.burst(null,null);return}
  if(scene&&which==='home'){
   aim=storyStep===5||storyStep===2?0:storyStep===1?-.22:storyStep===8?-.19:.165;
   aimY=storyStep===5?1.54:storyStep===2?1.42:onFloor()?.83:storyStep===9?.38:.279;

@@ -41,7 +41,7 @@ export const links={
  "bone": "https://www.ameli.fr/assure/sante/themes/fracture-col-femur/prevention",
  "psych": "https://www.has-sante.fr/jcms/c_2038262/fr/arret-des-benzodiazepines-et-autres-agonistes-des-recepteurs-aux-benzodiazepines",
  "pain": "https://www.has-sante.fr/upload/docs/application/pdf/doulpersag.pdf#page=23",
- "suic": "https://www.has-sante.fr/jcms/c_271964/fr/la-crise-suicidaire-reconnaitre-et-prendre-en-chargeEn",
+ "suic": "https://www.has-sante.fr/jcms/c_271964/fr/la-crise-suicidaire-reconnaitre-et-prendre-en-charge",
  "renal": "https://manuel.cuen.fr/wp-content/uploads/2025/10/CUEN-12e-ed-Chap14-insuffisance-renale-aigue-anurie.pdf#page=20",
  "stool": "https://www.snfge.org/sites/default/files/SNFGE/Formation/dsn_cdu-hge_2022-decembre.pdf#page=145",
  "swallow": "https://www.has-sante.fr/jcms/p_3198362/fr/guide-mnd-caracteristique-des-maladies-et-conseils-pratiques-d-accompagnement#page=79",

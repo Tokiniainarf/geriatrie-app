@@ -1036,3 +1036,10 @@ body:not(.sprint) #pins .pin{min-width:44px;min-height:44px}
   grid-template-rows:clamp(251px,var(--room-available,50dvh),min(115vw,60dvh)) minmax(0,1fr)
  }
 }
+/* Pendant la transition vers le corrigé, préserver le rapport d’aspect de
+   la dernière image jusqu’au recalage de la caméra par ResizeObserver. */
+.sprint #world{object-fit:cover}
+@media (prefers-reduced-motion:no-preference){
+ .sprint .eVerdict.yay .eVHead i{animation:confirmedAction .27s ease-out}
+ @keyframes confirmedAction{from{transform:scale(.7);opacity:.28}to{transform:scale(1);opacity:1}}
+}
