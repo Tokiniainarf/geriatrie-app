@@ -13,8 +13,9 @@ import {createActivity} from './bedside-play.js';
 import {poseSign} from './signs.js';
 import {gaitSpace,gaitSeconds} from './gait.js';
 import {hearingAid} from './round-tools.js';
+import {monitorView} from './round-monitor.js';
 import {createRoundScene} from './round-scene.js';
-let track,walking=false,readTrack,roundScene,round;
+let track,walking=false,readTrack,roundScene,round,scope;
 let activity,lastTrace=-1,film=null,cart;
 import * as T from "three";
 import {RoundedBoxGeometry} from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -641,6 +642,8 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  infusion.visible=!scene;
  film=task?.player||null;lastShadow=-Infinity;
  round=task?.round;
+ if(round){scope??=monitorView({T,monitor,screenMap,screenTex});scope.reset()}
+ else lastTrace=-1;
  if(round&&!roundScene)roundScene=createRoundScene({T,props,actor:patient,group,box,ball,cyl,pipe,plane,paint,shade,batch,ring,rod,garden});
  roundScene?.enter(round);
  salon.visible=atHome;
@@ -1109,7 +1112,11 @@ function tick(tms){
  pt.express();
  steadyHands.show(pt,{id:story,spot:shot?.spoken?null:shot?.spot,mode:examMode,n:examPart,elapsed:(examStamp-examStart)/1000,
   probe:instruments,scan:propsExam.scan,meter:propsExam.meter,papers,water,slow:reduced.matches});
- if(round)roundScene.frame(pt,camera,Math.max(0,(examStamp-examStart)/1000),reduced.matches);
+ if(round){
+   const elapsed=Math.max(0,(examStamp-examStart)/1000);
+   roundScene.frame(pt,camera,elapsed,reduced.matches);
+   if(round.role==='scope')scope.frame(camera,round.still||reduced.matches?13:elapsed,round.monitor)
+ }
  else if(walking){
    const duration=gaitSeconds[story];
    const u=film?frame:examMode==='done'||reduced.matches?1:clamp1((examStamp-examStart)/(1000*duration));

@@ -1,6 +1,23 @@
 // Une suite est appendue au cas d'origine. Les indices historiques restent
 // stables, y compris les erreurs à réviser et les observations déjà cotées.
 export const references={
+ breath:['Assurance Maladie · Essoufflement soudain et détresse','https://www.ameli.fr/assure/sante/themes/essoufflement-recent/je-suis-brutalement-essouffle-et-j-ai-du-mal-respirer-que-faire'],
+ conduction:['ACC · Troubles de conduction après TAVI','https://www.acc.org/latest-in-cardiology/ten-points-to-remember/2020/10/20/20/59/2020-acc-expert-consensus-conduction-disturbances'],
+ sepsis:['HAS · Parcours de soins du sepsis, 2025','https://www.has-sante.fr/upload/docs/application/pdf/2025-02/reco_sepsis.pdf#page=42'],
+ heart:['Assurance Maladie · Traitement de l’insuffisance cardiaque','https://www.ameli.fr/assure/sante/themes/insuffisance-cardiaque/traitement'],
+ hf:['Assurance Maladie · Suivi du poids et signes d’alerte','https://www.ameli.fr/assure/sante/themes/insuffisance-cardiaque/insuffisance-cardiaque-4-bons-reflexes-mettre-au-coeur-de-votre-vie'],
+ valves:['ESC et EACTS · Valvulopathies, 2025','https://doi.org/10.1093/eurheartj/ehaf194'],
+ embol:['ESC · Embolie pulmonaire et suivi','https://doi.org/10.1093/eurheartj/ehz405'],
+ pe:['AHA et ACC · Suivi après embolie pulmonaire, 2026','https://newsroom.heart.org/news/first-ahaacc-acute-pulmonary-embolism-guideline-prompt-diagnosis-and-treatment-are-key'],
+ rivaroxaban:['Base publique · Rivaroxaban et repas','https://base-donnees-publique.medicaments.gouv.fr/medicament/65006093/extrait'],
+ flu:['IDSA · Grippe et co-infection bactérienne','https://www.idsociety.org/practice-guideline/influenza/'],
+ antiviral:['CDC · Antiviraux de la grippe à l’hôpital','https://www.cdc.gov/flu/hcp/antivirals/summary-clinicians.html'],
+ deconditioning:['HAS · Prévenir la dépendance liée à l’hospitalisation','https://www.has-sante.fr/jcms/c_2801224/fr/prevenir-la-dependance-iatrogene-liee-a-l-hospitalisation-chez-les-personnes-agees-fiche-points-cles'],
+ shock:['Surviving Sepsis Campaign · Réanimation et perfusion, 2026','https://www.sccm.org/SCCM/media/SCCM/PDFs/SSC-Adult-Quick-Guide-Infographic-2026.pdf'],
+ hydronephrosis:['EAU · Obstacle urinaire et sepsis','https://uroweb.org/guidelines/urolithiasis/chapter/guidelines'],
+ knee:['EBJIS · Arthrite septique sur articulation native, 2023','https://jbji.copernicus.org/articles/8/29/2023/jbji-8-29-2023.html'],
+ stroke:['HAS · Parcours de soins de l’adulte victime d’AVC, 2025','https://www.has-sante.fr/upload/docs/application/pdf/2025-10/dir2/avc_-_guide_du_parcours_de_sante.pdf#page=33'],
+ strokeSwallow:['NICE NG128 · AVC aigu et dépistage de la dysphagie','https://www.nice.org.uk/guidance/ng128/chapter/recommendations'],
  stageCKD:['KDIGO · Catégories de DFG et d’albuminurie, 2024','https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf'],
  safety:['HAS · Sécuriser l’administration des médicaments','https://www.has-sante.fr/jcms/c_1104569/fr/guide-outils-securisation-autoevaluation-administration-medicaments-partie2-mettre-en-oeuvre.pdf#page=6'],
  firstAid:['Assurance Maladie · Perte de connaissance','https://www.ameli.fr/assure/sante/urgence/pathologies/perte-connaissance'],
@@ -50,7 +67,7 @@ export const references={
 };
 export const rooms={cab:'Consultation',lit:'Chambre',dom:'Domicile',kine:'Rééducation'};
 export const views={p:'Patient',ide:'Infirmière',fam:'Proche',tel:'Appel',obs:'Observation',doc:'Dossier',
- bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie',stylos:'Stylos d’insuline',semelle:'Chaussure',glucagon:'Glucagon nasal'};
+ bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie',stylos:'Stylos d’insuline',semelle:'Chaussure',glucagon:'Glucagon nasal',scope:'Moniteur',echo:'Échographie',scanner:'Scanner',lame:'Microscopie',voie:'Voies urinaires'};
 export function R(where,at,cue,ask,options,destination,event,evc,why,miss1,miss2,extra={}){
  const [place,voice]=where.split('/');
  const [action,subject]=destination.split('/');

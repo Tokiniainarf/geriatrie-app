@@ -956,7 +956,7 @@ function renderRound(c,playing=false){
  const role=answered?r.action:r.voice,text=answered?s.event:r.cue;
  const talk=!playing&&spoken(role),name=c.patient.split(' ·')[0],speaker=role==='p'?name:views[role];
  const subject=answered?r.subject:r.label;
- const place=rooms[r.place];
+ const place=answered&&r.location?r.location:rooms[r.place];
  const message=esc(text);
  const world=$('#world');
  $('#view').classList.remove('atNight','examActive');

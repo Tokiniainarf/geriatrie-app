@@ -91,5 +91,5 @@ export function createWorktops(deps,parent,hands,views){
   }
   active=tools[data.role];active.deck.visible=true
  }
- return {enter,frame:(camera,t,data)=>active?.frame(camera,t,data)}
+ return {enter,frame:(camera,t,data,pt)=>active?.frame(camera,t,data,pt)}
 }

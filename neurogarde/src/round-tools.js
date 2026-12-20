@@ -1,12 +1,13 @@
 // Gestes au lit de la personne. Pas de sondage ni d'acte invasif montré.
 import {createWorktops} from './round-worktop.js';
 import {mealViews} from './round-meals.js';
+import {acuteTools} from './round-acute-tools.js';
 import {diabetesTools} from './round-diabetes-tools.js';
 import {createGlove} from './glove.js';
 const {min,max,sin,cos,PI}=Math;
 const unit=v=>max(0,min(1,v));
 const ease=t=>unit(t)**2*(3-2*unit(t));
-const tools={...mealViews,...diabetesTools};
+const tools={...mealViews,...diabetesTools,...acuteTools};
 export const physical=['lunettes','auditif','diurese','boites',...Object.keys(tools)];
 function urine({group,box,ball,cyl,pipe,paint,plane,batch,ring},root){
  const holder=group(root,1.42,.886,1.224);
@@ -125,7 +126,7 @@ export function instrumentsOfVisit(deps,root){
  function frame(pt,camera,t){
    if(!data)return;
    const {role}=data;
-   if(tools[role])return setup.frame(camera,t,data);
+   if(tools[role])return setup.frame(camera,t,data,pt);
    const sight=role==='lunettes',aid=role==='auditif',urine=role==='diurese';
    const span=2*Math.tan(camera.fov*PI/360);
    const ratio=(camera.view?.fullWidth||1)/(camera.view?.fullHeight||1);
