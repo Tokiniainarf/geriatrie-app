@@ -1,7 +1,7 @@
 /* Adaptateur de l’édition publique. Les vues Fiches, Écrits et Garde conservent
    les mêmes identifiants et les mêmes clés que l’édition déjà installée. */
 window.EvcPublic=true;
-const APP_DATA={chapters:GuideEVC.map(([t,h],i)=>({id:'ch'+(i+1),t,part:i<17?1:2,items:[],topic:h}))};
+const APP_DATA={chapters:GuideEVC.map(([t,h],i)=>({id:'ch'+(i+1),t,part:i<17?1:2,items:[],topic:CoursGeriatrie[i]?.subject||h}))};
 const SYNTHESIS=[],SYNTHESIS_EXPANDED=[],collegeReader={sources:{}};
 const byId=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');

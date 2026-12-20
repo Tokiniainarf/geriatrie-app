@@ -277,6 +277,7 @@ window.Fiches=(()=>{
   const x=details(n);
   if(!x)return '';
   const [id,theme]=sessions[n-1].split(':');
+  if(globalThis.EvcPublic?.practice)return `<a class="sheetCase" href="?sujet=${id}&amp;theme=${theme}">Annale ${id.slice(5)} · ${id.startsWith('evcf')?'Fondamentales':'Pratique'} →</a>`;
   return `<section class="examTransfer"><h3>À toi de répondre</h3><p>${g(x.situation)}</p>
     <p><strong>${g(x.consigne)}</strong></p>
     <details><summary>Voir le corrigé proposé</summary><ul>${x.correction.map(t=>`<li>${g(t)}</li>`).join('')}</ul></details>
@@ -389,13 +390,14 @@ window.Fiches=(()=>{
    input.oninput=filter;filter();return;
   }
   const [title,key,a,b,c,trap]=cards[n-1],on=isSynthMastered(ch),fig=visual[n];
+  const separate=!!globalThis.EvcPublic?.practice;
   root.innerHTML=`<div class="sheetIndex${recalling?' recallFirst':''}">
    <nav class="pageActions chapterNav" aria-label="Navigation des fiches"><button onclick="Fiches.back()">Sommaire</button>
      ${recalling?'':`<select aria-label="Changer de chapitre" onchange="Fiches.choose(+this.value)">${cards.map(([name],i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>${i+1} · ${e(name)}</option>`).join('')}</select>`}
    </nav>
    <article class="studyNote" data-ch="${ch}">
     <small>Chapitre ${String(n).padStart(2,'0')} · L’essentiel</small><h2>${e(titleFor(n))}</h2>
-    ${!recalling&&details(n)?`<nav class="sheetShortcuts" aria-label="Dans la fiche"><button onclick="Fiches.jump('chapterPoints')">Repères</button><button onclick="Fiches.jump('examCase')">Cas EVC</button><button onclick="Fiches.choose(${n},true)">Me tester</button></nav>`:''}
+    ${!recalling&&details(n)?`<nav class="sheetShortcuts" aria-label="Dans la fiche"><button onclick="Fiches.jump('chapterPoints')">Repères</button><button onclick="${separate?'EvcPublic.practice('+n+')':"Fiches.jump('examCase')"}">Cas EVC</button><button onclick="Fiches.choose(${n},true)">Me tester</button></nav>`:''}
     <p class="noteKey">${g(key)}</p>${flow(n)}
     <div class="notePair ${n===14?'joinCriteria':''}">${block(a)}${block(b)}</div>
     ${n===9?'<p class="noteAside">Dans les articles anglophones, '+g('MCI')+' signifie <em lang="en">Mild Cognitive Impairment</em> (trouble cognitif léger).</p>':''}
@@ -405,7 +407,10 @@ window.Fiches=(()=>{
     <aside class="noteTrap"><b>Piège à éviter</b>${g(trap)}</aside>
     ${details(n)?`<section class="chapterPoints" id="chapterPoints"><h3>${examples[n]?'Application · '+e(examples[n]):'Repères pratiques'}</h3>${essentials(n)}</section>`:''}
     ${fig?'<div class="noteImage"></div>':''}
-    ${details(n)?`<details class="examBases" id="examCase"><summary>Cas EVC · S’entraîner</summary>
+    ${details(n)&&separate?(recalling?'':`<nav id="examCase" class="ficheLinks" aria-label="Pour aller plus loin">
+      ${exercise(n)}
+      ${practical[n]?`<a class="sheetCase" href="neurogarde/index.html#play:${practical[n]}">Cas clinique associé →</a>`:''}
+    </nav>`):details(n)?`<details class="examBases" id="examCase"><summary>Cas EVC · S’entraîner</summary>
       ${exercise(n)}
       ${practical[n]?`<a class="sheetCase" href="neurogarde/index.html#play:${practical[n]}">Cas clinique associé <span aria-hidden="true">→</span></a>`:''}
     </details>`:''}

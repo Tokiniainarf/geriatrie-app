@@ -10,7 +10,7 @@ function putRoute(params={},replace=false){
   const depth=history.state?.evcDepth||0;
   history[replace?'replaceState':'pushState']({evcDepth:depth+(replace?0:1)},'',url);
 }
-const chapterTerms=GuideEVC.map((g,i)=>Pocket.normal([i+1,g[0],...g.slice(1,2),...g.slice(3),...GuideCases[i].slice(0,3),
+const chapterTerms=GuideEVC.map((g,i)=>Pocket.normal([i+1,g[0],...g.slice(10),...(CoursGeriatrie[i]?[CoursGeriatrie[i].title,CoursGeriatrie[i].subject,CoursGeriatrie[i].lead,CoursGeriatrie[i].text]:[...g.slice(1),...GuideCases[i].slice(0,3)]),
  i===12?'appui exsudat nécrose phlyctène stade 1 stade 2 stade 3 stade 4 '+woundExamples.flat().join(' ')+' '+Pansements.terms:i===13?'IMC albuminémie dénutrition poids perte de poids':''].join(' ')));
 window.EvcPublic={
  matchChapter(ch,query){
@@ -19,12 +19,14 @@ window.EvcPublic={
  },
  chapterRow(ch,visited){
    const n=Number(ch.id.slice(2)),last=Number(getValue('evc.guide.'+ch.id));
-   const state=last>=1&&last<=3?'Reprise au point '+last:visited?'Consulté':'';
+   const course=CoursGeriatrie[n-1];
+   const state=last>=1&&last<=(course?.parts.length||3)?'Reprise au point '+last:visited?'Consulté':course?course.time+' min':'3 questions';
    const label='Chapitre '+String(n).padStart(2,'0');
    return `<span class="chapterArt">${chapterEmblem(n)}</span>
     <span class="ws-chapter-copy"><span class="ws-chapter-meta">${label}${state?' · '+state:''}</span>
     <strong class="ch-row-title">${esc(ch.t)}</strong><span class="chapterTopic">${esc(ch.topic)}</span></span>`;
  },
+ practice(n){sw('quiz',{n})},
  onIndex(){putRoute({mode:'synth'},true)},
  paper(id,n){putRoute({sujet:id,question:n>1?n:null},true)}
 };
@@ -55,6 +57,7 @@ function sw(view,opts={}){
  let route=view==='home'?{}:{mode:view};
  if(view==='synth'&&opts.fiche)route={fiche:opts.fiche,rappel:opts.recall?1:null,jour:opts.day};
  if(view==='ch')route={chapitre:S.ch};
+ if(view==='quiz'&&opts.n)route={mode:view,n:opts.n};
  if(view==='presentations'&&opts.n)route={mode:view,n:opts.n,page:(opts.page||0)+1};
  if(view==='sujets'&&opts.paper)route={sujet:opts.paper,question:opts.index||null};
  if(view==='annales'&&opts.session)route={sujet:opts.session,question:opts.index||null};
@@ -95,6 +98,7 @@ function restoreRoute(){
     const theme=args.get('theme');
     return EvcAnnals.open(paper,Number(args.get('question')),Object.hasOwn(patterns,theme)?patterns[theme]:null);
   }
+  if(mode==='quiz'&&Number.isInteger(+args.get('n'))&&GuideEVC[Number(args.get('n'))-1])return sw('quiz',{n:Number(args.get('n'))});
   if(mode==='presentations'&&GuideEVC[Number(args.get('n'))-1])return sw(mode,{n:Number(args.get('n')),page:Math.max(0,Math.min(3,Number(args.get('page'))-1||0))});
   sw(mode==='blanc'?'sujets':mode==='videos'?'feed':mode||'home');
  }finally{navigating=false}
@@ -116,7 +120,9 @@ function onSearch(query){
  GuideEVC.forEach((g,i)=>{
   const n=i+1;
   if(match(chapterTerms[i]))list.push(['Ch. '+n+' · '+g[0],()=>showCh(n)]);
-  if(match(n+' '+JSON.stringify([SYNTHESIS[i],window.Essentiels[n]])))list.push(['Fiche '+n+' · '+g[0],()=>Fiches.choose(n)]);
+  if(match([g[3],GuideCases[i][2],window.Essentiels[n]?.situation,window.Essentiels[n]?.consigne].join(' ')))list.push(['Exercices '+n+' · '+g[0],()=>sw('quiz',{n})]);
+  const d=window.Essentiels[n]||{};
+  if(match([n,g[0],JSON.stringify(Fiches.cards[i].slice(0,6)),JSON.stringify(d.lignes)].join(' ')))list.push(['Fiche '+n+' · '+g[0],()=>Fiches.choose(n)]);
  });
  for(const row of Medicaments.records)if(match(row.dci+' '+row.brand))list.push(['Médicament · '+row.dci,()=>Medicaments.open(row.dci)]);
  for(const row of [...EvcAnnals.trainingCatalogue(),...EvcAnnals.catalogue()])if(match([row.title,row.tags,row.text].join(' ')))list.push([row.title,()=>EvcAnnals.open(row.session,row.index)]);
@@ -150,9 +156,21 @@ function readingTools(){
 }
 const extras={
  6:[['NICE · Fracture de hanche','https://www.nice.org.uk/guidance/cg124/chapter/recommendations']],
- 12:[['NICE · Traumatisme crânien','https://www.nice.org.uk/guidance/ng232/chapter/recommendations']],
- 13:[['International Guideline · Stades et cicatrisation','https://www.internationalguideline.com/classification'],['HAS · Propriétés et usages des pansements','https://www.has-sante.fr/jcms/c_737112/fr/les-pansements-indications-et-utilisations-recommandees-fiche-buts#page=2'],['International Guideline · Talon','https://www.internationalguideline.com/heels'],['HAS, CNEDiMTS 2025 · Familles de pansements','https://www.has-sante.fr/upload/docs/evamed/CNEDIMTS-7852_URGOTUL_07%20octobre%202025_7852_avis.pdf#page=9'],['NICE · Soins de plaies de pression','https://www.nice.org.uk/guidance/cg179/chapter/recommendations'],['Wound Healing Society · Actualisation 2023','https://pmc.ncbi.nlm.nih.gov/articles/PMC11403384/']],
- 14:[['HAS · Critères de dénutrition après 70 ans','https://www.has-sante.fr/jcms/p_3297884/fr/diagnostic-de-la-denutrition-chez-la-personne-de-70-ans-et-plus-recommandations#page=14']],
+ 7:[['NICE · Arthrose et exercice','https://www.nice.org.uk/guidance/ng226/chapter/Recommendations'],['EBJIS · Arthrite septique sur articulation native, 2023','https://jbji.copernicus.org/articles/8/29/2023/']],
+ 8:[['Collectif Doloplus · Évaluation de la douleur prolongée','https://www.doloplus.fr/lechelle-doloplus/'],['HAS · Médicaments opioïdes','https://www.has-sante.fr/upload/docs/application/pdf/2022-03/principes_generaux_dutilisation_des_medicaments_opioides_-_fiche.pdf']],
+ 10:[['France · Numéro national de prévention du suicide','https://3114.fr/']],
+ 11:[['NICE · Repérage et traitement du delirium','https://www.nice.org.uk/guidance/cg103/chapter/Recommendations'],['IDSA · Bactériurie asymptomatique et confusion','https://www.idsociety.org/practice-guideline/asymptomatic-bacteriuria/']],
+ 12:[['NICE · Évaluation et prévention des chutes, 2025','https://www.nice.org.uk/guidance/ng249/chapter/Recommendations'],['NICE · Traumatisme crânien','https://www.nice.org.uk/guidance/ng232/chapter/recommendations']],
+ 13:[['AHRQ · Outils de risque, Braden et Norton','https://www.ahrq.gov/sites/default/files/publications/files/putoolkit.pdf#page=47'],
+ ['MSD · Échelle de Norton','https://www.msdmanuals.com/fr/professional/troubles-dermatologiques/ulc%C3%A8re-de-pression-escarre/ulc%C3%A8res-de-pression-escarres'],
+ ['Salisbury NHS · Échelle de Braden','https://mg.salisbury.nhs.uk/media/1817/bradenscale.pdf#page=2'],
+ ['East London NHS · Grille de Waterlow','https://www.elft.nhs.uk/sites/default/files/Pressure%20Ulcer%20Prevention%20and%20Management%204.3.pdf#page=9'],
+ ['Stotts et coll. · Validation de l’outil PUSH','https://pubmed.ncbi.nlm.nih.gov/11723157/'],
+ ['International Guideline · Stades et cicatrisation','https://www.internationalguideline.com/classification'],['HAS · Propriétés et usages des pansements','https://www.has-sante.fr/jcms/c_737112/fr/les-pansements-indications-et-utilisations-recommandees-fiche-buts#page=2'],['International Guideline · Talon','https://www.internationalguideline.com/heels'],['HAS, CNEDiMTS 2025 · Familles de pansements','https://www.has-sante.fr/upload/docs/evamed/CNEDIMTS-7852_URGOTUL_07%20octobre%202025_7852_avis.pdf#page=9'],['NICE · Soins de plaies de pression','https://www.nice.org.uk/guidance/cg179/chapter/recommendations'],['Wound Healing Society · Actualisation 2023','https://pmc.ncbi.nlm.nih.gov/articles/PMC11403384/']],
+ 14:[['ESPEN · Nutrition et hydratation en gériatrie','https://www.espen.org/files/ESPEN-Guidelines/ESPEN_practical_guideline_Clinical_nutrition_and_hydration_in_geriatrics.pdf'],['NICE · Risque de syndrome de renutrition','https://www.nice.org.uk/guidance/cg32/chapter/Recommendations'],['HAS · Critères de dénutrition après 70 ans','https://www.has-sante.fr/jcms/p_3297884/fr/diagnostic-de-la-denutrition-chez-la-personne-de-70-ans-et-plus-recommandations#page=14']],
+ 15:[['NICE · Fuites urinaires chez la femme','https://www.nice.org.uk/guidance/ng123/chapter/Recommendations'],['CDC · Indications du sondage urinaire','https://www.cdc.gov/infection-control/hcp/cauti/summary-of-recommendations.html'],['IDSA · Bactériurie asymptomatique','https://www.idsociety.org/practice-guideline/asymptomatic-bacteriuria/']],
+ 16:[['O’Mahony et coll. · STOPP et START, version 3','https://pubmed.ncbi.nlm.nih.gov/37256475/'],['HAS · Maladie rénale chronique','https://www.has-sante.fr/upload/docs/application/pdf/2021-09/guide__mrc.pdf']],
+ 17:[['Code de la santé publique · Accompagnement et soins palliatifs','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054137437'],['Code de la santé publique · Directives anticipées','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054137791']],
  20:[['UK Kidney Association · Hyperkaliémie','https://guidelines.ukkidney.org/hyperkalaemia/']]
 };
 function guideStage(el){
@@ -162,18 +180,18 @@ function guideStage(el){
  view.innerHTML=`<h3>${esc(sign)}</h3><div class="guideSlice">${Pansements.slice(n)}</div><p>${esc(description)}</p>
   <div class="guideAdvice"><b>Conduite possible</b><p>${esc(care)}</p></div>`;
 }
-function guideTools(n){
- if(n===13)return `<section class="guidePractical">
-  <h2>Jusqu’où va la lésion ?</h2>
+function guideTools(n,kind){
+ if(n===13&&kind==='stages')return `<section class="guidePractical">
+  <h3>Profondeur de la lésion</h3>
   <p>Compare les tissus atteints. Chaque coupe représente une plaie différente.</p>
   <div class="guideGrades" role="group" aria-label="Comparer les stades">
    ${['Stade 1','Stade 2','Stade 3','Stade 4','Fond masqué'].map((l,i)=>`<button type="button" data-stage="${i}" aria-pressed="${i===2}" onclick="guideStage(this)">${l}</button>`).join('')}
   </div>
   <div id="guideStage" aria-live="polite"></div>
   <p>En cicatrisation, garde le stade le plus profond constaté. Si la graisse est recouverte par le bourgeon, décris par exemple une « escarre de stade 3 en voie de cicatrisation ».</p>
- </section>
- <section class="guidePractical">
-  <h2>Quel pansement choisir ?</h2>
+ </section>`;
+ if(n===13&&kind==='supplies')return `<section class="guidePractical">
+  <h3>Matériel selon l’aspect de la plaie</h3>
   <p>Après décharge, évalue la douleur, la perfusion, les signes d’infection et les bords. Adapte le soin au fond et à la quantité d’exsudat.</p>
   <div class="guideSituations">${woundExamples.map(([situation,goal,example,motif])=>`<details name="soin-local">
      <summary><span>${typeof motif==='number'?chapterEmblem(motif):Pansements.art(motif)}</span>${esc(situation)}</summary>
@@ -182,9 +200,9 @@ function guideTools(n){
   <p>Si la rougeur s’étend, que la douleur augmente ou que l’état général se dégrade, recherche une complication sans attendre le prochain pansement.</p>
   <a href="neurogarde/index.html#play:dressing">Choisir le matériel avec Gisèle →</a>
  </section>`;
- if(n===14)return `<section class="guidePractical">
-   <h2>Et si le poids était différent ?</h2>
-   <p>Mina pesait 60 kg il y a un mois. Compare quatre pesées fictives.</p>
+ if(n===14&&kind==='weight')return `<section class="guidePractical">
+   <h3>Variation du poids sur un mois</h3>
+   <p>Exemples pour un poids initial de 60 kg. Choisis le poids mesuré un mois plus tard.</p>
    <div class="guideWeights" role="group" aria-label="Poids après un mois">${[58,57,56,54].map(p=>`<button type="button" aria-pressed="${p===56}" onclick="setExampleWeight(${p})">${p} kg</button>`).join('')}</div>
    <output id="weightResult" aria-live="polite"></output>
    <p>La perte de poids est un des critères. Pour le diagnostic, associe au moins un critère phénotypique à un critère étiologique. Pour la sévérité, vérifie aussi les autres critères de la HAS.</p>
@@ -201,37 +219,94 @@ function setExampleWeight(p){
  byId('weightResult').innerHTML=`<b>(60 − ${p}) ÷ 60 × 100 = ${percent} %</b>${remark}`;
  document.querySelectorAll('.guideWeights button').forEach((b,i)=>b.setAttribute('aria-pressed',String([58,57,56,54][i]===p)));
 }
+function guideText(t){
+ return t.split('**').map((s,i)=>i%2?'<strong>'+Pocket.gloss(s)+'</strong>':Pocket.gloss(s)).join('');
+}
+function guideTable(rows,heading){
+ const [head,...rest]=rows;
+ return `<table class="courseTable" aria-label="${esc(heading)}">
+ <thead><tr>${head.map(h=>' <th scope="col">'+esc(h)+'</th>').join('')}</tr></thead>
+ <tbody>${rest.map(([label,...row])=>`<tr><th scope="row">${guideText(label)}</th>${row.map((v,i)=>`<td><span class="colKey" aria-hidden="true">${esc(head[i+1])}</span>${guideText(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+}
+function courseBody(block,n,title){
+ if(block.p)return '<p>'+guideText(block.p)+'</p>';
+ if(block.note)return '<aside class="guideCaution"><b>Point de vigilance</b><p>'+guideText(block.note)+'</p></aside>';
+ if(block.list)return '<ul>'+block.list.map(v=>'<li>'+guideText(v)+'</li>').join('')+'</ul>';
+ if(block.table)return guideTable(block.table,title);
+ if(block.media==='figure')return buildFigureBlock(n);
+ return guideTools(n,block.media)
+}
+function draftBox(key,id=''){
+ return `<label class="learnerResponse">Ma réponse<textarea ${id?'id="'+id+'"':''} rows="3" maxlength="4000" data-exercise="${esc(key)}">${esc(getValue(key))}</textarea><small role="status"></small></label>`;
+}
+function bindDrafts(root){
+ root.querySelectorAll('textarea[data-exercise]').forEach(t=>t.oninput=()=>{
+   const stored=persist(t.dataset.exercise,t.value);
+   const msg=stored?'Enregistrée sur cet appareil':'Stockage indisponible';
+   if(t.nextElementSibling.textContent!==msg)t.nextElementSibling.textContent=msg
+ });
+}
+function modelAnswer(answers){
+ return answers.length===1?`<p>${esc(answers[0])}</p>`:`<ol>${answers.map(line=>`<li>${esc(line)}</li>`).join('')}</ol>`
+}
+function trainBody(n,i,row){
+ const [,story,prompt,answers,why]=row;
+ return `<p>${esc(story)}</p>
+  <div class="guideExercise">
+   <strong>Question ${i+1}</strong><p>${esc(prompt)}</p>
+   ${draftBox('evc.public.cas.'+n+'.'+(i+1))}
+   <details><summary>Voir le corrigé proposé</summary>${modelAnswer(answers)}
+   <aside class="solutionWhy"><b>Raisonnement</b><p>${esc(why)}</p></aside></details>
+  </div>`
+}
 function renderChapter(n){
- const g=GuideEVC[n-1],id='ch'+n,root=appViews.get('ch');
- const [stage,story,question,answers]=GuideCases[n-1];
+ const g=GuideEVC[n-1],id='ch'+n,root=appViews.get('ch'),lesson=CoursGeriatrie[n-1];
+ const parts=lesson?.parts||GuideTraining[n].map(([heading])=>({heading}));
  const refs=[...(extras[n]||[]),...(window.Essentiels[n]?.refs||[])].filter(([,url],i,a)=>a.findIndex(r=>r[1]===url)===i);
  const noteKey='grd_notes_'+id;
  const reviewKey='evc.guide.'+id;
  const marked=Number(getValue(reviewKey));
- const part=(i)=>`<section class="guidePart" id="etape-${i}" data-index="${i}" tabindex="-1"><h2><span>${i}</span>${esc(g[2*i+2])}</h2><p>${Pocket.gloss(g[2*i+3])}</p></section>`;
+ const label=lesson?'Cours · '+lesson.time+' min':'Entraînement · 3 questions';
+ const section=({heading,body},i)=>`<section class="guidePart" id="etape-${i+1}" data-index="${i+1}" tabindex="-1">
+  <h2><span>${i+1}</span>${esc(heading)}</h2>
+  ${lesson?body.map(b=>courseBody(b,n,heading)).join(''):trainBody(n,i,GuideTraining[n][i])}</section>`;
  root.innerHTML=`<div class="guidePage">
  <nav class="guideTop" aria-label="Lecture"><button onclick="sw('library')">‹ Sommaire</button><button id="guideBookmark" aria-pressed="${S.bm.includes(id)}" onclick="quickBm('${id}')">${S.bm.includes(id)?'★':'☆'} Favori</button>${readingTools()}</nav>
- <article class="guideChapter"><div class="guideEyebrow">Chapitre ${String(n).padStart(2,'0')} · ${esc(g[0])}</div>
- <h1>${esc(g[1])}</h1>
- ${marked>=1&&marked<=3?`<button class="continueReading" data-part="${marked}">Reprendre au point ${marked} ↓</button>`:''}
- <div class="guideIntro"><b>Cas fictif</b> ${esc(g[3])}</div>
- ${buildFigureBlock(n)}
- <details class="guideOutline"><summary>Plan du chapitre</summary>
-   <nav class="guidePlan" aria-label="Plan du chapitre">${[1,2,3].map(i=>`<button data-part="${i}">${i} · ${esc(g[2*i+2])}</button>`).join('')}</nav>
+ <article class="guideChapter ${lesson?'longLesson':'trainingChapter'}">
+ <div class="guideEyebrow">Chapitre ${String(n).padStart(2,'0')} · ${label}</div>
+ <h1>${esc(lesson?.title||g[0])}</h1>
+ ${marked>=1&&marked<=parts.length&&Number.isInteger(marked)?`<button class="continueReading" data-part="${marked}">Reprendre au point ${marked} · ${esc(parts[marked-1].heading)} ↓</button>`:''}
+ ${lesson?`<p class="courseLead">${guideText(lesson.lead)}</p>`:`<div class="guideIntro"><b>Cas fictif</b> ${esc(g[3])}</div>`}
+ <div class="guideActions">
+ <details class="guideOutline"><summary>${lesson?'Plan du cours':'Questions'}</summary>
+  <nav class="guidePlan" aria-label="Plan du chapitre">${parts.map(({heading},i)=>`<button data-part="${i+1}">${i+1} · ${esc(heading)}</button>`).join('')}</nav>
  </details>
- ${part(1)}${part(2)}
- <aside class="guideCase"><b>${esc(stage)}</b><p>${Pocket.gloss(story)}</p></aside>
- ${part(3)}
- ${guideTools(n)}
- <aside class="guideExercise"><strong>Question type EVC</strong><p>${esc(question)}</p><details><summary>Voir la réponse proposée</summary>
-  ${answers.length===1?`<p>${esc(answers[0])}</p>`:`<ol>${answers.map(line=>`<li>${esc(line)}</li>`).join('')}</ol>`}
- </details></aside>
- <div class="guideChoices"><button onclick="Fiches.choose(${n})">Fiche ${n} · L’essentiel</button><a href="neurogarde/index.html#play:${g[2]}">Cas 3D associé →</a></div>
+ <button class="guideToVisual" type="button" aria-label="Voir le schéma · ${esc(g[10])}"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.3"/><path d="M3 17l5-4 3 2 4-5 6 7"/></svg>Schéma</button>
+ </div>
+ ${parts.map(section).join('')}
+ ${lesson?'':buildFigureBlock(n)}
+ <div class="guideChoices afterChapter"><button onclick="Fiches.choose(${n})">Fiche ${n}</button><button onclick="EvcPublic.practice(${n})">Exercices</button><a href="neurogarde/index.html#play:${g[2]}">Cas 3D associé →</a></div>
  <details class="guideNotes" ${getValue(noteKey)?'open':''}><summary>Mes notes</summary><label>Conservées sur cet appareil<textarea id="guideNotes" rows="4">${esc(getValue(noteKey))}</textarea></label><small role="status"></small></details>
  <details class="guideSources"><summary>Références et approfondissement</summary>${refs.map(([name,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)} ↗</a>`).join('')}</details>
  </article>
- <nav class="guideChoices" aria-label="Changer de chapitre">${n>1?`<button onclick="showCh(${n-1})">‹ Ch. ${n-1}</button>`:'<button onclick="sw(\'library\')">Sommaire</button>'}${n<20?`<button onclick="showCh(${n+1})">Ch. ${n+1} · ${esc(GuideEVC[n][0])} →</button>`:'<button onclick="sw(\'quiz\')">Exercices →</button>'}</nav>
+ <nav class="guideChoices" aria-label="Changer de chapitre">${n>1?`<button onclick="showCh(${n-1})">‹ Ch. ${n-1}</button>`:'<button onclick="sw(\'library\')">Sommaire</button>'}<button type="button" class="guideToStart">↑ Plan</button>${n<20?`<button onclick="showCh(${n+1})">Ch. ${n+1} ›</button>`:'<button onclick="sw(\'library\')">Sommaire</button>'}</nav>
  </div>`;
+ bindDrafts(root);
+ const planButton=document.createElement('button');
+ planButton.type='button';planButton.id='chapterPosition';
+ planButton.innerHTML='Plan <span>1 / '+parts.length+'</span> <span aria-hidden="true">⌄</span>';
+ planButton.setAttribute('aria-label','Afficher le plan du chapitre '+n);
+ planButton.setAttribute('aria-controls','chapterOutline');
+ root.querySelector('.guideOutline').id='chapterOutline';
+ byId('workspaceTitle').replaceChildren(planButton);
+ planButton.onclick=()=>root.querySelector('.guideToStart').click();
+ root.querySelector('.guideToVisual').onclick=()=>{
+   root.querySelector('.guideZoom').focus({preventScroll:true});
+   root.querySelector('.guideFigure').scrollIntoView({block:'center',behavior:'instant'})
+ };
+ root.querySelector('.guideToStart').onclick=()=>{
+   const outline=root.querySelector('.guideOutline');outline.open=true;outline.querySelector('summary').focus({preventScroll:true});outline.scrollIntoView({block:'start',behavior:'instant'})
+ };
  if(n===13)guideStage(root.querySelector('[data-stage="2"]'));
  if(n===14)setExampleWeight(56);
  updateTextTools();
@@ -252,6 +327,7 @@ function renderChapter(n){
   e.target.parentNode.nextElementSibling.textContent=ok?'Notes enregistrées':'Stockage indisponible';
  };
  root.querySelectorAll('button[data-part]').forEach(b=>b.onclick=()=>{
+  root.querySelector('.guideOutline').open=false;
   const section=byId('etape-'+b.dataset.part);section.focus({preventScroll:true});section.scrollIntoView({block:'start',behavior:'instant'});persist(reviewKey,b.dataset.part);
  });
 }
@@ -279,42 +355,101 @@ function renderListening(){
  byId('voiceInfo').textContent=localVoice()?'Choisis un chapitre à écouter.':'Aucune voix française locale détectée. La transcription reste accessible.';
 }
 function localVoice(){return window.speechSynthesis?.getVoices().find(v=>v.localService&&/^fr(-|_)/i.test(v.lang))}
+function listeningSegments(n){
+ const g=GuideEVC[n-1],lesson=CoursGeriatrie[n-1];
+ const queue=[];
+ function add(part,text){
+   const unstyled=text.replaceAll('**','').replace(/\s+/g,' ').trim();
+   if(!unstyled)return;
+   for(const sentence of unstyled.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ü«])/u)){
+     let block='';
+     for(const word of sentence.split(' ')){
+       if(block.length+word.length>195){queue.push([part,block]);block=''}
+       block+= (block?' ':'')+word
+     }
+     if(block)queue.push([part,block]);
+   }
+ }
+ const title=lesson?.title||g[0];add(title,title);add(title,lesson?.lead||g[3]);
+ if(lesson)for(const {heading,body} of lesson.parts){
+    add(heading,heading);
+    for(const b of body){
+      if(b.p||b.note)add(heading,b.p||b.note);
+      if(b.list)for(const li of b.list)add(heading,li);
+      if(b.table){
+        const [labels,...rows]=b.table;
+        for(const [name,...values] of rows)add(heading,name+'. '+values.map((v,i)=>labels[i+1]+'. '+v).join('. '))
+      }
+      if(b.media==='figure')add(heading,g[11]);
+      if(b.media==='stages')for(const row of Pansements.stages)add(heading,row.join('. '));
+      if(b.media==='supplies')for(const row of woundExamples)add(heading,row.slice(0,3).join('. '))
+    }
+ }else for(const [head,story,question] of GuideTraining[n]){
+    add(head,head+'. '+story+' '+question)
+ }
+ return queue;
+}
 function readAloud(n){
  idleReading();
- const voice=localVoice(),g=GuideEVC[n-1],track=byId('voiceTrack');
- track.innerHTML=`<h2>${esc(g[1])}</h2><div class="guideChoices"><button id="speechToggle" ${voice?'':'disabled'}>Pause</button><button onclick="showCh(${n})">Lire le chapitre</button></div><p>${esc(g[3])}</p>`;
- if(!voice){byId('voiceInfo').textContent='Voix locale indisponible. Tu peux lire le chapitre illustré.';track.scrollIntoView({block:'start'});return}
- const speech=liveVoice=new SpeechSynthesisUtterance([g[1],...g.slice(3,10)].join('. '));
- speech.voice=voice;speech.lang=voice.lang;speech.rate=.97;
+ const voice=localVoice(),track=byId('voiceTrack'),lines=listeningSegments(n);
+ track.innerHTML=`<h2>${esc(lines[0][1])}</h2><div class="guideChoices"><button id="speechToggle" ${voice?'':'disabled'}>Pause</button><button onclick="showCh(${n})">${n<=17?'Lire le chapitre':'Ouvrir les questions'}</button></div><b id="listenSection"></b><p id="listenText">${esc(lines[1][1])}</p>`;
+ track.scrollIntoView({block:'start'});
+ if(!voice){byId('voiceInfo').textContent='Voix locale indisponible. Le texte reste disponible à la lecture.';return}
  const btn=byId('speechToggle'),info=byId('voiceInfo');
- info.textContent='En écoute · '+g[0];
- speech.onend=speech.onerror=e=>{
-  if(liveVoice!==speech)return;
-  info.textContent=e.type==='end'?'Lecture terminée.':'Lecture locale interrompue.';
-  btn.textContent='Réécouter';btn.onclick=()=>readAloud(n);liveVoice=null;
+ let i=0,stopped=false;
+ function next(){
+  const [heading,text]=lines[i];
+  const speech=liveVoice=new SpeechSynthesisUtterance(text);
+  speech.voice=voice;speech.lang=voice.lang;speech.rate=.97;
+  info.textContent='En écoute · Chapitre '+n;
+  byId('listenSection').textContent=heading;byId('listenText').textContent=text;
+  speech.onend=speech.onerror=e=>{
+   if(liveVoice!==speech)return;
+   if(e.type==='end'&&++i<lines.length)return next();
+   info.textContent=e.type==='end'?'Lecture terminée.':'Lecture locale interrompue.';
+   btn.textContent='Réécouter';btn.onclick=()=>readAloud(n);liveVoice=null;
+  };
+  speechSynthesis.speak(speech);
+  if(stopped)speechSynthesis.pause()
+ }
+ btn.onclick=()=>{
+  stopped=!stopped;
+  if(stopped){speechSynthesis.pause();btn.textContent='Reprendre'}
+  else{speechSynthesis.resume();btn.textContent='Pause'}
  };
- btn.onclick=()=>{if(speechSynthesis.paused){speechSynthesis.resume();btn.textContent='Pause'}else{speechSynthesis.pause();btn.textContent='Reprendre'}};
- speechSynthesis.resume();speechSynthesis.speak(speech);track.scrollIntoView({block:'start'});
+ speechSynthesis.resume();next()
 }
 window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{if(byId('voiceInfo')&&localVoice()&&!liveVoice)byId('voiceInfo').textContent='Choisis un chapitre à écouter.'});
+function guideQuestion(n){
+ const g=GuideEVC[n-1];
+ const [title,why,ask,answers]=GuideCases[n-1];
+ const observation=({2:'La veille, il préparait seul son petit déjeuner.',4:'Il porte un appareil auditif.',5:'À l’examen, les lignes sont droites quand elle ferme l’œil droit et ondulent quand elle ferme l’œil gauche.',8:'Un antalgique et une aide au transfert ont été proposés.',10:'L’entretien révèle une intention suicidaire immédiate.'})[n];
+ return `<article class="guideQuiz chapterPractice"><small>Cas clinique fictif · ${esc(g[1])}</small>
+ <p>${esc(g[3])}${observation?' '+esc(observation):''}</p>
+ <h2>${esc(ask)}</h2>${draftBox('evc.public.cas.'+n+'.1','caseDraft')}
+ <details><summary>Voir le corrigé proposé</summary>${modelAnswer(answers)}<aside class="solutionWhy"><b>${esc(title)}</b><p>${esc(why)}</p></aside></details>
+ </article>`
+}
 function practice(view,number){
- const n=number||RevisionPath.due()[0]||Math.max(1,Math.min(20,Number(getValue('evc.public.practice'))||1));
+ const saved=Number(getValue('evc.public.practice'));
+ const n=number||RevisionPath.due()[0]||(Number.isInteger(saved)&&GuideEVC[saved-1]?saved:1);
  const g=GuideEVC[n-1],detail=window.Essentiels[n];
  const active=view==='quiz';
+ if(active)putRoute({mode:'quiz',n},true);
  const prompt=active&&detail?detail.consigne:Fiches.cards[n-1][6];
  const answer=active&&detail?detail.correction:[Fiches.cards[n-1][7]];
- showPanel(view,active?'Quiz par chapitre':'Cartes de révision',
+ showPanel(view,active?'Exercices par chapitre':'Cartes de révision',
  `<select id="practiceSelect" aria-label="Choisir le chapitre" onchange="practice('${view}',+this.value)">${GuideEVC.map(([name],i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>${i+1} · ${esc(name)}</option>`).join('')}</select>
- <article class="guideQuiz"><small>Chapitre ${n} · ${esc(g[0])}</small>
+ <article class="guideQuiz"><small>${active?'Question type EVC':'Chapitre '+n} · ${esc(g[0])}</small>
  ${active&&detail?'<p>'+esc(detail.situation)+'</p>':''}
  <h2>${esc(prompt)}</h2>
- ${active?'<label>Ma réponse<textarea id="practiceDraft" rows="3" maxlength="4000">'+esc(getValue('evc.public.draft.'+n))+'</textarea></label>':''}
- <details><summary>Vérifier ma réponse</summary><ul>${answer.map(a=>'<li>'+esc(a)+'</li>').join('')}</ul>
+ ${active?draftBox('evc.public.draft.'+n,'practiceDraft'):''}
+ <details><summary>Vérifier ma réponse</summary>${modelAnswer(answer)}
  <div id="cardAction" class="guideChoices" role="status"><button onclick="assessPractice(${n},false)">À revoir</button><button onclick="assessPractice(${n},true)">J’avais trouvé</button></div>
  </details></article>
- <div class="guideChoices"><button onclick="Fiches.choose(${n})">Revoir la fiche</button><button id="nextCard" onclick="practice('${view}',${n%20+1})">${active?'Question':'Carte'} suivante →</button></div>`);
- const draft=appViews.get(view).querySelector('#practiceDraft');
- if(draft)draft.oninput=()=>persist('evc.public.draft.'+n,draft.value);
+ ${active&&n<=17?guideQuestion(n):''}
+ <div class="guideChoices"><button onclick="Fiches.choose(${n})">Revoir la fiche</button>${active?`<button onclick="showCh(${n})">${n<=17?'Lire le cours':'Ouvrir les 3 questions'}</button>`:''}<button id="nextCard" onclick="practice('${view}',${n%20+1})">${active?'Chapitre':'Carte'} suivant${active?'':'e'} →</button></div>`);
+ bindDrafts(appViews.get(view));
  persist('evc.public.practice',n);
  window.scrollTo({top:0,behavior:'instant'});
 }
@@ -324,7 +459,9 @@ function assessPractice(n,ok){
  persist('bf_stats',JSON.stringify({...stats,dailyDate:today,dailyDone:count+1}));
  const target=appViews.get(S.view);
  target.querySelector('#cardAction').textContent=(data.points?'+'+data.points+' XP · ':'')+'Rappel '+(data.delay===1?'demain':'dans '+data.delay+' jours');
- target.querySelector('#nextCard').focus({preventScroll:true});
+ const next=target.querySelector('.chapterPractice h2')||target.querySelector('#nextCard');
+ if(next.tagName==='H2')next.tabIndex=-1;
+ next.focus({preventScroll:true});
 }
 function renderReview(){
  const queue=byId('evcReviewQueue'),due=RevisionPath.due();
@@ -432,8 +569,11 @@ function boot(){
    const p=byId('readingProgress');
    if(S.view!=='ch'){p.style.width='0';return}
    p.style.width=Math.max(0,Math.min(100,scrollY*100/Math.max(1,document.documentElement.scrollHeight-innerHeight)))+'%';
-   const current=[...appViews.get('ch').querySelectorAll('.guidePart')].filter(s=>s.getBoundingClientRect().top<=Math.max(125,Math.min(innerHeight*.33,165))).pop();
-   if(current){const k='evc.guide.'+S.ch,v=current.id.slice(-1);if(getValue(k)!==v)persist(k,v)}
+   const parts=appViews.get('ch').querySelectorAll('.guidePart');
+   const current=[...parts].filter(s=>s.getBoundingClientRect().top<=Math.max(125,Math.min(innerHeight*.33,165))).pop();
+   if(current){const k='evc.guide.'+S.ch,v=current.dataset.index;if(getValue(k)!==v)persist(k,v)}
+   const pos=byId('chapterPosition')?.querySelector('span'),count=(current?.dataset.index||1)+' / '+parts.length;
+   if(pos&&pos.textContent!==count)pos.textContent=count;
  },{passive:true});
  window.addEventListener('pagehide',idleReading);
  restoreRoute();

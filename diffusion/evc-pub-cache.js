@@ -4,19 +4,20 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="c616436cd09ea7fd";
+const version="b3c287a272d3dafd";
 const manifest={
   "clinical-assistant.js": "cb1bb0afe6d116454cdc40abf302cb003422c72f6c45b2d16824ac55f583cf00",
   "clinical-pathways.js": "7a7254c4575510c5290fa28c05dc67e07b6f822a8f476fbd2e300807287c3086",
   "diffusion/evc-pub-annales.js": "62a0f58d2fa0409883405223dbb5cd19693ae7fb00272e95a55e9aeaa1e960ba",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
-  "diffusion/evc-pub-application.js": "bc7ea9044ddca833dc12967bbeaa6d22b1a5d03dbfab290cd86eba8112db16c7",
-  "diffusion/evc-pub-base.js": "9b5e4b1f4c147b8ff976160f294a8bd511ed14e30d4cea1b98029bb34fa35f2e",
+  "diffusion/evc-pub-application.js": "8206b028e8fb0766ba0013338b14d1a516b03aab03e4aae0a81879e1f5d4143c",
+  "diffusion/evc-pub-base.js": "71d9837627f5dbb6e8e9b935bd8afd8668671c94e03669095e3a7e0f444ef3d9",
+  "diffusion/evc-pub-cours.js": "8bc4d357651759e31c0d7ffd5eb7f9b8fe433c934f05e6f3d88f443005a4b8c6",
   "diffusion/evc-pub-ecg.png": "c88d4d12d1cb417a6d759d004cc229bc8af89e285f202cbd66a2fb38bf5e799a",
   "diffusion/evc-pub-edition.js": "de63ab242471b0e79a1c835a43d0287511ad62dbc7ee7528e272dd8d1bbf9434",
   "diffusion/evc-pub-icone.svg": "62d3757e8f616c8747c3046852c57ccd9ff23f073d1e15d7d034a0d4b51fbb8d",
-  "diffusion/evc-pub-lecture.css": "5df6f1d005ead32d28371342e536ed034604b253197efa76ecc2393f89e8746d",
-  "diffusion/evc-pub-manuel.js": "a460b83b11995390c79ac6534238dda51e0757879e6464f88f9e2ee44e4831bc",
+  "diffusion/evc-pub-lecture.css": "4d70efcc1d32d2c1cd0b5e7e38b2cd9bb1810e7ee0bfa75d2ce2b1087ce56abd",
+  "diffusion/evc-pub-manuel.js": "50e4ac948c3b53926cf32aabe341622da386f6d87bafb66aec3389cb617567fe",
   "diffusion/evc-pub-pharmacie.js": "fcec8c2354f9a105a4ba9c5ea7b569f78708192e41cb1b62d6efa31e8d4ff7e8",
   "diffusion/evc-pub-reperes.js": "03af4640a8f3ad5eddcaafa7707da7eb6ee221a74f9188e61536be9ccf90bef8",
   "diffusion/evc-pub-talon-0.webp": "9fc971b27b94c65e7648f531453342d9240e4286f440ebe60fddb18bc21089d2",
@@ -28,7 +29,7 @@ const manifest={
   "evc-annales.css": "8f0b4e3d9f327efe455fee308e9352cea17ee3601183a1cda72616acdb91276c",
   "evc-annales.js": "a7399da8d294d4f2dfb245cb9504f231ec62e1a253daae542f5d6a6bd0371ae2",
   "evc-series.js": "82d9d4cababc6205dd1c3a3ce0130b0820573af7911cd90729e9c6700c955545",
-  "fiches.js": "95e8c1ba93ace1423f19059c5dfc4f7c689cf08a10791fb0d4e2407ad319f356",
+  "fiches.js": "22e7dec3e6790c7572254a69086555b21e5fe4b4234862b1a670eb41e8eb6494",
   "manuel-evc.css": "ef2504bce78e3dc9543d785a22326ffa13a7c14e4b7a8210e810a4bc6b2b0192",
   "mobile.css": "f1bc2219637ec6981c93cf163c4fab56b5fec4cbd0c33ac5b316caa2257f6272",
   "neurogarde/game.js": "77b12bd6eef2ddcc0431e90df691cce4d43eb3e8cc5b5fa21f963f9c03c3f8ca",
@@ -48,7 +49,7 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "7c78166a3a3354adeb17e60b25ca399931be24df5140ebc58621b32e8911cc1e",
-  "index.html": "d77f7309eb21fa59bfb5ff804d99ccdc11d772d6568e198000e559a95cd184c2",
+  "index.html": "9d94cdbd5333abc0c07009a61089531ec8f04a09520297634e0c4f96261e5490",
   "neurogarde/index.html": "f864a612d97e8030f11a118da68c71216660924cbf60880d09bac80c90b9fc78",
   "actualiser.html": "dc59379e949728f125d62942c1dd7f3b357869588d71787407c32dbb41c52e87"
 };

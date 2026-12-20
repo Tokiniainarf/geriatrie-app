@@ -97,21 +97,27 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
      showCh('ch'+i);
      const ch=document.querySelector('#vCh');
      const picture=ch.querySelector('.guideDrawing>svg');
-     const ask=ch.querySelector('.guideExercise details');
-     const h=ask.open;ask.open=true;
+     const asks=Array.from(ch.querySelectorAll('.guideExercise details'));
+     const folded=asks.every(ask=>!ask.open);asks.forEach(ask=>ask.open=true);
+     const course=!!ch.querySelector('.longLesson');
+     const vignette=!!ch.querySelector('.guideCase,.guideIntro');
+     const table=ch.querySelectorAll('.courseTable').length;
+     const words=Array.from(ch.querySelectorAll('.guidePart')).map(p=>p.textContent).join(' ').split(/\s+/).length;
      const nav=ch.querySelector('.guideChoices a');
      const count=ch.querySelectorAll('.guidePart').length;
      const dx=document.documentElement.scrollWidth-innerWidth;
      const inside=[...picture.querySelectorAll('text')].every(e=>{const b=e.getBBox();return b.x>=0&&b.x+b.width<=picture.viewBox.baseVal.width});
      const title=ch.querySelector('h1').textContent;
-     const answer=ask.innerText;
+     const answer=asks.every(a=>a.innerText.length>40);
      const source=ch.querySelector('.guideSources a[href^="https:"]');
-     out.push({i,title,dx,inside,count,source:!!source,folded:!h,answer,game:nav.hash.split(':')[1]});
+     out.push({i,title,dx,inside,count,source:!!source,folded,answer,course,vignette,table,words,questions:asks.length,game:nav.hash.split(':')[1]});
     }return out;
    });
    assert.equal(new Set(list.map(x=>x.title)).size,20);
    for(const r of list){
-     assert(r.source&&r.folded&&r.answer.length>40&&r.dx<=1&&r.inside&&ids[r.game]&&r.count===3,width+'px '+JSON.stringify(r));
+     const format=r.i<=17?r.course&&r.words>710&&r.count>=6&&!r.vignette&&r.questions===0&&r.table>=1:
+      r.vignette&&r.questions===3&&r.folded&&r.answer&&r.count===3;
+     assert(r.source&&format&&r.dx<=1&&r.inside&&ids[r.game],width+'px '+JSON.stringify(r));
    }
    console.log(width+' px · 20 chapitres, graphiques, liens, corrigés, texte 26 px OK');
  }

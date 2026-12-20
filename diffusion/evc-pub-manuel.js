@@ -231,3 +231,29 @@ const woundExamples=[
  ['Plaque noire sèche et stable sur un talon froid','Évaluer la perfusion en urgence',
   'En cas de pied froid sans pouls perçu, supprime l’appui, protège la plaque au sec et demande un avis vasculaire urgent. Ne ramollis pas la plaque et ne la retire pas avant cette évaluation.',25]
 ];
+
+// Ces trois entrées sont les entraînements du sommaire existant.
+// Chaque étape a sa propre consigne et son corrigé replié.
+const GuideTraining={
+ 18:[
+ ['À la découverte','La personne répond. On ne connaît ni le mécanisme de la chute ni la durée passée au sol.','Donnez deux informations à rechercher pour encadrer la durée possible du séjour au sol.',
+ ['L’heure du dernier contact où la personne était connue hors du sol.','L’heure exacte de la découverte au sol.'],'On peut borner un intervalle sans connaître l’heure de chute. En parallèle, sécuriser, évaluer les fonctions vitales et appeler les secours selon la situation.'],
+ ['Pendant les secours','Les fonctions vitales sont stables. Il signale une douleur de l’aine droite et son pied droit est tourné vers l’extérieur. Les secours ont été appelés.','Indiquez le diagnostic traumatique à suspecter puis un geste à éviter.',
+ ['Une fracture de l’extrémité supérieure du fémur droit.','Ne pas le remettre debout pour tester l’appui.'],'L’examen recherche les lésions associées et les signes vasculonerveux distaux. Le diagnostic reste à confirmer par imagerie. Protéger du froid et soulager la douleur.'],
+ ['Aux urgences','Dernier contact hier à 19 h. Découverte ce matin à 8 h. La durée réelle au sol reste inconnue.',...GuideCases[17].slice(2),'La compression des muscles peut entraîner une rhabdomyolyse. Rechercher aussi une atteinte rénale et des troubles du potassium. Un sol froid favorise les pertes thermiques.']
+ ],
+ 19:[
+ ['Évaluer la gravité','La somnolence est nouvelle et la patiente répond difficilement à la voix.','Précisez le lieu de prise en charge et justifiez ce choix par un élément clinique.',
+ ['Prise en charge urgente dans une unité adaptée avec surveillance rapprochée.','L’altération de vigilance expose à une aggravation neurologique et au risque d’inhalation.'],'Évaluer immédiatement la respiration, la circulation et la glycémie. Un trouble neurologique sévère attribuable à l’hyponatrémie peut nécessiter du sérum salé hypertonique selon un protocole spécialisé.'],
+ ['Orienter le mécanisme','La glycémie est normale. Un traitement diurétique est retrouvé. Les prélèvements sont organisés sans retarder les soins urgents.','Citez les deux mesures d’osmolalité qui orientent le bilan.',
+ ['L’osmolalité plasmatique mesurée.','L’osmolalité urinaire sur un prélèvement concomitant.'],'Vérifier l’hypotonicité puis apprécier la dilution des urines. Compléter par la natriurèse, l’examen volémique et la revue thérapeutique. Le diurétique complique l’interprétation du sodium urinaire.'],
+ ['Surveiller la correction','Le traitement a commencé. Une diurèse abondante apparaît brusquement.',...GuideCases[18].slice(2),'Une reprise de la diurèse aqueuse peut faire remonter rapidement la natrémie. Prévenir sans attendre l’équipe responsable pour adapter le contrôle et le traitement.']
+ ],
+ 20:[
+ ['Hyperkaliémie','L’équipe d’urgence prend en charge le patient.',...GuideCases[19].slice(2),GuideCases[19][1]],
+ ['Rythme et urgence','Autre patient. La kaliémie confirmée est de 6,7 mmol/L. Le premier ECG est normal.','Peut-on attendre le lendemain pour agir ? Justifiez en une phrase.',
+ ['Non, une hyperkaliémie sévère peut provoquer un trouble du rythme grave malgré un ECG initial normal.'],'Maintenir une prise en charge urgente et surveillée. L’ECG renseigne sur les conséquences cardiaques au moment où il est enregistré.'],
+ ['Après un traitement de transfert','Une autre patiente vient de recevoir un traitement par insuline et glucose pour une hyperkaliémie sévère.','Citez deux paramètres biologiques à suivre de façon rapprochée et, pour chacun, le risque recherché.',
+ ['Glycémie, pour dépister une hypoglycémie retardée.','Kaliémie, pour contrôler la correction et détecter un rebond.'],'L’insuline déplace le potassium vers le secteur intracellulaire. Il faut également organiser son élimination et traiter la cause. La surveillance rythmique se poursuit selon la situation.']
+ ]
+};

@@ -99,7 +99,7 @@ async function test(browser){
     Fiches.choose(n);
     return {...lesson,dx2:document.body.scrollWidth-innerWidth,fiche:document.querySelector('.studyNote')?.dataset.ch};
   },i);
-  assert(result.fig>1&&result.steps===3&&result.source&&result.dx<=1&&result.dx2<=1&&result.fiche==='ch'+i,JSON.stringify(result));
+  assert(result.fig>1&&(i<=17?result.steps>=6:result.steps===3)&&result.source&&result.dx<=1&&result.dx2<=1&&result.fiche==='ch'+i,JSON.stringify(result));
  }
  console.log('Lecture hors ligne · 20 schémas, 20 fiches, clavier, notes et favoris');
  await go('?fiche=14');

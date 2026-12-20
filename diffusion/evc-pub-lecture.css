@@ -185,3 +185,81 @@ body:has(.guideDialog[open]){overflow:hidden}
 .publicEdition .guideSituations summary svg{width:100%;height:auto}
 .publicEdition .guideFigure[data-heel] .guideDrawing>svg{max-height:none}
 @media(min-width:650px){.publicEdition .guideGrades{grid-template-columns:repeat(4,1fr) 1.65fr}.publicEdition .guideGrades button:last-child{grid-column:auto}}
+
+/* Lecture du cours complet et instruments placés au fil du texte. */
+.publicEdition .longLesson,.publicEdition .trainingChapter{
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;hyphens:auto
+}
+.publicEdition .guideChapter .courseLead{font-weight:490;line-height:1.55;margin:.85em 0;color:var(--text)}
+.publicEdition .guideActions{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-block:1px solid var(--border);padding:4px 0;margin-top:1.05em;position:relative}
+.publicEdition .guideActions .guideOutline{border:0;margin:0;width:100%;font-size:clamp(16px,.96em,21px)}
+.publicEdition .guideOutline summary{padding:10px 0;max-width:calc(100% - 114px)}
+.publicEdition .guideActions button.guideToVisual{display:inline-flex;align-items:center;gap:6px;min-height:44px;background:transparent;color:var(--accent);border:0;font:inherit;font-weight:700;font-size:16px;position:absolute;top:5px;right:0;padding:9px 0 9px 9px}
+.publicEdition .guideOutline .guidePlan{grid-template-columns:1fr;gap:0}
+.publicEdition .guideOutline .guidePlan button{background:transparent;border:0;border-top:1px solid var(--border);border-radius:0;text-align:left;line-height:1.4;padding-left:4px;min-height:44px;font-size:clamp(16px,.91em,21px);white-space:normal}
+.publicEdition .guidePlan button:is(:hover,:focus-visible){color:var(--accent);background:var(--accent-soft)}
+.publicEdition .guideChapter .continueReading{white-space:normal;text-align:left;line-height:1.36;overflow-wrap:anywhere}
+.publicEdition .longLesson .guidePart{margin:1.8em 0}
+.publicEdition .longLesson .guidePart:first-of-type{margin-top:1.25em}
+.publicEdition .longLesson .guidePart h2,.publicEdition .trainingChapter .guidePart h2{display:flex;align-items:baseline;gap:10px;justify-content:flex-start;font-size:clamp(22px,1.25em,32px);line-height:1.27}
+.publicEdition .guidePart h2>span{flex:none;margin:0}
+.publicEdition .longLesson .guidePart>p{margin:.86em 0}
+.publicEdition .longLesson .guidePart>p:first-of-type{margin-top:.65em}
+.publicEdition .longLesson .guidePart>ul{padding-left:1.15em}
+.publicEdition .longLesson .guidePart>ul>li{margin:.75em 0;padding-left:.2em}
+.publicEdition .longLesson .guidePart li::marker{color:var(--accent)}
+.publicEdition .longLesson .guideCaution{padding:0 0 0 1em;margin-block:1.3em;border-left:4px solid #d59a3e}
+.publicEdition .guideCaution>b,.publicEdition .solutionWhy b{font-size:.92em;color:var(--text);font-weight:790}
+.publicEdition .guideCaution p,.publicEdition .solutionWhy p{margin:5px 0}
+.publicEdition .guidePart .guidePractical>h3{font-size:1.04em;line-height:1.26;margin:.1em 0 .5em;color:var(--text)}
+.publicEdition .longLesson .guidePractical p{margin:.62em 0}
+.publicEdition .guidePart .guideFigure{margin-block:1.6em}
+.publicEdition .guideChapter .courseTable{display:table;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:max(16px,.91em);line-height:1.48;margin:1.4em auto;overflow:hidden}
+.publicEdition .guideChapter .courseTable :is(td,th){border:0;padding:.73em .79em;text-align:left;vertical-align:top;background:none;line-height:inherit;font-size:inherit;color:inherit;white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+.publicEdition .guideChapter .courseTable thead th{color:var(--accent);background:var(--accent-soft);font-weight:750}
+.publicEdition .guideChapter .courseTable thead th:first-child{width:30%}
+.publicEdition .guideChapter .courseTable tbody th{font-weight:730}
+.publicEdition .guideChapter .courseTable tr+tr :is(td,th){border-top:1px solid var(--border)}
+.publicEdition .guideChapter .courseTable tr>:not(:first-child){border-left:1px solid var(--border)}
+.publicEdition .guideChapter .courseTable .colKey{display:none}
+.publicEdition .ficheLinks{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.publicEdition .ficheLinks .sheetCase{color:var(--accent);font-weight:700;line-height:1.38;padding:10px;border:1px solid var(--border);border-radius:12px;min-height:44px;text-decoration:none}
+.publicEdition .guideChoices.afterChapter>:is(button,a){flex:1 1 auto;min-height:44px}
+.publicEdition .guideChoices.afterChapter{margin-top:1.65em}
+.publicEdition .solutionWhy{border-top:1px solid var(--border);margin-top:1em;padding-top:.8em}
+.publicEdition .chapterPractice{margin-top:30px;padding-top:24px;border-top:1px solid var(--border)}
+.publicEdition .guideQuiz,.publicEdition .studyPanel .chapterPractice{overflow-wrap:anywhere}
+.publicEdition .learnerResponse small{display:block;font-size:14px;min-height:1.45em;margin-top:4px;color:var(--text2)}
+.publicEdition .learnerResponse textarea{margin-top:5px}
+.publicEdition .guideQuiz h2{font-size:1.19em}
+.publicEdition .guideChapter .guideExercise{margin-top:14px;border:1px solid var(--border);border-radius:12px;background:none}
+@media (max-width:680px){
+ .publicEdition .guideChapter .courseTable{display:block;font-size:max(16px,.95em);line-height:1.46}
+ .publicEdition .guideChapter .courseTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .publicEdition .guideChapter .courseTable :is(tbody,tr,td,th){box-sizing:border-box;display:block;width:100%;text-align:left}
+ .publicEdition .guideChapter .courseTable tr>:not(:first-child){border-left:none}
+ .publicEdition .guideChapter .courseTable .colKey{display:block;color:var(--text2);font-weight:730;font-size:.88em;margin:0 0 .22em}
+ .publicEdition .guideChapter .courseTable tbody th{color:var(--accent);background:var(--accent-soft);line-height:1.32}
+ .publicEdition .guideChapter .courseTable tbody tr :is(th,td){padding:.68em .79em}
+ .publicEdition .guideChapter .courseTable tbody tr+tr td:first-of-type{border-top:0}
+ .publicEdition .guideChapter .courseTable tbody tr td+td{border-top:1px solid var(--border)}
+ .publicEdition .guidePage .guideChapter .guideTop{gap:4px}
+ .publicEdition .guideChapter .guideExercise{padding:13px}
+}
+@media print{
+ .publicEdition .guideChapter :is(.guideActions,.continueReading,.guideNotes,.guideChoices,.learnerResponse){display:none}
+ .publicEdition .guideChapter :is(h1,h2,h3){break-after:avoid}
+ .publicEdition .guideChapter :is(tr,figure){break-inside:avoid}
+}
+
+.publicEdition #chapterPosition{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 3px;border:0;background:transparent;color:var(--text);font:inherit;font-weight:700;white-space:nowrap}
+.publicEdition #chapterPosition span{color:var(--accent)}
+.publicEdition #chapterPosition span:first-child{font-size:.89em;font-variant-numeric:tabular-nums}
+.publicEdition #chapterPosition span:last-child{font-size:17px;line-height:1;transform:translateY(-3px)}
+.publicEdition .guideChapter .guidePart:focus{outline:none}
+.publicEdition .guideChapter .guidePart:focus-visible h2>span{box-shadow:0 0 0 2px var(--accent)}
+.publicEdition .guideChapter .guideOutline{scroll-margin:20px}
+@media(max-width:350px){.publicEdition #chapterPosition{font-size:13px;gap:4px;padding:0}}
+@media(max-width:680px){
+ .publicEdition .courseTable:has(thead th:nth-child(2):last-child) .colKey{display:none}
+}
