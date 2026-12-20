@@ -37,7 +37,7 @@ null,['H+2','calm',[85,136,77,98,37.1],'La vessie a été drainée selon le prot
 'Un traitement exceptionnel de deux nuits par zolpidem oral a été retenu. Pas d’opioïde, d’alcool ni d’autre sédatif.',
 [79,128,73,97,36.9],['zol','zop','lor'],'Identifie le zolpidem en comprimé sécable de 10 mg.',
 ['Quelle dose unique au coucher pour ce patient ?',5,'mg','5 mg, soit un demi-comprimé de 10 mg. Une seule prise pour toute la nuit.','Le comprimé entier dépasse la dose recommandée chez le sujet âgé. Attention à la vigilance résiduelle.'],
-['H+3','dizzy',[68,118,69,97,36.7],'Il s’est endormi puis se réveille pour aller aux toilettes. Encore somnolent, il réclame un deuxième comprimé.'],
+['H+3','dizzy',[68,118,69,97,36.7],'Il s’est endormi puis se réveille pour aller aux toilettes. Encore somnolent, il réclame une nouvelle prise.'],
 ['Accompagner le lever sans redonner de dose','Renouveler à mi-dose','Ajouter un anxiolytique pour la nuit'],
 'Pas de nouvelle prise la même nuit. Sécuriser les déplacements et réévaluer la poursuite dès le matin.'],
 ['Jeanne M.',76,'Chute sous anxiolytique','dizzy','lor',12,

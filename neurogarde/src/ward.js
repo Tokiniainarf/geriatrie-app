@@ -198,6 +198,18 @@ const looks=[
 // Variation modérée et constante par avatar, dans toutes ses postures.
 // Le tronc et le bassin varient ensemble, sans étirer le visage.
 const builds=[.985,1.04,1.018,.963,1.072,.985,.953,1.04,1.026,1.092,.94,.962,1.05,1.078];
+function nasalCannula(pt){
+ // Les lunettes à oxygène suivent le visage pendant la rotation de tête.
+ // La tubulure descend derrière les oreilles et rejoint le côté du lit.
+ const tubes=group(pt.face),pale=0xb6edeb;
+ for(const i of [-1,1]){
+  pipe(tubes,pale,[[0,-.238,.501],[i*.154,-.231,.477],[i*.339,-.179,.371],[i*.456,-.109,.222],[i*.509,.039,.037],[i*.516,-.011,-.081],[i*.494,-.203,-.062],[i*.392,-.531,.067],[i*.247,-.676,.284],[0,-.724,.4]],.013);
+  pipe(tubes,0x88cecf,[[i*.059,-.237,.494],[i*.057,-.215,.496],[i*.052,-.204,.483]],.015)
+ }
+ cyl(tubes,0x51afba,0,-.738,.406,.036,.087);
+ pipe(tubes,pale,[[0,-.769,.406],[.213,-.843,.508],[.547,-.944,.552],[.831,-1.171,.358],[.947,-1.512,-.066],[.882,-1.777,-.565],[.606,-1.996,-1.781]],.014);
+ batch(tubes);return tubes
+}
 function patient(idx,staff=null,relative=false){
  const [woman,skin,hair,gown,specs]=staff?(relative?[1,0xd18c60,0x51312b,0xb35e8e,1]:[1,0x99573b,0x33223b,0x148b8a,0]):looks[idx%looks.length];
  const root=group(staff||room,0,1.24,.375),body=group(root,0,0,0),head=group(body,0,.926,-.014);
@@ -651,6 +663,9 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  if(begin){sceneStart=performance.now();compareView=false;story=id;cameraAction('home')}
  story=id;storyStep=step;procedure=focus;examMode=mode;examPart=n;
  if(round||[id,step,mode,n,focus].join('/')!==lastScene){examStart=performance.now();visibleExam=visibleTime.now(examStart);lastScene=[id,step,mode,n,focus].join('/')}
+ const oxygen=id==='p11'&&step<=7||!!round?.oxygen;
+ if(oxygen&&!pt.cannula)pt.cannula=nasalCannula(pt);
+ if(pt.cannula)pt.cannula.visible=oxygen;
  const lying=onFloor();cane.visible=lying;
  const seat=round?(round.place!=='lit'||round.standing||round.sit||round.action==='lever'):(seatedCases.includes(id)||atHome&&!lying),ambulating=(id==='strength'&&(step===5||step===6)||id==='frail'&&step===0)&&mode!==''&&!round;
  walking=ambulating;
@@ -803,7 +818,7 @@ function motion(t,ms,frame){
    legs.forEach(({thigh,knee,side})=>{thigh.position.y=0;thigh.rotation.set(-.055,0,.057*side);knee.rotation.x=.148})
   }
   if(['lung','fluid','pe','sepsis','swallow','p11','pump'].includes(story)){
-   const r=story==='pump'?(storyStep===8?6:26):story==='p11'?8:story==='lung'?32:24,h=sin(t*r*pi/30);
+   const r=story==='pump'?(storyStep===8?6:26):story==='p11'?(storyStep>=4?14:8):story==='lung'?32:24,h=sin(t*r*pi/30);
    body.scale.z=1+.1*h;body.rotation.x+=.051*h;
    arms[1].rotation.x=-.45+.09*h;openLip.visible=true;openLip.scale.y=.035+.02*h;
    if(story==='swallow'&&storyStep===0)head.rotation.x+=.14*Math.max(0,cos(t*6))**4
@@ -1115,7 +1130,7 @@ function tick(tms){
  if(round){
    const elapsed=Math.max(0,(examStamp-examStart)/1000);
    roundScene.frame(pt,camera,elapsed,reduced.matches);
-   if(round.role==='scope')scope.frame(camera,round.still||reduced.matches?13:elapsed,round.monitor)
+   if(round.role==='scope'||round.role==='resp')scope.frame(camera,round.still||reduced.matches?13:elapsed,round.monitor,round.rates)
  }
  else if(walking){
    const duration=gaitSeconds[story];
@@ -1212,6 +1227,7 @@ export function markers(html,speaker='',spot=''){
  if(walking){walking=false;track.main.visible=false;staticRoom.visible=true;readTrack=null}
  if(round){round=null;roundScene.enter(null)}
  if(pt.earpiece)pt.earpiece.visible=false;
+ if(pt.cannula)pt.cannula.visible=false;
  if(pt.glasses){pt.glasses.visible=true;pt.glasses.position.set(0,0,0);pt.glasses.rotation.set(0,0,0)}
  cart?.exit();
  requestResize();propsExam.enter('',null,0);tissue.enter('',null);

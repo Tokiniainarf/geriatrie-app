@@ -200,6 +200,11 @@ export function createRoundScene(deps){
    pt.body.rotation.y=0;
    pt.head.rotation.y=focus?.36:.117+.038*sin(1.63*t);
    if(!full&&!data.sleep)pt.head.rotation.x+=.048*sin(3.1*t)*max(0,1-t/2.5);
+   if(data.sleep){
+    const alert=role==='resp'?ease((t-1.91)/.648):0;
+    pt.head.rotation.x=.175-.133*alert;
+    pt.eyelids.forEach(e=>e.scale.y=.103+.771*alert)
+   }
    if(role==='p'&&speaking&&!data.sleep){
     pt.openLip.visible=true;pt.openLip.scale.y=.027+.019*sin(21*t);
     pt.arms[1].rotation.x-=.33*ease(t/.51)*(1-ease((t-1.09)/1.01))

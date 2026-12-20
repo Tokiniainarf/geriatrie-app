@@ -37,7 +37,24 @@ export function monitorView({T,monitor,screenMap:g,screenTex}){
   if(map){text('PAM',455,220,22,sand,'right');text(map,455,263,51,sand,'right')}
   g.restore();update()
  }
- function frame(camera,t,numbers){
+ // Relevés déjà effectués à deux instants du cas. Les secondes de l'animation
+ // ne sont ni l'intervalle de suivi ni un délai d'action de la naloxone.
+ function ventilation(t,values){
+  const n=t>=1.94?1:0;
+  if(last===n)return;
+  last=n;g.save();g.fillStyle=paper;g.fillRect(0,0,480,298);
+  text('Respiration spontanée',240,33,34,'#eaf6ff','center');
+  text('FR /min',271,92,28,'#b2d8e9','center');text('SpO₂ %',404,92,28,blue,'center');
+  for(let i=0;i<2;i++){
+   const h=i?242:152;
+   if(i>n)continue;
+   if(i){g.fillStyle='#15364b';g.fillRect(0,197,480,94)}
+   text(i?'Contrôle':'Alerte',24,h,35,i?green:sand);
+   text(values[i][0],271,h,59,i?green:sand,'center');text(values[i][1],404,h,58,blue,'center')
+  }
+  g.restore();update()
+ }
+ function frame(camera,t,numbers,breaths){
   const u=smooth(t/1.53);
   const a=(camera.view?.fullWidth||1)/(camera.view?.fullHeight||1);
   const span=2*Math.tan(camera.fov*PI/360);
@@ -48,7 +65,7 @@ export function monitorView({T,monitor,screenMap:g,screenTex}){
   start.set(-.42,2.117,.433).lerp(center,u);
   camera.position.lerp(eye,u);
   camera.lookAt(start);camera.updateMatrixWorld();
-  show(t,numbers)
+  if(breaths)ventilation(t,breaths);else show(t,numbers)
  }
  return {reset,frame}
 }

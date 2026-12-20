@@ -1,6 +1,23 @@
 // Une suite est appendue au cas d'origine. Les indices historiques restent
 // stables, y compris les erreurs à réviser et les observations déjà cotées.
 export const references={
+ zolpidem:['Base publique · Stilnox, vigilance et comportements complexes du sommeil','https://base-donnees-publique.medicaments.gouv.fr/medicament/63179285/extrait'],
+ oxazepam:['Base publique · Seresta, oxazépam et opioïdes','https://base-donnees-publique.medicaments.gouv.fr/medicament/60351986/extrait'],
+ pls:['Croix-Rouge · Contrôle de la respiration et position latérale de sécurité','https://www.croix-rouge.fr/les-gestes-de-premiers-secours/inconscience'],
+ zopiclone:['Base publique · Imovane 3,75 mg et risque de sédation','https://base-donnees-publique.medicaments.gouv.fr/medicament/61435939/extrait'],
+ bromazepam:['Base publique · Lexomil 6 mg quadrisécable','https://base-donnees-publique.medicaments.gouv.fr/medicament/66796142/extrait'],
+ alprazolam:['Base publique · Xanax et syndrome de sevrage','https://base-donnees-publique.medicaments.gouv.fr/medicament/69847791/extrait'],
+ sevrage:['HAS · Arrêt des benzodiazépines et apparentés','https://www.has-sante.fr/jcms/c_2038262/fr/arret-des-benzodiazepines'],
+ paliers:['NICE NG215 · Symptômes et adaptation des paliers','https://www.nice.org.uk/guidance/ng215/chapter/Recommendations'],
+ sommeil:['Assurance Maladie · Retrouver un rythme de sommeil','https://www.ameli.fr/assure/sante/themes/insomnie-adulte/vivre-insomnie'],
+ tcci:['ESRS · Insomnie, bilan et thérapie cognitivo-comportementale, 2023','https://pubmed.ncbi.nlm.nih.gov/38016484/'],
+ apnee:['Assurance Maladie · Suspicion d’apnées et enregistrements du sommeil','https://www.ameli.fr/medecin/exercice-liberal/prise-charge-situation-type-soin/prise-en-charge-selon-la-pathologie/apnee-du-sommeil'],
+ naloxone:['Base publique · Naloxone injectable et surveillance','https://base-donnees-publique.medicaments.gouv.fr/medicament/64456251/extrait'],
+ urgenceOp:['AHA · Urgences liées aux opioïdes, assistance ventilatoire et récidive','https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-and-pediatric-special-circumstances-of-resuscitation/'],
+ douleurOp:['HAS · Bon usage des opioïdes, douleur aiguë et postopératoire','https://www.has-sante.fr/upload/docs/application/pdf/2022-03/reco_opioides.pdf#page=22'],
+ epilepsie:['Assurance Maladie · Conduite devant une crise convulsive','https://www.ameli.fr/assure/sante/themes/epilepsie/symptomes-diagnostic'],
+ nuit:['Assurance Maladie · Prévenir les chutes au domicile','https://www.ameli.fr/assure/sante/bons-gestes/seniors/prevenir-chutes-personnes-agees'],
+ conciliation:['HAS · Conciliation des traitements médicamenteux','https://www.has-sante.fr/upload/docs/application/pdf/2025-07/fiche_pedagogique_6e_cycle_medicament.pdf#page=5'],
  signal:['Code de la santé publique · Déclaration des effets indésirables, R. 5121-161','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000047950830'],
  cutane:['Base publique · Réactions locales à la rivastigmine','https://base-donnees-publique.medicaments.gouv.fr/medicament/63927615/extrait'],
  haloperidol:['Base publique · Halopéridol, contre-indications et surveillance','https://base-donnees-publique.medicaments.gouv.fr/medicament/62237643/extrait'],
@@ -81,7 +98,7 @@ export const references={
 };
 export const rooms={cab:'Consultation',lit:'Chambre',dom:'Domicile',kine:'Rééducation'};
 export const views={p:'Patient',ide:'Infirmière',fam:'Proche',tel:'Appel',obs:'Observation',doc:'Dossier',
- bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie',stylos:'Stylos d’insuline',semelle:'Chaussure',glucagon:'Glucagon nasal',scope:'Moniteur',echo:'Échographie',scanner:'Scanner',lame:'Microscopie',voie:'Voies urinaires',posePatch:'Pose du patch',patchUse:'Après retrait',tracé:'ECG',horaire:'Heures de prise'};
+ bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie',stylos:'Stylos d’insuline',semelle:'Chaussure',glucagon:'Glucagon nasal',scope:'Moniteur',echo:'Échographie',scanner:'Scanner',lame:'Microscopie',voie:'Voies urinaires',posePatch:'Pose du patch',patchUse:'Après retrait',tracé:'ECG',horaire:'Heures de prise',journal:'Agenda du sommeil',trajet:'Trajet de nuit',semainier:'Pilulier',resp:'Ventilation'};
 export function R(where,at,cue,ask,options,destination,event,evc,why,miss1,miss2,extra={}){
  const [place,voice]=where.split('/');
  const [action,subject]=destination.split('/');

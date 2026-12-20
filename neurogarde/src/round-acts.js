@@ -2,6 +2,58 @@
 // l'étape et l'ordre logique des réponses restent stables pour la reprise.
 import {R} from './round.js';
 export const bedsideActs={
+ p10:{
+  4:R('lit/ide','Revue de l’ordonnance après le lever','La seule prise d’Imovane remonte à 22 h. Un sirop antitussif contenant un opioïde vient d’apparaître sur la feuille. Je ne l’ai pas donné.',
+   'Quelle interaction faut-il faire réévaluer avant les prochaines prises ?',
+   'Cumul de sédation et de dépression respiratoire entre zopiclone et opioïde|Diminution de la sédation par effet stimulant du sirop|Risque annulé dès que le sirop et l’hypnotique sont pris à des heures différentes',
+   'tel/Médecin prescripteur','Les deux indications sont revues et l’association est évitée ici. L’équipe surveille vigilance, respiration et équilibre et recherche la cause de la toux.',
+   'Identifier le cumul des effets dépresseurs centraux de la zopiclone et de l’opioïde. Réévaluer les indications et les alternatives, éviter l’association si possible. Surveiller sédation et respiration.',
+   'Un sirop peut contenir un principe actif exposant à une dépression respiratoire. Espacer les prises n’exclut pas le chevauchement de leurs effets.',
+   'La forme sirop ne préjuge pas du mécanisme du principe actif.','La durée d’action peut dépasser l’intervalle entre deux prises.'),
+  5:R('lit/p','Le même matin à 8 h','J’ai pris mon comprimé à 22 h. Si on me laisse sortir, est-ce que je peux reprendre la voiture ce matin ? J’ai encore des vertiges.',
+   'Quel conseil donner pour le trajet ?',
+   'Organiser un retour accompagné sans conduite et réévaluer les vertiges|Autoriser la conduite puisqu’elle a eu plus de huit heures depuis la prise|Autoriser la conduite dès 10 h même si les vertiges persistent',
+   'p','Je vais demander à ma fille de venir. Je signale mes vertiges avant d’envisager la sortie.',
+   'Ne pas conduire. Dix heures seulement se sont écoulées depuis la zopiclone. Éviter la conduite pendant au moins douze heures après la prise et au-delà tant que la vigilance ou l’équilibre restent altérés. Réévaluer la sortie.',
+   'Le délai de précaution concerne la zopiclone. Il ne garantit pas une récupération complète. Les symptômes persistants et le terrain priment.',
+   'Le délai de précaution dépend du principe actif réellement administré.','Le temps écoulé ne suffit pas à démontrer l’aptitude à la conduite.')
+ },
+ p11:{
+  2:R('lit/obs','Au début de l’alerte','Oumar est difficile à réveiller sous morphine. La respiration est lente, à 8/min, avec un pouls présent. Sous oxygène, la saturation est à 98 %.',
+   'Que faire pendant l’arrivée des renforts ?',
+   'Suspendre l’opioïde, dégager les voies aériennes et soutenir la ventilation sans autre sédatif|Surveiller uniquement la saturation et maintenir le schéma antalgique|Donner l’anxiolytique à demi-dose avant de réévaluer la respiration',
+   'tel/Équipe d’urgence','L’équipe d’urgence est en liaison avec les soignants au lit. La ventilation est assistée selon l’examen. L’administration d’un anxiolytique est annulée.',
+   'Suspecter une dépression respiratoire opioïde. Alerter en urgence, suspendre l’opioïde et les sédatifs, libérer les voies aériennes, assister la ventilation si elle est insuffisante et préparer la naloxone selon protocole.',
+   'La bradypnée et la baisse de vigilance imposent d’agir immédiatement même si l’oxymètre indique 98 % sous oxygène.',
+   'La saturation ne mesure pas directement la ventilation.','La baisse de vigilance précède déjà la prise envisagée.',
+   {mood:'sick',sleep:true}),
+  5:R('lit/doc','Première amélioration sous surveillance','La morphine est suspendue. La feuille mentionne encore Seresta en cas d’angoisse. La dose n’a pas été donnée.',
+   'Quelle association signaler au médecin avant toute modification ?',
+   'Oxazépam et morphine, avec risque accru de dépression respiratoire|Zopiclone et morphine, Seresta étant une marque de zopiclone|Oxazépam et morphine, l’un annulant les effets sédatifs de l’autre',
+   'boites/Principes actifs','Seresta contient de l’oxazépam, une benzodiazépine. La ligne conditionnelle est réévaluée sans nouvelle administration de sédatif.',
+   'Signaler le risque de sédation profonde et de dépression respiratoire lors du cumul benzodiazépine et opioïde. Ici, ne pas administrer l’oxazépam et maintenir la surveillance.',
+   'Un opioïde déjà reçu peut encore agir après suspension. L’oxazépam peut alors majorer la dépression centrale.',
+   'Vérifie la classe et le principe actif de la spécialité.','Les effets sédatifs peuvent se cumuler.',
+   {label:'Administrations',read:['Morphine suspendue','Seresta non donné'],duration:3040,play:'Revue des deux lignes',packs:[['Seresta','Non donné','Oxazépam','Benzodiazépine'],['Morphine','Dose reçue','Morphine','Opioïde']]})
+ },
+ withdraw:{
+  3:R('lit/ide','Pendant l’évaluation médicale','L’équipe a retrouvé la ligne manquante. Esther est en sueur et tremble davantage. Elle n’a presque rien mangé depuis hier.',
+   'Comment réagir devant cette aggravation ?',
+   'Alerter immédiatement le médecin et évaluer fonctions vitales, glycémie et état neurologique|Attendre la reconstitution de deux années d’ordonnances avant l’examen|Attribuer l’ensemble à une insomnie banale d’entrée en institution',
+   'glucose/Contrôle au lit','Glycémie capillaire à 1,06 g/L. L’équipe poursuit l’évaluation et recherche des complications du sevrage ainsi que d’autres causes.',
+   'Faire réévaluer sans délai les signes neurovégétatifs. Examiner les fonctions vitales et neurologiques, vérifier la glycémie, rechercher sevrage compliqué, affection intercurrente et autre cause métabolique ou médicamenteuse.',
+   'Un sevrage plausible ne doit pas faire méconnaître une urgence associée. La valeur de glycémie ici n’explique pas le tableau par une hypoglycémie.',
+   'Les investigations ne doivent pas retarder la prise en charge d’une dégradation récente.','L’aggravation des tremblements et les sueurs dépassent une simple plainte de sommeil.',
+   {value:'1,06',duration:2960,play:'Contrôle de la glycémie',mood:'sick'}),
+  4:R('lit/obs','Pendant les soins','Esther présente une première crise convulsive généralisée. L’équipe est auprès d’elle, sans accès immédiat à une unité de réanimation sur place.',
+   'Quel niveau de réponse faut-il déclencher ?',
+   'Alerte médicale urgente au 15 ou 112, protection et évaluation des fonctions vitales|Demande de consultation différée après la prochaine tournée|Donner immédiatement de l’alprazolam par la bouche pendant les secousses',
+   'tel/SAMU · 15','L’appel est lancé pendant que l’équipe protège Esther et note l’heure de début. Les secours organisent son transfert à l’hôpital.',
+   'Devant cette première crise, appeler immédiatement le SAMU. Protéger la tête sans contention, ne rien introduire en bouche, chronométrer. Contrôler conscience et respiration dès la fin des secousses et agir en conséquence.',
+   'Un sevrage brutal d’alprazolam peut se compliquer de convulsions. Il faut aussi éliminer une autre cause aiguë, notamment neurologique ou métabolique.',
+   'Une première crise convulsive impose une évaluation urgente.','La prise orale expose ici à une fausse route.',
+   {sleep:true,mood:'sick'})
+ },
  p5:{
   5:R('lit/ide','À l’arrivée à l’hôpital','La lithiémie est à 1,9 mmol/L. La prise de ce matin a eu lieu deux heures avant le prélèvement.',
    'Que transmettre pour permettre une interprétation correcte ?',

@@ -18,7 +18,7 @@ export const toxicityRounds={
    'Suspecter une surcharge mal tolérée devant l’oligurie et les crépitants. Réévaluer immédiatement respiration, perfusion, diurèse et bilan hydrique. Adapter les apports et discuter une épuration en cas de complication réfractaire.',
    'Les apports doivent être guidés par la réponse clinique. Ni les CPK isolées ni une alcalinisation systématique ne remplacent cette réévaluation.',
    'Les signes respiratoires s’aggravent alors que la réponse rénale est faible.','Cette mesure ne traite pas la détresse respiratoire et n’est pas systématique.',
-   {duration:3130,play:'Évaluation sous oxygène',monitor:[119,151,87,88],mood:'sick',sleep:true}),
+   {duration:3130,play:'Évaluation sous oxygène',monitor:[119,151,87,88],mood:'sick',sleep:true,oxygen:true}),
  R('cab/doc','Après récupération','L’ancienne ordonnance comporte encore l’halopéridol en cas d’agitation. La lettre rapporte un syndrome malin probable.',
    'Que sécuriser avant la sortie ?',
    'Retirer la ligne obsolète, documenter l’événement et prévenir les relais|Laisser une reprise automatique si la fièvre ne revient pas|Effacer le nom du médicament sans documenter la réaction',
