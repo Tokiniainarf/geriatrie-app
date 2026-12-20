@@ -19,6 +19,7 @@ const WorkspaceUI = (() => {
     const path=globalThis.RevisionPath;
     if(!path)return;
     const days=path.days.map(d=>d.slice(1));
+    const played=(day,id)=>path.sessionDone?.(stats,day,id)??!!stats.sessions?.[day+'-'+id];
     const now=path.date();
     if(!Number.isInteger(stats.start)){
       stats.start=now;
@@ -37,11 +38,11 @@ const WorkspaceUI = (() => {
     const {j,countdown,previous}=path.calendar(stats,now);
     const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
     const today=document.getElementById('ng-today'),errorsDue=Object.keys(stats.miss||{}).length;
-    const ongoing=stats.runs?.[stats.last]&&[...days.flat(),'sugar','fragileDM','footDM','metformin'].includes(stats.last);
-    const first=days[j].find(id=>!stats.sessions?.[j+'-'+id]);
+    const ongoing=stats.runs?.[stats.last]&&[...days.flat(),'sugar','fragileDM','footDM','metformin','sacrum'].includes(stats.last);
+    const first=days[j].find(id=>!played(j,id));
     const d=ongoing?stats.runs[stats.last].day:j;
     if(today)today.href='neurogarde/index.html'+(ongoing||first?'#play:'+(ongoing?stats.last:first)+(Number.isInteger(d)?':'+d:''):'?mode=plan');
-    const left=days[j].filter(id=>!stats.sessions?.[j+'-'+id]).length;
+    const left=days[j].filter(id=>!played(j,id)).length;
     const [theme,c1,c2]=path.days[j],box=document.getElementById('dayTrack');
     const due=path.due(),ch=path.chapters[j],{streak,points}=path.stats();
     const known=path.recalled(j);
@@ -61,8 +62,8 @@ const WorkspaceUI = (() => {
       set('ng-result',points+' XP aujourd’hui'+(streak?'  ·  '+streak+(streak>1?' jours de suite':' jour actif'):''));
       const node=(n,label,href,done,current)=>`<a href="${href}" class="${done?'done':current?'current':''}" ${current?'aria-current="step"':''}><b>${done?'✓':n}</b><span>${label}</span>${done?'<span class="sr-only"> terminé</span>':''}</a>`;
       box.innerHTML=`<div class="pathMeta"><strong>${countdown?'Objectif EVC · '+countdown:'Ma garde du jour'}</strong><a href="neurogarde/index.html?mode=plan">Jour ${j+1} / 30 ›</a></div>
-        <div class="miniPath">${node(1,'Cas 1','neurogarde/index.html#play:'+c1+':'+j,stats.sessions?.[j+'-'+c1],first===c1)}
-        ${node(2,'Cas 2','neurogarde/index.html#play:'+c2+':'+j,stats.sessions?.[j+'-'+c2],first===c2)}
+        <div class="miniPath">${node(1,'Cas 1','neurogarde/index.html#play:'+c1+':'+j,played(j,c1),first===c1)}
+        ${node(2,'Cas 2','neurogarde/index.html#play:'+c2+':'+j,played(j,c2),first===c2)}
         ${node(3,'Rappel',recallLink,known,!first&&!known)}</div>
         <div class="dayReview">
           ${due.length&&(!pendingRecall||challenge!==ch||due.length>1)?`<a href="?fiche=${challenge}&rappel=1">Fiches à revoir · ${due.length} →</a>`:''}

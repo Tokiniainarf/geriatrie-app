@@ -1,4 +1,5 @@
-import {anatomicalFoot,addFinding,plantarPoint} from './foot-model.js';
+import {createWound,isWound} from './wound-model.js';
+import {anatomicalFoot,addFinding,plantarPoint,heelDressing,blanching} from './foot-model.js';
 /* Objets de soins originaux. Les maquettes partagent les mêmes matériaux et
  * primitives que les personnages. Tous les libellés lisibles existent aussi
  * dans les boutons HTML. L’axe Z est dirigé vers l’observateur. */
@@ -7,6 +8,7 @@ export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,
    ice=0xdbf0ff,gold=0xf6b754,peach=0xef9367,coral=0xe05b54,pink=0xffc7ba,
    sand=0xf6deaa,red=0xbe3642,apricot=0xffbb7b,plastic=0x87a5bf,skin=0xc58460;
  const pi=Math.PI;
+ let hands;
  function disc(p,c,x,y,z,r,h=.038){
    const o=cyl(p,c,x,y,z,r,h);o.rotation.x=pi/2;return o
  }
@@ -159,7 +161,25 @@ export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,
  function instrument(p,model){
    const q=group(p,0,0,0);
    q.rotation.x=.1;q.rotation.z=-.055;
-   if(['alginate','gauze','foam','film','colloid'].includes(model)){
+   if(model==='cmc'){
+     for(let j=0;j<3;j++){
+       pipe(q,j===1?0x9ac7e2:0xe9f9ff,[[-.33,.19,j*.026],[.267,.183,j*.026],[.344,.042,j*.026],[-.273,-.048,j*.026],[-.274,-.201,j*.026],[.314,-.21,j*.026]],.079);
+     }
+   }else if(model==='barrier'){
+     q.rotation.z=-.49;
+     cyl(q,white,0,.044,0,.186,.493,.103);
+     cyl(q,teal,0,-.27,0,.098,.132);
+     cyl(q,0x82c9a9,0,.056,0,.161,.192,.128);
+     box(q,teal,0,.296,0,.38,.037,.106,.017);
+     text(q,'PEAU','#227659',0,.052,.164,.247,.098)
+   }else if(model==='interface'){
+     for(let j=-4;j<=4;j++){
+       line(q,0xffe6ba,0,j*.074,0,.712,.032);
+       line(q,white,j*.085,0,.011,.029,.632);
+     }
+   }else if(model==='absorb'){
+     textile(q,'gauze',.815);
+   }else if(['alginate','gauze','foam','film','colloid'].includes(model)){
      textile(q,model);q.rotation.z=model==='alginate'?.167:-.151
    }else if(model==='dryShield'){
     textile(q,'gauze',.584);const m=group(q,.202,-.081,.167);m.scale.setScalar(.683);telephone(m)
@@ -284,111 +304,120 @@ export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,
    geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex(faces);geo.computeVertexNormals();
    mesh(p,geo,c,0,0,0)
  }
- function relief(p,subject){
-   const damp=subject==='exudate',fresh=subject==='granulation',dry=subject==='fibrin',
-    flat=subject==='epithelium',hot=subject==='infection';
-   // Forme irrégulière des berges et du tissu, sans texture photographique.
-   const layer=group(p,0,.03,0);
-   layer.rotation.x=.195;
-   box(layer,0xbb6158,0,0,-.179,3.04,1.391,.334,.13);
-   box(layer,0xe6a24c,0,0,-.106,3.068,1.408,.23,.102);
-   box(layer,0xdf946e,0,0,-.011,3.096,1.435,.128,.077);
-   if(hot){
-    ball(layer,0xcc5953,0,0,.044,1.16,.62,.034);
-    for(let j=0;j<20;j++){
-     let a=j*pi/10;
-     line(layer,0x71477d,.88*Math.cos(a),.476*Math.sin(a),.103,.122,.023).rotation.z=a+pi/2;
-    }
-   }
-   const front=hot?.098:.055;
-   const levels=[[1.14,front,hot?0xcf5354:0xe79878],[1,front+.041,flat?0xffbaa1:0xdd7966],[.909,front+.052,flat?0xffc7ba:0xed9881],
-    [.841,front+.038,flat?0xed817b:dry?0xc47843:0xbb4748],[.756,front+.02,dry?0xe3aa54:flat?0xfd9993:0xbc4347],
-    [0,front+.024,dry?0xe3aa54:flat?0xeb9588:damp?0x9e3b46:0xcb5052]];
-   function contour(a,r,z){
-    const R=r*(1+.064*Math.cos(a*3)+.024*Math.sin(a*7));
-    return [.734*R*Math.cos(a),.425*R*Math.sin(a)+.045*Math.cos(a)*r,z+.008*Math.cos(a*5)*r]
-   }
-   for(let j=1;j<levels.length;j++){
-    const array=[],faces=[],div=48;
-    for(let i=0;i<=div;i++){
-      const a=i*2*pi/div,n=i*2;
-      for(let k=j-1;k<=j;k++)array.push(...contour(a,levels[k][0],levels[k][1]));
-      if(i)faces.push(n-2,n,n-1,n-1,n,n+1);
-    }
-    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(array,3));geo.setIndex(faces);geo.computeVertexNormals();
-    mesh(layer,geo,levels[j][2],0,0,0)
-   }
-   for(let j=0;j<(flat?0:fresh?76:24);j++){
-    const angle=j*2.39,r=Math.sqrt((j+.4)/(fresh?76:24)),x=.493*r*Math.cos(angle),y=.286*r*Math.sin(angle);
-    const color=dry?(j%2?0xffde90:0xf7be63):hot?(j%2?0xf9cb79:0xc85050):fresh?(j%3?0xdd5054:0xe96464):j%2?0xcf4844:0xb0434a;
-    const o=ball(layer,color,x,y,front+.025,dry?.113:fresh?.062:.086,dry?.042:.06,.035);
-    o.rotation.z=angle;
-   }
-   if(damp)for(const [x,y,r] of [[-.238,.054,.096],[.12,.15,.082],[.282,-.106,.108],[-.537,-.156,.069],[-.062,-.191,.062],[.428,.127,.043]]){
-     ball(layer,0xffbc62,x,y,.148,r,r*.79,r*.55);
-     ball(layer,white,x-r*.21,y+r*.24,.15+r*.48,r*.32,r*.15,.006);
-   }
-   if(damp)for(const x of [-.369,.028,.29])ball(layer,0x9c1231,x,(x<0?.149:-.041),.14,.058,.043,.039);
-   for(let i=0;i<6;i++)ball(layer,0xd78f6c,Math.sign(i-2.5)*(1.006+i*.061),Math.sin(i*9)*.362,.053,.026,.014,.006);
-   const dressing=group(p,0,0,.26),wet=group(p,0,0,.177);
-   const alert=group(p,1.051,.004,.314);
-   if(hot)telephone(alert);
-   if(dry){
-    for(let i=-1;i<=1;i++)ball(wet,0x67d9e3,.251*i,.04*i,0,.297,.271,.05);
-   }
-   const model=flat?'colloid':fresh?'foam':'gauze';
-   textile(dressing,model,1.67);
-   if(damp)textile(group(dressing,0,0,-.115),'alginate',1.23);
-   dressing.rotation.z=.105;
+ function sacral(p,skin){
+   const layer=group(p);
+   const show=createWound({T,group,mesh,ball,pipe,box,batch,telephone,textile,pillow},layer,'partial',skin);
+   layer.scale.setScalar(.78);
    const turn=group(p,0,-.662,-.34);
-   if(subject==='sacral')pillow(turn,0,0,0,2.452,.391);
+   pillow(turn,0,0,0,2.452,.391);
    return f=>{
-    const support=subject==='sacral';
-    alert.visible=hot&&f>.5;
-    alert.scale.setScalar(Math.max(.02,Math.min(1.38,(f-.5)*2.76)));
-    layer.rotation.z=support?.195*f:0;
-    layer.position.y=.03+(support?.161*f:0);
-    wet.visible=dry&&f>.12;wet.scale.setScalar(Math.min(1,f*2.5));
-    dressing.visible=!hot&&!support&&f>.35;dressing.scale.setScalar(Math.max(.01,Math.min(1,(f-.35)*1.6)));
-    turn.visible=support&&f>0;turn.position.x=-3.02*(1-f);
+    show(0,'');
+    layer.rotation.z=.195*f;layer.position.y=.03+.161*f;
+    turn.visible=f>0;turn.position.x=-3.02*(1-f);
    }
  }
  function heel(p,subject,skin){
    const leg=group(p,.498,-.27,.062);
    leg.rotation.y=.775;
-   const limb=anatomicalFoot(leg,skin,true);
-   limb.rotation.x=-pi/2;limb.scale.setScalar(.674);
+   const rightSide=subject==='eschar';
+   const limb=anatomicalFoot(leg,skin,true,rightSide);
+   limb.rotation.x=-pi/2;limb.scale.multiplyScalar(.674);
    const injury=addFinding(limb,subject);injury.name='contact';
    // Bas de pyjama et revers, à distance du talon.
    const cuff=group(limb,.063,3.556,.174);
    const cloth=group(cuff,0,-.409,.049);cloth.rotation.z=pi/2;
-   profile(cloth,0x254872,[[0,0,.593,.596],[.2,0,.622,.64],[.36,-.006,.662,.668],[.426,-.008,.637,.649],[.488,-.017,.639,.648],[.76,-.028,.718,.71],[1.028,-.033,.74,.721],[1.214,-.036,.716,.68],[1.49,-.047,.798,.767],[2.5,-.086,.86,.862],[4,-.14,.91,.906]]);
+   profile(cloth,0x254872,[[0,0,.593,.596],[.2,0,.622,.64],[.36,-.006,.662,.668],[.426,-.008,.637,.649],[.488,-.017,.639,.648],[.76,-.028,.718,.71],[1.028,-.033,.74,.721],[1.214,-.036,.716,.68],[1.49,-.047,.798,.767],[2.5,-.086,.86,.862],[3.67,-.108,.88,.904],[5.3,-.129,.89,.906],[16,-.116,.864,.92]]);
    cyl(cuff,0x3e72a0,0,-.483,0,.644,.246,.639);
    cyl(cuff,0x8db7d0,0,-.55,0,.651,.036,.651);
    cyl(cuff,0x315e8b,0,-.379,0,.651,.033,.651);
    batch(cuff);
-   const cover=group(limb,...injury.position.toArray());
-   cover.rotation.x=2.31;
-   const gauze=group(cover,0,0,.032);
-   textile(gauze,'gauze',.493);
+   const cover=group(limb,0,0,0);
+   let cup;
+   if(subject==='eschar'){
+     const gauze=group(cover,...injury.position.toArray());gauze.rotation.x=2.31;
+     textile(gauze,'gauze',.493)
+   }else if(subject==='heelBlister'||subject==='heelBetter')cup=heelDressing(cover);
    const bed=group(p,-1.03,-.61,-2.085);
    box(bed,0x78a9c5,0,-.159,0,5.68,.256,5.34,.091);
    box(bed,0xfcfbf4,0,-.061,0,5.68,.132,5.38,.054);
    box(bed,0xc0e2e8,0,-.127,0,5.694,.023,5.388,.009);
+   const frame=group(bed,0,-.418,0);
+   box(frame,0x437699,0,.112,0,5.66,.081,5.32,.031);
+   box(frame,0x6190af,1.96,-.49,1.5,.159,1.31,.27,.055);
+   box(frame,0xd7e9ef,-1.719,.291,-.87,6.73,.125,6.42,.041);
+   // Une barrière distante ancre la vue du soin dans le lit.
+   for(const x of [-3.67,1.7])box(frame,0xc0dce4,x,.98,-1.321,.115,1.84,.22,.047);
+   for(const y of [.89,1.86]){
+     box(frame,0xd3e8ec,-1.031,y,-1.323,5.562,.148,.209,.061);
+     box(frame,0xe3f4f4,-1.031,y+.039,-1.214,5.466,.039,.037,.016)
+   }
    batch(bed);
-   shade(p,.035,-.599,-.69,2.52,1.24,.43);
+   const calfShadow=shade(p,.035,-.599,-.69,2.52,1.24,.43);
    const pillowBase=group(p,.498,-.61,.062);pillowBase.rotation.y=.775;
    const pad=pillow(pillowBase,.055,.147,-1.522,1.529,.317);
    pad.rotation.y=-pi/2;pad.scale.z=3.08;
    const gap=group(p,.752,-.458,.52);
    line(gap,teal,0,0,0,.023,.228);
    for(const a of [-1,1])line(gap,teal,0,a*.113,0,.116,.018);
-   return f=>{
-    pad.visible=f>.01;pad.position.x=.055-1.339*(1-f);
-    pad.scale.y=Math.max(.01,f);
-    pad.position.y=.148*f;
-    leg.position.y=-.27+.301*f;
-    cover.visible=f>.72&&subject==='eschar';gap.visible=f>.93;
+   const disk=group(limb,...injury.position.toArray());
+   disk.rotation.x=2.31;
+   ring(disk,0x467c98,0,0,0,.34,.018);
+   ring(disk,0xd4faff,0,0,.005,.318,.01);
+   line(disk,0x538da3,.619,0,0,.58,.087);
+   line(disk,0xebfcff,.622,.008,.015,.529,.022);
+   for(const a of [-1,1])line(disk,0xffffff,0,a*.313,.012,.094,.022);
+   const change=subject==='heelRed'?blanching(limb):null;
+   const liftShadow=shade(p,.623,-.598,.272,1.12,.8,.55);
+   const smooth=(x,a,b)=>T.MathUtils.smoothstep(x,a,b);
+   return (t,action='',work)=>{
+     const installing=!work&&action==='calf';
+     const held=work?work.load==='held':subject==='heelRed';
+     const lifting=work?.lift&&action!=='blanch'&&t<1;
+     const raised=lifting?smooth(t,.23,.84):work?.load==='rest'?0:1;
+     const supported=work?held||!raised?0:1:installing?smooth(t,.06,.75):0;
+     const helping=held?(1-supported)*(lifting?smooth(t,.02,.275):1):0;
+     const shift=action==='adjust'?1-smooth(t,.015,.391):Number(!!work?.edge||installing);
+     // Keep the entire heel above the mattress throughout placement.
+     leg.position.y=-.27+.301*raised+.052*helping;
+     bed.visible=liftShadow.visible=calfShadow.visible=!work?.cutaway;
+     if(liftShadow.material)liftShadow.material.opacity=.6-.38*raised;
+     hands?.support(helping,raised);
+     pad.visible=supported>.006;
+     pad.position.set(.055-1.96*(1-supported),.148,-1.522-.424*shift);
+     pad.scale.y=1;
+     gap.visible=raised>.94&&action!=='blanch'&&!work?.cutaway;
+     gap.position.y=-.458+.024*helping;
+     gap.scale.y=1+.168*helping;
+     const checking=action==='adjust'||action==='verify';
+     const slide=checking?smooth(t,action==='adjust'?.366:.015,.656)*(1-smooth(t,.773,1)):0;
+     hands?.underHeel(slide);
+     if(slide>.01)gap.visible=false;
+     if(installing)hands?.pillow(pad,t);
+     const press=action==='blanch'?smooth(t,.019,.34)*(1-smooth(t,.697,.948)):0;
+     disk.visible=press>.008;
+     disk.position.copy(injury.position);
+     disk.position.x+=1.46*(1-press);
+     disk.position.z-=.073+.568*(1-press);
+     change?.(smooth(press,.829,1));
+     if(press>.009)hands?.disc(disk,press);
+     const removing=!!work?.remove,covered=!!(work?.cover||work?.base==='dryShield');
+     const moving=removing||action==='heelFoam'||action==='dryShield';
+     const progress=removing?1-t:t;
+     cover.visible=covered||moving&&(!removing||t<.96);
+     if(!cover.visible)return;
+     // Orienter les deux ailettes autour du relief au lieu de poser un bloc rigide.
+     const approach=covered?1:smooth(progress,.012,.581);
+     const apply=covered?1:smooth(progress,.18,.694);
+     if(cup){
+       const anchors=cup.fold(p,approach,apply);
+       if(moving&&t<1)hands?.cup(cover,t,removing,anchors);
+     }else{
+       // La plaque noire reste sèche. La protection est déposée sans pression.
+       const n=1-approach;
+       cover.position.set(-n*.619,-n*1.17,n*.158);
+       if(moving&&t<1)hands?.cup(cover,t,removing,null,injury.position);
+     }
+     if(moving&&t<.87)gap.visible=false;
    }
  }
  function sole(p,cold,skin){
@@ -551,10 +580,11 @@ export function careModels({T,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,
    }
  }
  function patient(p,subject,skin){
-   if(['heelRed','heelBlister','eschar'].includes(subject))return heel(p,subject,skin);
-   if(['sacral','infection','exudate','granulation','fibrin','epithelium'].includes(subject))return relief(p,subject);
+   if(isWound(subject))return createWound({T,group,mesh,ball,pipe,box,batch,telephone,textile,pillow,hands,text},p,subject,skin);
+   if(['heelRed','heelBlister','heelBetter','eschar'].includes(subject))return heel(p,subject,skin);
+   if(subject==='sacral')return sacral(p,skin);
    if(['sole','coldFoot'].includes(subject))return sole(p,subject==='coldFoot',skin);
    return clinic(p,subject)
  }
- return {patient,instrument,tick,cross}
+ return {patient,instrument,tick,cross,setHands:h=>hands=h}
 }

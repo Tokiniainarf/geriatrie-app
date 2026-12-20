@@ -98,7 +98,8 @@ import {references} from './src/indexation.js';
 import {external,links} from './src/sources.js';
 check();
 assert.equal(days.length,30);
-assert.equal(journeys.length,64);
+assert.equal(journeys.length,63);
+assert.deepEqual(journeys.filter(c=>c.group==='skin').map(c=>c.id),['heel','dressing']);
 assert.equal(journeys.filter(c=>c.group==='psy').length,22);
 assert.equal(cabinet.length,55);
 assert.equal(Object.keys(references).length,26);
@@ -114,7 +115,7 @@ for(const c of journeys){
  assert(c.steps.length>=3&&c.steps.every(s=>s.entries||s.items||s.opts||s.n>0||s.value>0),c.id)
 }
 for(const k of Object.keys(records))assert(journeys.some(c=>c.exams.includes(k)),k);
-console.log(journeys.reduce((n,c)=>n+c.steps.length,0),'decisions, 64 cases, 55 medicines, 30 days and all archive links verified.');
+console.log(journeys.reduce((n,c)=>n+c.steps.length,0),'decisions, 63 cases, 55 medicines, 30 days and all archive links verified.');
 import {deck,pool,targetOf,familyOf} from './src/arrows.js';
 const memory={};
 for(let i=0;i<80;i++){

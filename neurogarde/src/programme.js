@@ -1,3 +1,4 @@
+import {skinCases,upgradeSkin} from './skin-cases.js';
 import {enrichFloor} from "./floor-story.js";
 import './parcours.js';
 import {followUp} from './paliers.js';
@@ -11,8 +12,11 @@ import {deepen} from './evolution.js';
 import {strength} from './strength.js';
 import {consult,extras} from './consult.js';
 import {additions,bedsideCase} from './bedside-cases.js';
-export const all=[...[...clinical,...annals.map(timeline)].map(revise).map(deepen),strength,...extras].map(consult).map(bedsideCase).concat(additions).map(roundChecks).map(followUp).map(enrichFloor);
+const original=[...[...clinical,...annals.map(timeline)].map(revise).map(deepen),strength,...extras].map(consult).map(bedsideCase).concat(additions).map(roundChecks).map(followUp).map(enrichFloor).map(skinCases);
+export const all=original.filter(c=>c.id!=='sacrum');
 export const ids=Object.fromEntries(all.map(c=>[c.id,c]));
+// Uniquement pour rouvrir l'ancienne partie, ses erreurs ou son texte libre.
+Object.defineProperty(ids,'sacrum',{value:original.find(c=>c.id==='sacrum')});
 export const byGroup=k=>all.filter(c=>c.group===k);
 export const groups=Object.keys(topics).filter(k=>k!=='psy');
 export const days=globalThis.RevisionPath.days;
@@ -71,19 +75,19 @@ export function read(){
   }
   db.pathVersion=5;
  }
- return db;
+ return upgradeSkin(db,ids);
 }
 export function today(d=new Date()){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
 export function dayIndex(db){return globalThis.RevisionPath.calendar(db).j}
 export function schedule(db,j=dayIndex(db)){return days[j].slice(1).map(id=>ids[id])}
-export function incomplete(db,j){return schedule(db,j).find(c=>!db.sessions[j+'-'+c.id])}
+export function incomplete(db,j){return schedule(db,j).find(c=>!globalThis.RevisionPath.sessionDone(db,j,c.id))}
 export function check(){
  if(new Set(days.flatMap(d=>d.slice(1))).size!==60||days.length!==30||Object.keys(ids).length!==all.length)throw Error('programme');
  for(let d of days)if(d.slice(1).some(id=>!ids[id]))throw Error(d[0]);
  for(let c of all){
   if(!topics[c.group]||!c.patient||!c.steps.length)throw Error(c.id);
   for(let s of c.steps){
-   if(!s.ask||!s.why||!s.hint||s.opts&&(s.opts.some(x=>!x)||new Set(s.opts).size!==3))throw Error(c.id+' '+s.ask)
+   if(!s.ask||!s.why||!s.hint||s.opts&&(s.opts.some(x=>!x)||new Set(s.opts).size!==s.opts.length||s.opts.length<3||(!s.treatment&&s.opts.length!==3)))throw Error(c.id+' '+s.ask)
   }
  }
  for(const m of cabinet)if(Math.abs(m.goal/(m.strength*m.step)-Math.round(m.goal/(m.strength*m.step)))>0.00001)throw Error(m.brand)

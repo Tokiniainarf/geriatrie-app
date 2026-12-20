@@ -820,3 +820,148 @@ body:not(.sprint) #pins .pin{min-width:44px;min-height:44px}
 .sprint .careDetail:has(.careSole) #tools{left:auto;right:calc(100% - var(--bench-width,100%) + 9px)}
 .sprint .careDetail #tools .ico{width:45px;height:44px;font:600 1.65rem Outfit,sans-serif}
 .sprint .careView :is(.careLens,#tools button):focus-visible{outline:3px solid #ffab20;outline-offset:2px}
+
+/* Soins de plaies · le geste et la lecture du suivi restent dans la même scène. */
+.sprint .woundView #room{inset:8px auto auto 10px;width:calc(var(--bench-width,100%) - 20px);max-width:calc(100% - 20px);justify-content:space-between;align-items:center;gap:6px;z-index:3;pointer-events:none}
+.sprint .woundView #room .roomtag{font-size:1.04rem;display:flex;flex-direction:column;align-items:flex-start;line-height:1.06;border-radius:12px;padding:7px 12px;color:#0e3955}
+.sprint .woundView #room .roomtag small{font-size:.8rem;font-weight:600;margin-top:3px;color:#3c6475}
+.sprint .careView .wContact{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:14px;padding:7px 12px;gap:6px;max-width:50%;font:690 .96rem/1.14 Outfit,sans-serif;background:#f1fffa;border:2px solid white;color:#056b57;box-shadow:0 2px 6px #07465214;pointer-events:auto}
+.sprint .careView .wContact::before{content:'';flex:none;width:9px;height:9px;background:currentColor;border-radius:50%}
+.sprint .careView .wContact.pressure{background:#fff1e0;color:#9b3d19}
+.sprint .careView.wPosition #room .roomtag{max-width:40%;font-size:.87rem}
+.sprint .careView.wPosition .wContact{min-height:34px;padding:6px;font-size:.81rem}
+.sprint .careView.wPosition #room{gap:4px}
+.sprint .woundView #pins .wTools{display:flex;gap:5px;width:min(95%,550px);justify-content:center;position:absolute;left:50%;bottom:7px;transform:translateX(-50%)}
+.sprint .woundView #pins button{pointer-events:auto;position:relative;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;background:white;color:#123e57;font:650 clamp(.87rem,2vh,1.05rem)/1.07 Outfit,sans-serif;box-shadow:0 2px 6px #204a6720;padding:7px 15px;border-radius:13px;border:1px solid #fff}
+.sprint .woundView #pins button[aria-pressed=true],.sprint .woundView #pins .wUnwrap{background:#0b4966;color:white}
+.sprint .woundView #pins .wUnwrap{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;min-height:46px;padding:9px 16px}
+.sprint .woundView.showEarlier #room .roomtag{background:#fff5da;color:#7a431d}
+.wHeading,.wMetrics{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.wHeading{font:650 .96rem/1.2 Outfit,sans-serif;color:#285073;margin-bottom:4px}
+.wGuide{display:inline-flex;gap:4px;border-radius:12px;background:#e8f3fa;padding:7px 10px;color:#184b6d;font:700 .94rem Outfit,sans-serif;min-height:41px}
+.wMetrics{margin:13px 0 9px;color:#056a5b;flex-wrap:wrap;font:690 1.06rem/1.22 Outfit,sans-serif}
+.wMetrics span{font-size:.95em}
+.wMetrics.wEarlier{color:#84481e}
+.sprint #panel .wCase h1{font-size:clamp(1.25rem,2.52vh,1.57rem);line-height:1.18;margin:10px 0;text-wrap:pretty}
+.sprint #panel .wCase p{font-size:1.08rem;line-height:1.44;margin:7px 0 11px;color:#274660}
+.sprint #panel .wCase .wDetail{background:#e8f2f7;border-radius:12px;padding:8px 11px;font-size:.95rem;line-height:1.32}
+.wProducts,.wStages,.wActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:7px;margin:12px 0 5px}
+.wActions{grid-template-columns:1fr}
+.wCase button:is(.wProduct,.wStage,.wAction){display:flex;justify-content:center;align-items:center;gap:5px;color:#153950;line-height:1.15;min-height:50px;border-radius:14px;font-weight:750;background:#f5fafc;border:1.5px solid #c5dbe7;padding:8px;overflow-wrap:anywhere;box-shadow:0 2px 0 #e1edf4}
+.wCase .wProduct{flex-direction:column;text-align:center;min-height:86px;font-size:clamp(.88rem,1.86vh,1rem);hyphens:auto;text-wrap:balance}
+.wProduct svg,.wDrag svg{flex:none;height:clamp(43px,6.1vh,61px);width:100%;display:block}
+.wCase .wStage:last-child{grid-column:span 2}
+.wCase button.wAction{text-align:left;justify-content:flex-start;padding:12px 14px;min-height:50px;font-size:1.04rem;line-height:1.32}
+.wCase :is(.wProduct,.wStage,.wAction):disabled{background:#fff0eb;color:#883825;text-decoration:line-through;border-color:#ffcaba}
+.sprint .wCase button:not(:disabled):is(:hover,:focus-visible),.sprint .woundView #pins .wControl:is(:hover,:focus-visible){background:#e0f7f0;color:#07534c;border-color:#09806f}
+.wBook article{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid #cadddf}
+.wBook article>svg{flex:0 0 65px;background:#eff7fa;border-radius:14px;width:65px;height:65px}
+.sprint .eDialog .wBook article :is(h3,p){margin:0 0 5px}
+.wRecord{margin:10px 0;background:#f4f9fa;padding:12px 14px;border:1px solid #cddfe8;border-radius:15px}
+.wRecord small{display:block;color:#07695c;margin:4px 0}
+.wRecord ul{margin:6px 0;padding-left:22px}
+@media(max-width:850px) and (orientation:portrait),(max-width:850px) and (min-height:521px){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.woundView){grid-template-rows:clamp(218px,38dvh,97vw) minmax(0,1fr)}
+ .sprint.inPlay.hasResult:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.woundView){grid-template-rows:clamp(207px,35dvh,94vw) minmax(0,1fr)}
+ .sprint #stage:has(.woundView) #panel{padding:9px 14px max(21px,env(safe-area-inset-bottom))}
+ .sprint #panel .wCase p{font-size:1.01rem;line-height:1.32;margin:6px 0 9px}
+ .sprint #panel .wCase h1{font-size:1.184rem;margin:6px 0 9px}
+ .wProducts,.wStages,.wActions{gap:5px;margin:8px 0 4px}
+ .wHeading{font-size:.889rem}
+ .wGuide{font-size:.856rem;padding:5px 8px;min-height:36px}
+ .wMetrics{font-size:.967rem;margin:8px 0 5px}
+ .wCase button.wProduct{font-size:clamp(.813rem,3.8vw,1.01rem);line-height:1.1;min-height:74px;padding:5px 3px 6px;gap:2px}
+ .wProduct svg{height:clamp(32px,5.25dvh,49px)}
+ .wCase button.wAction{font-size:1rem;padding:10px 12px}
+ .wCase button.wStage{padding:7px 6px;font-size:.95rem}
+ .sprint .woundView #room{inset:5px auto auto 8px}
+ .sprint .woundView #pins button{padding:5px 9px;font-size:.89rem}
+ .sprint .woundView #room .roomtag{font-size:.954rem;padding:6px 10px}
+ .sprint .woundView .wContact{font-size:.84rem;padding:5px 8px;min-height:44px}
+}
+@media(max-width:340px),(max-height:430px){
+ .sprint .woundView #pins button{padding:4px 6px;font-size:.82rem}
+ .sprint .woundView #room .roomtag,.sprint .woundView .wContact{font-size:.81rem;padding:5px 7px}
+ .sprint .careView.wPosition .wContact{font-size:.77rem}
+ .sprint .careView.wPosition #room .careLens{padding:5px 7px;min-width:0}
+ .wMetrics{font-size:.855rem}
+}
+
+
+.sprint .careView #room{max-width:calc(var(--bench-width,100%) - 19px)}
+.sprint .careView .wContact.held{background:#edf5ff;color:#18527e}
+.sprint .careView #room .roomtag small{display:block;color:#41647c;font:620 .86em/1.16 Nunito,sans-serif}
+.sprint .woundView #room{justify-content:space-between;width:calc(var(--bench-width,100%) - 19px)}
+.sprint .woundView #room .roomtag{display:block;max-width:56%;text-align:left}
+.sprint .woundView #room .wContact{font-size:.87rem;padding:6px 9px}
+.sprint .wVoice{margin:8px 0 15px;border-radius:15px 15px 15px 2px;background:#e6f5f1;color:#154759;padding:11px 14px;font:650 1.058rem/1.38 Nunito,sans-serif;border-left:3px solid #21aa98}
+.sprint .wVoice b{font:700 .94rem Outfit,sans-serif;color:#006852;display:block;margin-bottom:3px}
+@media(max-width:420px){
+ .sprint .woundView #room .wContact{font-size:.8rem;padding:5px 8px;max-width:47%}
+ .sprint .woundView #room .roomtag{font-size:.875rem}
+ .sprint .woundView #pins button{font-size:.846rem;padding:6px 10px}
+ .sprint .wVoice{font-size:.99rem;padding:9px 13px;margin:6px 0 11px}
+}
+
+
+.sprint .wProduct svg{touch-action:none;cursor:grab}
+.sprint .wProduct.inHand{color:#057668;background:#daf7ef;outline:3px solid #0b997f;opacity:.72}
+.placingSupply #world{outline:4px solid #058476;outline-offset:-4px}
+.sprint .wCase .wProduct:is(:hover,:focus-visible){box-shadow:0 3px 4px #0f564a22}
+.sprint .wScale{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;padding:0;gap:7px;margin:8px 0}
+.sprint .wScale li{display:flex;align-items:center;gap:6px;justify-content:space-between;border-radius:10px;background:#eff5fa;padding:8px;font:700 .94rem/1.24 Nunito,sans-serif}
+.sprint .wScale li b{font:700 1.21rem Outfit,sans-serif;color:#006c5f}
+
+.sprint .wHint{color:#006958;font-size:.925rem;font-weight:720;line-height:1.28;margin:5px 0 9px}
+
+.sprint .wHeading small{display:block;color:#42627c;font:550 .82rem/1.2 Nunito,sans-serif;margin:2px 0}
+.sprint .careView .wAim{display:none;pointer-events:none;position:absolute;transform:translate(-50%,-50%);border:2px dashed #fff;border-radius:100%;outline:1.75px solid #09655f;box-shadow:0 2px 9px #0a374875,inset 0 2px 4px #0a37484a}
+.sprint .careView .wAim.on,.sprint .placingSupply .wAim{display:block}
+.sprint .careView .wAim.aimHit{border-style:solid;outline-color:#05c781;box-shadow:0 0 0 5px #09ac9875,inset 0 1px 5px #077548d1}
+.sprint .wProduct svg,.sprint .wProduct svg *{pointer-events:auto;-webkit-user-select:none;user-select:none;touch-action:none}
+.sprint .woundView #pins .wTools{align-items:center;flex-wrap:wrap}
+.sprint .woundView #pins .wTools button{min-width:44px}
+
+
+.sprint #stage:has(.careView) .eMath.readout{max-height:none;overflow:visible;height:auto;-webkit-line-clamp:unset;display:block}
+.sprint #stage:has(.woundView) #panel h2,.sprint #stage:has(.careView) .eGiven{line-height:1.32}
+.sprint .woundView #pins button:disabled{background:#e8f4ee;color:#176350;opacity:.9}
+.sprint .woundView #pins button:focus-visible{outline:3px solid #ffc852;outline-offset:1px}
+.sprint #stage:has(.woundView) .eMath.readout{font-size:.97rem}
+@media (max-width:850px) and (orientation:portrait){
+ .sprint.inPlay.hasResult:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.woundView){grid-template-rows:clamp(218px,38dvh,97vw) minmax(0,1fr)}
+}
+
+
+@media (max-width:850px) and (orientation:portrait){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.woundView.hasOptics),
+ .sprint.inPlay.hasResult:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.woundView.hasOptics){
+    grid-template-rows:clamp(220px,42dvh,108vw) minmax(0,1fr)
+ }
+}
+
+
+.sprint .wFilm{display:none}
+.sprint #stage:has(.showGesture) #panel>:not(.wFilm,.wHeading),
+.sprint #stage:has(.showGesture) .wHeading button{display:none}
+.sprint #stage:has(.showGesture) #panel .wFilm{display:grid;align-content:center;justify-items:center;gap:14px;padding:18px 4px 2px;text-align:center}
+.sprint .wFilm strong{font:650 1.27rem/1.26 Outfit,sans-serif;color:#0f3650}
+.sprint .wFilm>div{height:6px;border-radius:20px;background:#d9ebe9;width:min(270px,85%);overflow:hidden}
+.sprint .wFilm i{display:block;height:100%;border-radius:20px;background:#048677}
+.sprint .wFilm button{font-size:.92rem;min-height:44px}
+.sprint .showGesture #pins{visibility:hidden}
+.sprint .showGesture .wContact{pointer-events:none}
+.sprint .showGesture #world{cursor:default}
+@media (max-width:850px) and (orientation:portrait){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.woundView.hasOptics.showGesture),
+ .sprint.inPlay.hasResult:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.woundView.hasOptics.showGesture){
+    grid-template-rows:min(67dvh,calc(100dvh - var(--nav) - 197px)) minmax(0,1fr)
+ }
+}
+@media(max-width:850px) and (orientation:landscape){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.woundView.hasOptics){display:grid;grid-template-columns:58% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .sprint #stage:has(.woundView.hasOptics) #drawer{height:100%;grid-column:2;grid-row:1}
+ .sprint #stage:has(.woundView.hasOptics) #view{grid-column:1;grid-row:1}
+ .sprint #stage:has(.woundView.hasOptics) .wProducts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sprint #stage:has(.woundView.hasOptics) .wHeading {flex-wrap:wrap}
+}

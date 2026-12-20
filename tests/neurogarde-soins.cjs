@@ -76,66 +76,142 @@ const run=async browser=>{
     await l('[data-cmd^="overview:"]').tap()
   }
   await tap('continue');
-  await l('#panel .eChoice').filter({hasText:'Stade 3'}).tap();await tap('continue');
-  const care=cartSteps.dressing[2];
-  await stage('dressing2');await shot('plaie');
-  const old=await db(),order=await l('.carePick').allTextContents();
-  await direct(select(care,1),false);
+  const {writtenCare}=await import('../neurogarde/src/skin-cases.js');
+  const label=t=>p.getByRole('button',{name:t,exact:true});
+  async function stable(){
+   await p.waitForFunction(()=>!document.getElementById('view').classList.contains('showGesture'));
+  }
+  async function valid(id,i,n=0,keyboard=false){
+   const s=ids[id].steps[i],t=s.treatment;
+   if(t?.arrival||t?.remove){
+    const show='wound:'+id+':'+i+':'+(t.remove?'open':'lift');
+    assert.equal(await l('.wProduct,.wStage,.wAction').count(),0);
+    if(keyboard)await l(cmd(show)).press('Enter');else await tap(show);
+    await stable();
+    assert.equal(await l(cmd(show)).count(),0);
+    if(t.before){
+      const before=await db();
+      await tap('wound:'+id+':'+i+':before');
+      assert.equal(await l('#panel .wProduct,.wAction,.wStage').count(),0);
+      await tap('wound:'+id+':'+i+':before');
+      assert.deepEqual((await db()).runs[id],before.runs[id]);
+    }
+   }
+   if(s.scale){
+     assert.equal(await l('.wScale li').count(),s.scale.rows.length);
+     await l('#panel '+cmd('wScales')).tap();assert.match(await l('#modal').innerText(),/Waterlow/);
+     await l('#modal button[aria-label=Fermer]').tap();
+     await l('#doseInput').fill(String(s.value));await tap('submit');
+   }else if(cartFor(ids[id],i)){
+     const a=cartFor(ids[id],i);
+     await stage(id+i);await select(a,n).tap();
+   }else{
+     const choice=label(s.opts[n]);
+     if(t?.equipment){
+       assert.equal(await l('.wProduct').count(),s.opts.length);
+       assert.equal(await l('.wDo,[data-cmd*=":take:"],.wChosen').count(),0);
+       assert.equal(await l('.wProduct svg').count(),s.opts.length)
+     }
+     if(keyboard)await choice.press('Enter');else await choice.tap();
+     // Un seul choix lance le soin. Il ne faut ni seconde sélection ni
+     // confirmation pour que le résultat soit acquis.
+     assert.equal(await l('.wProduct,.wStage,.wAction,.wDo').count(),0);
+     if(process.env.MOTION&&t?.equipment){
+       assert(await l('.showGesture').isVisible());
+       assert(!await l('#verdict').isVisible());
+       assert(!(await l('#panel').innerText()).includes(s.ask));
+       assert(!(await l('#panel').innerText()).includes('Réponse type EVC'));
+     }
+   }
+   await l('#verdict.yay').waitFor();
+   const r=(await db()).runs[id];
+   assert.equal(r.i,i,id+' · '+i);
+   if(t){
+     assert.equal(r.careNotes[i].n,n);
+     assert.equal(await l('.eGiven').innerText(),writtenCare(s,n));
+     assert.equal(await l('.wChosen').count(),0);
+     if(t.equipment)assert.equal(await l('.eVHead b').innerText(),s.opts[n]);
+   }
+   if((id==='heel'&&[0,2,14,16,19,21].includes(i))||(id==='dressing'&&[2,3,7,8,11,17,18,19].includes(i)))await shot(id+'-'+i);
+  }
+  const decision=async (id,i,n=0,keyboard=false)=>{
+    try{await valid(id,i,n,keyboard);await tap('continue')}
+    catch(e){console.error(id,i,(await l('#panel').innerText()).slice(0,236));throw e}
+  };
+  await decision('dressing',1);
+  const care=ids.dressing.steps[2];
+  const old=await db(),order=await l('.wProduct').allTextContents();
+  assert.equal(order.length,9);await shot('plaie');
+  await label(care.opts[1]).tap();
   await l('#verdict.stop').waitFor();
-  assert((await l('#verdict').innerText()).includes(care.options[1].observation));
+  assert((await l('#verdict').innerText()).includes(care.treatment.errors[1]));
   assert.equal(await l('#panel .eGiven,#panel .eFold,#panel [data-cmd=continue]').count(),0);
-  assert(!(await l('#panel').innerText()).includes(care.answer));
+  assert(!(await l('#panel').innerText()).includes(care.treatment.answer));
   await shot('erreur');
   await ctx.setOffline(true);
   await p.reload();await l('#verdict.stop').waitFor();
   assert.deepEqual((await db()).runs.dressing.attempt.failed,[1]);
-  await tap('retry');await stage('reprise');
-  assert.deepEqual(await l('.carePick').allTextContents(),order);
-  assert(await select(care,1).isDisabled());
-  await direct(select(care,0),true);
-  await l('#verdict.yay').waitFor();
+  await tap('retry');
+  assert.deepEqual(await l('.wProduct').allTextContents(),order);
+  assert(await l('[data-material=gel]').isDisabled());
+  await valid('dressing',2);
   const once=await db();
   assert.equal(once.runs.dressing.xp-old.runs.dressing.xp,2);
   assert.deepEqual(once.runs.dressing.missed,[2]);
-  assert.equal(await l('#pins .carePick').count(),0);
-  await shot('alginate');
-  await tap('cam:sweep');await tap('cam:sweep');await tap('file');await l('#modal button[aria-label=Fermer]').tap();
+  await tap('wound:dressing:2:replay');await stable();
+  await tap('wound:dressing:2:replay');await stable();
+  await tap('file');await l('#modal button[aria-label=Fermer]').tap();
   assert.deepEqual((await db()).runs.dressing,once.runs.dressing);
   await p.reload();await l('#verdict.yay').waitFor();
   assert.deepEqual((await db()).runs.dressing,once.runs.dressing);
-  assert.equal(await l('.eGiven').innerText(),care.answer);
+  assert.equal(await l('.eGiven').innerText(),care.treatment.answer);
   await tap('continue');
-  for(const n of [3,4,5,6]){
-   const c=cartSteps.dressing[n];await stage('dressing'+n);
-   if(n===6)await shot('plaque');
-   const b=select(c,0);
-   if(n===3){await b.focus();await p.keyboard.press('Enter')}
-   else if(n===4)await direct(b,false);
-   else await b.tap();
-   await l('#verdict.yay').waitFor();
-   assert.equal(await l('.eGiven').innerText(),c.answer);
-   await tap('continue')
+  for(let i=3;i<ids.dressing.steps.length;i++){
+    const s=ids.dressing.steps[i];
+    const other=process.env.ALT?Object.keys(s.treatment?.also||{})[0]:null;
+    const n=other?s.treatment.equipment.indexOf(other):0;
+    await decision('dressing',i,n,[3,7,13,19].includes(i));
   }
-  await l('#doseInput').fill('11');await tap('submit');await tap('continue');
-  await l('#panel .eChoice').filter({hasText:ids.dressing.steps[8].opts[0]}).tap();
-  await tap('continue');await l('.eFinish').waitFor();
+  await l('.eFinish').waitFor();
   const end=await db();
   assert.equal(end.runs.dressing,undefined);
   assert.deepEqual(end.done.dressing.missed,[2]);
   assert.equal(end.done.dressing.n,end.done.dressing.total-1);
   await l('summary').filter({hasText:'Corrigé du cas'}).tap();
-  for(const c of Object.values(cartSteps.dressing))assert((await l('#eHub').innerText()).includes(c.answer));
-  console.log('Gisèle, 9 étapes. Mauvais produit, geste tactile, clavier, dossier, relecture, double geste, fin et reprise hors ligne, +2 XP une fois.');
+  const full=await l('#eHub').innerText();
+  for(const [i,s] of ids.dressing.steps.entries()){
+    if(s.treatment)assert(full.includes(writtenCare(s,end.done.dressing.careNotes[i].n)),s.ask)
+  }
+  console.log('Gisèle, 24 étapes, un seul appui par geste, erreur, dossier, relecture et reprise hors ligne, +2 XP une fois.');
+  await p.goto(game+'#topic:skin');await l(cmd('play:heel')).first().waitFor();
+  assert.equal(await l(cmd('play:sacrum')).count(),0);
+  await l(cmd('play:heel')).first().tap();
+  for(let i=0;i<ids.heel.steps.length;i++){
+    if(i===14){
+      await tap('wound:heel:14:kit');assert.match(await l('#modal').innerText(),/Hydrocellulaire/);
+      await l('#modal button[aria-label=Fermer]').tap();
+      assert.equal(await l('.wProduct').count(),6);
+      await p.reload();await l('.wProduct').first().waitFor();
+    }
+    await decision('heel',i,0,[1,5,11,16,22].includes(i))
+  }
+  await l('.eFinish').waitFor();
+  const heel=await db();
+  assert.equal(heel.done.heel.total,23);assert.equal(heel.done.heel.n,23);
+  assert.deepEqual(heel.done.dressing,end.done.dressing);
+  assert.equal(heel.runs.heel,undefined);
+  console.log('Emma, 23 étapes du réveil à la réadaptation, talon et sacrum, Norton, chariot, clavier, tactile, fin hors ligne et témoin Gisèle inchangé.');
   await ctx.setOffline(false);
  }
  if(!process.env.DRESSING_ONLY){
   await p.goto(game+'#home');await l('.ePage').waitFor();
   const before=await db();
-  const rows=Object.entries(cartSteps).flatMap(([id,steps])=>Object.keys(steps).map(i=>[id,+i]));
+  const active=Object.entries(cartSteps).filter(([id])=>id!=='sacrum');
+  const rows=active.flatMap(([id,steps])=>Object.keys(steps).map(i=>[id,+i]));
   let tested=0;
   // Au plus cinq chargements du jeu. Le changement de cas passe par le vrai routeur.
-  for(let i=0;i<5;i++){
-   const part=Object.entries(cartSteps).filter(([,v])=>Object.keys(v)[i]).map(([id,v])=>[id,+Object.keys(v)[i]]);
+  for(let i=0;i<Math.max(...active.map(([,v])=>Object.keys(v).length));i++){
+   const part=active.filter(([,v])=>Object.keys(v)[i]).map(([id,v])=>[id,+Object.keys(v)[i]]);
    await p.evaluate(([key,part])=>{
     let s=JSON.parse(localStorage[key]);
     for(const [id,i] of part)s.runs[id]={i,correct:0,helped:false,seen:[],missed:[],picked:[],tray:{step:i,order:[2,0,1]}};
@@ -148,7 +224,7 @@ const run=async browser=>{
     await l(cmd('care:'+id+':'+n+':0')).waitFor();await stage(tag);
     if(process.env.SHOTS||tested===0||id==='heel')await shot(tag);
     assert.deepEqual(await l('.carePick').allTextContents(),[2,0,1].map(j=>c.options[j].label));
-    if(['heel','footDM'].includes(id)||id==='dressing'&&n===6){
+    if(id==='footDM'){
       const db0=await db(),detail=l(cmd('cam:detail'));
       assert(await detail.isVisible());
       await detail.press('Enter');

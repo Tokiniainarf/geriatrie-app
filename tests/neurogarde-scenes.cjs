@@ -129,7 +129,7 @@ async function run(browser){
  }
  for(const kind of ['intro','inspect','interview','exam','pick']){
   if(only&&only!==kind)continue;
-  const rows=all.flatMap(c=>c.id==='floor'||caseId&&c.id!==caseId?[]:c.steps.flatMap((s,i)=>(kind==='intro'?!i&&s.kind==='act':s.kind===kind)?[[c,i]]:[]));
+  const rows=all.flatMap(c=>c.id==='floor'||caseId&&c.id!==caseId?[]:c.steps.flatMap((s,i)=>(kind==='intro'?!i&&s.kind==='act'&&!s.treatment:s.kind===kind)?[[c,i]]:[]));
   let previous=new Set(),pending=rows;
   while(pending.length){
    const queue=pending.filter(([c])=>{if(previous.has(c.id))return false;previous.add(c.id);return true});

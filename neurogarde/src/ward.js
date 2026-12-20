@@ -1045,7 +1045,7 @@ function controls(){
    return;
  }
  let hit=boxes.findIndex(touches);if(hit>=0)listen('pick:'+hit);else if(touches(pt.root))listen('chat');else if(touches(monitor))listen('obs')});
- canvas.addEventListener('wheel',e=>{if(cart?.active||film||scene||shot)return;e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.84,1.51)},{passive:false});
+ canvas.addEventListener('wheel',e=>{if(cart?.active)return cart.wheel(e);if(film||scene||shot)return;e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.84,1.51)},{passive:false});
  new ResizeObserver(requestResize).observe(view);
  window.addEventListener('resize',requestResize)
 }
@@ -1150,8 +1150,10 @@ function software(canvas){
  v[j+4]=Math.min(255,G*bri+glow+ff*244+4);
  v[j+5]=Math.min(255,B*(bri+.079*(1-l))+glow+ff*255+7);
  }
- let count=idx?idx.length:n/3,extra=false;
- for(let h=0;h<count||extra;){
+ // Les matériaux posés progressivement partagent la plage de triangles WebGL.
+ const start=geom.drawRange.start,limit=geom.drawRange.count;
+ let count=Math.min(idx?idx.length:n/3,start+limit),extra=false;
+ for(let h=start;h<count||extra;){
  let a,b,c;
  if(extra){a=scratch;b=a+16;c=a+24;extra=false}
  else{

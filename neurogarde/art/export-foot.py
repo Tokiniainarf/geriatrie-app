@@ -69,7 +69,7 @@ def source_mesh(obj):
     return mesh
 
 
-def sculpt(mesh):
+def sculpt(mesh,ratio=.352):
     obj = bpy.data.objects.new('Pied gauche', mesh)
     bpy.context.collection.objects.link(obj)
     bpy.context.view_layer.objects.active = obj
@@ -77,7 +77,7 @@ def sculpt(mesh):
     sub.levels = 1
     sub.subdivision_type = 'CATMULL_CLARK'
     dec = obj.modifiers.new('Mobile mesh', 'DECIMATE')
-    dec.ratio = .352
+    dec.ratio = ratio
     dec.use_collapse_triangulate = True
     dg = bpy.context.evaluated_depsgraph_get()
     high = obj.evaluated_get(dg)
@@ -126,5 +126,6 @@ def export(mesh):
     print(len(mesh.verts), 'vertices,', len(mesh.faces), 'triangles,', len(encoded), 'bytes')
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-export(sculpt(source_mesh(Path(sys.argv[sys.argv.index('--')+1]))))
+if __name__ == '__main__':
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    export(sculpt(source_mesh(Path(sys.argv[sys.argv.index('--')+1]))))

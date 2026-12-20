@@ -140,6 +140,7 @@ function nails(skin){
 const marks={
  heelRed:[0xc64649,0xd84a48,0xb95745],
  heelBlister:[0xffead1,0xf5ae63,0xbf4f40],
+ heelBetter:[0xe6b78a,0xd78e6a,0xa6624e],
  eschar:[0x302028,0x443034,0x996453],
  sole:[0xb44a45,0xaf4040,0xf7bf7a]
 };
@@ -148,7 +149,7 @@ function stamp(kind){
  const [center,mid,rim]=marks[kind].map(c=>new T.Color(c));
  const shift=sole?vec(-.224,-.66,1.163):vec(.003,-.41,-.239);
  const outward=sole?vec(0,-1,0):vec(-.073,-.742,-.666);
- const w=sole?.153:.192,h=sole?.176:.155;
+ const w=sole?.153:kind==='heelBetter'?.103:.192,h=sole?.176:kind==='heelBetter'?.082:.155;
  return markSurface(shift,outward,w,h,8,32,(u,v,r,a)=>{
   const irregular=1+(dark?.092:.044)*Math.sin(5*a+.6)+.026*Math.sin(3*a);
   const relief=blister?.057*(1-r*r):sole?.016*Math.exp(-52*(r-.76)**2):.002;
@@ -162,10 +163,116 @@ export function addFinding(model,kind){
  const mark=surface(model,g);mark.position.copy(center);mark.castShadow=false;
  return mark
 }
+// Une zone de peau saine pâlit à la vitropression. Les valeurs sont
+// appliquées sur l'empreinte réelle de la peau, sans volume artificiel.
+export function blanching(model){
+ // Colorer les sommets de la peau elle-même. La zone érythémateuse
+ // possède sa propre surface et conserve sa couleur à la pression.
+ const skin=model.children[0],source=skin.geometry;
+ const g=skin.geometry=source.clone();
+ const pos=g.attributes.position,rest=source.attributes.color,color=g.attributes.color;
+ const rgb=g.userData.rgb=new Uint8ClampedArray(source.userData.rgb);
+ const point=vec(),pigment=new T.Color(),light=new T.Color(0xffe6c6);
+ const origin=hit(vec(.003,-.41,-.239),vec(-.073,-.742,-.666));
+ const area=[];
+ for(let i=0;i<pos.count;i++){
+   point.fromBufferAttribute(pos,i);
+   const d=point.distanceTo(origin);
+   if(d<.375)area.push([i,.65*(1-blend(d,.211,.375))])
+ }
+ let last=-1;
+ return press=>{
+   const n=Math.round(press*26);
+   if(n===last)return;
+   last=n;
+   for(const [j,gain] of area){
+     pigment.fromBufferAttribute(rest,j).lerp(light,gain*press);
+     color.setXYZ(j,pigment.r,pigment.g,pigment.b);
+     pigment.convertLinearToSRGB().multiplyScalar(255).toArray(rgb,3*j);
+   }
+   color.needsUpdate=true
+ }
+}
 export function anatomicalFoot(parent,skin,full=false,right=false){
  const model=new T.Group();parent.add(model);
  model.scale.x=right?-1:1;
  surface(model,saved('skin'+skin+'-'+full,()=>skinGeometry(full,skin)));
  model.add(saved('nails'+skin,()=>nails(skin)).clone());
  return model
+}
+
+// Pansement de mousse découpé pour la forme du calcanéum. Chaque sommet
+// s'appuie sur le maillage du même pied, de la plante au tendon.
+export function heelDressing(parent){
+ const g=saved('heelDressing',()=>{
+    const position=[],colors=[],faces=[];
+    const origin=vec(.001,-.234,-.198),triangles=nearby(origin,1.074);
+    const count=30;
+    for(let i=0;i<=count;i++)for(let j=0;j<=count;j++){
+      const u=j*2/count-1,v=i*2/count-1;
+      const side=u*(1.585-.18*v**4-.28*Math.exp(-32*(v-.01)**2)*u**6);
+      const along=.813+v*(.985-.109*u**6+.083*Math.sin(3*u**2));
+      const d=vec(Math.sin(side),-Math.cos(side)*Math.cos(along),-Math.cos(side)*Math.sin(along));
+      const a=hit(origin,d,triangles);
+      const edge=Math.max(Math.abs(u),Math.abs(v));
+      const body=blend(1-edge,.108,.334);
+      a.addScaledVector(d,.028+.082*body);
+      position.push(...a.toArray());
+      const c=new T.Color(0xe16e86).lerp(new T.Color(0xffded8),body);
+      if(edge>.84&&edge<.9)c.lerp(new T.Color(0xfff0d7),.76);
+      if(i%3===0&&j%3===0&&edge<.69)c.multiplyScalar(.654);
+      colors.push(c);
+      if(i&&j){
+        const k=i*(count+1)+j;
+        faces.push(k-count-2,k,k-count-1,k-count-2,k-1,k)
+      }
+    }
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute('position',new T.Float32BufferAttribute(position,3));
+    geometry.setIndex(faces);geometry.computeVertexNormals();
+    return colorize(geometry,(t,j)=>t.copy(colors[j]))
+ });
+ // La forme anatomique est partagée. Chacune des mousses garde cependant
+ // ses propres points d'appui animés, y compris à la reprise hors ligne.
+ const moving=g.clone(),final=g.attributes.position.array;
+ moving.userData.rgb=g.userData.rgb;
+ const foam=surface(parent,moving);
+ foam.frustumCulled=false;
+ const point=vec(),held=vec(),axisX=vec(),axisY=vec(),normal=vec(),pos=moving.attributes.position;
+ const index=(row,col)=>row*31+col;
+ const globalToLocal=new T.Matrix4(),grip=vec(),wing=vec();
+ let stable=false;
+ foam.fold=(root,arrive,wrap)=>{
+   // Tenir le bord du pansement à plat, viser d'abord le calcanéum puis
+   // rapprocher progressivement les ailettes. Au retrait, défaire le bord en premier.
+   if(wrap!==1||!stable){
+     stable=wrap===1;
+     if(!stable){
+       foam.updateWorldMatrix(true,false);
+       globalToLocal.extractRotation(foam.matrixWorld).invert();
+       held.set(.977,-.212,.912).applyMatrix4(globalToLocal)
+         .add(point.fromArray(final,3*index(15,15)));
+       const dx=1-arrive;
+       held.lerp(point.fromArray(final,3*index(15,15)),arrive);
+       axisX.set(.252,-.083,-.016).applyMatrix4(globalToLocal).multiplyScalar(1.48);
+       axisY.set(-.073,-.207,.018).applyMatrix4(globalToLocal).multiplyScalar(1.48);
+       normal.set(0,-.742,-.666);
+       held.addScaledVector(normal,(1-dx)*.053*(1-wrap))
+     }
+     if(stable)pos.array.set(final);
+     else for(let j=0;j<pos.count;j++){
+       const u=(j%31)/15-1,v=Math.floor(j/31)/15-1,edge=Math.max(Math.abs(u),.75*Math.abs(v));
+       const wingDelay=.47*edge;
+       const bend=blend(wrap,wingDelay,1-.321*(1-edge));
+       point.copy(held).addScaledVector(axisX,u).addScaledVector(axisY,v)
+         .addScaledVector(normal,-.051*(u*u+v*v)+.026);
+       const a=j*3;
+       pos.setXYZ(j,T.MathUtils.lerp(point.x,final[a],bend),T.MathUtils.lerp(point.y,final[a+1],bend),T.MathUtils.lerp(point.z,final[a+2],bend))
+     }
+     pos.needsUpdate=true;moving.computeVertexNormals();moving.computeBoundingSphere()
+   }
+   return [grip.fromBufferAttribute(pos,index(22,25)),wing.fromBufferAttribute(pos,index(19,3))];
+ };
+ foam.material=saved('softFoam',()=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+ return foam
 }

@@ -4,13 +4,13 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="fad58f1273bc77fb";
+const version="45c5aa202533c8ef";
 const manifest={
   "clinical-assistant.js": "cb1bb0afe6d116454cdc40abf302cb003422c72f6c45b2d16824ac55f583cf00",
   "clinical-pathways.js": "7a7254c4575510c5290fa28c05dc67e07b6f822a8f476fbd2e300807287c3086",
   "diffusion/evc-pub-annales.js": "62a0f58d2fa0409883405223dbb5cd19693ae7fb00272e95a55e9aeaa1e960ba",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
-  "diffusion/evc-pub-application.js": "1f61c9002a0d733e0f85ffd3502cf01d397bb7cf328c2fb2ef7794bf863f7e42",
+  "diffusion/evc-pub-application.js": "bc7ea9044ddca833dc12967bbeaa6d22b1a5d03dbfab290cd86eba8112db16c7",
   "diffusion/evc-pub-base.js": "9b5e4b1f4c147b8ff976160f294a8bd511ed14e30d4cea1b98029bb34fa35f2e",
   "diffusion/evc-pub-ecg.png": "c88d4d12d1cb417a6d759d004cc229bc8af89e285f202cbd66a2fb38bf5e799a",
   "diffusion/evc-pub-edition.js": "de63ab242471b0e79a1c835a43d0287511ad62dbc7ee7528e272dd8d1bbf9434",
@@ -31,15 +31,15 @@ const manifest={
   "fiches.js": "95e8c1ba93ace1423f19059c5dfc4f7c689cf08a10791fb0d4e2407ad319f356",
   "manuel-evc.css": "ef2504bce78e3dc9543d785a22326ffa13a7c14e4b7a8210e810a4bc6b2b0192",
   "mobile.css": "f1bc2219637ec6981c93cf163c4fab56b5fec4cbd0c33ac5b316caa2257f6272",
-  "neurogarde/game.js": "4900b53b3576718fface2e3b1c30db97249fec49be17c4f4dec0e64dcb22ec9c",
+  "neurogarde/game.js": "2524c1a767e90d3041bfdf77df63cebff105d9494a3a03bbe320974f372b9e1a",
   "neurogarde/nunito-LICENSE.txt": "6632e6c45fcc18cc03909a0a53d84e9775185e06203ff80d6367cf93959b91a8",
   "neurogarde/nunito.woff2": "29e3890496844a9ea81975c52771c587c872b4eb317026422d1995b88d21b57d",
   "neurogarde/outfit-LICENSE.txt": "0e5fcef5d93bfcae273c11c00f0bb453d3b5491860e1ac8b658767b7577c938f",
   "neurogarde/outfit.woff2": "6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887",
   "neurogarde/scene.jpg": "dac77cfb70c239c57a03e24628b6152c3c095805233221623d444967002bce2a",
   "neurogarde/src/pansements.js": "4c71aab23cec46d4aae7284e9630d3f2a725ee6ad14501ec36d31cf5b941406b",
-  "neurogarde/src/parcours.js": "a78e66ac95c43dd1a29726ee206e2e601b625d9db082e061d4bd0bd876734191",
-  "neurogarde/style.css": "f9edb6eb9ab21a9b0493c6dc6d7efda3df5ce32889ffb9b5967d29009a627d23",
+  "neurogarde/src/parcours.js": "2ac15732691c70a5c23b50f05f9b020c210d03b18bb0ec23076303b69d0d163c",
+  "neurogarde/style.css": "3ca7ddc54a38fd5c267ed953746f1676240f17e9b10f049ae2c5e219baf19440",
   "neurogarde/three-LICENSE.txt": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
   "protocoles-evc.css": "b28ed2efe4d56d8ff1ecc9a6fed9d750846581b7c4b3910719d0e9e0a1bda3ce",
   "protocoles-has-officiels.js": "4eb825ef090b7710cfe5d1693b11b03916a18e91ffd8778fdd45c5f6b54ad229",
@@ -47,9 +47,9 @@ const manifest={
   "revision.css": "41672341b1fe6b8bec4b536a0f6be390bee376ab12c8559e3ae75e5bb292db82",
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
-  "workspace.js": "a855671db2fc105294bfbce10000afccbdeb8683a63357613e6de2bad6f1b2fc",
-  "index.html": "f2593ede83c17179dbb58a9cb8b8865b601a5cfd3a1639e9061cb5086162a99d",
-  "neurogarde/index.html": "385a99d3176a389df1235ed2255e5f2b01fc64b18a0028e5fe657ba60d9a3a7d",
+  "workspace.js": "7c78166a3a3354adeb17e60b25ca399931be24df5140ebc58621b32e8911cc1e",
+  "index.html": "d77f7309eb21fa59bfb5ff804d99ccdc11d772d6568e198000e559a95cd184c2",
+  "neurogarde/index.html": "b8d73f894f5bd557f676809d53da72e2aaeb8236d62b89b6ffe5938571435384",
   "actualiser.html": "dc59379e949728f125d62942c1dd7f3b357869588d71787407c32dbb41c52e87"
 };
 const scope=self.registration.scope;

@@ -1,10 +1,10 @@
 // Le manuel et la garde partagent le même calendrier, même quand les deux onglets restent ouverts.
 globalThis.RevisionPath=(()=>{
  const days=[
- ['Confusion','p1','quiet'],['Chute','floor','stand'],['Dénutrition','weight','plate'],['Déshydratation','heat','loss'],['Psychotropes','p4','haldrop'],['Escarres','heel','sacrum'],['Troubles ioniques','sodium','potassium'],
+ ['Confusion','p1','quiet'],['Chute','floor','stand'],['Dénutrition','weight','plate'],['Déshydratation','heat','loss'],['Psychotropes','p4','haldrop'],['Escarres','heel','dressing'],['Troubles ioniques','sodium','potassium'],
  ['Confusion après chirurgie','agitation','stool'],['Après la chute','fear','trauma'],['Nutrition et autonomie','bmi','home'],['Rein et médicaments','kidney','p5'],['Psychotropes et sommeil','p3','p10'],['Urgences infectieuses','lung','sepsis'],['Mémoire et fragilité','memory','frail'],
  ['Malaise','low','murmur'],['Cœur et poumon','fluid','pe'],['Psychotropes et vigilance','p11','bottle'],['Douleur et os','fracture','knee'],['AVC et repas','stroke','swallow'],['Humeur et sodium','p2','p6'],['Souhaits et confort','will','comfort'],
- ['Neuroleptiques','p0','p7'],['Alertes vitales','p12','p13'],['Humeur et peau','p8','p9'],['Erreurs de traitement','anti','patch'],['Rupture de traitement','withdraw','mood'],['Prévention','sip','strength'],['Adapter le traitement','adjust','resist'],['Garde en service','wardfall','dressing'],['Vigilance et confort','mixed','pump']
+ ['Neuroleptiques','p0','p7'],['Alertes vitales','p12','p13'],['Humeur et peau','p8','p9'],['Erreurs de traitement','anti','patch'],['Rupture de traitement','withdraw','mood'],['Prévention','sip','strength'],['Adapter le traitement','adjust','resist'],['Garde en service','wardfall','footDM'],['Vigilance et confort','mixed','pump']
 ];
  const chapters=[11,12,14,14,16,13,19,11,12,14,16,16,11,9,16,2,16,6,14,10,17,16,16,10,16,16,1,16,13,17];
  const slot='evc.parcours.1';
@@ -17,10 +17,16 @@ globalThis.RevisionPath=(()=>{
    const day=stamp/864e5;
    return day>now?day:null;
  }
+ // Conserver le crédit d'une séance de l'ancien calendrier sans attribuer
+ // le cas qui la remplace ni modifier les réponses enregistrées.
+ function sessionDone(db,day,id){
+   const old=day===5&&id==='dressing'?'sacrum':day===28&&id==='footDM'?'dressing':'';
+   return !!(db.sessions?.[day+'-'+id]||old&&db.sessions?.[day+'-'+old]);
+ }
  function calendar(db,now=date()){
    const remaining=Number.isInteger(db.exam)?db.exam-now:null;
    const j=Math.min(days.length-1,Math.max(0,remaining===null?now-(db.start??now):days.length-remaining));
-   const previous=days.slice(0,j).flatMap(([,a,b],day)=>[a,b].filter(id=>!db.sessions?.[day+'-'+id]).map(id=>({day,id})));
+   const previous=days.slice(0,j).flatMap(([,a,b],day)=>[a,b].filter(id=>!sessionDone(db,day,id)).map(id=>({day,id})));
    const countdown=remaining===0?'Jour J':remaining>0?'J−'+remaining:'';
    return {j,remaining,countdown,previous};
  }
@@ -86,7 +92,7 @@ globalThis.RevisionPath=(()=>{
  }
  function chapter(id){
    const day=days.findIndex(d=>d.slice(1).includes(id));
-   return ({frail:1,stand:12,home:3,will:4,fear:12,swallow:14,strength:1,knee:7,comfort:8,sodium:19,potassium:20,floor:18,low:16,mood:10,fluid:2,pump:17,agitation:11,weight:14,stroke:2,wardfall:12,dressing:13,footDM:13,quiet:11,metformin:16,fragileDM:3,sugar:16,p9:16})[id]||chapters[day]||2;
+   return ({frail:1,stand:12,home:3,will:4,fear:12,swallow:14,strength:1,knee:7,comfort:8,sodium:19,potassium:20,floor:18,low:16,mood:10,fluid:2,pump:17,agitation:11,weight:14,stroke:2,wardfall:12,sacrum:13,dressing:13,footDM:13,quiet:11,metformin:16,fragileDM:3,sugar:16,p9:16})[id]||chapters[day]||2;
  }
- return {days,chapters,chapter,rate,recalled,due,stats,award,date,read,slot,calendar,parseExam}
+ return {days,chapters,chapter,rate,recalled,due,stats,award,date,read,slot,calendar,sessionDone,parseExam}
 })();

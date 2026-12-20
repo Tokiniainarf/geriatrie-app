@@ -111,12 +111,66 @@ for(const kind of ['heelRed','eschar','heelBlister']){
   return min
  }
  const heel=v=>v.y<-.24,calf=v=>v.y>1.47&&v.y<2.8;
- show(0);
+ show(0,'',{load:'rest'});
  assert(Math.abs(heightAt(heel)+.605)<.01,'Contact initial sur le matelas');
- show(1);
+ show(1,'',{load:'held'});
+ assert(heightAt(heel)>-.33,'Talon tenu pour le soin');
+ show(1,'calf');
  assert(heightAt(heel)>-.33,'Talon libre après décharge');
  assert(Math.abs(heightAt(calf)-(-.61+.148+.317/2))<.01,'Le mollet rejoint le coussin');
- show(0);
+ show(0,'',{load:'rest'});
  assert(Math.abs(heightAt(heel)+.605)<.01,'La relecture rétablit exactement la position de départ');
 }
 console.log('Pieds droit et gauche, cinq orteils, voûte plantaire, quatre signes cutanés, sensibilité et trois mises en décharge OK.');
+
+// Tester la géométrie réellement livrée, y compris les déformations du gant et
+// le dernier point de contact de la mousse, indépendamment du moteur de rendu.
+{
+ const {reach,createGlove}=await import('./src/glove.js');
+ const {shotFor}=await import('./src/care-camera.js');
+ const {heelDressing}=await import('./src/foot-model.js');
+ const {ids}=await import('./src/programme.js');
+ const open=reach(0),pinch=reach(1),point=reach(0,1);
+ assert.equal(pinch.length,5);
+ assert(open[0].distanceTo(open[1])>.72);
+ assert(pinch[0].distanceTo(pinch[1])<.15);
+ assert(point[1].length()>point[2].length()+.21);
+ const scene=new T.Group();
+ for(const right of [false,true]){
+   const glove=createGlove({group,cyl:noop},scene,right);
+   const coords=glove.latex.geometry.attributes.position;
+   assert(coords.count>300,'Gant articulé absent');
+   for(let j=0;j<=16;j++){
+     glove.place(new T.Vector3(.2,.3,.1),{grip:j/16,camera:new T.Quaternion()});
+     assert(coords.array.every(Number.isFinite));
+     assert(glove.latex.geometry.attributes.normal.array.every(Number.isFinite));
+   }
+ }
+ const support=new T.Group();scene.add(support);support.rotation.x=-Math.PI/2;
+ const foam=heelDressing(support),pos=foam.geometry.attributes.position,rest=pos.array.slice();
+ foam.fold(scene,0,0);
+ assert.notDeepEqual(pos.array,rest);
+ for(const t of [.1,.25,.5,.75,.9,1]){
+   const anchors=foam.fold(scene,t,t);
+   assert(anchors.every(p=>p.toArray().every(Number.isFinite)));
+   assert(pos.array.every(Number.isFinite));
+ }
+ assert.deepEqual(pos.array,rest,'La mousse reprend le relief du talon');
+ const start=shotFor(null,{load:'rest'},0,true);
+ const exam=shotFor(null,{load:'held',lift:true},1,true);
+ assert(exam.pitch<-.53&&exam.magnify>start.magnify*2);
+ const aim=t=>shotFor(null,{action:'heelFoam'},t,true);
+ assert(aim(.51).pitch<-.5&&aim(1).pitch>-.19&&aim(1).magnify<aim(.51).magnify);
+ for(const c of [ids.heel,ids.dressing]){
+   for(const s of c.steps){
+     if(!s.treatment)continue;
+     const w=s.treatment;
+     for(let i=0;i<=20;i++){
+        const data=shotFor(null,{...w,action:w.apply||w.equipment?.[0]},i/20,/^heel|^eschar/.test(w.subject));
+        assert(Object.values(data).every(Number.isFinite),'Caméra invalide · '+w.key);
+        assert(data.magnify>0&&data.magnify<4.01)
+     }
+   }
+ }
+ console.log('Deux mains, cinq doigts, pince pouce-index, enroulement de la mousse et cadrages automatiques contrôlés.');
+}

@@ -47,8 +47,9 @@ function singleCommand(key){
 }
 const films=new Set();
 const {cartFor,cartSteps}=await import('./src/bedside-tools.js');
-const careSteps=Object.values(cartSteps).flatMap(Object.values);
+const careSteps=Object.keys(cartSteps).filter(id=>id!=='sacrum').flatMap(id=>Object.values(cartSteps[id]));
 const trays=new Set();
+const wounds={steps:0,mistakes:0,materials:new Set(),unwrapped:0};
 let visits=0,questions=0;
 const {questions:followups}=await import('./src/encounter.js');
 const {examAnswer}=await import('./src/instruments.js');
@@ -96,7 +97,7 @@ for(const c of ctl.all){
   ctl.go('play:'+c.id+':new');
   for(const [i,s] of c.steps.entries()){
     assert.equal(ctl.idx,i,c.id);
-    if(!i&&s.kind==='act'&&c.id!=='floor'){
+    if(!i&&s.kind==='act'&&!s.treatment&&c.id!=='floor'){
       assert.ok(ctl.panel.innerHTML.includes('eHandover'));
       singleCommand('intro:0');singleCommand('intro:1');commands.intros++;
       action('intro:0');action('intro:1');action('begin');
@@ -148,6 +149,38 @@ for(const c of ctl.all){
       noSpoiler(s);action('retry');
       assert.equal(ctl.seen.length,s.count);action('lab:'+s.count);action('lab:0');
       action('sendLabs');assert(ctl.panel.innerHTML.includes(s.event));
+    }else if(s.treatment){
+      const w=s.treatment,id='wound:'+c.id+':'+i+':';
+      const choose=n=>action(id+'use:'+ctl.order.indexOf(n));
+      wounds.steps++;
+      for(const m of w.equipment||[])wounds.materials.add(m);
+      if(w.arrival||w.remove){
+        wounds.unwrapped++;
+        const open=id+(w.arrival?'lift':'open');
+        singleCommand(open);
+        choose(0);assert(!ctl.reply);
+        action(open);action(open);
+        assert(!get('#pins').innerHTML.includes('data-cmd="'+open+'"'));
+      }
+      if(w.before){
+        action(id+'before');choose(0);assert(!ctl.reply);
+        assert(!ctl.panel.innerHTML.includes('data-cmd="'+id+'use:'));
+        action(id+'before');
+      }
+      assert.equal(new Set(ctl.order).size,s.opts.length);
+      const {accepted,writtenCare}=await import('./src/skin-cases.js');
+      const slots=[...ctl.order];
+      for(const n of ctl.order.filter(n=>!accepted(s,n))){
+        wounds.mistakes++;choose(n);assert.equal(ctl.reply?.ok,false,id+n);noSpoiler(s);
+        choose(0);assert.equal(ctl.reply?.ok,false);
+        action('retry');assert.deepEqual(ctl.order,slots);
+        choose(n);assert(!ctl.reply);
+      }
+      choose(0);assert(ctl.reply.ok);
+      assert(ctl.panel.innerHTML.includes(writtenCare(s,0)));
+      const saved=JSON.stringify(ctl.db.runs[c.id]);
+      choose(0);action(id+'open');action(id+'replay');
+      assert.equal(JSON.stringify(ctl.db.runs[c.id]),saved);
     }else if(s.opts){
       const care=cartFor(c,i);
       if(care){
@@ -282,6 +315,8 @@ assert(!ctl.db.miss.floor_7);assert.equal(ctl.db.done.floor.n,0);
 console.log('Une nuit au sol · décisions uniques, deux branches par erreur, bilan incomplet, reprise et révision contrôlés.');
 console.log(visits,'visites,',questions,'questions posées en plus des entretiens');
 assert.equal(trays.size,careSteps.length);
+assert.equal(wounds.materials.size,9);
+console.log(wounds.steps,'décisions de plaies,',wounds.mistakes,'erreurs puis nouvel essai,',wounds.unwrapped,'ouvertures, 9 produits');
 console.log(trays.size,'gestes de soin dans',Object.keys(cartSteps).length,'cas, deux erreurs puis correction sans doublons.');
 console.log(count,'steps completed, including recovery after incorrect laboratory orders.');
 const {dosage,palierSteps,limitCard}=await import('./src/paliers.js');
@@ -339,5 +374,5 @@ console.log('Study path, daily points, recall timing and review links verified.'
 
 assert.equal(films.size,12,'Douze scènes intégrées aux décisions sans exercice séparé');
 
-assert.deepEqual(commands,{intros:14,inspect:24,interview:24,exam:22,pick:7});
+assert.deepEqual(commands,{intros:14,inspect:24,interview:24,exam:20,pick:7});
 console.log('Une commande dans la scène par geste, question ou boîte',commands);

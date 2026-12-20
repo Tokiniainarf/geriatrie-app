@@ -335,7 +335,7 @@ function renderReview(){
  <a href="neurogarde/index.html?mode=bilan">Revoir mes décisions du jeu 3D →</a></div>`);
 }
 function dashboard(){
- const progress=RevisionPath.stats(),stats=jsonValue('evc.garde30.1',{}),done=Object.keys(stats.sessions||{}).length;
+ const progress=RevisionPath.stats(),stats=jsonValue('evc.garde30.1',{}),done=RevisionPath.days.reduce((total,row,d)=>total+row.slice(1).filter(id=>RevisionPath.sessionDone(stats,d,id)).length,0);
  showPanel('dash','Ma progression',`<div class="guideGrid">
   <button onclick="sw('library')"><small>Chapitres consultés</small>${S.read.length} / 20</button>
   <button onclick="sw('synth')"><small>Fiches maîtrisées</small>${getSynthMastered().length} / 20</button>

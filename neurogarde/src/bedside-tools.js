@@ -3,74 +3,29 @@
 const tools=(model,label,observation)=>({model,label,observation});
 const scene=(subject,caption,context,question,options,answer,source='')=>({subject,caption,context,question,options,answer,source});
 export const cartSteps={
- dressing:{
-  2:scene('exudate','Trochanter · soin initial',
-   'Le pansement retiré est saturé. Le fond suinte beaucoup, avec quelques points de saignement. La perfusion est satisfaisante.',
-   'Quel pansement utiliser en premier parmi ces trois produits ?',[
-    tools('alginate','Alginate de calcium','Les fibres absorbent l’exsudat. La couverture secondaire est en place.'),
-    tools('gel','Hydrogel','L’apport d’eau s’ajoute à un écoulement déjà abondant.'),
-    tools('film','Film seul','Du liquide reste sous le film. Les berges risquent de macérer.')
-   ],'Je propose un alginate de calcium pour absorber l’exsudat et aider à contrôler le petit saignement, avec une couverture secondaire adaptée.','dressings'),
-  3:scene('granulation','Trochanter · réévaluation',
-   'Le fond est rouge et bourgeonnant. L’exsudat a diminué mais reste modéré. La peau des berges se déchire facilement.',
-   'Quel matériel choisir pour le prochain soin ?',[
-    tools('foam','Mousse à contact doux','La mousse couvre la plaie. Sa face de contact limite le traumatisme au retrait.'),
-    tools('gel','Hydrogel','Le fond est déjà humide. L’ajout de gel expose les berges à la macération.'),
-    tools('gauze','Compresse sèche','Une compresse sèche en contact direct peut adhérer au bourgeon et le léser au retrait.')
-   ],'Je choisis un hydrocellulaire absorbant avec une face de contact atraumatique et une fixation qui respecte la peau fragile.','dressings'),
-  4:scene('fibrin','Autre plaie · fond sec',
-   'La plaie est bien perfusée, sèche, couverte de fibrine adhérente, sans signe d’infection. Une détersion autolytique est indiquée.',
-   'Quel produit peut favoriser cette détersion ?',[
-    tools('gel','Hydrogel','Le gel humidifie la fibrine. Une couverture secondaire protège la zone.'),
-    tools('alginate','Alginate sec','Le lit sec ne fournit pas assez d’exsudat pour gélifier ces fibres.'),
-    tools('powder','Poudre absorbante','Le produit absorbe l’humidité résiduelle. La fibrine reste sèche.')
-   ],'J’applique un hydrogel sur la zone sèche pour réhydrater la fibrine, puis un pansement secondaire adapté. Je protège les berges et je réévalue.','dressings'),
-  5:scene('epithelium','Autre plaie · fermeture',
-   'La perte de substance est superficielle et propre, en voie d’épidermisation. Très peu de liquide. La peau périphérique tolère les adhésifs.',
-   'Quelle protection proposer parmi ces options ?',[
-    tools('colloid','Hydrocolloïde mince','La surface est protégée par une couche mince, sans comblement.'),
-    tools('alginate','Alginate tassé','Le lit est peu exsudatif et il n’y a pas de cavité à combler.'),
-    tools('gel','Gel épais sur les bords','L’humidité en excès risque de fragiliser la peau saine.')
-   ],'Un hydrocolloïde mince est envisageable pour protéger la plaie peu exsudative en cours d’épidermisation. Je contrôle la tolérance de l’adhésif.','dressings'),
-  6:scene('eschar','Talon opposé · perfusion',
-   'Plaque noire sèche, adhérente, sans écoulement. Le pied est froid et les pouls ne sont pas perçus.',
-   'Que faire de cette plaque ?',[
-    tools('dryShield','Protéger à sec et alerter','Le talon est libéré de l’appui. La plaque reste intacte pendant l’évaluation urgente.'),
-    tools('gel','Ramollir au gel','La perfusion du pied est incertaine. Le soin est interrompu avant de ramollir la plaque.'),
-    tools('scissors','Déterger aussitôt','Le pied est froid. Retirer la plaque ici risquerait de créer une plaie qui ne cicatrise pas.')
-   ],'Je supprime l’appui et protège la plaque au sec, sans la ramollir ni la déterger. Je demande une évaluation vasculaire urgente devant les signes d’ischémie.','eschar')
- },
  heel:{
   2:scene('heelRed','Talon · installation',
-   'Peau intacte, rougeur persistante après relâchement. Emma doit rester au lit pour l’instant.',
-   'Comment installer la jambe ?',[
+   'Une collègue tient la jambe gauche. Choisis comment l’installer au lit entre deux mobilisations.',
+   'Quelle installation prend le relais de la main ?',[
     tools('calf','Soutenir le mollet','Un espace est visible entre le talon et le matelas.'),
-    tools('foam','Couvrir sans déplacer','Le talon reste comprimé sur le matelas malgré la protection.'),
-    tools('rub','Masser la zone','La friction sollicite les tissus déjà fragilisés. Le geste est interrompu.')
-   ],'Je mets le talon en décharge complète en répartissant l’appui sur le mollet, sans pression sur le tendon d’Achille ni le creux poplité.','heel'),
-  5:scene('heelBlister','Talon · contrôle',
-   'Une phlyctène séreuse intacte est apparue. Le support doit être réajusté. Le genou reste en légère flexion.',
-   'Quelle installation laisse le talon libre ?',[
-    tools('calf','Sous le mollet','Le contrôle visuel confirme l’absence de contact entre le talon et le matelas.'),
-    tools('shortPad','Coussin sous le talon','Le poids de la jambe reste concentré sur la phlyctène.'),
-    tools('cloth','Drap plié sous la bulle','Le pli crée une zone de pression localisée sous la lésion.')
-   ],'Je soutiens le mollet sur sa longueur, vérifie que le talon ne touche aucun support et contrôle régulièrement la peau et la position.','heel')
+    tools('foam','Mousse seule','Le talon reposerait à nouveau sur le matelas malgré la protection.'),
+    tools('shortPad','Coussin sous le talon','Le coussin concentrerait la pression sur le point déjà lésé.')
+   ],'Je répartis l’appui sur la longueur du mollet afin de maintenir le talon libre, sans pression sur le tendon d’Achille ni dans le creux du genou.','heel'),
+  9:scene('sacral','Sacrum · installation','Le sacrum est dégagé pendant le soin. Après la chirurgie, le positionnement est adapté avec l’équipe. Une aide est disponible.',
+   'Comment conserver la décharge entre les soins ?',[
+    tools('wedge','Repositionner avec aide','Le support maintient la position autorisée avec Emma. Le sacrum est libre.'),
+    tools('donut','Bouée en anneau','Les bords de la bouée concentrent la pression sur les tissus voisins.'),
+    tools('rub','Friction des bords','Le frottement agresse les berges déjà fragiles.')
+   ],'Je redistribue les appuis par un positionnement individualisé et des mobilisations aidées sans glissement. Je respecte les précautions orthopédiques et contrôle la douleur.','pressure')
  },
  sacrum:{
   2:scene('sacral','Sacrum · installation',
-   'La peau est ouverte au sacrum. Charles a mal lorsqu’il glisse dans le lit. La mobilisation assistée est possible.',
+   'Le maintien temporaire pour l’examen prend fin. Charles glisse sur le dos et l’appui revient au sacrum. Une aide est disponible.',
    'Comment protéger la zone entre deux soins ?',[
     tools('wedge','Repositionner avec aide','Le support stabilise la position choisie avec Charles. Le sacrum est libéré de l’appui.'),
     tools('donut','Bouée en anneau','Les bords de l’anneau concentrent la pression sur les tissus voisins.'),
     tools('rub','Friction des bords','Le frottement agresse les berges déjà fragiles.')
    ],'Je soulage l’appui par un positionnement individualisé et une mobilisation aidée sans glissement. Je mesure la douleur avant et après le soin.','pressure'),
-  5:scene('infection','Sacrum · nouvel examen',
-   'Charles a de la fièvre. Depuis le dernier soin, la zone chaude et rouge dépasse le bord qui avait été repéré.',
-   'Quel geste prioriser maintenant ?',[
-    tools('phone','Alerte médicale','L’équipe médicale est prévenue. Les constantes et l’extension locale sont transmises.'),
-    tools('foam','Refaire et attendre','L’extension de la rougeur et la fièvre persistent malgré le changement de couverture.'),
-    tools('folder','Classer sans suite','Les signes généraux et l’extension locale restent inexpliqués.')
-   ],'Je demande une évaluation médicale urgente. Je recherche une infection des tissus voisins, des signes de sepsis et une défaillance d’organe.','pressure')
  },
  footDM:{
   1:scene('sole','Pied diabétique · sensibilité',
