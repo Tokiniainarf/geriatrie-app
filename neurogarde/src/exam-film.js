@@ -44,7 +44,7 @@ export function sequence(c,s){
 
 // Le lecteur ne détient aucune référence à la base de progression. Une
 // relecture, une interruption ou le retour au menu n'accordent aucun point.
-export function examPlayer(frames,{show,blocked,done,reveal},clock=visibleTime){
+export function examPlayer(frames,{show,blocked,done,reveal,progress},clock=visibleTime){
  let index=0,held=false,timer,stopped=false,previous,remaining,began,seen;
  function run(){
    if(stopped)return;
@@ -58,6 +58,7 @@ export function examPlayer(frames,{show,blocked,done,reveal},clock=visibleTime){
    const waiting=blocked(),frame=frames[index];
    if(!held&&!waiting)remaining-=Math.max(0,now-previous);
    previous=now;
+   if(!held&&!waiting)progress?.(Math.min(1,1-remaining/frame.length));
    // Même si le navigateur n'a calculé que quelques images, il faut
    // avoir vu le geste avant d'annoncer le constat. La commande « Garder
    // cette vue » maintient ce plan et laisse le geste aller à son terme.

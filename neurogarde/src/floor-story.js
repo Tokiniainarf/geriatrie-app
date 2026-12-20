@@ -60,7 +60,7 @@ export const story=[
  },
  {
   place:'Urgences · Prélèvements',ask:'Quels trois groupes retiens-tu pour le bilan de compression ?',
-  context:'Touche un groupe pour le sélectionner ou le retirer avant l’envoi.',
+  context:'Tu peux retirer un choix. Le troisième groupe sélectionné déclenche l’envoi.',
   labels:['CPK','Urée, créat. et diurèse','Ions dont K⁺','Vit. D et densito.','Électrophorèse','INR sans indication'],
   cue:'CPK 4 800 UI/L · Créatinine 156 µmol/L (82 auparavant) · Diurèse basse. Kaliémie en cours.',
   why:'Après un séjour prolongé au sol, recherche une atteinte musculaire et rénale. Contrôle le potassium et surveille la diurèse. Ce bilan ciblé ne remplace pas le bilan préopératoire.',

@@ -1065,3 +1065,60 @@ body:not(.sprint) #pins .pin{min-width:44px;min-height:44px}
   grid-template-rows:clamp(min(31dvh,199px),var(--room-available,35dvh),min(42dvh,75vw)) minmax(0,1fr)
  }
 }
+
+/* Le bon occupe le plan de travail. Les cases du dossier sont les seuls
+   contrôles, y compris au clavier et avec un lecteur d'écran. */
+.sprint .requisition{container-type:size}
+.sprint .requisition #world{cursor:default}
+.sprint .requisition #pins{position:absolute;inset:9% 8% 8%;z-index:3;overflow:visible}
+.sprint .labSheet{width:100%;height:100%;display:flex;flex-direction:column;gap:clamp(6px,1.9cqh,17px);color:#163d50}
+.sprint .labRibbon{display:flex;align-items:center;justify-content:space-between;font:700 clamp(1rem,3.75cqw,1.57rem)/1.19 Outfit,sans-serif}
+.sprint .labRibbon strong{padding:5px 13px;border-radius:20px;background:#1f5266;color:white;font-size: .96em}
+.sprint .labGrid{min-height:0;flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);gap:clamp(6px,1.6cqh,18px);overflow:auto;padding:5px;scroll-padding:6px;overscroll-behavior:contain}
+.sprint #pins .labEntry{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:48px;color:#143d52;border:2px solid #b6d2d7;background:#f8fcfb;border-radius:13px;font:650 clamp(1rem,3.2cqw,1.34rem)/1.2 Outfit,sans-serif;box-shadow:0 2px 0 #c6d4d7;text-align:left;padding:10px;overflow-wrap:anywhere;touch-action:manipulation}
+.sprint #pins .labEntry i{width:23px;height:23px;flex-shrink:0;border:2px solid #95afb7;background:white;display:grid;place-items:center;border-radius:6px;font-style:normal;font-weight:800;font-size:1.04rem}
+.sprint #pins .labEntry[aria-pressed=true]{background:#e2f6ed;border-color:#067869;box-shadow:0 2px 0 #177160}
+.sprint #pins .labEntry[aria-pressed=true] i{background:#08765f;color:#fff;border-color:#08765f}
+.sprint #pins .labEntry:not(:disabled):hover{border-color:#097763}
+.sprint #pins .labEntry:focus-visible{outline:3px solid #ffbc29;outline-offset:1px}
+.sprint .labQuestion .labNotice{font-size:.977rem;color:#134e6a;background:#edf6fb;border-radius:12px;padding:8px 11px;font-weight:750;margin:11px 0 0}
+.sprint .labPrompt{font-weight:700;color:#254659;font-size:.95rem;margin-bottom:9px}
+@container (max-width:530px){
+ .sprint .requisition #pins{inset:9% 7% 7%}
+ .sprint .labGrid{gap:7px;padding:3px}
+ .sprint #pins .labEntry{font-size:clamp(.895rem,4cqw,1.07rem);line-height:1.13;text-align:center;padding:6px 5px;justify-content:center;flex-direction:column;gap:4px;border-radius:10px}
+ .sprint #pins .labEntry i{width:18px;height:18px;border-radius:5px;font-size:.875rem;line-height:1}
+}
+@media (max-width:850px) and (orientation:portrait){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.requisition){grid-template-rows:clamp(min(56dvh,372px),calc(100dvh - 264px),min(73dvh,130vw)) minmax(0,1fr)}
+ .sprint .labQuestion h1{font-size:clamp(1.05rem,4.7vw,1.302rem);line-height:1.204}
+}
+@media (max-height:635px) and (max-width:850px){
+ .sprint #pins .labEntry{padding:5px;gap:3px}
+ .sprint .labGrid{gap:5px}
+ .sprint .labQuestion .labNotice{padding:5px 9px;margin-top:8px;line-height:1.19}
+}
+@container (max-height:430px){
+ .sprint .labSheet{gap:4px}
+ .sprint .labRibbon{font-size:clamp(.97rem,3cqw,1.14rem)}
+ .sprint .labRibbon strong{padding:3px 11px}
+ .sprint .labGrid{gap:6px;padding:4px}
+ .sprint #pins .labEntry{padding:3px 4px;justify-content:center;text-align:center;line-height:1.07;font-size:clamp(.875rem,4cqw,1.05rem);overflow-wrap:anywhere;hyphens:auto}
+ .sprint #pins .labEntry i{position:absolute;top:-4px;right:-4px;border-radius:100%;width:17px;height:17px;line-height:1;font-size:.81rem}
+ .sprint #pins .labEntry[aria-pressed=false] i{display:none}
+}
+@media (max-width:850px) and (max-height:650px){
+ .sprint .labQuestion#labQ h1{font-size:1.027rem;line-height:1.155;margin-bottom:0}
+ .sprint .labQuestion#labQ .labNotice{font-size:.875rem;line-height:1.16;margin-top:8px;padding:5px 9px}
+}
+@media (max-width:850px) and (orientation:landscape) and (max-height:525px){
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.requisition){grid-template-columns:58% minmax(0,1fr)}
+ .sprint .labQuestion#labQ h1{font-size:1.04rem}
+}
+.sprint .eStep.labQuestion{animation:none}
+.sprint #pins .labEntry:nth-child(5):last-child{grid-column:span 2;justify-self:center;width:calc(50% - 3px)}
+.sprint .roundTimeline{height:6px;max-width:440px;margin:12px auto 4px;background:#dfecef;overflow:hidden;border-radius:4px}
+.sprint .roundTimeline i{display:block;height:100%;background:#008876;transform-origin:left;transform:scaleX(0)}
+.sprint .roundMovie .examTransport{justify-content:center}
+.sprint .roundMovie .examSkip{flex:none;padding:6px 12px;color:#0f5267;background:transparent;border-color:transparent;font-size:.95rem}
+.sprint .roundMovie .examSkip:hover{background:#e8f4f6}

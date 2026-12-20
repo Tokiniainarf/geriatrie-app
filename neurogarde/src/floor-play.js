@@ -74,11 +74,12 @@ export function floorView({index,step,answer,selected,order,labOrder,review,blin
     (talk?'':'<p class="evolution"><b>'+(lab?'Laboratoire':'Évolution')+'</b> '+step.event+'</p>')+
     '<h2>Réponse type EVC</h2><ol class="evcLines">'+step.evc.map(t=>'<li>'+t+'</li>').join('')+'</ol></section>'+
     btn('continue',glyph('play',18)+(review?'Retour au bilan':next[index]),'ePrimary')+
+    (lab?btn('roundReplay',glyph('play',18)+' Revoir les résultats','eSecond'):'')+
     '<details class="eFold"><summary>Pourquoi et sources</summary><p>'+step.why+'</p>'+refs+'</details>';
  }else{
   const caption=masked?btn('unmask','Afficher les gestes','eSecond'):
    exam&&selected.length===step.entries.length?btn('collected','Consigner les observations','ePrimary'):
-   lab?btn('sendLabs',glyph('check',18)+' Envoyer le bilan · '+selected.length+' / '+step.count,'ePrimary',selected.length===step.count?'':'disabled'):
+   lab?'<p class="gCaption" aria-live="polite">'+selected.length+' / '+step.count+' groupes'+(selected.length===step.count?' · Retire un choix pour le remplacer.':'')+'</p>':
    '<p class="gCaption">'+(exam?selected.length+' / '+step.entries.length+' zones examinées':'Touche un objet ou son étiquette.')+'</p>';
   body='<section class="eStep"><h1 id="gTask" tabindex="-1">'+step.ask+'</h1>'+
     '<div id="gContext"><p>'+(exam&&selected.length?'Constats et réponses sont dans le dossier. Sélectionne une autre zone.':step.context)+'</p></div>'+caption+'</section>';

@@ -77,7 +77,7 @@ export const links={
  "fg": "https://www.has-sante.fr/jcms/c_1602972/fr/fiche-points-cles-et-solutions-comment-reperer-la-fragilite-en-soins-ambulatoire#page=1",
  "press2": "https://www.has-sante.fr/upload/docs/application/pdf/escarresdef_long.pdf#page=21",
  "liti": "https://www.vidal.fr/actualites/38200-disponibilite-des-medicaments-en-ville-et-a-l-hopital-semaines-32-33-et-34.html",
- "lith": "https://sps.nhs.uk/monitorings/lithium/",
+ "lith": "https://sps.nhs.uk/monitorings/lithium-monitoring/",
  "apix": "https://www.ema.europa.eu/fr/documents/product-information/eliquis-epar-product-information_fr.pdf#page=41",
  "prep": "https://prepevc.fr/evc-geriatrie-sujets-hypertombables/"
 };

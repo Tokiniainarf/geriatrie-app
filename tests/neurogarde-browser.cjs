@@ -126,7 +126,7 @@ async function story(browser){
    await page.reload();await ready(i);
    assert.deepEqual((await state()).runs.floor.collection,stored);
    assert.equal(await loc('[data-object][aria-pressed=true]').count(),2);
-   await tap(target(1));await action('sendLabs');
+   await tap(target(1));assert.equal(await loc(cmd('sendLabs')).count(),0);
   }else if([0,1,3,7,8,9].includes(i))await tapModel(0);
   else await tap(target(0));
   await loc('#verdict').waitFor();
@@ -194,7 +194,7 @@ async function keyboard(browser){
   if(i===2){for(const k of [0,1,2,3]){await ready(i);await enter(target(k));await completeVisit(page,enter)}}
   else if(i===5){
    for(const k of [1,2,4])await enter(target(k));
-   await enter(cmd('sendLabs'));
+   assert.equal(await loc(cmd('sendLabs')).count(),0);
   }else await enter(target(i===7?2:0));
   await loc('#verdict').waitFor();
   if(i===7)await capture('urgence-clavier');
@@ -203,7 +203,7 @@ async function keyboard(browser){
    assert.equal(await loc(cmd('continue')).count(),0);
    await enter(cmd('retry'));await ready(i);
    if(i===5){
-    await enter(target(4));await enter(target(0));await enter(cmd('sendLabs'));
+    await enter(target(4));await enter(target(0));
    }else{
     assert(await loc(target(2)).isDisabled());await enter(target(0));
    }

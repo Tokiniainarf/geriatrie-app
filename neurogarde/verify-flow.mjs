@@ -38,7 +38,7 @@ for(const group of new Set(ctl.all.map(c=>c.group))){
  caseButtons.push(...Array.from(ctl.hub.innerHTML.matchAll(/data-cmd="play:([^":]+)"/g),m=>m[1]));
 }
 assert.deepEqual(caseButtons.sort(),ctl.all.map(c=>c.id).sort());
-let count=0;
+let count=0,bilans=0;
 const commands={intros:0,inspect:0,interview:0,exam:0,pick:0};
 function singleCommand(key){
  const test='data-cmd="'+key+'"';
@@ -96,6 +96,16 @@ function noSpoiler(s){
 for(const c of ctl.all){
   ctl.go('play:'+c.id+':new');
   for(const [i,s] of c.steps.entries()){
+    if(s.items){
+      bilans++;
+      assert(s.report&&s.report.values.length>1);
+      const numbers=str=>str.match(/\d+(?: \d{3}|,\d+)*/g)||[];
+      const extracted=s.report.values.flatMap(line=>line.slice(1).flatMap(numbers));
+      for(const value of extracted)assert(numbers(s.event).includes(value),c.id+' · '+i+' · '+value);
+      assert([2,3].includes(s.count));
+      assert.equal(s.items.length,new Set(s.items).size);
+      assert(!s.ask.includes(s.event));
+    }
     assert.equal(ctl.idx,i,c.id);
     if(!i&&s.kind==='act'&&!s.treatment&&c.id!=='floor'){
       assert.ok(ctl.panel.innerHTML.includes('eHandover'));
@@ -122,8 +132,8 @@ for(const c of ctl.all){
        }
        assert.equal(ctl.seen.length,4);
       }else if(s.items){
-       touch(3);touch(0);touch(1);touch(3);touch(2);
-       action('sendLabs');
+       touch(3);touch(0);touch(3);touch(1);touch(2);
+       assert(!ctl.panel.innerHTML.includes('data-cmd="sendLabs"'));
       }else touch(0);
       assert(ctl.reply.ok);
       assert((ctl.panel.innerHTML+get('#feedback').innerHTML).includes(s.event));
@@ -144,11 +154,13 @@ for(const c of ctl.all){
       assert(ctl.reply?.ok,'Observation finale automatique '+c.id);
       assert(!ctl.panel.innerHTML.includes('data-cmd="collected"'));
     }else if(s.items){
+      for(const j of s.items.keys())singleCommand('lab:'+j);
+      assert(!ctl.panel.innerHTML.includes('data-cmd="sendLabs"'));
       for(let j=1;j<=s.count;j++)action('lab:'+j);
-      action('sendLabs');assert.equal(ctl.reply.ok,false);assert(!ctl.panel.innerHTML.includes(s.event));
+      assert.equal(ctl.reply.ok,false);assert(!ctl.panel.innerHTML.includes(s.event));
       noSpoiler(s);action('retry');
       assert.equal(ctl.seen.length,s.count);action('lab:'+s.count);action('lab:0');
-      action('sendLabs');assert(ctl.panel.innerHTML.includes(s.event));
+      assert(ctl.panel.innerHTML.includes(s.event));
     }else if(s.treatment){
       const w=s.treatment,id='wound:'+c.id+':'+i+':';
       const choose=n=>action(id+'use:'+ctl.order.indexOf(n));
@@ -271,6 +283,7 @@ assert.equal(ctl.db.done.floor.n,9);
 assert.equal(Object.keys(ctl.db.done.floor.storyPath).length,10);
 const {story,sourcesFloor}=await import('./src/floor-story.js');
 const {consequence,floorView}=await import('./src/floor-play.js');
+assert.equal(bilans,23);
 const floor=ctl.all.find(c=>c.id==='floor');
 assert.equal(story.length,floor.steps.length);
 for(const [i,spec] of story.entries()){
@@ -292,7 +305,7 @@ for(const wrong of [1,2]){
   else if(step.items){
    touch(2);touch(0);ctl.go('topic:fall');ctl.go('play:floor:1');
    assert.deepEqual(ctl.seen,[2,0]);
-   touch(4);action('sendLabs');
+   touch(4);
   }else touch(wrong);
   assert.equal(ctl.reply.ok,!!step.entries);
   if(!step.entries){
@@ -302,7 +315,7 @@ for(const wrong of [1,2]){
     ctl.go('topic:fall');ctl.go('play:floor:1');
     assert.equal(ctl.reply.ok,false);assert.equal(ctl.idx,i);noSpoiler(step);
     action('retry');assert.deepEqual(ctl.order,priorOrder);
-    if(step.items){touch(4);touch(1);action('sendLabs')}
+    if(step.items){touch(4);touch(1)}
     else{
       touch(wrong);assert(!ctl.reply);
       touch(3-wrong);noSpoiler(step);action('retry');
@@ -390,23 +403,25 @@ console.log('Une commande dans la scène par geste, question ou boîte',commands
 {
  const {screenTime}=await import('./src/screen-time.js');
  const {examPlayer}=await import('./src/exam-film.js');
- let now=0,timer=null,finished=0,steps=[];
+ let now=0,timer=null,finished=0,steps=[],position=0;
  const saved={setTimeout,clearTimeout},clock=screenTime(()=>now);
  const advance=ms=>{now+=ms;const fn=timer;timer=null;fn?.()};
  try{
    globalThis.setTimeout=fn=>{timer=fn;return fn};
    globalThis.clearTimeout=fn=>{if(fn===timer)timer=null};
    const player=examPlayer([{length:2230},{length:6130}],{
-     show:(frame,i)=>steps.push(i),blocked:()=>false,done:()=>finished++
+     show:(frame,i)=>steps.push(i),blocked:()=>false,done:()=>finished++,progress:r=>position=r
    },clock);
    player.start();advance(1510);assert.deepEqual(steps,[0]);
+   assert(Math.abs(position-1510/2230)<1e-5);
    clock.pause(true);advance(9000);clock.pause(true);advance(1000);
+   assert(Math.abs(position-1510/2230)<1e-5);
    clock.pause(false);advance(719);assert.deepEqual(steps,[0]);
    advance(1);assert.deepEqual(steps,[0,1]);
    player.hold();advance(8000);assert.equal(finished,0);
    player.hold();advance(6010);assert.equal(finished,0);
    advance(155);player.finish();advance(480);
-   assert.equal(finished,1);assert.equal(timer,null);
+   assert.equal(finished,1);assert.equal(timer,null);assert.equal(position,1);
    console.log('Temps visible, rendu lent, dossier et pause · un seul dénouement.');
  }finally{Object.assign(globalThis,saved)}
 }
