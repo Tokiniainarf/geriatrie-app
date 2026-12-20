@@ -243,6 +243,8 @@ for(const c of ctl.all){
       assert.equal(ctl.reply?.ok,false);noSpoiler(s);action('retry');
       get('#doseInput').value=String(s.value).replace('.',',');action('submit');
     }else if(s.kind==='pour'){
+      assert.equal((ctl.panel.innerHTML.match(/data-cmd="amount:/g)||[]).length,3);
+      action('mixMode');assert.match(ctl.panel.innerHTML,/data-cmd="more"/);
       for(let j=0;j<90&&!ctl.reply;j++){
         action('more');
         if(j+1===Math.round(s.n/med[s.drug].step))break;
@@ -407,4 +409,42 @@ console.log('Une commande dans la scène par geste, question ou boîte',commands
    assert.equal(finished,1);assert.equal(timer,null);
    console.log('Temps visible, rendu lent, dossier et pause · un seul dénouement.');
  }finally{Object.assign(globalThis,saved)}
+}
+
+// Toutes les formes de l'armoire, y compris les deux pipettes dont les
+// graduations portent des unités différentes. La scène ne cote qu'une fois.
+{
+ const {prepShot,quantityName}=await import('./src/preparation.js');
+ const steps=ctl.all.flatMap(c=>c.steps.map((s,i)=>prepShot(c,s,i))).filter(Boolean);
+ assert.equal(steps.filter(s=>s.choices).length,12);
+ assert.equal(steps.filter(s=>s.action==='lot').length,7);
+ assert(steps.some(s=>s.pump==='rate'));
+ assert(steps.some(s=>s.medicine==='sucre'&&s.n===3));
+ assert.equal(steps.length,21);
+ ctl.db.blind=false;
+ for(const m of Object.values(med)){
+   ctl.go('calc:'+m.id);
+   const p=prepShot(ctl.caseData,ctl.s,0);
+   assert.equal(new Set(p.choices).size,3);
+   assert.equal(p.choices[0]*m.strength,m.goal);
+   for(const v of p.choices){
+     assert(v>0&&Number.isInteger(v/m.step));
+     assert(ctl.panel.innerHTML.includes(quantityName(m,v)),m.id)
+   }
+   assert(!ctl.panel.innerHTML.includes('data-cmd="submit"'));
+   for(const i of [1,2]){
+    action('amount:'+ctl.order.indexOf(i));
+    assert.equal(ctl.reply.ok,false);noSpoiler(ctl.s);action('retry');
+    action('amount:'+ctl.order.indexOf(i));assert(!ctl.reply);
+   }
+   const cmd='amount:'+ctl.order.indexOf(0);
+   action(cmd);
+   assert(ctl.reply.ok&&ctl.db.doses[m.id],m.id);
+   assert(ctl.panel.innerHTML.includes(p.answer));
+   assert(ctl.panel.innerHTML.includes('data-cmd="roundReplay"'));
+   const state=JSON.stringify(ctl.db);
+   action(cmd);action('roundReplay');
+   assert.equal(JSON.stringify(ctl.db),state,m.id+' · scène déjà comptabilisée')
+ }
+ console.log('21 décisions en scène et 55 présentations, 110 erreurs, calcul libre et relecture sans second crédit.')
 }

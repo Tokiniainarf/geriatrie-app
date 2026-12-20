@@ -14,7 +14,7 @@ export function visual(m,x){
 }
 export function mixer(m,x,B,challenge=false){
  const step=fmt(m.step),label=m.type==='gt'?'goutte':m.type==='cp'?'comprimé':unit(m,m.step);
- return `<div class="vForm"><strong>${m.dci}</strong> · ${m.form}</div>${visual(m,x)}
+ return `${challenge?'':`<div class="vForm"><strong>${m.dci}</strong> · ${m.form}</div>${visual(m,x)}`}
  <div class="vCounter">${B('less','−','vCtrl',`aria-label="Retirer ${step} ${label}" ${!x?'disabled':''}`)}
  <div aria-live="polite"><b>${fmt(x)} ${unit(m,x)}</b><small>${challenge?'Quantité choisie':fmt(x*m.strength)+' mg'+(m.type==='patch'?'/24 h':'')+' au total'}</small></div>
  ${B('more','+ '+step,'vCtrl plus',`aria-label="Ajouter ${step} ${label}"`)}</div>

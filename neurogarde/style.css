@@ -1043,3 +1043,25 @@ body:not(.sprint) #pins .pin{min-width:44px;min-height:44px}
  .sprint .eVerdict.yay .eVHead i{animation:confirmedAction .27s ease-out}
  @keyframes confirmedAction{from{transform:scale(.7);opacity:.28}to{transform:scale(1);opacity:1}}
 }
+
+/* Une quantité choisie lance directement le geste. Le calcul libre peut
+   remplacer les trois réponses pour garder le travail au clavier. */
+.sprint .rxDecision{display:flex;flex-direction:column;gap:12px}
+.sprint .rxDecision h1,.sprint .rxDecision p{margin:0}
+.sprint .rxDecision>small{font-size:.91rem;line-height:1.2;color:#435e75}
+.sprint .rxDecision .rxLabel{border-left:4px solid #097f78;background:#f0f8f6;padding:8px 13px;border-radius:4px 13px 13px 4px;color:#19465b;line-height:1.29;font-size:1.05rem}
+.sprint .rxDecision .rxMode{min-height:44px;align-self:center;color:#0f5896;text-decoration:underline;text-underline-offset:3px}
+.sprint .eAmounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sprint .eAmount{display:flex;align-items:center;justify-content:center;text-align:center;min-height:67px;padding:8px 5px;border:2px solid #a7c8e3;background:#f5fbff;color:#113e65;box-shadow:0 3px 0 #e1eef6;border-radius:16px;line-height:1.16;font-size:1.11rem}
+.sprint .eAmount:hover:not(:disabled),.sprint .eAmount:focus-visible{background:#e5f7f3;border-color:#03796b}
+.sprint .eAmount:disabled{opacity:.55;text-decoration:line-through;box-shadow:none;background:#eef0f4;color:#516679;border-color:#c3ced7}
+.sprint .eAmount b{max-width:100%;overflow-wrap:anywhere}
+@media (max-width:520px){
+ .sprint .rxDecision{gap:9px}
+ .sprint .eAmounts{gap:6px}
+ .sprint .eAmount{font-size:clamp(.922rem,4.14vw,1.04rem);padding:6px 3px;min-height:58px;border-radius:12px}
+ .sprint .rxDecision .rxLabel{font-size:.984rem;padding:8px 10px}
+ .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.doseQuestion){
+  grid-template-rows:clamp(min(31dvh,199px),var(--room-available,35dvh),min(42dvh,75vw)) minmax(0,1fr)
+ }
+}

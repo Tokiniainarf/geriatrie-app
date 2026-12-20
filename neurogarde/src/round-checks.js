@@ -146,7 +146,7 @@ const rounds={
   'Compare la présentation, le contenu du pilulier et ce qui est avalé.',
   ['proche','Que lit-on sur la boîte ?','Lexomil, 6 mg. La barrette se divise en quatre parts égales.'],
   ['proche','Qui prépare le pilulier ?','Il le remplit lui-même. J’ai retrouvé des morceaux de comprimés dans les cases du soir.'],
-  ['patient','Quelle quantité prenez-vous réellement ?','Un des quatre morceaux chaque soir, depuis des mois.']),
+  ['patient','Que se passe-t-il le matin ?','Depuis quelques mois, j’ai du mal à émerger. J’ai déjà failli tomber en allant aux toilettes. Je prends mon médicament le soir.']),
  anti:atBed('Évalue la douleur et le remplissage de la vessie pendant les soins urgents.',
   'L’équipe organise sans délai le drainage de la vessie après vérification des contre-indications. Reconstituer les prises en parallèle.',
   'Il faut distinguer un défaut de production des urines d’une vessie qui ne se vide plus.',
@@ -233,8 +233,13 @@ export function roundChecks(c){
   if(s.hint.startsWith('Quelle nouvelle donnée'))s={...s,hint:clues[c.group]||c.intro};
   if(s.kind==='pour')s={...s,challenge:true};
   if(c.id==='bmi'&&i===1)s={...s,why:'Perte de 6 kg sur 75 kg, soit 8 % en un mois. La réduction des apports d’au moins la moitié pendant deux semaines apporte le critère étiologique. Un indice de masse corporelle à 24 ne l’exclut pas.'};
-  if(c.id==='bottle'&&s.kind==='pour')s={...s,ask:'sur la barrette la fraction retrouvée.',label:'Reconstitution du pilulier · aucune administration'};
-  if(c.id==='bottle'&&i===2)s={...s,ask:'Une part sur quatre de la barrette de 6 mg a été prise. Quelle masse de substance active cela représente-t-il ?'};
+  if(c.id==='bottle'&&s.kind==='pour')s={...s,ask:'Quelle fraction de la barrette correspond aux 1,5 mg prescrits ?',label:'Reconstitution du pilulier · aucune administration',event:'La fille confirme la prescription du soir depuis plusieurs mois. La prise réelle reste à vérifier.'};
+  if(c.id==='bottle'&&i===2)s={...s,
+    context:'Le bilan des chutes est en cours. Martin somnole encore au réveil, sans confusion ni signe de traumatisme aigu.',
+    ask:'Quel effet de la prise du soir peut encore gêner Martin le matin ?',
+    opts:['Une baisse de vigilance et du tonus musculaire au lever','Une hypoglycémie de jeûne par stimulation de l’insuline','Une perte de sodium par augmentation de la diurèse'],
+    why:'Le bromazépam est une benzodiazépine. La somnolence résiduelle et le relâchement musculaire favorisent les chutes. Vérifier les doses réelles et les associations. Poursuivre le bilan des autres facteurs de chute.',
+    hint:'Pense aux effets des benzodiazépines sur la vigilance et l’équilibre.'};
   return s
  });
  if(c.id==='p6')steps.unshift(talk('Recueille les priorités de Fatou et les facteurs de risque.',

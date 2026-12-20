@@ -38,7 +38,7 @@ const summaries={
  will:'Le patient ne peut exprimer sa volonté malgré les aides. Pas de directives anticipées retrouvées après recherche. Sa sœur est désignée personne de confiance par écrit.',
  comfort:'Crispation du visage et geste de protection au début du soin, apaisement à l’arrêt. Intensité de la douleur non chiffrable par la patiente.',
  haldrop:'Halopéridol en gouttes prévu, aucune dose administrée. Maladie de Parkinson confirmée sous lévodopa.',
- bottle:'Bromazépam à 6 mg par comprimé quadrisécable. Un quart de comprimé pris chaque soir depuis plusieurs mois. Pilulier préparé par le patient.',
+ bottle:'Lexomil à 6 mg par comprimé quadrisécable. Difficulté à émerger le matin, prise le soir et pilulier préparé par le patient. Quantité à reconstituer.',
  anti:'Agitation, besoin d’uriner avec émissions quasi nulles depuis la veille. Masse sus-pubienne douloureuse. Volume vésical estimé à 820 mL.',
  mood:'Projet suicidaire annoncé pour le soir même, avec accès au moyen envisagé et isolement prévisible au domicile. Danger imminent.',
  adjust:'Amélioration fonctionnelle partielle, perte d’intérêt, fatigue et insomnie persistantes. Pas de projet suicidaire exprimé. Prises régulières et nausées résolues.',
