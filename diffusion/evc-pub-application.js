@@ -160,7 +160,7 @@ function sw(view,opts={}){
   case 'sujets':EvcAnnals.papers(opts.paper,opts.index);break;
   case 'annales':EvcAnnals.mount(opts);break;
   case 'erreurs':EvcAnnals.journal();renderReview();break;
-  case 'clinique':ClinicalAssistant.init();break;
+  case 'clinique':ClinicalAssistant.init();document.dispatchEvent(new CustomEvent('entretien:actif'));break;
   case 'proto':renderProto();break;
   case 'meds':Medicaments.render();break;
   case 'presentations':renderSlides(opts.n,opts.page);break;

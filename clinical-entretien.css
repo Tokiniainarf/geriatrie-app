@@ -44,9 +44,12 @@
 .intake .it-summary summary{cursor:pointer;min-height:44px;padding:11px 0}
 .intake .it-bilan,.intake .it-summary [data-copy]{background:var(--it-soft);padding-inline:13px}
 .it-access{justify-content:center}
-.intake a.it-connect,.intake .it-connecting{display:inline-flex;align-items:center;color:var(--hard,#075f5c);padding:4px 2px;min-height:44px;font-size:.92rem;font-weight:650}
-.intake a.it-connect{text-decoration:underline;text-underline-offset:3px}
-.intake .it-connecting{color:var(--it-hint);font-weight:500}
+.it-waiting{text-align:center;padding:clamp(60px,19vh,160px) 5px 48px;display:grid;place-items:center;gap:22px}
+.it-waiting [role=status]{display:flex;align-items:center;justify-content:center;gap:13px;font-size:1.18rem;font-weight:650;color:var(--text,#123)}
+.it-waiting span{border:3px solid #9edbd5;border-top-color:#076b62;width:29px;height:29px;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){.it-waiting span{animation:it-pending 1s linear infinite}}
+@keyframes it-pending{to{transform:rotate(360deg)}}
+.it-waiting button{border:0;background:transparent;color:var(--hard,#075f5c);font:600 .98rem var(--display,system-ui),sans-serif;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .it-host{border:0;width:100%;max-width:780px;display:block;margin:auto;min-height:400px;color-scheme:normal}
 .it-access details{width:100%;text-align:left;padding-block:6px}
 .it-access summary{cursor:pointer;padding:9px 0}
@@ -68,3 +71,17 @@
  @keyframes it-pulse{to{opacity:.55}}
 }
 @media print{.intake:has(.it-summary:not([hidden]))>:not(.it-summary),.intake button,.it-access{display:none!important}}
+.intake .it-talk{min-width:94px;background:var(--it-primary);color:white;min-height:46px;padding:10px 15px;gap:7px;border-radius:26px}
+.intake .it-talk:hover{background:#06544d}
+.intake .it-talk:disabled{opacity:.55}
+.intake .it-form:has(.it-talk:not([hidden])) .it-send:disabled{background:transparent}
+.intake .it-start.it-voiced{padding-block:22px}
+.intake .it-start.it-voiced .it-logo{display:none}
+.intake:has(.it-talk:not([hidden])) .it-bilan{margin-top:3px}
+@media(max-width:450px){
+ .intake .it-talk{padding-inline:13px;font-size:1rem}
+ .intake:has(.it-talk:not([hidden])) .it-bilan{order:5;width:100%;margin-top:8px}
+ .intake .it-start.it-voiced h1{margin-top:4px}
+}
+#clinicalApp .it-host.it-call{position:fixed;inset:0;display:block;width:100%;max-width:none;min-height:0;height:100dvh!important;z-index:2147483600;background:#fff;margin:0}
+body:has(.it-host.it-call:not([hidden])){overflow:hidden}

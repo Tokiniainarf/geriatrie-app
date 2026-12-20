@@ -228,7 +228,8 @@ window.Entretien=(()=>{
        <textarea rows="2" aria-label="Décrire la situation ou répondre" maxlength="1800" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Par exemple, une femme de 84 ans est tombée ce matin…"></textarea>
      </label>
      <div class="it-row">
-      <button class="it-mic" type="button" hidden aria-label="Dicter la situation">${mic}</button>
+      <button type="button" class="it-talk" aria-label="Voix" title="Parler au Coach" hidden>${icon('M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4',21)}<span>Voix</span></button>
+      <button class="it-mic" type="button" hidden title="Dicter un message" aria-label="Dicter la situation">${mic}</button>
       <button type="button" class="it-bilan" hidden>Transmission</button>
       <button type="button" class="it-undo" hidden>Annuler</button>
       <button type="submit" class="it-send" aria-label="${cloud?'Envoyer au Coach':'Envoyer'}" disabled>${arrow}</button>
@@ -239,14 +240,16 @@ window.Entretien=(()=>{
    <div class="it-summary" hidden tabindex="-1"></div>
    <div class="it-safety">En cas d’urgence réelle, appelle le 15 ou le 112 en France.</div>
   </section>`;
-  const $=q=>root.querySelector(q),area=$('textarea'),send=$('.it-send'),record=$('.it-mic'),status=$('.it-live'),box=$('.it-summary'),form=$('form'),thread=$('.it-thread');
+  const $=q=>root.querySelector(q),area=$('textarea'),send=$('.it-send'),record=$('.it-mic'),talk=$('.it-talk'),status=$('.it-live'),box=$('.it-summary'),form=$('form'),thread=$('.it-thread');
   function mode(){
     const privateMode=cloud&&!readOnly&&navigator.onLine;
     $('.it-mode').textContent=privateMode?'Coach privé · Cas fictif':device?'IA sur cet appareil':'Entretien local';
     record.hidden=!(canSpeak||(privateMode&&opts.dictate));
+    talk.hidden=!privateMode||!opts.talk||!!turns.at(-1)?.reply?.alarm||editing>=0;
+    $('.it-start').classList.toggle('it-voiced',!talk.hidden);
     if(cloud){
       $('.it-label').firstChild.nodeValue=privateMode?'Cas fictif uniquement':'Cas fictif · mode local';
-      $('.it-privacy').textContent=privateMode?'Le récit fictif et les questions précédentes sont envoyés à OpenAI à chaque envoi. Aucune identité ni donnée réelle.':'Les nouveaux messages restent sur cet appareil. Rien ne sera envoyé à la reconnexion.';
+      $('.it-privacy').textContent=privateMode?'Cas inventé uniquement. Avec « Voix », OpenAI reçoit la conversation en direct. Le micro de dictée permet de relire le texte avant de l’envoyer.':'Les nouveaux messages restent sur cet appareil. Rien ne sera envoyé à la reconnexion.';
     }
   }
   mode();
@@ -258,7 +261,8 @@ window.Entretien=(()=>{
   }
   function busy(value){
     area.readOnly=value;
-    record.disabled=value;
+    record.disabled=value;talk.disabled=value;mode();
+    send.setAttribute('aria-label',editing>=0&&turns[editing]?.via==='Coach · Voix'?'Valider la transcription':cloud&&!readOnly&&navigator.onLine?'Envoyer au Coach':'Envoyer');
     $('.it-undo').hidden=!(value||editing>=0);
     $('.it-bilan').hidden=value||editing>=0||!turns.length;
     form.classList.toggle('it-wait',value);fit();
@@ -272,9 +276,9 @@ window.Entretien=(()=>{
    const existing=Array.from(thread.children);
    turns.forEach((t,i)=>{
     const r=t.reply;
-    const content=`<div class="it-own"><p>${safe(t.text)}</p><button type="button" data-edit="${i}" aria-label="Modifier le message ${i+1}">Modifier</button></div>
+    const content=`<div class="it-own"><p>${safe(t.text)}</p><button type="button" data-edit="${i}" aria-label="${t.via==='Coach · Voix'?'Corriger la transcription':'Modifier le message'} ${i+1}">${t.via==='Coach · Voix'?'Corriger la transcription':'Modifier'}</button></div>
     ${!r?'':r.alarm?`<div class="it-alarm" role="alert"><b>Évaluation urgente</b><p>${safe(r.alarm)}</p>${safe(emergency)}</div>`:
-    `<div class="it-answer"><b>${safe(t.via)}</b>${r.note?'<p>'+safe(r.note)+'</p>':''}${r.question?'<strong>'+safe(r.question)+'</strong>':'<strong>La transmission est prête à relire.</strong>'}</div>`}`;
+    `<div class="it-answer"><b>${safe(t.via)}</b>${r.note?'<p>'+safe(r.note)+'</p>':''}${r.question?'<strong>'+safe(r.question)+'</strong>':r.spoken?'':'<strong>La transmission est prête à relire.</strong>'}</div>`}`;
     const el=existing[i]||document.createElement('div');
     if(el._html!==content){el.innerHTML=content;el._html=content}
     if(!existing[i])thread.append(el);
@@ -337,6 +341,15 @@ window.Entretien=(()=>{
     if(idx>14){status.textContent='Relis la transmission ou commence un nouvel accueil.';review();return}
     if(change&&idx<turns.length-1&&!confirm('Cette modification change le contexte. Reprendre à partir de ce message et retirer la suite de l’échange ?'))return;
     const last=turns[idx-1]?.reply;
+    if(change&&turns[idx].via==='Coach · Voix'){
+      // Corriger une erreur de reconnaissance n'entraîne aucun nouvel envoi.
+      const fixed={text,key:turns[idx].key,prompt:turns[idx].prompt,via:'Transcription corrigée'};
+      turns=turns.slice(0,idx).concat(fixed);
+      const flags=inspect(turns).flags;
+      fixed.reply=flags.length?{alarm:flags.join(' · ')}:{spoken:true,note:'Modification prise en compte. Reprends au clavier ou à voix haute.'};
+      editing=-1;box.hidden=true;box.replaceChildren();area.value='';status.textContent='';
+      busy(false);display();return;
+    }
     const t={text,key:last?.key||'',prompt:last?.question||'',via:'Repère local'};
     const candidate=turns.slice(0,idx).concat(t);
     const state=inspect(candidate);
@@ -401,7 +414,9 @@ window.Entretien=(()=>{
     if(!button||working||speech)return;
     if(area.value.trim()&&!confirm('Remplacer le texte en cours par ce message ?'))return;
     editing=+button.dataset.edit;area.value=turns[editing].text;
-    status.textContent='Modifie ton message puis envoie-le à nouveau.';box.hidden=true;busy(false);area.focus();
+    const audio=turns[editing].via==='Coach · Voix';
+    status.textContent=audio?'Rectifie la transcription, puis valide. La correction restera ici jusqu’au prochain échange.':'Modifie ton message puis envoie-le à nouveau.';
+    box.hidden=true;busy(false);area.focus();
   };
   $('.it-bilan').onclick=review;
   $('.it-new').onclick=()=>{if(confirm('Effacer cet échange et recommencer ?')){reset();area.focus()}};
@@ -409,6 +424,46 @@ window.Entretien=(()=>{
     if(working&&turns.length&&!turns.at(-1).reply)area.value=turns.pop().text;
     else area.value='';
     cancel();display();area.focus();
+  };
+  function receive(pairs){
+    if(!valid()||!pairs.length)return;
+    const former=turns.length;
+    for(const entry of pairs){
+      const text=entry.text.trim(),reply=entry.reply.trim();
+      if(!text)continue;
+      if(privateText(text)||privateText(reply)){
+        status.textContent='Une donnée personnelle possible a été écartée. Utilise uniquement un cas inventé.';
+        continue;
+      }
+      const last=turns.at(-1)?.reply;
+      const t={text,prompt:last?.question||'',key:last?.key||'',via:'Coach · Voix'};
+      const question=reply.match(/(?:^|[.!]\s+)([^.!?]{1,238}\?)\s*$/u)?.[1]||'';
+      const flags=inspect([...turns,t]).flags;
+      t.reply=flags.length?{alarm:flags.join(' · ')}:{
+        spoken:true,question,key:question?'other':'',
+        note:(question?reply.slice(0,reply.lastIndexOf(question)):reply).trim()||(!question?'Transcription reçue.':'')
+      };
+      turns.push(t);
+    }
+    if(turns.length>former){
+      if(!status.textContent&&!turns.at(-1)?.reply?.alarm)
+        status.textContent='Relis la transcription, surtout les chiffres et les négations.';
+      box.hidden=true;box.replaceChildren();display();mode();
+      thread.lastElementChild?.scrollIntoView({block:'nearest'});
+    }
+  }
+  talk.onclick=()=>{
+    if(!opts.talk||!navigator.onLine||readOnly||working||speech||editing>=0||talk.hidden)return;
+    if(turns.length>14||turns.some(t=>t.text.length>1800)||turns.reduce((a,t)=>a+t.text.length,0)>5400){
+      status.textContent='L’entretien est long. Relis la transmission avant de commencer un nouvel accueil.';return;
+    }
+    status.textContent='';
+    speech=opts.talk({
+      turns:turns.map(t=>({text:t.text,prompt:t.prompt})),
+      question:turns.at(-1)?.reply?.question||'',
+      receive,finished:()=>{speech=null;fit();mode();if(!document.hidden)talk.focus({preventScroll:true})}
+    });
+    fit();
   };
   record.onclick=()=>{
     if(speech){speech.stop?.();return}

@@ -38,65 +38,91 @@
      <button type="button" class="it-swap" hidden>Rester sur cet appareil</button>
      <button type="button" class="it-unpair">Masquer les raccourcis privés</button></details>`;
    root.append(access);
-   const external=document.createElement('a');
-   external.href=origin+'/?mode=clinique';external.target='_blank';external.rel='noopener noreferrer';
-   external.textContent='Ouvrir le Coach privé';
-   external.className='it-connect linkedPractice';
-   const accessBar=local.querySelector('.it-top');
-   const pending=document.createElement('span');
-   pending.className='it-connecting';pending.role='status';pending.textContent='Connexion au Coach…';
+   const wait=document.createElement('div');
+   wait.className='it-waiting linkedPractice';wait.hidden=true;
+   wait.innerHTML='<div role="status"><span aria-hidden="true"></span>Connexion au Coach…</div><button type="button">Rester sur cet appareil</button>';
+   local.before(wait);
    const swap=access.querySelector('.it-swap');
    const frame=document.createElement('iframe'),nonce=crypto.randomUUID();
    frame.className='it-host linkedPractice';frame.title='Accueil patient · Coach privé';frame.hidden=true;
    frame.referrerPolicy='no-referrer';
    frame.allow="microphone "+origin;
    frame.setAttribute('sandbox','allow-scripts allow-same-origin');
-   let ready=false,timer,chosen=false;
-   function pause(){
-     if(ready&&frame.isConnected&&!frame.hidden)frame.contentWindow?.postMessage({type:'evc.pause',nonce},origin);
+   let ready=false,timer,chosen=false,gone=false;
+   const eligible=()=>active&&root.isConnected&&!root.closest('[hidden]')&&!document.hidden&&navigator.onLine&&
+      !chosen&&!gone&&!local._conversation?.hasText()&&!local.contains(document.activeElement);
+   function release(){
+     clearTimeout(timer);wait.hidden=true;local.hidden=false;
+     if(!ready)frame.remove();
    }
-   document.addEventListener('entretien:pause',pause);
+   function pause(){
+     if(!ready){release();return}
+     if(frame.isConnected&&!frame.hidden)frame.contentWindow?.postMessage({type:'evc.pause',nonce},origin);
+     frame.classList.remove('it-call');
+   }
    function show(remote){
       if(!remote)pause();
-      frame.hidden=!remote;local.hidden=remote;
-      swap.textContent=remote?'Rester sur cet appareil':'Entretien privé sur un cas fictif';
+      wait.hidden=true;frame.hidden=!remote;local.hidden=remote;
+      swap.textContent=remote?'Rester sur cet appareil':'Reprendre avec le Coach';
       swap.hidden=!ready;
-      external.remove();
       if(!remote&&!navigator.onLine)swap.disabled=true;
    }
    function offline(){
-     if(!ready){clearTimeout(timer);frame.remove();pending.remove();external.remove();return}
+     if(!ready){release();return}
      if(frame.hidden)swap.disabled=true;
    }
    function receive(e){
      if(!active||!frame.isConnected||e.source!==frame.contentWindow||e.origin!==origin||
        e.data?.type!=='evc.accueil'||e.data.nonce!==nonce||!Number.isFinite(e.data.height))return;
      frame.style.height=Math.min(8600,Math.max(410,Math.round(e.data.height)+12))+'px';
+     frame.classList.toggle('it-call',ready&&!frame.hidden&&e.data.panel===true);
      if(ready)return;
-     clearTimeout(timer);pending.remove();ready=true;
-     show(navigator.onLine&&!chosen&&!local._conversation?.hasText()&&!local.contains(document.activeElement));
+     clearTimeout(timer);ready=true;
+     show(eligible());
+   }
+   function firstParty(){
+      if(ready)return;
+      const redirect=eligible()&&!wait.hidden&&location.protocol==='https:';
+      release();
+      // Les navigateurs qui bloquent la session dans un cadre exigent une
+      // navigation de premier niveau. Aucun texte dans l'URL ni changement d'onglet.
+      if(redirect){
+        gone=true;
+        location.replace(origin+'/?mode=clinique&depuis=app');
+      }
    }
    function start(){
-      if(ready){swap.disabled=false;return}
-      if(!active||!navigator.onLine||frame.isConnected)return;
+      if(ready){swap.disabled=!navigator.onLine;return}
+      if(!eligible()||frame.isConnected)return;
+      wait.hidden=false;local.hidden=true;
       frame.src=origin+'/entretien#'+nonce;
-      external.remove();accessBar.append(pending);local.after(frame);
-      timer=setTimeout(()=>{
-        if(ready)return;
-        frame.remove();
-        pending.remove();if(navigator.onLine)accessBar.append(external);
-      },5500);
+      local.after(frame);
+      timer=setTimeout(firstParty,4200);
    }
+   function resume(){
+      gone=false;
+      if(document.hidden){if(!ready)release();return}
+      start();
+   }
+   wait.querySelector('button').onclick=()=>{
+      chosen=true;release();local.querySelector('textarea').focus();
+   };
+   document.addEventListener('entretien:pause',pause);
+   document.addEventListener('entretien:actif',start);
+   document.addEventListener('visibilitychange',resume);
+   window.addEventListener('pageshow',resume);
    detach=()=>{
      document.removeEventListener('entretien:pause',pause);
-     clearTimeout(timer);pending.remove();external.remove();frame.remove();access.remove();local.hidden=false;
+     document.removeEventListener('entretien:actif',start);
+     document.removeEventListener('visibilitychange',resume);
+     window.removeEventListener('pageshow',resume);
+     clearTimeout(timer);frame.remove();wait.remove();access.remove();local.hidden=false;
      window.removeEventListener('message',receive);
      window.removeEventListener('online',start);window.removeEventListener('offline',offline);
    };
    swap.onclick=()=>{
-     chosen=true;
      if(frame.hidden&&local._conversation?.hasText()&&!confirm('Ton récit restera sur cet appareil. Ouvrir un entretien privé séparé pour un cas inventé ?'))return;
-     local._conversation?.stop();show(frame.hidden);access.querySelector('details').open=false;
+     chosen=true;local._conversation?.stop();show(frame.hidden);access.querySelector('details').open=false;
    };
    access.querySelector('.it-unpair').onclick=()=>{
       if(ready&&!confirm('Fermer la conversation privée et masquer les raccourcis sur cet appareil ?'))return;

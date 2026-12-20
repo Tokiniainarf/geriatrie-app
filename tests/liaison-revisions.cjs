@@ -22,7 +22,17 @@ assert(partner&&new URL(partner).origin===partner);
  const page=await c.newPage(),errors=[],l=s=>page.locator(s);
  page.setDefaultTimeout(10500);
  page.on('pageerror',e=>errors.push(e.message));
- page.on('request',req=>{if(!req.url().startsWith(root.origin))errors.push('unexpected request')});
+ let redirected=0;
+ // La navigation de premier niveau est remplacée par une réponse locale.
+ // L'authentification de l'édition privée n'est jamais simulée sur son serveur.
+ await c.route(partner+'/**',async route=>{
+   if(route.request().isNavigationRequest()&&route.request().frame()===page.mainFrame()&&route.request().url()===partner+'/?mode=clinique&depuis=app'){
+     redirected++;
+     return route.fulfill({contentType:'text/html',body:'<p>Accueil patient</p>'});
+   }
+   errors.push('requête étrangère bloquée');return route.abort();
+ });
+ page.on('request',req=>{if(!req.url().startsWith(root.origin)&&req.url()!==partner+'/?mode=clinique&depuis=app')errors.push('unexpected request')});
  const go=async path=>{
    await page.goto(new URL(path,root).href,{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>window.__geriBooted,null,{timeout:65000});
@@ -47,6 +57,14 @@ assert(partner&&new URL(partner).origin===partner);
  },partner);
  assert.deepEqual(await handshake(),{ignored:true,visible:true,local:false,clean:true,height:'524px'});
  await width('conversation intégrée');
+ await page.evaluate(origin=>{
+   const f=document.querySelector('.it-host'),nonce=new URL(f.testTarget).hash.slice(1);
+   window.reportMode=panel=>window.dispatchEvent(new MessageEvent('message',{source:f.contentWindow,origin,data:{type:'evc.accueil',nonce,height:512,panel}}));
+   reportMode(true);
+ },partner);
+ const rect=await l('.it-host').boundingBox();
+ assert(Math.abs(rect.y)<1&&Math.abs(rect.x)<1&&rect.width>=359&&rect.height>=779,JSON.stringify(rect));
+ await page.evaluate(()=>reportMode(false));assert.equal(await l('.it-call').count(),0);
  await page.evaluate(()=>sw('synth'));await page.evaluate(()=>sw('clinique'));
  assert.equal(await l('.it-host').count(),1);
  await l('.it-access summary').tap();await l('.it-swap').tap();
@@ -55,14 +73,22 @@ assert(partner&&new URL(partner).origin===partner);
  assert(!await l('.it-host').evaluate(f=>f.testTarget.includes('TESTFICTIF')));
  await go('?mode=clinique');
  await l('.it-access').waitFor();
+ await l('.it-waiting button').tap();
  await l('.it-local textarea').fill('Récit sur cet appareil');
- assert.deepEqual(await handshake(),{ignored:true,visible:false,local:true,clean:true,height:'524px'});
+ assert.equal(await l('.it-host').count(),0);
  assert.equal(await l('.it-local textarea').inputValue(),'Récit sur cet appareil');
  await snap('entretien');
  await go('?mode=clinique');
- await l('.it-connect').waitFor();
- assert.equal(new URL(await l('.it-connect').getAttribute('href')).search,'?mode=clinique');
- assert(await l('.it-local textarea').isVisible());
+ await l('.it-waiting').waitFor();
+ assert.equal(await l('.it-connect,.it-access a').count(),0);
+ if(root.protocol==='https:'){
+   await page.waitForURL(partner+'/?mode=clinique&depuis=app');
+   assert.equal(redirected,1);
+   assert.equal(c.pages().length,1);
+ }else{
+   await l('.it-local textarea').waitFor();
+   assert.equal(redirected,0);
+ }
  console.log('Intégration simulée. Origine, cadre, identifiant, absence de transfert, saisie en cours et repli contrôlés.');
  await go('?mode=quiz&n=13');
  await l('#vQuiz .linkAnswer button').first().waitFor();
