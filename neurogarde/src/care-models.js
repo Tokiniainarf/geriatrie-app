@@ -432,7 +432,7 @@ export function careModels({T,actor,group,box,ball,cyl,pipe,ring,rod,mesh,label,
    const point=v=>v.clone().applyMatrix4(sole.matrix);
    sole.updateMatrix();
    const wound=point(sore.position),site=point(plantarPoint(.342,1.048));
-   const wrap=group(foot,wound.x,wound.y,wound.z+.073);
+   const wrap=group(foot,wound.x,wound.y,wound.z+.073);wrap.name='protectionPlantaire';
    textile(wrap,'foam',.635);
    const pen=group(foot,site.x,site.y,site.z);
    pen.rotation.z=.318;
@@ -460,7 +460,7 @@ export function careModels({T,actor,group,box,ball,cyl,pipe,ring,rod,mesh,label,
      if(hands)hands.hold(grip,.389,0,.059,{angle:.94,size:.693,grip:.954,tilt:-.413});
    }
    const target=ring(foot,ice,site.x,site.y,site.z+.022,.087,.014);
-   const alert=group(foot,.811,.02,.39);
+   const alert=group(foot,.811,.02,.39);alert.name='appelDuPied';
    telephone(alert);
    // Un contact représentatif est montré. Le résultat du bilan complet
    // est transmis dans le dossier, aucune stimulation de la plaie.
@@ -481,11 +481,11 @@ export function careModels({T,actor,group,box,ball,cyl,pipe,ring,rod,mesh,label,
      target.visible=mono&&f>0;
      pen.visible=mono&&f>.002&&f<.993;
      if(pen.visible)wire(f);
-     // Une plaie protégée ne redevient pas découverte lors du passage
-     // à l'alerte vasculaire, sauf le temps de l'inspection.
-     wrap.visible=off&&f>.003;
+     // Le pansement posé lors de l’orientation reste en place le soir.
+     // Le pied pâlit, le produit n’arrive pas une seconde fois dans la main.
+     wrap.visible=cold||off&&f>.003;
      if(wrap.visible){
-       const place=t(f,.023,.383),leave=t(f,.364,.594);
+       const place=cold?1:t(f,.023,.383),leave=cold?1:t(f,.364,.594);
        wrap.position.set(wound.x-.973*(1-place),wound.y+.632*(1-place),wound.z+.073+.624*(1-place));
        if(hands&&leave<1){
         const a=hands.local(wrap,-.191,-.102,.044);

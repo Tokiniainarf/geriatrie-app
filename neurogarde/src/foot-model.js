@@ -145,15 +145,21 @@ const marks={
  sole:[0xb44a45,0xaf4040,0xf7bf7a]
 };
 function stamp(kind){
- const sole=kind==='sole',blister=kind==='heelBlister',dark=kind==='eschar';
- const [center,mid,rim]=marks[kind].map(c=>new T.Color(c));
+ const measured=kind==='plantarBaseline'||kind==='plantarControl';
+ const sole=kind==='sole'||measured,blister=kind==='heelBlister',dark=kind==='eschar';
+ const [center,mid,rim]=marks[measured?'sole':kind].map(c=>new T.Color(c));
  const shift=sole?vec(-.224,-.66,1.163):vec(.003,-.41,-.239);
  const outward=sole?vec(0,-1,0):vec(-.073,-.742,-.666);
- const w=sole?.153:kind==='heelBetter'?.103:.192,h=sole?.176:kind==='heelBetter'?.082:.155;
+ // La vue de suivi conserve exactement la même échelle et le même pied.
+ // La surface du contour projeté est réduite de 20 % entre les deux relevés.
+ const scale=kind==='plantarControl'?Math.sqrt(.8):1;
+ const w=measured?.126*scale:sole?.153:kind==='heelBetter'?.103:.192;
+ const h=measured?.148*scale:sole?.176:kind==='heelBetter'?.082:.155;
  return markSurface(shift,outward,w,h,8,32,(u,v,r,a)=>{
   const irregular=1+(dark?.092:.044)*Math.sin(5*a+.6)+.026*Math.sin(3*a);
-  const relief=blister?.057*(1-r*r):sole?.016*Math.exp(-52*(r-.76)**2):.002;
+  const relief=blister?.057*(1-r*r):sole?(measured?.008:.016)*Math.exp(-52*(r-.76)**2):.002;
   const color=center.clone().lerp(mid,blend(r,.12,.57)).lerp(rim,blend(r,sole?.5:.8,sole?.68:1));
+  if(measured)color.lerp(new T.Color(0xe98e76),.22*Math.sin(32*u)**2*Math.sin(27*v)**2);
   if(blister)color.lerp(new T.Color(0xfffaff),Math.exp(-((u+.32)**2*30+(v-.41)**2*81)));
   return [u*irregular,v*irregular,relief,color]
  })

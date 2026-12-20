@@ -5,6 +5,24 @@ import {duration as tugDuration} from './timed-gait.js';
 import {careVisits} from './round-acts-care.js';
 export const bedsideActs={
  ...careVisits,
+ footDM:{
+  3:R('cab/ide','Avant l’avis spécialisé','Le médecin a examiné la plaie. Pas de pus, de rougeur, de chaleur locale ni d’autre signe d’infection. Faut-il prévoir un antibiotique pour éviter que ça s’infecte ?',
+   'Que noter sur la fiche de soins aujourd’hui ?',
+   'Poursuivre les soins et surveiller sans antibiotique|Prescrire un antibiotique oral jusqu’à fermeture|Appliquer un antibiotique local à chaque pansement',
+   'plan/Surveillance de la plaie','La décharge est maintenue. L’équipe surveille la plaie, la perfusion et l’état général en attendant la consultation.',
+   'Ne pas traiter une plaie cliniquement non infectée par antibiotique local ou systémique. Poursuivre la décharge, les soins locaux et la surveillance. Réévaluer sans délai devant toute aggravation.',
+   'La présence possible de bactéries ne suffit pas à diagnostiquer une infection. Son expression peut être discrète chez une personne diabétique.',
+   'Une plaie ouverte ne suffit pas à justifier ce traitement oral.','La voie locale ne dispense pas de vérifier l’indication.',
+   {values:['Décharge maintenue','Peau et perfusion à revoir','Alerte si aggravation'],hint:'Sur quels signes cliniques repose l’indication ?'}),
+  5:R('dom/p','Plusieurs semaines plus tard · après soins vasculaires et cicatrisation','La plaie est fermée. J’ai du mal à me pencher pour voir sous mes pieds. Ma fille vient tous les jours.',
+   'Quelle vérification organiser avec son accord ?',
+   'Faire examiner les deux pieds chaque jour, avec l’aide de sa fille|Attendre une douleur pour vérifier la plante du pied|Demander à sa fille de regarder seulement l’ancienne plaie une fois par mois',
+   'inspectionPied/Inspection quotidienne','À bonne lumière, sa fille examine les deux pieds, y compris les talons, les plantes et les espaces entre les orteils. La peau est fermée.',
+   'Examiner chaque jour les deux pieds avec une aide si nécessaire. Rechercher rougeur, phlyctène, fissure ou plaie. Contacter rapidement l’équipe au moindre doute. Poursuivre chaussage adapté et suivi podologique.',
+   'Le déficit sensitif persiste après la cicatrisation. L’aide retenue doit permettre une inspection réelle, y compris des zones que Léon ne peut pas voir seul.',
+   'La première plaie était indolore.','Une nouvelle lésion peut apparaître en un autre point d’appui.',
+   {duration:5740,play:'Inspection avec un proche',hint:'Comment repérer une nouvelle lésion si elle est indolore ?'})
+ },
  p4:{
    5:R('lit/ide','Nouvel épisode','Malgré la réduction, Jeanne est retombée en se levant. L’examen initial ne retrouve pas de traumatisme grave. Elle accepte un lever accompagné.',
     'Quelle mesure complète le bilan de la chute ?',

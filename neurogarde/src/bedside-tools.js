@@ -29,19 +29,19 @@ export const cartSteps={
  },
  footDM:{
   1:scene('sole','Pied diabétique · sensibilité',
-   'La décharge a commencé. Léon ne ressent pas sa plaie plantaire. La peau est intacte à distance de la plaie et des callosités.',
+   'Léon est assis, sans appui sur la plaie plantaire indolore. La peau est intacte à distance de la plaie et des callosités.',
    'Comment tester la sensibilité protectrice ?',[
     tools('mono','Fil 10 g sur peau saine','Le filament se courbe sur la peau intacte. Léon ne perçoit pas plusieurs contacts testés.'),
     tools('timer','Chronométrer la marche','La marche ne mesure pas directement la sensibilité protectrice. L’appui est suspendu.'),
-    tools('monoWound','Fil 10 g dans la plaie','La zone lésée ne permet pas une mesure fiable. Le geste est arrêté avant le contact.')
+    tools('monoWound','Fil 10 g dans la plaie','La lésion fausserait la mesure. Le geste est arrêté avant le contact.')
    ],'Je teste la sensibilité protectrice au monofilament de 10 g sur les sites plantaires prévus, hors plaie, callosité et cicatrice. Je l’applique perpendiculairement jusqu’à ce qu’il se courbe, puis le retire. L’approche, le contact et le retrait durent environ deux secondes. Je compare les réponses aux stimulations réelles et simulées.','diabetes'),
   2:scene('sole','Pied diabétique · protection',
-   'Léon ne perçoit pas plusieurs contacts. Pas de signe actuel d’ischémie aiguë, d’infection profonde ni de gravité générale.',
+   'Léon ne perçoit pas plusieurs contacts. Le pied reste chaud. Aucun signe d’infection ni de gravité générale. L’équipe spécialisée est joignable.',
    'Quelle conduite organiser dès maintenant ?',[
-    tools('offload','Décharger et adresser','Le pied est protégé sans appui sur la plaie. L’équipe spécialisée est contactée.'),
+    tools('offload','Protéger, décharger et adresser','La plaie est couverte, l’appui évité. Tu obtiens un avis spécialisé pour le lendemain.'),
     tools('timer','Attendre la douleur','Le déficit sensitif rend la douleur peu fiable comme signal d’alerte.'),
     tools('shoe','Marcher en appui','L’appui répété sollicite le bord de la plaie. L’essai de marche est interrompu.')
-   ],'Je mets la plaie en décharge immédiate, la protège et contacte sans délai l’équipe spécialisée pour une prise en charge rapide. J’évalue aussi perfusion et infection.','diabetes'),
+   ],'Je protège la plaie, maintiens la décharge et évalue immédiatement la perfusion, l’infection et la gravité. J’organise un avis spécialisé sous 24 à 48 h ici. En cas de gravité ou d’impossibilité de prise en charge, j’adresse aux urgences.','diabetes'),
   4:scene('coldFoot','Pied diabétique · évolution',
    'Le soir, le pied devient brusquement froid et pâle. La douleur est faible.',
    'Quelle est la priorité ?',[

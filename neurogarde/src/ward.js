@@ -657,7 +657,7 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  round=task?.round;
  if(round){scope??=monitorView({T,monitor,screenMap,screenTex});scope.reset()}
  else lastTrace=-1;
- if(round&&!roundScene)roundScene=createRoundScene({T,props,actor:patient,chair,contact,bedSet,instruments,label,group,box,ball,cyl,pipe,plane,paint,shade,batch,ring,rod,garden});
+ if(round&&!roundScene)roundScene=createRoundScene({T,mesh,props,actor:patient,chair,contact,bedSet,instruments,label,group,box,ball,cyl,pipe,plane,paint,shade,batch,ring,rod,garden});
  roundScene?.enter(round);
  salon.visible=atHome;
  const begin=id!==story||step===0&&storyStep>0;

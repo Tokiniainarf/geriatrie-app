@@ -10,12 +10,13 @@ import {femur} from './round-femur.js';
 import {sleepTools} from './round-sleep-tools.js';
 import {toxicityTools} from './round-toxicity-tools.js';
 import {acuteTools} from './round-acute-tools.js';
+import {footViews} from './round-foot.js';
 import {diabetesTools} from './round-diabetes-tools.js';
 import {createGlove} from './glove.js';
 const {min,max,sin,cos,PI}=Math;
 const unit=v=>max(0,min(1,v));
 const ease=t=>unit(t)**2*(3-2*unit(t));
-const tools={...mealViews,...diabetesTools,...acuteTools,...toxicityTools,...sleepTools,...decisionTools,...pharmacyTools,...labTools,...calculationTools,...prescriptionTools,imagerie:femur};
+const tools={...mealViews,...diabetesTools,...footViews,...acuteTools,...toxicityTools,...sleepTools,...decisionTools,...pharmacyTools,...labTools,...calculationTools,...prescriptionTools,imagerie:femur};
 export const physical=['lunettes','auditif','diurese','boites',...Object.keys(tools)];
 function urine({group,box,ball,cyl,pipe,paint,plane,batch,ring},root){
  const holder=group(root,1.42,.886,1.224);

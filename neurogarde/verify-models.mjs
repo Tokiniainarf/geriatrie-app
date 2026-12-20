@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {tissueModel} from './src/tissue-model.js';
-const group=(root,x,y,z)=>{
+const group=(root,x=0,y=0,z=0)=>{
  const g=new T.Group();
  g.position.set(x,y,z);root.add(g);return g
 };
@@ -92,6 +92,46 @@ for(const leg of legs){
  assert(plantarPoint(.342,1.048).distanceTo(forefoot.position)>.43,'Test sur peau saine à distance de la plaie');
 }
 assert(plantarPoint(-.158,.44).y>plantarPoint(-.158,1.15).y+.12,'Présence de la voûte médiale');
+// Le relevé à quatre semaines a le même repère. Seule la surface projetée
+// se réduit, sans changement d'échelle du pied ni déplacement de la plaie.
+{
+ const area=mark=>{
+  const g=mark.geometry,vertices=g.attributes.position;
+  let sum=0;
+  for(let i=0;i<g.index.count;i+=3){
+    const [a,b,c]=[0,1,2].map(k=>new T.Vector3().fromBufferAttribute(vertices,g.index.getX(i+k)));
+    sum+=Math.abs(b.sub(a).cross(c.sub(a)).y)*.5
+  }
+  return sum
+ };
+ const before=addFinding(legs[0],'plantarBaseline'),after=addFinding(legs[0],'plantarControl');
+ assert(before.position.distanceTo(after.position)<1e-8);
+ assert(Math.abs(area(after)/area(before)-.8)<1e-5);
+ const obj=(p,c,x,y,z)=>group(p,x,y,z);
+ const test=careModels({T,group,box:obj,ball:obj,cyl:obj,pipe:noop,ring:obj,rod:obj,mesh,
+   label:obj,plane:obj,paint:noop,batch:noop,shade:noop});
+ let reference;
+ for(const subject of ['sole','coldFoot']){
+  const base=new T.Group();
+  const show=test.patient(base,subject,0x935539);
+  const pad=base.getObjectByName('protectionPlantaire'),call=base.getObjectByName('appelDuPied');
+  show(0,'');
+  assert.equal(pad.visible,subject==='coldFoot');
+  assert(!call.visible,'Pas de téléphone qui dévoile l’action à choisir');
+  if(subject==='sole'){
+    show(.45,'mono');assert(!pad.visible&&!call.visible);
+    show(.43,'offload');assert(pad.visible&&!call.visible);
+    show(1,'offload');assert(pad.visible&&call.visible);
+    reference=pad.position.clone()
+  }else{
+    for(let i=0;i<=100;i++){
+      show(i/100,'phone');
+      assert(pad.visible&&pad.position.distanceTo(reference)<1e-8,'Protection du pied maintenue pendant l’alerte')
+    }
+    assert(call.visible)
+  }
+ }
+}
 for(const kind of ['heelRed','eschar','heelBlister']){
  const tray=new T.Group();
  const obj=(p,c,x,y,z)=>group(p,x,y,z);
