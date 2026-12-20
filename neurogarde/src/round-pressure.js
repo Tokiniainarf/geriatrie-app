@@ -2,22 +2,8 @@
 // montre le passage debout avec aide après le temps de repos au lit.
 import {createGlove} from './glove.js';
 import {smooth} from './round-worktop.js';
-import {transfer} from './gait.js';
+import {change,stand,third,sit} from './pressure-time.js';
 const {sin,cos,max,min,PI}=Math;
-const change=2.68,stand=4.83,third=6.57,sit=7.94;
-export function readingAt(data,t){
- const [first,second,last]=data.series;
- if(t<change)return ['Au lit · après 5 min',t<1.09?null:first];
- if(t<stand)return ['Lever accompagné',null];
- if(t<third||!last)return ['Debout · 1 min',second,t>5.33?data.symptom:null];
- if(t<sit)return ['Debout · 3 min',last];
- return ['Retour au fauteuil',null]
-}
-export function bpTransfer(data,t){
- if(data.role!=='brassard')return null;
- const seated=data.series.length===3&&t>=sit;
- return transfer(seated?3-(t-sit)*2:(t-change)*1.46)
-}
 export function pressureView(deps,main){
  const {T,group,box,batch,chair,contact,bedSet,instruments}=deps;
  const base=group(main);

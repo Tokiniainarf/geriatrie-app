@@ -1,6 +1,7 @@
 // Une consultation, une parole ou un résultat dans la chambre existante.
 // Cette scène ne lit et n'écrit aucun score. Elle suit la décision déjà prise.
-import {pressureView,bpTransfer} from './round-pressure.js';
+import {pressureView} from './round-pressure.js';
+import {bpTransfer} from './pressure-time.js';
 import {timedRoom} from './timed-room.js';
 import {instrumentsOfVisit,physical} from './round-tools.js';
 import {reach} from './drink.js';
