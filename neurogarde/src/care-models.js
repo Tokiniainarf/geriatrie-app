@@ -56,8 +56,8 @@ export function careModels({T,actor,group,box,ball,cyl,pipe,ring,rod,mesh,label,
   if(soft||sticky)box(p,white,width*.377,-height*.346,z+.04,width*.19,height*.23,.013,.012).rotation.z=.22
  }
  function patch(p,n){
-  box(p,apricot,0,0,0,.365,.36,.043,.046);
-  box(p,sand,0,0,.023,.324,.315,.029,.029);
+  disc(p,apricot,0,0,0,.187,.043);
+  disc(p,sand,0,0,.023,.166,.029);
   ring(p,0xb08043,0,0,.042,.101,.01);
   if(n)text(p,n,'#ffdea4',0,0,.048,.12,.12,'#603c24');
  }

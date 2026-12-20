@@ -1,13 +1,14 @@
 // Gestes au lit de la personne. Pas de sondage ni d'acte invasif montré.
 import {createWorktops} from './round-worktop.js';
 import {mealViews} from './round-meals.js';
+import {toxicityTools} from './round-toxicity-tools.js';
 import {acuteTools} from './round-acute-tools.js';
 import {diabetesTools} from './round-diabetes-tools.js';
 import {createGlove} from './glove.js';
 const {min,max,sin,cos,PI}=Math;
 const unit=v=>max(0,min(1,v));
 const ease=t=>unit(t)**2*(3-2*unit(t));
-const tools={...mealViews,...diabetesTools,...acuteTools};
+const tools={...mealViews,...diabetesTools,...acuteTools,...toxicityTools};
 export const physical=['lunettes','auditif','diurese','boites',...Object.keys(tools)];
 function urine({group,box,ball,cyl,pipe,paint,plane,batch,ring},root){
  const holder=group(root,1.42,.886,1.224);

@@ -2,6 +2,60 @@
 // l'étape et l'ordre logique des réponses restent stables pour la reprise.
 import {R} from './round.js';
 export const bedsideActs={
+ p5:{
+  5:R('lit/ide','À l’arrivée à l’hôpital','La lithiémie est à 1,9 mmol/L. La prise de ce matin a eu lieu deux heures avant le prélèvement.',
+   'Que transmettre pour permettre une interprétation correcte ?',
+   'Forme, dose, heures de prise et de prélèvement, symptômes et fonction rénale|Valeur seule, présentée comme une concentration résiduelle|Seulement les limites du laboratoire, sans l’horaire de prise',
+   'horaire/Chronologie vérifiée','Un comprimé de Téralithe 250 mg à 8 h, prélèvement à 10 h. L’équipe interprète le taux avec les troubles neurologiques et le doublement de la créatinine.',
+   'Préciser forme et dose de lithium, heures de dernière prise et de prélèvement, symptômes, interactions et fonction rénale. À deux heures de la prise, ce résultat n’est pas une lithiémie résiduelle. Répéter les dosages en urgence.',
+   'Pour la forme immédiate, le dosage de suivi à douze heures ne s’applique pas à ce prélèvement précoce. En situation symptomatique, ne pas attendre un horaire théorique pour évaluer et traiter.',
+   'Un résultat précoce et un taux résiduel n’ont pas la même signification.','Les limites du laboratoire ne renseignent pas sur l’exposition ni la gravité.',
+   {duration:3360,play:'Repérage de la prise et du prélèvement',sampling:[8,10],mood:'sick'})
+ },
+ p12:{
+  1:R('lit/obs','Au début de la garde','Sous halopéridol récent, Louis a une température de 39,6 °C, une rigidité généralisée et une altération de conscience.',
+   'Que faire immédiatement devant ce syndrome ?',
+   'Arrêter le neuroleptique, alerter la réanimation et soutenir les fonctions vitales|Attendre l’heure de la prochaine dose pour réévaluer|Augmenter l’halopéridol devant la rigidité',
+   'tel/Réanimation','L’équipe interrompt l’exposition au neuroleptique. Surveillance et soins de support commencent avec les renforts.',
+   'Suspecter un syndrome malin des neuroleptiques. Arrêter immédiatement le produit suspect, alerter la réanimation, évaluer et soutenir les fonctions vitales. Refroidir et rechercher les complications.',
+   'Une fièvre avec rigidité et trouble de conscience sous neuroleptique impose une prise en charge sans attendre la biologie. Rechercher aussi les diagnostics différentiels, dont le sepsis.',
+   'L’état de conscience se dégrade pendant l’attente.','L’exposition au médicament suspect augmenterait.',{mood:'sick',sleep:true}),
+  5:R('lit/ide','À l’arrivée des renforts','L’ordonnance a changé hier. Le médecin demande de retracer les expositions. Que faut-il reprendre dans les transmissions ?',
+   'Quelles données documenter pour préciser le rôle du médicament ?',
+   'Début, changement de dose, voie, prises réellement reçues et chronologie des signes|Uniquement la pression du matin et le nombre de comprimés en stock|La date prévue de reprise automatique le soir même',
+   'rx/Expositions','La feuille confirme une introduction récente et une augmentation de dose la veille. L’équipe recherche aussi les autres médicaments en cause.',
+   'Reconstituer l’exposition réelle à tous les antagonistes dopaminergiques et les modifications récentes. Noter la chronologie de la fièvre, de la rigidité, du trouble de conscience et des signes dysautonomiques.',
+   'Les délais orientent l’imputabilité. Une chronologie compatible ne dispense pas de rechercher une autre cause en parallèle.',
+   'Les médicaments en stock ne disent pas ce que Louis a reçu.','Une réintroduction n’a pas sa place pendant l’épisode aigu.',{mood:'sick',sleep:true})
+ },
+ p13:{
+  3:R('lit/obs','Pendant la surveillance','QTc à 516 ms et potassium à 3,0 mmol/L. L’halopéridol n’a pas été donné. La correction est engagée sous responsabilité médicale.',
+   'Quel suivi vérifie l’effet des premières mesures sur la repolarisation ?',
+   'Monitorage, nouveau tracé avec QTc et contrôle du potassium et du magnésium|Contrôle isolé de la tension après le repas|Attente de la fin du traitement anti-infectieux avant le prochain ECG',
+   'tracé/ECG de contrôle','Après les premières mesures, QTc encore à 505 ms et potassium à 3,8 mmol/L. Le magnésium est à 0,53 mmol/L, inférieur à la normale du laboratoire.',
+   'Maintenir une surveillance rythmique et contrôler ECG, QTc, kaliémie et magnésémie après intervention. Faire réévaluer sans délai un QTc encore supérieur à 500 ms et corriger les facteurs persistants.',
+   'Le QTc est un intervalle corrigé pour la fréquence. Un potassium revenu dans la norme ne garantit pas la normalisation de la repolarisation.',
+   'La pression ne mesure pas la repolarisation ventriculaire.','Le risque est présent pendant les soins actuels.',
+   {duration:3440,play:'Comparaison des deux tracés',qtc:[516,505]}),
+  4:R('lit/bilan','Le QTc reste allongé','Suzanne s’apaise. La magnésémie est basse. L’ordonnance habituelle comporte Seroplex. Le médicament prévu en cas d’agitation reste visible sur l’ancienne feuille.',
+   'Quelle vérification coordonner avec le prescripteur ?',
+   'Revoir l’escitalopram et les autres médicaments allongeant le QT, corriger les ions et contrôler le tracé|Négliger les traitements habituels dès que la patiente est calme|Réintroduire les deux médicaments en espaçant les prises',
+   'boites/Vérification de la prescription','Seroplex contient de l’escitalopram et Haldol de l’halopéridol. L’association est écartée. La prescription et la surveillance sont revues.',
+   'Rechercher chaque médicament qui allonge le QT et les interactions, y compris les prescriptions conditionnelles. Ne pas associer halopéridol et escitalopram. Faire réévaluer immédiatement les traitements et corriger les anomalies ioniques sous contrôle ECG.',
+   'L’espacement des prises ne supprime pas le cumul du risque électrique. Le calme clinique n’est pas un indicateur de QTc.',
+   'L’ordonnance habituelle peut entretenir l’anomalie.','Une interaction pharmacodynamique peut persister entre deux prises.',
+   {label:'ECG et ions',read:['QTc   505 ms','Mg   0,53 mmol/L'],duration:2950,play:'Comparaison des boîtes',packs:[['Seroplex','Traitement habituel','Escitalopram','Antidépresseur'],['Haldol','Ligne non donnée','Halopéridol','Neuroleptique']]})
+ },
+ patch:{
+  4:R('lit/ide','Après retrait des deux dispositifs','Violette reste pâle et se sent partir. Le médecin est appelé. Son pouls est toujours très lent.',
+   'Quelle conduite maintenir maintenant ?',
+   'Évaluation urgente du malaise, surveillance du rythme, de la pression et de la vigilance|Reposer un patch dès que les nausées cessent|Attendre le changement du lendemain',
+   'scope/Bradycardie symptomatique','Pouls à 42/min et pression à 88/50 mmHg. L’équipe maintient les soins urgents et enregistre un ECG. Aucun nouveau patch n’est posé.',
+   'Maintenir l’alerte et le soutien des fonctions vitales. Documenter le rythme par ECG, surveiller pression, vigilance et respiration et demander rapidement un avis spécialisé ou toxicologique. Vérifier le retrait complet.',
+   'Le retrait interrompt l’apport par les dispositifs mais ne supprime pas instantanément leurs effets.',
+   'Le malaise et le pouls lent persistent.','Une mauvaise tolérance circulatoire est possible maintenant.',
+   {mood:'sick',duration:3180,play:'Contrôle du moniteur',monitor:[42,88,50,96]})
+ },
  lung:{
   2:R('lit/bilan','Sous oxygène à l’hôpital','Le test confirme la grippe au quatrième jour des symptômes. Margot reste hospitalisée pour l’atteinte respiratoire sévère.',
    'Quelle conduite anti-infectieuse discuter dès maintenant ?',

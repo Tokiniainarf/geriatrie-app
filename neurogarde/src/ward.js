@@ -299,8 +299,8 @@ function patient(idx,staff=null,relative=false){
   const side=i?1:-1;
   const p=group(joint,side*.097,-.203,.082);
   p.rotation.y=side*.591;
-  box(p,0xffdeac,0,0,0,.126,.133,.012,.008);
-  box(p,0xfff0cc,0,0,.007,.098,.103,.005,.004);
+  cyl(p,0xffdeac,0,0,0,.067,.012).rotation.x=pi/2;
+  cyl(p,0xfff0cc,0,0,.007,.058,.005).rotation.x=pi/2;
   for(const z of [-1,1])box(p,0xdfb66f,0,.044*z,.011,.068,.007,.002);
   const x=i?.016:0;
   box(p,0x765643,x,.008,.011,.006,.036,.003);

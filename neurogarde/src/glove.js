@@ -120,10 +120,13 @@ export function createGlove({group,cyl},parent,right=true,bare=false){
    }
    pos.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()
  }
- function place(target,{grip=.9,point=0,size=1,angle=right?.84:-.84,tilt=-.46,roll=0,anchor='pinch',camera=null}={}){
+ function place(target,{grip=.9,point=0,size=1,angle=right?.84:-.84,tilt=-.46,roll=0,anchor='pinch',openTo=null,opening=0,camera=null}={}){
    bend(grip,point);
    root.visible=true;
    const contact=anchor==='thumb'?tip(matrices,0):anchor==='palm'?vec(0,.596,-.264):anchor==='pinch'?tip(matrices,0).lerp(tip(matrices,1),.5):tip(matrices,1);
+   // Le même point de contact passe progressivement de la pince à la paume
+   // ou à l’index sans téléporter le poignet à l’ouverture des doigts.
+   if(openTo&&opening>0)contact.lerp(openTo==='palm'?vec(0,.596,-.264):tip(matrices,1),clamp(opening,0,1));
    contact.x*=sign;
    root.scale.setScalar(size);
    root.rotation.set(tilt,roll,angle,'ZXY');

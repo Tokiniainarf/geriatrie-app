@@ -1,6 +1,20 @@
 // Une suite est appendue au cas d'origine. Les indices historiques restent
 // stables, y compris les erreurs à réviser et les observations déjà cotées.
 export const references={
+ signal:['Code de la santé publique · Déclaration des effets indésirables, R. 5121-161','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000047950830'],
+ cutane:['Base publique · Réactions locales à la rivastigmine','https://base-donnees-publique.medicaments.gouv.fr/medicament/63927615/extrait'],
+ haloperidol:['Base publique · Halopéridol, contre-indications et surveillance','https://base-donnees-publique.medicaments.gouv.fr/medicament/62237643/extrait'],
+ haloperidolIM:['Base publique · Halopéridol, QT et syndrome malin','https://base-donnees-publique.medicaments.gouv.fr/medicament/65374654/extrait'],
+ geriaHal:['MHRA · Halopéridol et confusion du sujet âgé','https://www.gov.uk/drug-safety-update/haloperidol-haldol-reminder-of-risks-when-used-in-elderly-patients-for-the-acute-treatment-of-delirium'],
+ rhabdo:['AAST · Rhabdomyolyse et prévention des complications','https://tsaco.bmj.com/content/7/1/e000836'],
+ escitalopram:['Base publique · Escitalopram et QT','https://base-donnees-publique.medicaments.gouv.fr/medicament/60774865/extrait'],
+ tdp:['AHA · Tachycardie ventriculaire polymorphe et QT long','https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support'],
+ lithium:['Base publique · Téralithe et horaires de prélèvement','https://base-donnees-publique.medicaments.gouv.fr/medicament/62124478/extrait'],
+ extrip:['EXTRIP · Intoxication au lithium et épuration extrarénale','https://www.extrip-workgroup.org/lithium'],
+ parkinson:['NICE NG71 · Respect des horaires et maladie de Parkinson','https://www.nice.org.uk/guidance/ng71/chapter/recommendations'],
+ parkOral:['NHS SPS · Antiparkinsoniens et troubles de déglutition','https://www.sps.nhs.uk/articles/parkinsons-disease-medicines-in-swallowing-difficulties/'],
+ patch:['EMA · Exelon, notice des dispositifs transdermiques','https://www.ema.europa.eu/fr/documents/product-information/exelon-epar-product-information_fr.pdf'],
+ rivastigmine:['Base publique · Rivastigmine transdermique et reprise','https://base-donnees-publique.medicaments.gouv.fr/medicament/64501892/extrait'],
  breath:['Assurance Maladie · Essoufflement soudain et détresse','https://www.ameli.fr/assure/sante/themes/essoufflement-recent/je-suis-brutalement-essouffle-et-j-ai-du-mal-respirer-que-faire'],
  conduction:['ACC · Troubles de conduction après TAVI','https://www.acc.org/latest-in-cardiology/ten-points-to-remember/2020/10/20/20/59/2020-acc-expert-consensus-conduction-disturbances'],
  sepsis:['HAS · Parcours de soins du sepsis, 2025','https://www.has-sante.fr/upload/docs/application/pdf/2025-02/reco_sepsis.pdf#page=42'],
@@ -67,7 +81,7 @@ export const references={
 };
 export const rooms={cab:'Consultation',lit:'Chambre',dom:'Domicile',kine:'Rééducation'};
 export const views={p:'Patient',ide:'Infirmière',fam:'Proche',tel:'Appel',obs:'Observation',doc:'Dossier',
- bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie',stylos:'Stylos d’insuline',semelle:'Chaussure',glucagon:'Glucagon nasal',scope:'Moniteur',echo:'Échographie',scanner:'Scanner',lame:'Microscopie',voie:'Voies urinaires'};
+ bilan:'Résultats',plan:'Plan de soins',rx:'Traitements',lever:'Transfert',mesure:'Mesure',lunettes:'Lunettes',auditif:'Appareil auditif',diurese:'Poche graduée',boites:'Traitements',complement:'Collations',poids:'Pesée',gobelet:'Verre à anses',cuillere:'Contrôle de texture',glucose:'Glycémie',stylos:'Stylos d’insuline',semelle:'Chaussure',glucagon:'Glucagon nasal',scope:'Moniteur',echo:'Échographie',scanner:'Scanner',lame:'Microscopie',voie:'Voies urinaires',posePatch:'Pose du patch',patchUse:'Après retrait',tracé:'ECG',horaire:'Heures de prise'};
 export function R(where,at,cue,ask,options,destination,event,evc,why,miss1,miss2,extra={}){
  const [place,voice]=where.split('/');
  const [action,subject]=destination.split('/');
