@@ -73,6 +73,20 @@ test('all dynamically loaded scripts are present in the production output',()=>{
   const scripts=[...html.matchAll(/src: '([^']+)'/g)].map(m=>m[1].split('?')[0]);
   if(isPublic){
     scripts.push(...Array.from(html.matchAll(/<script src="([^"]+)"/g),m=>m[1].split('?')[0]));
+    // La bibliothèque PowerPoint est demandée au premier téléchargement.
+    // Vérifier son URL dans le chargeur et son empreinte dans le cache public.
+    const loader='diffusion/evc-pub-export.js';
+    assert(scripts.includes(loader));
+    const code=fs.readFileSync(path.join(root,artifact,loader),'utf8');
+    const onDemand=Array.from(code.matchAll(/tag\.src='([^']+)'/g),m=>m[1]);
+    assert.deepEqual(onDemand,['diffusion/evc-pub-pptxgen.js']);
+    const worker=fs.readFileSync(path.join(root,artifact,'sw.js'),'utf8');
+    const manifest=JSON.parse(worker.match(/const manifest=(\{[^;]*\});/)[1]);
+    for(const file of onDemand){
+      const bytes=fs.readFileSync(path.join(root,artifact,file));
+      assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),manifest[file]);
+    }
+    scripts.push(...onDemand);
     assert.deepEqual([...scripts].sort(),require('../tools/prepare-pages.cjs').staticFiles.filter(f=>f.endsWith('.js')&&!f.endsWith('-edition.js')&&!f.endsWith('/game.js')).sort());
     assert.doesNotMatch(html,/data-bundle|assets\/|images\/|drive\.google/);
   }else assert.ok(scripts.length>=20);
