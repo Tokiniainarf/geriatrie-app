@@ -32,16 +32,19 @@ permalink: /index.html
 @media (prefers-reduced-motion: reduce){#appPreloader .pl-logo,#appPreloader .pl-fill{animation:none}}
 </style>
 <link rel="stylesheet" href="style.css?v=484fd66b54b4">
+<link rel="stylesheet" href="podcasts.css?v=25d32b4d408f">
 <link rel="stylesheet" href="workspace.css?v=db5203b118c0">
 <link rel="stylesheet" href="pulse.css?v=bc2a7fba8412">
 <link rel="stylesheet" href="mobile.css?v=f1bc2219637e">
 <link rel="stylesheet" href="revision.css?v=41672341b1fe">
 <link rel="stylesheet" href="essentiels.css?v=ac4915ce47c9">
 <link rel="stylesheet" href="protocoles-evc.css?v=b28ed2efe4d5">
+<link rel="stylesheet" href="presentations.css?v=fa13f2030b72">
 <link rel="stylesheet" href="manuel-evc.css?v=ef2504bce78e">
 <link rel="stylesheet" href="evc-annales.css?v=8f0b4e3d9f32">
-<link rel="stylesheet" href="diffusion/evc-pub-lecture.css?v=eecb9571fe08">
+<link rel="stylesheet" href="diffusion/evc-pub-lecture.css?v=157f3f369790">
 <link rel="stylesheet" href="clinical-entretien.css?v=de128f910cac">
+<link rel="stylesheet" href="diffusion/evc-pub-supports.css?v=3d342e3ee6f7">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Aller au contenu</a>
@@ -171,20 +174,235 @@ permalink: /index.html
       <p>Compléments nutritionnels oraux · <button class="rxClear" onclick="Fiches.choose(14)">Voir la fiche nutrition →</button></p>
     </section>
   </div>
+  <div class="view" id="vPresentations"><div class="page-hd"><h1>Présentations</h1></div>
+    <div id="subTabNotebook" class="sub-tab-content">
+      <div id="notebookHub"></div>
+      <div id="notebookPlayer" style="display:none"></div>
+    </div>
+  </div>
+  <!-- PODCASTS AUDIO -->
+  <div class="view" id="vPodcasts">
+    <div class="page-hd">
+      <span class="pod-library-eyebrow">VOTRE BIBLIOTHÈQUE AUDIO</span><h1>Du savoir dans les oreilles.</h1>
+      <p>Vos masterclasses de gériatrie. Écoutez, reprenez, approfondissez.</p>
+    </div>
+
+    <!-- Filters & Search (Spotify Pills Style) -->
+    <div class="pod-filter-section">
+      <div class="pod-search-bar">
+        <input type="search" id="podSearch" aria-label="Rechercher un podcast" placeholder="Titre, thème ou mot-clé…" oninput="Podcasts.filter()">
+      </div>
+      <div class="pod-category-chips" id="podCategoryChips">
+        <button type="button" class="pod-chip active" data-cat="all" onclick="Podcasts.setCategory('all', this)">Tous (27)</button>
+        <button type="button" class="pod-chip" data-cat="cardio" onclick="Podcasts.setCategory('cardio', this)"> Cardio</button>
+        <button type="button" class="pod-chip" data-cat="neuro" onclick="Podcasts.setCategory('neuro', this)"> Neuro-TNC</button>
+        <button type="button" class="pod-chip" data-cat="pharmacology" onclick="Podcasts.setCategory('pharmacology', this)"> Pharmacologie</button>
+        <button type="button" class="pod-chip" data-cat="mobility" onclick="Podcasts.setCategory('mobility', this)"> Mobilité &amp; Chutes</button>
+        <button type="button" class="pod-chip" data-cat="nutrition" onclick="Podcasts.setCategory('nutrition', this)"> Nutrition</button>
+        <button type="button" class="pod-chip" data-cat="ethics" onclick="Podcasts.setCategory('ethics', this)"> Éthique</button>
+      </div>
+    </div>
+
+    <!-- Podcast Tracklist (Spotify List Style) -->
+    <div class="pod-spotify-list" id="podcastsGrid"></div>
+
+
+  </div>
+
+  <!-- BRAINFEED -->
+  <div class="view" id="vFeed">
+    <button type="button" class="bfExitVideos" onclick="goBack()" aria-label="Quitter le Feed">×</button>
+        <span id="bfVideoPosition"></span><div class="bf-header">
+      <button type="button" class="bf-close-btn" onclick="goBack()" aria-label="Retour" title="Retour">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="bf-header-title">
+        <span>Feed</span>
+      </div>
+      <div class="bf-stats-bar">
+        <span id="bfStreak">Jour 1</span>
+        <span id="bfPoints">0 pts</span>
+        <span id="bfCounter">0 / 20</span>
+      </div>
+    </div>
+    <div class="bf-session-tabs" id="bfSessionTabs" role="tablist" aria-label="Contenu du Feed">
+      <button type="button" class="bf-session-tab active" data-session="mix" onclick="BrainFeed.selectSession('mix')" role="tab" aria-selected="true"> Cartes</button>
+      <button type="button" class="bf-session-tab" data-session="visual" onclick="BrainFeed.selectSession('visual')" role="tab" aria-selected="false"> Vidéos</button>
+    </div>
+    <div class="bf-sub-filter-bar" id="bfSubFilterBar">
+      <button type="button" class="bf-sub-chip active" data-filter="all" onclick="BrainFeed.filterSubCategory('all', this)">Du jour</button>
+      <button type="button" class="bf-sub-chip" data-filter="flash" onclick="BrainFeed.filterSubCategory('flash', this)"> Rappels</button>
+      <button type="button" class="bf-sub-chip" data-filter="piege_exam" onclick="BrainFeed.filterSubCategory('piege_exam', this)"> Pièges</button>
+      <button type="button" class="bf-sub-chip" data-filter="quiz_flash" onclick="BrainFeed.filterSubCategory('quiz_flash', this)"> Quiz</button>
+      <button type="button" class="bf-sub-chip" data-filter="cas_choc" onclick="BrainFeed.filterSubCategory('cas_choc', this)"> Cas</button>
+    </div>
+    <div class="pulse-context"><span class="pulse-avatar" aria-hidden="true">G</span><div><strong>Gériatrie · À retenir</strong><span id="pulseTopic">Révision transversale</span></div><span id="pulsePosition" aria-label="Position dans la sélection">1 / 40</span></div>
+    <div class="pulse-scroll-controls"><button id="pulsePrevious" type="button" onclick="BrainFeed.moveBy(-1)" aria-label="Publication précédente">↑</button><button id="pulseNext" type="button" onclick="BrainFeed.moveBy(1)" aria-label="Publication suivante">↓</button><span>Défile pour découvrir</span></div>
+    <div class="bf-progress-track"><div class="bf-progress-fill" id="bfProgress"></div></div>
+    <div class="bf-feed" id="bfFeed">
+      <!-- Slides rendered dynamically by brainfeed.js -->
+    </div>
+    <div class="bf-actions" aria-label="Actions de la publication">
+      <button class="bf-action-btn bf-action-fav" id="bfFavAction" onclick="BrainFeed.actionFav()" aria-label="Garder cette carte">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>Garder</span>
+      </button>
+      <button class="bf-action-btn bf-action-share" onclick="BrainFeed.shareCard()" aria-label="Partager cette carte">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6h14v-6"/></svg>
+        <span>Partager</span>
+      </button>
+      <button class="bf-action-btn bf-action-know" onclick="BrainFeed.actionKnow()" aria-label="Je maîtrise cette carte">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Acquis</span>
+      </button>
+      <button class="bf-action-btn bf-action-fail" onclick="BrainFeed.actionDontKnow()" aria-label="Revoir cette carte">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>À revoir</span>
+      </button>
+    </div>
+    <div class="bf-toast" id="bfToast"></div>
+
+    <!-- PLAYLIST BOTTOM SHEET (DISCRET & IMMERSIF) -->
+    <div class="bf-playlist-sheet-backdrop" id="bfPlaylistBackdrop" onclick="BrainFeed.closePlaylistSheet()"></div>
+    <div class="bf-playlist-sheet" id="bfPlaylistSheet" inert role="dialog" aria-modal="true" aria-label="Vidéos par thème">
+      <div class="bf-sheet-handle-bar" onclick="BrainFeed.closePlaylistSheet()">
+        <div class="bf-sheet-handle"></div>
+      </div>
+      <div class="bf-sheet-header">
+        <div class="bf-sheet-title-group">
+          <h3 class="bf-sheet-title">Vidéos par thème</h3>
+
+        </div>
+        <button type="button" class="bf-sheet-close-btn" onclick="BrainFeed.closePlaylistSheet()" aria-label="Fermer le menu des playlists">✕</button>
+      </div>
+      <div class="bfFind"><input type="search" id="bfSearchVideos" placeholder="Rechercher une vidéo…" aria-label="Chercher dans les vidéos du thème">
+        <span role="status" id="bfSearchCount"></span></div><div class="bf-sheet-tabs" id="bfSheetTabs" role="tablist"></div>
+      <div class="bf-sheet-active-bar" id="bfSheetActiveBar"></div>
+      <div class="bf-sheet-content" id="bfSheetContent"></div>
+    </div>
+  </div>
+
 <div class="view" id="vQuiz"></div>
 <div class="view" id="vErreurs"><h1>À revoir</h1><div id="evcReviewQueue"></div></div>
 <div class="view" id="vCh"></div>
-<div class="view" id="vPresentations"></div>
-<div class="view" id="vPodcasts"></div>
 <div class="view" id="vScores"></div>
 <div class="view" id="vDash"></div>
 <div class="view" id="vDict"></div>
-<div class="view" id="vFeed"></div>
 <div class="view" id="vSet"></div>
 <div class="view" id="vFav"></div>
 <div class="view" id="vGraph"></div>
 <div class="view" id="vFlash"></div>
 </main>
+  <!-- Spotify Docked Mini Player (Fixed at bottom above nav) -->
+  <div class="pod-spotify-mini-player is-hidden" id="podcastPlayerCard">
+    <div class="pod-mini-progress-track" onclick="Podcasts.seekTrack(event, this)" title="Cliquer pour naviguer dans l'audio">
+      <div class="pod-mini-progress-fill" id="podProgressMiniFill"></div>
+    </div>
+    <div class="pod-mini-player-content" onclick="Podcasts.openFullPlayer()" title="Toucher pour ouvrir le lecteur grand écran" style="cursor:pointer">
+      <div class="pod-mini-cover" id="podPlayerCover">
+        <span class="pod-mini-cover-icon" id="podPlayerIcon"></span>
+      </div>
+      <div class="pod-mini-meta">
+        <h3 class="pod-mini-title" id="podPlayerTitle">Sélectionnez un épisode pour écouter</h3>
+        <p class="pod-mini-sub" id="podPlayerSub">Audio haute qualité NotebookLM · Cas &amp; Recommandations EVC</p>
+      </div>
+      <div class="pod-mini-controls">
+        <button type="button" class="pod-mini-ctrl-btn pod-skip-btn" onclick="event.stopPropagation(); Podcasts.replay(15)" title="Reculer de 15s" aria-label="Reculer de 15s">↺15</button>
+        <button type="button" class="pod-mini-play-btn" id="podMainPlayBtn" onclick="event.stopPropagation(); Podcasts.togglePlay()" aria-label="Lecture / Pause">
+          <span class="pod-play-icon">▶</span>
+        </button>
+        <button type="button" class="pod-mini-ctrl-btn pod-skip-btn" onclick="event.stopPropagation(); Podcasts.forward(15)" title="Avancer de 15s" aria-label="Avancer de 15s">15↻</button>
+        <button type="button" class="pod-mini-speed-pill" id="podSpeedCycleBtn" onclick="event.stopPropagation(); Podcasts.cycleSpeed()" title="Vitesse de lecture (1x, 1.25x, 1.5x, 2x)" aria-label="Vitesse de lecture">1x</button>
+        <button type="button" class="pod-mini-close-btn" onclick="event.stopPropagation(); Podcasts.closeMiniPlayer()" aria-label="Fermer le lecteur" title="Fermer le lecteur">✕</button>
+      </div>
+    </div>
+    <!-- Hidden inputs for backward compatibility -->
+    <input type="range" class="pod-progress-slider" id="podProgress" min="0" max="100" value="0" oninput="Podcasts.seek(this.value)" aria-label="Progression audio" style="display:none;">
+    <span id="podCurrentTime" style="display:none;">00:00</span>
+    <span id="podTotalDuration" style="display:none;">--:--</span>
+    <span id="podPlayerBadge" style="display:none;">MASTERCLASS</span>
+  </div>
+
+  <!-- Spotify Full-Screen Now Playing Modal / Bottom Sheet -->
+  <div class="pod-spotify-full-modal" id="podcastFullPlayer" aria-hidden="true">
+    <div class="pod-full-container">
+      <!-- Top Navigation -->
+      <div class="pod-full-header">
+        <button type="button" class="pod-full-chevron" onclick="Podcasts.closeFullPlayer()" aria-label="Réduire le lecteur" title="Réduire">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="pod-full-header-titles">
+          <span class="pod-full-header-eyebrow">EN COURS DE LECTURE</span>
+          <h4 class="pod-full-header-sub" id="podFullHeaderSub">Masterclass Audio NotebookLM</h4>
+        </div>
+        <button type="button" class="pod-full-fav-btn" id="podFullFavBtn" onclick="Podcasts.toggleFav()" aria-label="Favori" title="Mettre en favori">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </button>
+      </div>
+
+      <!-- Large Cover Artwork -->
+      <div class="pod-full-artwork-wrapper">
+        <div class="pod-full-artwork" id="podFullArtwork">
+          <div class="pod-full-ch-badge" id="podFullChBadge">CH 01</div>
+          <div class="pod-full-cover-icon" id="podFullCoverIcon"></div>
+          <div class="pod-full-eq-waves" id="podFullEqWaves" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Titles & Specialty -->
+      <div class="pod-full-meta">
+        <div class="pod-full-title-wrap">
+          <h2 class="pod-full-title" id="podFullTitle">Sélectionnez un épisode</h2>
+          <p class="pod-full-chapter" id="podFullChapter">Ch. 1 — Biologie du vieillissement</p>
+        </div>
+        <div class="pod-full-tags-row" id="podFullTagsRow">
+          <span class="pod-full-pill" id="podFullCatPill">Biologie &amp; EGS</span>
+        </div>
+      </div>
+
+      <!-- Scrubber & Timestamps -->
+      <div class="pod-full-scrubber-box">
+        <div class="pod-full-scrubber-track" id="podFullScrubber" onclick="Podcasts.seekTrack(event, this)">
+          <div class="pod-full-scrubber-fill" id="podFullScrubberFill"></div>
+        </div>
+        <div class="pod-full-times">
+          <span id="podFullCurrentTime">00:00</span>
+          <span id="podFullTotalDuration">18:00</span>
+        </div>
+      </div>
+
+      <!-- Playback Controls (Spotify-Grade with Prev/Next) -->
+      <div class="pod-full-controls">
+        <button type="button" class="pod-full-btn pod-full-speed" id="podFullSpeedBtn" onclick="Podcasts.cycleSpeed()" title="Changer la vitesse (1x, 1.25x, 1.5x, 2x)" aria-label="Vitesse">1x</button>
+        <button type="button" class="pod-full-btn pod-full-prev" onclick="Podcasts.prevPodcast()" title="Épisode précédent" aria-label="Épisode précédent">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="pod-full-play-btn" id="podFullPlayBtn" onclick="Podcasts.togglePlay()" aria-label="Lecture / Pause">
+          <span class="pod-full-play-icon" id="podFullPlayIcon">▶</span>
+        </button>
+        <button type="button" class="pod-full-btn pod-full-next" onclick="Podcasts.nextPodcast()" title="Épisode suivant" aria-label="Épisode suivant">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="pod-full-btn pod-full-skip" onclick="Podcasts.forward(15)" title="Avancer de 15 secondes" aria-label="Avancer de 15 secondes">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span class="pod-skip-num">15</span>
+        </button>
+      </div>
+
+      <!-- High-Yield Notes Accordion -->
+      <div class="pod-full-notes-card">
+        <div class="pod-full-notes-header">
+          <span> Points clés EVC &amp; Recommandations CNEG</span>
+        </div>
+        <div class="pod-full-notes-body" id="podFullNotesBody">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
 <nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"><button type="button" data-v="home" onclick="sw('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Accueil</span></button><button type="button" data-v="feed" onclick="sw('feed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="4"/><path d="m10 8 5 4-5 4Z"/></svg><span>Feed</span></button><button type="button" data-v="podcasts" onclick="sw('podcasts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg><span>Podcasts</span></button><button type="button" data-v="clinique" onclick="sw('clinique')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3M9 18h6m-3-3v6"/></svg><span>Patient</span></button><button type="button" aria-label="Ouvrir le menu" aria-controls="workspaceSidebar" aria-expanded="false" onclick="WorkspaceUI.toggleMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button></nav>
 <noscript>Active JavaScript pour ouvrir les outils de révision.</noscript>
 <script src="neurogarde/src/parcours.js?v=2ac15732691c"></script>
@@ -213,6 +431,11 @@ permalink: /index.html
 <script src="clinical-assistant.js?v=bd49687225e2"></script>
 <script src="diffusion/evc-pub-pharmacie.js?v=b7981bde3c99"></script>
 <script src="workspace.js?v=cdcd953577fc"></script>
+<script src="diffusion/evc-pub-supports.js?v=848d0398fdef"></script>
+<script src="diffusion/evc-pub-cartes.js?v=da3c82476a71"></script>
+<script src="podcasts-app.js?v=f74f08c871fe"></script>
+<script src="notebook-interactive.js?v=9662df2384f2"></script>
+<script src="brainfeed.js?v=4b468525f339"></script>
 <script src="diffusion/evc-pub-liaison.js?v=b999a8627043"></script>
-<script src="diffusion/evc-pub-application.js?v=30b55d6ed3e4"></script>
+<script src="diffusion/evc-pub-application.js?v=0e7a933d336b"></script>
 </body></html>

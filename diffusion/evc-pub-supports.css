@@ -1,0 +1,129 @@
+/* Les trois raccourcis complètent la barre mobile. */
+.publicEdition #vHome .directMedia{grid-template-columns:.8fr 1fr 1.28fr}
+.publicEdition #manualAudio{margin-top:24px}
+.publicEdition #manualAudio summary{font-weight:700;color:var(--accent);padding-block:12px}
+.publicEdition #notebookHub.nbOriginalsFirst #nbArchives{order:0;padding-top:0}
+.publicEdition #nbArchives .nbTile{position:relative}
+.publicEdition #notebookHub #nbArchives .nbTile{grid-template-columns:min(32%,126px) minmax(0,1fr) 12px;gap:12px;padding:12px}
+.publicEdition #notebookHub #nbArchives .nbTile img{width:100%;border-radius:7px;background:var(--accent-soft)}
+.publicEdition #notebookHub #nbArchives .nbTile strong{font-size:clamp(16px,1.35vw,18px)}
+.publicEdition #notebookHub .nbTiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr))}
+.publicEdition #vPresentations .nbFind{gap:8px;margin-bottom:18px}
+.publicEdition #vPresentations .nbFind input{min-width:0}
+.publicEdition #notebookHub [data-resume]{font-variant-numeric:tabular-nums}
+.publicEdition #nbArchives h2{font-size:18px}
+.publicEdition #nbArchives p{font-size:14px}
+.publicEdition #nbArchives [data-deck]:focus-visible,.publicEdition #vPodcasts button:focus-visible{outline-offset:2px!important}
+.publicEdition #vPresentations [hidden]{display:none!important}
+@media (max-width:480px){
+ .publicEdition .nbFind button{flex:auto}
+ .publicEdition #vPresentations .nbFind input{flex:1 1 100%}
+}
+
+/* Le film conserve son format vertical, commandes hors de l’image. */
+.publicEdition #vFeed .bf-choc-timer-chip .bf-choc-time{position:static!important;inset:auto!important;color:inherit!important;font:inherit!important;transform:none!important}
+.publicEdition #vFeed:not(.bf-session-reels) :is(.bfExitVideos,#bfVideoPosition){display:none}
+.publicEdition #vFeed.bf-session-reels{
+ --topSpace:calc(62px + env(safe-area-inset-top));
+ --lowSpace:calc(66px + env(safe-area-inset-bottom));
+ --filmH:min(177.7778vw,calc(100dvh - var(--topSpace) - var(--lowSpace)),850px);
+ --filmW:calc(var(--filmH)*.5625);
+}
+.publicEdition #vFeed.bf-session-reels #bfSessionTabs{width:max-content!important;top:calc(6px + env(safe-area-inset-top))!important;max-width:60vw!important;height:46px!important;justify-content:center!important;box-shadow:none!important}
+.publicEdition #vFeed.bf-session-reels :is(.bfExitVideos,#bfVideoPosition){
+ position:absolute;z-index:24;top:calc(7px + env(safe-area-inset-top));height:44px;
+ display:flex;align-items:center;justify-content:center;color:#e5edf6;
+}
+.publicEdition #bfVideoPosition{right:max(calc(50% - 233px),14px);font:600 13px var(--display);font-variant-numeric:tabular-nums}
+.publicEdition #vFeed .bfExitVideos{left:max(calc(50% - 233px),10px);border:1px solid #ffffff36;border-radius:50%;background:#162431;width:44px;font:400 25px/1 var(--display)}
+.publicEdition #vFeed.bf-session-reels .bf-reel-exit-btn{display:none!important}
+.publicEdition #vFeed.bf-session-reels .bf-slide{padding:0!important}
+.publicEdition #vFeed.bf-session-reels .bf-reel-single-page{
+ position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;
+ padding:var(--topSpace) 0 var(--lowSpace)!important;box-sizing:border-box!important;
+}
+.publicEdition #vFeed.bf-session-reels .bf-reel-fullstack{
+ height:var(--filmH)!important;width:var(--filmW)!important;overflow:visible!important;
+ max-height:none!important;max-width:none!important;margin:0!important;
+ border:0!important;box-shadow:none!important;position:relative!important;inset:auto!important;
+}
+.publicEdition #vFeed.bf-session-reels .bf-reel-fullstack .bf-reel-media{
+ height:100%!important;width:100%!important;inset:0!important;overflow:visible!important;
+ border:0!important;max-height:none!important;max-width:none!important;
+}
+.publicEdition #vFeed.bf-session-reels .bf-reel-fullstack video.bf-reel-video{object-fit:contain!important;border-radius:10px!important}
+.publicEdition #vFeed.bf-session-reels .bf-reel-media .bf-reel-actions-column{
+ inset:calc(100% + 10px) auto auto 50%!important;transform:translateX(-50%)!important;
+ display:flex!important;flex-direction:row!important;justify-content:space-between!important;
+ gap:4px!important;width:clamp(min(310px,96vw),calc(var(--filmW) - 8px),416px)!important;
+}
+.publicEdition #vFeed.bf-session-reels .bf-reel-actions-column button.bf-reel-action-btn{
+ width:19%!important;max-width:77px!important;height:46px!important;line-height:1!important;box-shadow:none!important;
+ display:flex!important;flex-direction:column!important;gap:2px!important;justify-content:center!important;
+ background:#172434!important;border:1px solid #ffffff30!important;border-radius:14px!important;
+}
+.publicEdition #vFeed.bf-session-reels .bf-reel-actions-column button:is(.is-unmuted,.is-filtered){background:#145846!important}
+.publicEdition #vFeed.bf-session-reels .bf-reel-actions-column .bf-act-label,
+.publicEdition #vFeed.bf-session-reels .bf-reel-actions-column .bf-sound-icon{
+ font:600 12px/1.05 var(--display)!important;letter-spacing:0!important;text-transform:none!important;color:#fff!important
+}
+.publicEdition #vFeed.bf-session-reels .bf-reel-actions-column .bf-act-icon:empty{display:none!important}
+.publicEdition #vFeed .bfReelCaption{inset:auto 10px 12px!important;max-height:46%;padding:12px}
+.publicEdition #vFeed.bf-session-reels .bf-reel-media .reel-review-note{top:12px!important;left:8px;right:8px;max-height:29%;overflow:auto}
+.publicEdition #vFeed .bf-reel-media.is-playing .reel-review-note{visibility:hidden}
+.publicEdition #vFeed .bf-reel-media.bf-media-missing .bfReelCaption{max-height:70%}
+.publicEdition #vFeed .bfRetry{min-height:44px}
+.publicEdition #vFeed #bfPlaylistSheet:not(.is-open){visibility:hidden}
+.publicEdition #vFeed #bfPlaylistSheet{max-height:94dvh!important}
+.publicEdition #vFeed .bfFind{padding:0 18px 8px;flex-shrink:0}
+.publicEdition #vFeed .bfFind input{width:100%;height:44px;padding:8px 14px;border:1px solid #486279;border-radius:13px;font:400 16px var(--display);color:white;background:#202e40;outline-offset:1px}
+.publicEdition #vFeed .bfFind input::placeholder{color:#c5d5e5}
+.publicEdition #bfSearchCount:not(:empty){display:block;font-size:14px;color:#99eaca;padding-top:8px}
+.publicEdition #vFeed #bfPlaylistSheet .bf-sheet-video-card[hidden]{display:none!important}
+.publicEdition #vFeed #bfSheetContent .bf-sheet-video-card{min-height:max-content!important;padding:12px!important;gap:10px!important}
+.publicEdition #vFeed #bfPlaylistSheet :is(.bf-sheet-card-title,.bf-sheet-card-desc,.bf-sheet-active-name,.bf-sheet-active-desc){white-space:normal!important;line-height:1.32!important}
+.publicEdition #vFeed #bfPlaylistSheet .bf-sheet-card-title{font-size:15px!important}
+.publicEdition #vFeed #bfPlaylistSheet .bf-sheet-card-desc{font-size:13px!important;color:#c3cede!important}
+.publicEdition #vFeed #bfPlaylistSheet :is(.bf-sheet-tab,.bf-sheet-apply-btn){min-height:42px}
+.publicEdition #vFeed #bfPlaylistSheet .bf-sheet-tab.active{background:#09695e!important}
+.publicEdition #vFeed #bfPlaylistSheet .bf-sheet-card-tag{display:none!important}
+.publicEdition #podcastsGrid .podBookmark{display:block;width:100%;height:5px;border:0;margin:0 0 12px;accent-color:#97ebbf}
+.publicEdition #podcastsGrid .podLoved{color:#9ce7b9}
+.publicEdition #vPodcasts .page-hd h1{font-size:clamp(28px,3vw,36px)!important}
+.publicEdition #vPodcasts .page-hd p{font-size:15px;line-height:1.45}
+.publicEdition #vPodcasts #podCount{font-size:15px;color:#bbebce}
+.publicEdition #vPodcasts #podcastsGrid{padding-bottom:105px}
+@media (orientation:landscape) and (max-height:540px){
+ .publicEdition #vFeed.bf-session-reels{--topSpace:10px;--lowSpace:15px;--filmH:calc(100dvh - 25px)}
+ .publicEdition #vFeed.bf-session-reels #bfSessionTabs{top:50%!important;left:calc((100vw - var(--filmW)) / 4)!important;transform:translate(-50%,-50%)!important;flex-direction:column!important;height:auto!important;border-radius:20px!important}
+ .publicEdition #vFeed.bf-session-reels #bfVideoPosition{bottom:22px;top:auto;left:0;right:auto;width:calc((100vw - var(--filmW)) / 2)}
+ .publicEdition #vFeed.bf-session-reels .bf-reel-media .bf-reel-actions-column{
+   inset:50% auto auto calc(100% + 16px)!important;transform:translateY(-50%)!important;flex-direction:column!important;width:73px!important;
+ }
+ .publicEdition #vFeed.bf-session-reels .bf-reel-actions-column button.bf-reel-action-btn{width:100%!important;height:min(46px,16dvh)!important}
+ .publicEdition #vFeed #bfPlaylistSheet{max-height:100dvh!important}
+ .publicEdition #vFeed #bfPlaylistSheet :is(.bf-sheet-handle-bar,.bf-sheet-active-desc){display:none!important}
+ .publicEdition #vFeed #bfPlaylistSheet .bf-sheet-header{padding:4px 16px!important}
+ .publicEdition #vFeed #bfPlaylistSheet .bf-sheet-active-bar{margin:0 12px 4px!important;padding:3px 8px!important}
+ .publicEdition #vFeed #bfSheetContent{min-height:72px!important}
+}
+
+
+/* La pause doit laisser les légendes du film lisibles. */
+.publicEdition #vFeed.bf-session-reels .bf-reel-media .bf-reel-play-overlay{
+ background:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none;
+ justify-content:flex-start!important;align-items:flex-start!important;padding:12px!important
+}
+.publicEdition #vFeed .bf-reel-media .bf-reel-play-circle{width:48px;height:48px;background:#102633e8;animation:none;box-shadow:none;border:1px solid #fff9}
+.publicEdition #vFeed .bf-reel-media .bf-reel-play-triangle{width:0;height:0;border-left:15px solid white;border-top:10px solid transparent;border-bottom:10px solid transparent;font-size:0}
+.publicEdition #vFeed .bf-reel-media .bf-reel-play-hint{display:none!important}
+.publicEdition #vFeed.bf-session-reels .bf-reel-media .reel-review-note{left:68px}
+.publicEdition #vFeed .bf-choc-timer-chip{display:inline-flex!important;align-items:center;gap:3px;white-space:nowrap;min-width:max-content}
+.publicEdition #vFeed #bfPlaylistSheet{height:min(88dvh,740px)!important}
+.publicEdition #vFeed #bfSheetContent{overscroll-behavior:contain}
+.publicEdition:has(#vFeed.active,#vClinique.active) #podcastPlayerCard{display:none!important}
+.publicEdition #podcastsGrid .podBookmark{appearance:none;-webkit-appearance:none;overflow:hidden;border-radius:4px;background:#416055}
+.publicEdition #podcastsGrid .podBookmark::-webkit-progress-bar{background:#416055}
+.publicEdition #podcastsGrid .podBookmark::-webkit-progress-value{background:#97ebbf}
+.publicEdition .mediaOffline{padding:10px 12px;border:1px solid currentColor;line-height:1.45;border-radius:12px;margin:12px 0}
+.publicEdition #vPodcasts .mediaOffline{color:#d5f3df}

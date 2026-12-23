@@ -872,6 +872,13 @@ const BrainFeed = (() => {
       });
     });
 
+    // L’édition Pages reprend les cartes filtrées par ce même moteur lors du build.
+    // Les rappels restent ceux du navigateur, y compris pour les anciennes sauvegardes.
+    if (typeof feedRecall !== 'undefined' && typeof feedCases !== 'undefined') {
+      const restore = c => ({ ...c, srs: srs[c.srsKey] || { ease: 2.5, interval: 0, nextReview: 0 } });
+      flashRecall.push(...feedRecall.map(restore));
+      casChoc.push(...feedCases.map(restore));
+    }
     return { memoJour, casChoc, quizFlash, chiffreCle, citation, piegeExam, flashRecall, visualExplanations: [...nativeDiagrams, ...uniqueVisualExplanations], allFlash, srs };
   }
 
@@ -1127,6 +1134,7 @@ const BrainFeed = (() => {
     if (session === activeSession && deck.length) return;
     if (activeSession === 'visual') lastReel = deck[idx]?.id || '';
     activeSession = session;
+    window.EvcPublic?.feedTab?.(session === 'visual');
 
     if (observer) observer.disconnect();
     activeTimers.forEach(t => clearTimeout(t));
@@ -1200,9 +1208,23 @@ const BrainFeed = (() => {
     if (unavailable) {
       vid.dataset.err='1';
       box.classList.add('bf-media-missing');
+      const actions=box.querySelector('.bfAfterVideo');
+      if(actions&&!actions.querySelector('.bfRetry')){
+        const retry=document.createElement('button');
+        retry.type='button';retry.className='bfRetry';retry.textContent='Réessayer';
+        retry.onclick=()=>{
+          delete vid.dataset.err;
+          box.classList.remove('bf-media-missing','bf-finished');
+          box.classList.add('is-paused');
+          retry.remove();
+          vid.load();
+          toggleReelPlay(null,box);
+        };
+        actions.prepend(retry);
+      }
     }
     const label=box.querySelector('.bf-recall-label');
-    if(label) label.textContent=unavailable?'Vidéo indisponible':'À retenir';
+    if(label) label.textContent=unavailable?(navigator.onLine===false?'Hors ligne · vidéo indisponible':'Vidéo indisponible'):'À retenir';
   }
 
   function onReelPlay(vid) {
@@ -1371,6 +1393,8 @@ const BrainFeed = (() => {
               <div class="bf-media-container bf-reel-media is-paused" onclick="BrainFeed.toggleReelPlay(event, this)">
                 <video class="bf-visual-media bf-reel-video"
                   aria-label="${esc(topic)}"
+                  tabindex="0"
+                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();BrainFeed.toggleReelPlay(event,this.parentElement)}"
                   data-src="${esc(src)}"
                   muted
                   playsinline
@@ -1492,6 +1516,9 @@ const BrainFeed = (() => {
   }
 
   function renderSlide(card, slideIdx) {
+    if (typeof feedSource === 'function' && (card.media || card.image)) {
+      card = { ...card, media: feedSource(card.media), image: feedSource(card.image) };
+    }
     const slide = document.createElement('div');
     slide.className = 'bf-slide';
     slide.dataset.type = card.type;
@@ -2249,6 +2276,7 @@ const BrainFeed = (() => {
     feed.querySelectorAll('.bf-slide').forEach(s => {
       const on = parseInt(s.dataset.idx, 10) === idx;
       s.classList.toggle('bf-slide-active', on);
+      s.inert = !on;
       syncSlideMedia(s, on);
     });
     updateActionRail();
@@ -2343,6 +2371,8 @@ const BrainFeed = (() => {
   function updateHeader() {
     const position = document.getElementById('pulsePosition');
     if (position) position.textContent = deck.length ? `${idx + 1} / ${deck.length}` : 'Terminé';
+    const videoPosition=document.getElementById('bfVideoPosition');
+    if(videoPosition)videoPosition.textContent=activeSession==='visual'?`${idx+1} / ${deck.length}`:'';
     const topic = document.getElementById('pulseTopic');
     if (topic) topic.textContent = getChapterName(deck[idx]?.chapter) || 'Révision transversale';
     const prefix = document.querySelector('#vFeed .pulse-context strong');
@@ -2610,6 +2640,18 @@ const BrainFeed = (() => {
         return;
       }
     }
+    const dialog=document.getElementById('bfPlaylistSheet');
+    if (dialog?.classList.contains('is-open')) {
+      if (e.key==='Tab') {
+        const controls=[...dialog.querySelectorAll('input,button,[tabindex="0"]')].filter(el=>el.offsetWidth);
+        const edge=e.shiftKey?controls[0]:controls.at(-1);
+        if (document.activeElement===edge) {
+          e.preventDefault();
+          (e.shiftKey?controls.at(-1):controls[0])?.focus();
+        }
+      }
+      return;
+    }
     if (e.target?.closest?.('input,textarea,select,button,a,[contenteditable="true"]') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (activeSession==='visual' && e.key===' ') {
       const media=activeSlide()?.querySelector('.bf-reel-media');
@@ -2748,7 +2790,7 @@ const BrainFeed = (() => {
     activeTimers.forEach(t => clearTimeout(t));
     activeTimers.clear();
     document.removeEventListener('keydown', onKeyDown);
-    closePlaylistSheet();
+    closePlaylistSheet(false);
     const feed = document.getElementById('bfFeed');
     if (feed && feedScrollHandler) feed.removeEventListener('scroll', feedScrollHandler);
     feedScrollHandler = null;
@@ -2758,26 +2800,61 @@ const BrainFeed = (() => {
      PLAYLIST BOTTOM SHEET CONTROLLER (OPTION 1 — 100% IMMERSIF)
      ═══════════════════════════════════════════════════════════════ */
 
+  let pausedForSheet;
   function openPlaylistSheet(e) {
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+    const player=activeSlide()?.querySelector('video');
+    pausedForSheet=player&&!player.paused ? player : null;
+    pausedForSheet?.pause();
+    const search=document.getElementById('bfSearchVideos');
+    if(search){search.value='';search.oninput=filterVideos}
     sheetSelectedPlaylist = activePlaylist;
     renderPlaylistSheet();
     const sheet = document.getElementById('bfPlaylistSheet');
     const backdrop = document.getElementById('bfPlaylistBackdrop');
-    if (sheet) sheet.classList.add('is-open');
+    if (sheet) {
+      sheet.inert=false;
+      sheet.classList.add('is-open');
+      sheet.querySelector('.bf-sheet-close-btn')?.focus({preventScroll:true});
+    }
     if (backdrop) backdrop.classList.add('is-open');
   }
 
-  function closePlaylistSheet() {
+  function closePlaylistSheet(resume=true) {
     const sheet = document.getElementById('bfPlaylistSheet');
     const backdrop = document.getElementById('bfPlaylistBackdrop');
-    if (sheet) sheet.classList.remove('is-open');
+    if (sheet){
+      const wasOpen=sheet.classList.contains('is-open');
+      sheet.classList.remove('is-open');
+      sheet.inert=true;
+      if (resume&&wasOpen) activeSlide()?.querySelector('.bf-act-playlist')?.focus({preventScroll:true});
+    }
+    if(resume&&pausedForSheet?.isConnected)pausedForSheet.play().catch(()=>{});
+    pausedForSheet=null;
     if (backdrop) backdrop.classList.remove('is-open');
   }
 
   function selectSheetTab(pId) {
     sheetSelectedPlaylist = pId || 'all';
     renderPlaylistSheet();
+    document.getElementById('bfSheetTabs')?.querySelector('.active')?.focus();
+  }
+
+  function filterVideos() {
+    const search=document.getElementById('bfSearchVideos');
+    const list=document.getElementById('bfSheetContent');
+    if (!search||!list) return;
+    const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+    const words=normalize(search.value||'').trim().split(/\s+/);
+    let count=0;
+    for (const card of list.querySelectorAll('.bf-sheet-video-card')){
+      const terms=normalize(card.textContent);
+      card.hidden=!words.every(w=>terms.includes(w));
+      if (!card.hidden) count++;
+    }
+    const status=document.getElementById('bfSearchCount');
+    if(status)status.textContent=search.value ? count ? count+' vidéo'+(count>1?'s':'') : 'Aucune vidéo dans ce thème' : '';
+    list.scrollTop=0;
   }
 
   function applyPlaylist(pId) {
@@ -2869,6 +2946,7 @@ const BrainFeed = (() => {
         </div>
       `;
     }).join('');
+    filterVideos();
   }
 
   return {

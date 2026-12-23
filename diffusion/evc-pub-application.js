@@ -93,6 +93,7 @@ window.EvcPublic={
     <strong class="ch-row-title">${esc(ch.t)}</strong><span class="chapterTopic">${match?'→ '+esc(match.name):esc(ch.topic)}</span></span>`;
  },
  practice(n){sw('quiz',{n})},
+ feedTab(videos){if(S.view==='feed')putRoute({mode:videos?'videos':'feed'},true)},
  onIndex(){putRoute({mode:'synth'},true)},
  paper(id,n){putRoute({sujet:id,question:n>1?n:null},true)}
 };
@@ -126,13 +127,26 @@ function idleReading(){
  // Invalider le segment avant d'annuler empêche le départ du suivant.
  if(liveVoice){liveVoice=null;speechSynthesis.cancel()}
 }
+function offlineMedia(){
+ const view=appViews.get(S.view);
+ if(!view)return;
+ view.querySelector('.mediaOffline')?.remove();
+ if(navigator.onLine!==false)return;
+ const label={podcasts:'Hors ligne. Les repères restent disponibles. Reconnecte-toi pour écouter les épisodes.',
+   presentations:'Hors ligne. Les diaporamas d’origine demandent une connexion. Les révisions EVC restent accessibles.'}[S.view];
+ if(label)view.querySelector('.page-hd')?.insertAdjacentHTML('afterend','<p class="mediaOffline" role="status">'+label+'</p>');
+}
 function sw(view,opts={}){
  if(S.view==='clinique'&&view!=='clinique'){
    document.querySelector('#clinicalApp .it-local')?._conversation?.stop();
    document.dispatchEvent(new CustomEvent('entretien:pause'));
  }
  if(!appViews.has(view))view='home';
- for(const v of ['feed','quiz','flash'])if(v!==view)appViews.get(v).replaceChildren();
+ if(S.view==='feed')BrainFeed.destroy();
+ if(S.view==='podcasts')Podcasts.closeFullPlayer();
+ if(NotebookUI.nb())NotebookUI.close();
+ if(view==='feed'||view==='clinique')byId('podAudioElement')?.pause();
+ for(const v of ['quiz','flash'])if(v!==view)appViews.get(v).replaceChildren();
  if(view==='ch'&&!GuideEVC[opts.chapter-1])view='library';
  idleReading();closeSearch();
  const target=appViews.get(view);
@@ -146,6 +160,7 @@ function sw(view,opts={}){
      if(opts.locationInChapter?.has(name))route[name]=opts.locationInChapter.get(name);
    }
  }
+ if(view==='feed'&&opts.videos)route.mode='videos';
  if(view==='quiz'&&opts.n)route={mode:view,n:opts.n};
  if(view==='presentations'&&opts.n)route={mode:view,n:opts.n,page:(opts.page||0)+1};
  if(view==='sujets'&&opts.paper)route={sujet:opts.paper,question:opts.index||null};
@@ -154,7 +169,7 @@ function sw(view,opts={}){
  WorkspaceUI.syncNavigation(view);
  window.scrollTo({top:0,behavior:'instant'});
  switch(view){
-  case 'home':case 'library':renderHome();break;
+  case 'home':case 'library':renderHome();if(view==='library')renderListening();break;
   case 'ch':renderChapter(opts.chapter,opts.locationInChapter);break;
   case 'synth':if(!opts.fiche&&Fiches.current)Fiches.back();else Fiches.render();break;
   case 'sujets':EvcAnnals.papers(opts.paper,opts.index);break;
@@ -164,14 +179,16 @@ function sw(view,opts={}){
   case 'proto':renderProto();break;
   case 'meds':Medicaments.render();break;
   case 'presentations':renderSlides(opts.n,opts.page);break;
-  case 'podcasts':renderListening();break;
-  case 'feed':case 'flash':case 'quiz':practice(view,opts.n);break;
+  case 'podcasts':Podcasts.init();break;
+  case 'feed':BrainFeed.init(!!opts.videos);break;
+  case 'flash':case 'quiz':practice(view,opts.n);break;
   case 'dash':dashboard();break;
   case 'set':settings();break;
   case 'dict':dictionary();break;
   case 'scores':calculators();break;
   case 'fav':case 'graph':sw('library',{replace:true});return;
  }
+ offlineMedia();
  document.title=(view==='home'?'Révisions EVC':view==='ch'?GuideEVC[opts.chapter-1][0]:view==='synth'&&Fiches.current?'Fiche '+Fiches.current:byId('workspaceTitle').textContent)+' · Gériatrie';
 }
 function restoreRoute(){
@@ -189,7 +206,8 @@ function restoreRoute(){
   }
   if(mode==='quiz'&&Number.isInteger(+args.get('n'))&&GuideEVC[Number(args.get('n'))-1])return sw('quiz',{n:Number(args.get('n'))});
   if(mode==='presentations'&&GuideEVC[Number(args.get('n'))-1])return sw(mode,{n:Number(args.get('n')),page:Math.max(0,Math.min(3,Number(args.get('page'))-1||0))});
-  sw(mode==='blanc'?'sujets':mode==='videos'?'feed':mode||'home');
+  if(mode==='videos')return sw('feed',{videos:true});
+  sw(mode==='blanc'?'sujets':mode==='notebook'?'presentations':mode||'home');
  }finally{navigating=false}
 }
 function toggleSearch(){
@@ -584,20 +602,31 @@ function showPanel(view,title,content,hint=''){
 function chapterChoices(action){
  return '<div class="guideGrid">'+GuideEVC.map((g,i)=>`<button onclick="${action}(${i+1})"><small>Chapitre ${i+1}</small>${esc(g[0])}</button>`).join('')+'</div>';
 }
-const NotebookUI=window.NotebookUI={open:id=>slide(Number(id.split('ch').pop()))};
+// Les anciens liens à quatre vues restent valides, le sommaire ouvre les véritables diaporamas.
 function slide(n,page=0){sw('presentations',{n,page,replace:S.view==='presentations'&&!!byId('slideText')})}
 function renderSlides(n,page=0){
  const g=GuideEVC[n-1];
- if(!g)return showPanel('presentations','Présentations',chapterChoices('slide'),'Un cas et trois étapes de raisonnement par chapitre.');
- showPanel('presentations',g[0],`<nav class="guideChoices"><button onclick="sw('presentations')">Sommaire</button><span>Vue ${page+1} / 4</span></nav>
+ const root=appViews.get('presentations');
+ root.querySelector('.studyPanel')?.remove();
+ for(const el of root.children)el.hidden=!!g;
+ if(!g)return NotebookUI.renderHub(true);
+ root.insertAdjacentHTML('beforeend',`<section class="studyPanel"><h1>${esc(g[0])}</h1><nav class="guideChoices"><button onclick="sw('presentations')">Sommaire</button><span>Vue ${page+1} / 4</span></nav>
  <section class="guideSlide" id="slideText" aria-live="polite">
  <h2>${esc(page?g[page*2+2]:g[1])}</h2><p>${esc(page?g[page*2+3]:g[3])}</p>
  ${page===1?buildFigureBlock(n):page===0?Fiches.flow(n):''}</section>
  <nav class="guideChoices"><button ${page===0?'disabled':''} onclick="slide(${n},${page-1})">‹ Précédente</button>
- <button onclick="${page<3?'slide('+n+','+(page+1)+')':'Fiches.choose('+n+',true)'}">${page<3?'Suivante →':'Me tester →'}</button></nav>`);
+ <button onclick="${page<3?'slide('+n+','+(page+1)+')':'Fiches.choose('+n+',true)'}">${page<3?'Suivante →':'Me tester →'}</button></nav></section>`);
 }
 function renderListening(){
- showPanel('podcasts','Écouter les chapitres',`<p id="voiceInfo" role="status"></p><div id="voiceTrack"></div>${chapterChoices('readAloud')}`,'Le cours et les légendes sont lus par une voix française installée sur ton appareil.');
+ let reading=byId('manualAudio');
+ if(!reading){
+   reading=document.createElement('details');
+   reading.className='studyPanel';reading.id='manualAudio';
+   byId('vLibrary').append(reading);
+   reading.ontoggle=()=>{if(!reading.open){idleReading();byId('voiceTrack').replaceChildren()}};
+ }
+ reading.innerHTML=`<summary>Lecture à voix haute du manuel</summary>
+   <p id="voiceInfo" role="status"></p><div id="voiceTrack"></div>${chapterChoices('readAloud')}`;
  byId('voiceInfo').textContent=localVoice()?'Choisis un chapitre à écouter.':'Aucune voix française locale détectée. La transcription reste accessible.';
 }
 function localVoice(){
@@ -651,6 +680,7 @@ function listeningSegments(n){
  return queue;
 }
 function readAloud(n){
+ byId('podAudioElement')?.pause();
  idleReading();
  const track=byId('voiceTrack'),lines=listeningSegments(n);
  // Une seule piste pour le chapitre. Les repères ouvrent la partie ou la vue lue.
@@ -701,7 +731,7 @@ function readAloud(n){
  }
  function speak(){
    const voice=localVoice();
-   if(!voice||S.view!=='podcasts'){playing=false;refresh();return}
+   if(!voice||S.view!=='library'){playing=false;refresh();return}
    const speech=liveVoice=new SpeechSynthesisUtterance(lines[i][1]);
    speech.voice=voice;speech.lang=voice.lang;speech.rate=.97;
    speech.onend=speech.onerror=e=>{
@@ -740,7 +770,7 @@ function readAloud(n){
  if(!btn.disabled)btn.click();
 }
 window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{
- if(S.view!=='podcasts')return;
+ if(S.view!=='library')return;
  const track=byId('voiceTrack');
  if(track?.refreshVoice)track.refreshVoice();
  else if(byId('voiceInfo')&&localVoice())byId('voiceInfo').textContent='Choisis un chapitre à écouter.';
@@ -880,9 +910,21 @@ function boot(){
   const button=nav[i+1],icon=document.querySelector('[data-workspace-view="'+view+'"] svg').cloneNode(true);
   button.dataset.v=view;button.onclick=()=>sw(view);button.querySelector('span').textContent=name;button.querySelector('svg').replaceWith(icon);
  });
- appViews.get('feed').classList.add('bf-session-reels');
+ // Les autres raccourcis sont déjà dans la barre du bas sur mobile.
+ const media=document.querySelector('#vHome .directMedia');
+ media.replaceChildren(...[['feed','Feed'],['podcasts','Podcasts'],['presentations','Présentations']].map(([view,label])=>{
+   const button=document.createElement('button'),name=document.createElement('span');
+   button.type='button';button.onclick=()=>sw(view);name.textContent=label;
+   button.append(document.querySelector('[data-workspace-view="'+view+'"] svg').cloneNode(true),name);
+   return button;
+ }));
+ document.addEventListener('play',event=>{
+   if(event.target.id==='podAudioElement')idleReading();
+ },true);
  personalize();renderHome();
  window.addEventListener('popstate',restoreRoute);
+ window.addEventListener('offline',offlineMedia);
+ window.addEventListener('online',offlineMedia);
  window.addEventListener('storage',e=>{
    if(['grd','gbm','gsynth_mastered'].includes(e.key)){
     S.read=arrayValue('grd');S.bm=arrayValue('gbm');

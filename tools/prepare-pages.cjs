@@ -19,11 +19,12 @@ function page(name,html){
   const target=routes[name];
   write(dir+name+path.extname(target),'---\nlayout: null\npermalink: /'+target+'\n---\n'+html.trim()+'\n');
 }
-const css=['style.css','workspace.css','pulse.css','mobile.css','revision.css','essentiels.css','protocoles-evc.css','manuel-evc.css','evc-annales.css',dir+'lecture.css','clinical-entretien.css'];
+const css=['style.css','podcasts.css','workspace.css','pulse.css','mobile.css','revision.css','essentiels.css','protocoles-evc.css','presentations.css','manuel-evc.css','evc-annales.css',dir+'lecture.css','clinical-entretien.css',dir+'supports.css'];
 const scripts=['neurogarde/src/parcours.js','neurogarde/src/pansements.js',dir+'reperes.js',dir+'manuel.js',dir+'cours.js',dir+'base.js',
   dir+'images.js',dir+'references.js',dir+'planches.js',dir+'fonctions.js',dir+'mouvement.js',dir+'cognition.js',dir+'soins.js',
   'essentiels-a.js','essentiels-b.js','essentiels-c.js','fiches.js',dir+'annales.js','evc-series.js','evc-annales.js',
-  'protocoles-has-officiels.js','clinical-pathways.js','clinical-entretien.js','clinical-assistant.js',dir+'pharmacie.js','workspace.js',dir+'liaison.js',dir+'application.js'];
+  'protocoles-has-officiels.js','clinical-pathways.js','clinical-entretien.js','clinical-assistant.js',dir+'pharmacie.js','workspace.js',
+  dir+'supports.js',dir+'cartes.js','podcasts-app.js','notebook-interactive.js','brainfeed.js',dir+'liaison.js',dir+'application.js'];
 // Liste fermée de clichés sous licence. N'autoriser que les fichiers contrôlés, sans scanner de dossier.
 const pictureCredits=vm.runInNewContext(read(dir+'images.js')+';Iconographie',Object.create(null),{timeout:1000});
 const clinicalPictures=Object.values(pictureCredits).map(({file,author,source,license,terms,sha256})=>{
@@ -83,7 +84,15 @@ function accueil(){
     .replace('class="ws-library-tools"','id="publicTools" class="ws-library-tools"')
     .replace('<div class="ws-welcome">','<div id="updateStatus" role="status" hidden></div><div class="ws-welcome">');
   const bottom=source.match(/<nav class="bottom-nav".*?<\/nav>/)[0];
-  const extras=['Quiz','Erreurs','Ch','Presentations','Podcasts','Scores','Dash','Dict','Feed','Set','Fav','Graph','Flash'].map(v=>
+  const players=between('  <div class="view" id="vPresentations">','  <!-- FLASHCARDS -->').replace(/^ +$/gm,'')+
+    between('  <!-- BRAINFEED -->','  <!-- DICTIONNAIRE MÉDICAL -->')
+      .replace('<div class="bf-header">',`<button type="button" class="bfExitVideos" onclick="goBack()" aria-label="Quitter le Feed">×</button>
+        <span id="bfVideoPosition"></span><div class="bf-header">`)
+      .replace('id="bfPlaylistSheet"','id="bfPlaylistSheet" inert')
+      .replace('<div class="bf-sheet-tabs"',`<div class="bfFind"><input type="search" id="bfSearchVideos" placeholder="Rechercher une vidéo…" aria-label="Chercher dans les vidéos du thème">
+        <span role="status" id="bfSearchCount"></span></div><div class="bf-sheet-tabs"`);
+  const audio=between('  <!-- Spotify Docked Mini Player','<nav class="bottom-nav"');
+  const extras=['Quiz','Erreurs','Ch','Scores','Dash','Dict','Set','Fav','Graph','Flash'].map(v=>
     '<div class="view" id="v'+v+'">'+(v==='Erreurs'?'<h1>À revoir</h1><div id="evcReviewQueue"></div>':'')+'</div>');
   const head=between('<!DOCTYPE html>','<meta name="description"')+
     '<title>Gériatrie · Révisions EVC</title>\n<meta name="description" content="Réviser la gériatrie avec des chapitres illustrés, des dossiers EVC et des cas cliniques interactifs.">\n'+
@@ -92,11 +101,14 @@ function accueil(){
     between('<style>','</style>')+'</style>\n'+css.map(f=>'<link rel="stylesheet" href="'+f+'?v='+fingerprint(f)+'">').join('\n')+'\n</head>\n';
   page('accueil',head+main+
     '<div class="view" id="vSynth"><div class="page-hd"><h1>Fiches par chapitre</h1></div><div id="synthGrid" class="synth-grid"></div></div>\n'+
-    between('  <!-- Lecteur commun','  <!-- SETTINGS -->')+extras.join('\n')+'\n</main>\n'+bottom+
+    between('  <!-- Lecteur commun','  <!-- SETTINGS -->')+players+extras.join('\n')+'\n</main>\n'+audio+bottom+
     '\n<noscript>Active JavaScript pour ouvrir les outils de révision.</noscript>\n'+
     scripts.map(f=>'<script src="'+f+'?v='+fingerprint(f)+'"></script>').join('\n')+'\n</body></html>');
 }
 function compile(){
+  const {catalog,bank}=require('./supports-pages.cjs')();
+  write(dir+'supports.js',catalog);
+  write(dir+'cartes.js',bank);
   annales();pharmacy();accueil();
   page('jeu',read('neurogarde/index.html').replace(/(game\.js|style\.css)\?v=\d+/g,(_,f)=>f+'?v='+fingerprint('neurogarde/'+f)));
   page('maj',read('tools/maj-public.html'));

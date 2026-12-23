@@ -37,9 +37,9 @@ const Podcasts = (function() {
     window.addEventListener('pagehide', () => bookmark(true));
     const categories = new Map(PODCASTS_DATA.map(p => [p.category, p.categoryLabel]));
     document.querySelector('#vPodcasts .page-hd').innerHTML = `
-      <span class="pod-library-eyebrow">GÉRIATRIE · EVC</span>
+      <span class="pod-library-eyebrow">AUDIO · NOTEBOOKLM</span>
       <h1>Podcasts</h1>
-      <p>Choisis un épisode, puis réponds à la question avant de lire les repères.</p>`;
+      <p>Les questions et les repères de révision accompagnent chaque épisode.</p>`;
     const search = byId('podSearch');
     search.placeholder = 'Sujet, chapitre, mot-clé…';
     const chips = byId('podCategoryChips');
@@ -112,6 +112,7 @@ const Podcasts = (function() {
 
       audioElement.addEventListener('pause', () => {
         isPlaying = false;
+        bookmark(true);
         updatePlayButtons();
       });
 
@@ -188,7 +189,9 @@ const Podcasts = (function() {
     const focused = document.activeElement;
     const opened = new Set([...grid.querySelectorAll('details[open]')].map(d=>d.id));
     const list=getFilteredPodcasts();
-    byId('podCount').textContent = `${list.length} épisode${list.length===1?'':'s'} · Audio NotebookLM · Repères écrits séparés`;
+    const mins=Math.round(list.reduce((t,p)=>t+p.durationSec,0)/60);
+    const duration=[mins>=60?Math.floor(mins/60)+' h':'',mins%60?mins%60+' min':''].filter(Boolean).join(' ');
+    byId('podCount').textContent = `${list.length} épisode${list.length===1?'':'s'}`+(duration?' · '+duration:'');
     if (!list.length) {
       grid.innerHTML = '<div class="podNoMatch">Aucun épisode dans cette sélection. <button onclick="Podcasts.reset()">Tout afficher</button></div>';
       return;
@@ -198,7 +201,8 @@ const Podcasts = (function() {
       const label=playing?'Mettre en pause':saved[p.id]?'Reprendre':'Écouter';
       return `<article class="podEntry" id="pod-card-${p.id}">
         <div class="podStamp">Chapitre ${numberOf(p)} <span>·</span> ${p.durationSec<120?'Capsule · ':''}${p.duration}${saved[p.id]?` · Reprise à ${time(saved[p.id])}`:''}</div>
-        <h2>${esc(p.title)}</h2>
+        <h2>${favorites.has(p.id)?'<span class="podLoved" aria-label="Favori" role="img">♥ </span>':''}${esc(p.title)}</h2>
+        ${saved[p.id]?`<progress class="podBookmark" aria-label="Position de reprise" value="${Number(saved[p.id])}" max="${p.durationSec}"></progress>`:''}
         <button type="button" id="listen-${p.id}" class="podListen" aria-label="${label} · ${esc(p.title)}" onclick="${playing?'Podcasts.togglePlay()':`Podcasts.openFullPlayer('${p.id}')`}">${playGlyph(playing)}</button>
         <p>${esc(p.summary)}</p>
         <details id="key-${p.id}" ${opened.has('key-'+p.id)?'open':''}>
@@ -470,6 +474,7 @@ const Podcasts = (function() {
     const id=currentPodcast.id;
     if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
     write('pod_favs',[...favorites]);
+    renderList();
     updateFullPlayerUI();
   }
 
@@ -511,6 +516,9 @@ const Podcasts = (function() {
     const fullArtwork = document.getElementById('podFullArtwork');
     if (fullPlayIcon) fullPlayIcon.innerHTML = playGlyph(isPlaying);
     if (fullPlayBtn) fullPlayBtn.classList.toggle('playing', isPlaying);
+    for (const button of [mainBtn,fullPlayBtn]) {
+      button?.setAttribute('aria-label',isPlaying?'Mettre en pause':'Écouter');
+    }
     if (fullArtwork) fullArtwork.classList.toggle('is-playing', isPlaying);
     renderList();
   }

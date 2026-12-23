@@ -227,7 +227,7 @@
     list:originalDecks,
     revisions:revisionDecks,
     nb(){return this.deck || null},
-    renderHub(){
+    renderHub(originalsFirst=false){
       const hub=byId('notebookHub');
       if(!hub)return;
       const decks=revisionDecks();
@@ -254,7 +254,12 @@
       const toggle=hub.querySelector('[data-library]');
       const cards=[...hub.querySelectorAll('[data-deck]')];
       const index=[...originals,...decks].map(d=>({n:d.n,terms:normalize(d.title+' '+d.keywords)}));
-      let archives=!decks.length;
+      let archives=originalsFirst||!decks.length;
+      hub.classList.toggle('nbOriginalsFirst',originalsFirst);
+      if(originalsFirst){
+        toggle.setAttribute('aria-controls','nbActive');
+        byId('nbArchives').querySelector('p').textContent='Supports NotebookLM d’origine. Pour les recommandations à jour, consulte les sources des fiches.';
+      }
       const filter=()=>{
         const q=normalize(input.value).replace(/^ch(?:apitre)?(?=[0-9])/,'');
         const terms=q.split(' ').filter(t=>t!=='ch'&&t!=='chapitre');
@@ -264,12 +269,18 @@
         });
         const count=el=>el.querySelectorAll('[data-deck]:not([hidden])').length;
         const matching=count(byId('nbArchives'));
+        if(originalsFirst){
+          byId('nbArchives').querySelector('h2').textContent=matching+(matching===1?' diaporama':' diaporamas');
+          input.placeholder=archives?'Rechercher un diaporama…':'Rechercher une révision…';
+        }
         const visible=!!matching&&(archives||!!q);
         byId('nbArchives').hidden=!visible;
-        byId('nbActive').hidden=!count(byId('nbActive'));
-        toggle.setAttribute('aria-expanded',String(visible));
-        toggle.hidden=!!q||!matching;
-        toggle.textContent=visible?'Masquer les originaux':'Originaux · '+originals.length;
+        const active=byId('nbActive');
+        active.hidden=!count(active)||(originalsFirst&&archives&&!q);
+        toggle.setAttribute('aria-expanded',String(originalsFirst?!active.hidden:visible));
+        toggle.hidden=!!q||!matching||(originalsFirst&&!decks.length);
+        toggle.textContent=originalsFirst?(visible?'Révisions EVC':'Mes diaporamas'):
+          visible?'Masquer les originaux':'Originaux · '+originals.length;
         hub.querySelector('.nbNoMatch').hidden=visible||!byId('nbActive').hidden;
         hub.classList.toggle('nbSearching',!!q);
       };

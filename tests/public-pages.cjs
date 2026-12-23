@@ -116,7 +116,9 @@ async function test(browser){
    await width(mode);assert((await loc('main .view.active').innerText()).trim().length>20,mode);
  }
  await page.evaluate(()=>sw('presentations'));
- await tap('#vPresentations .guideGrid button:first-child');await tap('.studyPanel nav:last-child button:last-child');
+ assert.equal(await loc('#nbArchives [data-deck]').count(),27);
+ await go('?mode=presentations&n=1&page=1');
+ await tap('.studyPanel nav:last-child button:last-child');
  await loc('#slideText .guideDrawing > svg[role="img"]').waitFor();
  await page.evaluate(()=>sw('scores'));
  await loc('form[data-calc="0"] input').nth(0).fill('60');await loc('form[data-calc="0"] input').nth(1).fill('150');await tap('form[data-calc="0"] button');
@@ -130,11 +132,14 @@ async function test(browser){
  await page.setViewportSize({width:360,height:770});
  await go('?sujet=blanc-2');
  assert.equal(await loc('#paperList [data-rank="55"] textarea').inputValue(),'Reprise · cas fictif');
+ const originals=await page.evaluate(()=>INTERACTIVE_NOTEBOOKS.map(d=>d.dir+'/p01.jpg').concat(
+   [...feedPaths].filter(f=>!f.endsWith('.mp4')).map(feedSource)));
  await page.goto(new URL('neurogarde/index.html#play:floor',root).href);
  await loc('#pins button').first().waitFor();
  assert.match(await loc('#room').innerText(),/Salon/);
  await shot('elise');
- assert(!requests.some(url=>/\/(?:images|audio|assets)\/|data-bundle\.js|drive\.google\.com/.test(url)));
+ const unexpected=requests.filter(url=>/\/(?:images|audio|assets)\/|data-bundle\.js|drive\.google\.com/.test(url)&&!originals.includes(url));
+ assert.deepEqual(unexpected,[]);
  assert.deepEqual(errors,[]);
  console.log('Hors ligne ·',stored.length,'fichiers · 15 vues, recherche, menu, quiz, reprise et jeu OK');
  await ctx.close();

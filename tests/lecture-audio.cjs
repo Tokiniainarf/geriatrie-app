@@ -36,10 +36,11 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
    p.on('pageerror',err=>errors.push(err.message));
    p.on('request',req=>requests.push(req.url()));
    p.setDefaultTimeout(11000);
-   await p.goto(new URL('?mode=podcasts',root).href);
+   await p.goto(new URL('?mode=library',root).href);
    await p.waitForFunction(()=>window.__geriBooted&&navigator.serviceWorker.controller,null,{timeout:85000});
    await ctx.setOffline(true);
-   const chapter=n=>l('#vPodcasts .guideGrid button').nth(n-1);
+   await l('#manualAudio summary').tap();
+   const chapter=n=>l('#manualAudio .guideGrid button').nth(n-1);
    const toggle=l('#speechToggle'),state=l('#listenState'),menu=l('#listenAt');
    await chapter(13).press('Enter');
    assert(await toggle.isDisabled());
@@ -77,7 +78,7 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
          return r*.2126+g*.7152+b*.0722;
        }
        const weak=[];
-       for(const el of document.querySelectorAll('#voiceTrack h2,#voiceTrack label,#voiceTrack button:not([disabled]),#voiceTrack select,#listenState,#listenText,#listenSection,#listenView a,#vPodcasts .guideGrid button,#vPodcasts .guideGrid small')){
+       for(const el of document.querySelectorAll('#voiceTrack h2,#voiceTrack label,#voiceTrack button:not([disabled]),#voiceTrack select,#listenState,#listenText,#listenSection,#listenView a,#manualAudio .guideGrid button,#manualAudio .guideGrid small')){
          let parent=el;
          while(parent&&getComputedStyle(parent).backgroundColor==='rgba(0, 0, 0, 0)')parent=parent.parentElement;
          const a=light(getComputedStyle(el).color),b=light(getComputedStyle(parent).backgroundColor);
