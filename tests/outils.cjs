@@ -47,6 +47,7 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
   const fill=async v=>{
     for(const [i,x] of v.entries()){
       const input=l('#vScores input[name=p'+i+'][value="'+x+'"]');
+      await input.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       await input.tap();
       assert(await input.isChecked(),'Saisie tactile indisponible sur le champ '+i);
     }
@@ -86,6 +87,11 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
   });
   await l('#clinicalScoreReturn').waitFor();
   await fill([3,3,3,3,3,2]);
+  const banner=await l('#clinicalScoreReturn').boundingBox();
+  const meter=await l('#vScores .scMeter').boundingBox();
+  assert(meter.y>=banner.y+banner.height-1,'Le bandeau de retour masque le compteur');
+  assert(await l('#vScores .scJump').isVisible());
+  await shot('consultation');
   await l('.scImport').tap();
   await p.waitForFunction(()=>ClinicalAssistant.inspect().scoreCount===1&&S.view==='clinique');
   console.log('360 px · favoris et récents, clavier, tactile, Braden, 4AT, TUG, retour en consultation OK.');

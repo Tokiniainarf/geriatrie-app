@@ -4,7 +4,7 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="aad41b1ec47f953b";
+const version="3c4c3fc8ff9dcaf1";
 const manifest={
   "brainfeed.js": "4b468525f3391c3db2b8e6b54af1daf426a1e559dbc696058158bf304fae9e51",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
@@ -92,7 +92,7 @@ const manifest={
   "diffusion/evc-pub-reperes.js": "03af4640a8f3ad5eddcaafa7707da7eb6ee221a74f9188e61536be9ccf90bef8",
   "diffusion/evc-pub-scores.js": "5cf6b4d22f1931bfa40e2ee6809a06753fcdbb7541c41fbe2e2d53d06a2651fe",
   "diffusion/evc-pub-soins.js": "5e0d76d14be58d71297e3207d6518c3d95c55e0575dd388798bcb461afbbe987",
-  "diffusion/evc-pub-studio.css": "75fffbcdd90f0b93fd4afe06cee5cc257e7edfc4a992d93f101ce657f179fab9",
+  "diffusion/evc-pub-studio.css": "e9e3ae8ceb11e782b05b1fe55f22eaf034aa0cdf3c02827e8a3195ed7578cdfc",
   "diffusion/evc-pub-supports.css": "3d342e3ee6f75d179e89d7a685ae83c19fcb36e8f72ca469eaa45937f6cfa554",
   "diffusion/evc-pub-supports.js": "848d0398fdef8eb7a736e9ca8a13545b951ba19969cd989cf2c63c77bc112cfc",
   "diffusion/evc-pub-talon-0.webp": "9fc971b27b94c65e7648f531453342d9240e4286f440ebe60fddb18bc21089d2",
@@ -128,7 +128,7 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "7f8890b5df5a8070cf71d404f2bbba44ab23b6c1f34c39d792cb5e59b92d0102",
+  "index.html": "7c6191aa63e9a99f9798fe195d62de47841d0621e487d4a4c2155459196e775f",
   "neurogarde/index.html": "8c612f7df0878e71ef77a7b480d29a9d2cbbb589bab74418ee9939a783dd4c9f",
   "actualiser.html": "86986f85ba9c7c3d05c0d252f3975acddedd2abb1b9f511cac24330fdbd7e214"
 };
