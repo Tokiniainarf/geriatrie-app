@@ -4,9 +4,9 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="3c4c3fc8ff9dcaf1";
+const version="55d7da30c260acaa";
 const manifest={
-  "brainfeed.js": "4b468525f3391c3db2b8e6b54af1daf426a1e559dbc696058158bf304fae9e51",
+  "brainfeed.js": "2bc917485d35e9076e99eca0b3128e97c96bf0632a889c9e246c770be2bd837b",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
   "clinical-entretien.css": "de128f910cacb599ebd6eb3d363fd13389e550aa9caed5a6ee6f135a9bbc2fb7",
   "clinical-entretien.js": "0c4dd1a7ca056b65511905c8bc4492eb53d680a30b8e6c0c351cbaf8f61bbe88",
@@ -119,7 +119,7 @@ const manifest={
   "neurogarde/three-LICENSE.txt": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
   "notebook-interactive.js": "dd4c3cd94ca1f971a788f45f34cacfdf609d581560cef05660effb0a6b7e0180",
   "podcasts-app.js": "cc00dbc7b1fae948bb59743c5b6115140ffbf71e8bbf93a6381f9cf038d1360f",
-  "podcasts.css": "25d32b4d408f612489074dfcc453b8a43f363d5ac24945bf9d1e63b3e30efade",
+  "podcasts.css": "4185a7a5b79f5e505804782015afa79ac7231b8688a4fcd8d045efe1148ccf5f",
   "presentations.css": "fa13f2030b72c48ef74a28040a2bbf95fb4d99ae1121081345d1dc36cd556bdd",
   "protocoles-evc.css": "b28ed2efe4d56d8ff1ecc9a6fed9d750846581b7c4b3910719d0e9e0a1bda3ce",
   "protocoles-has-officiels.js": "4eb825ef090b7710cfe5d1693b11b03916a18e91ffd8778fdd45c5f6b54ad229",
@@ -128,7 +128,7 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "7c6191aa63e9a99f9798fe195d62de47841d0621e487d4a4c2155459196e775f",
+  "index.html": "108420707d097adea52778d573c1abb13fe977c98f4c5e306bb2acfbdded6ca8",
   "neurogarde/index.html": "8c612f7df0878e71ef77a7b480d29a9d2cbbb589bab74418ee9939a783dd4c9f",
   "actualiser.html": "86986f85ba9c7c3d05c0d252f3975acddedd2abb1b9f511cac24330fdbd7e214"
 };

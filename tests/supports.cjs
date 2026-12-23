@@ -55,8 +55,14 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
   await wait(()=>document.querySelector('.bf-slide-active video')?.currentTime>.25);
   assert.equal(await l('#bfFeed video[src]').count(),1);
   assert.equal(await l('#bfVideoPosition').innerText(),'1 / 106');
-  await tap(current+' .bf-sound-toggle-btn');
-  assert.equal(await l(current+' video').evaluate(e=>e.muted),false);
+  const checkSound=async on=>{
+    assert.equal(await l(current+' video').evaluate(e=>!e.muted&&e.volume>0),on);
+    assert.equal(await l(current+' .bf-sound-toggle-btn').getAttribute('aria-pressed'),String(on));
+    assert.equal(await l(current+' .bf-sound-toggle-btn').getAttribute('aria-label'),on?'Couper le son':'Activer le son');
+  };
+  await checkSound(true);
+  await tap(current+' .bf-sound-toggle-btn');await checkSound(false);
+  await tap(current+' .bf-sound-toggle-btn');await checkSound(true);
   await tap(current+' .bf-speed-toggle-btn');
   assert.equal(await l(current+' video').evaluate(e=>e.playbackRate),1.25);
   for(const [width,height] of [[320,568],[780,360],[1280,790],[360,780]]){
@@ -80,6 +86,7 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
   await shot('recherche');
   await l('#bfSheetContent .bf-sheet-video-card:visible').first().tap();
   await wait(()=>document.querySelector('.bf-slide-active video')?.currentSrc.includes('reel_02')&&document.querySelector('.bf-slide-active video').currentTime>.2);
+  await checkSound(true);
   assert.equal(await page.evaluate(()=>[...document.querySelectorAll('video')].filter(v=>!v.paused).length),1);
   await tap(current+' .bf-act-playlist');
   await page.keyboard.press('Escape');

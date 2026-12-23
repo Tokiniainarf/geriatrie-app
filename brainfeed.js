@@ -1192,13 +1192,79 @@ const BrainFeed = (() => {
     </div>`;
   }
 
-  let isSoundEnabled = (function() {
-    try {
-      const stored = localStorage.getItem('bf_sound_unmuted');
-      return stored === 'true';
-    } catch (_) { return false; }
+  // The saved choice and the browser's current playback permission can differ.
+  let isSoundEnabled = (() => {
+    try { return localStorage.getItem('bf_sound_unmuted') !== 'false'; }
+    catch (_) { return true; }
   })();
+  const playAttempts = new WeakMap();
+  const manualPauses = new WeakSet();
 
+  function inPlayer(video) {
+    return video.isConnected !== false && !!video.closest('.bf-slide-active') &&
+      document.getElementById('vFeed')?.classList.contains('active') &&
+      !document.getElementById('bfPlaylistSheet')?.classList.contains('is-open');
+  }
+
+  function soundOn(video) {
+    return !video.muted && video.volume !== 0;
+  }
+
+  function reflectSound(video) {
+    const button = video.closest('.bf-reel-media')?.querySelector('.bf-sound-toggle-btn');
+    if (!button) return;
+    const audible = soundOn(video);
+    button.classList.toggle('is-unmuted', audible);
+    button.classList.toggle('bf-needs-sound', !audible && isSoundEnabled);
+    button.setAttribute('aria-pressed', String(audible));
+    button.title = audible ? 'Couper le son' : 'Activer le son';
+    button.setAttribute('aria-label', button.title);
+    const label = button.querySelector('.bf-sound-label');
+    if (label) label.textContent = audible ? 'Couper' : 'Activer';
+  }
+
+  function setSound(video, enabled) {
+    video.defaultMuted = !enabled;
+    video.muted = !enabled;
+    if (enabled && video.volume === 0) {
+      // On iOS only the physical buttons can change the output volume.
+      try { video.volume = 1; } catch (_) {}
+    }
+    reflectSound(video);
+  }
+
+  function stopVideo(video) {
+    playAttempts.delete(video);
+    video.pause();
+  }
+
+  // Call play() in the same gesture as the user's tap. A stale refusal must
+  // never mute a later request or restart a slide that has been left.
+  async function playFeedVideo(video, explicit = false) {
+    if (!inPlayer(video) || video.dataset.err) return;
+    if (!explicit && (!video.paused || manualPauses.has(video) || playAttempts.has(video))) return;
+    const token = {};
+    playAttempts.set(video, token);
+    manualPauses.delete(video);
+    const current = () => playAttempts.get(video) === token && inPlayer(video);
+    setSound(video, isSoundEnabled);
+    try {
+      await video.play();
+    } catch (error) {
+      if (!current() || error?.name === 'AbortError') return;
+      if (error?.name === 'NotAllowedError' && isSoundEnabled) {
+        setSound(video, false);
+        if (explicit) showToast('Lecture avec son bloquée. Vérifie les réglages du site.');
+        else if (video.closest('.bf-reel-media')) showToast('Touche « Activer » pour entendre la vidéo.');
+        try { await video.play(); } catch (_) { /* Keep the play control visible. */ }
+      }
+    } finally {
+      if (playAttempts.get(video) === token) {
+        playAttempts.delete(video);
+        reflectSound(video);
+      }
+    }
+  }
 
   function onReelEnd(vid, unavailable = false) {
     const box=vid.closest('.bf-reel-media');
@@ -1228,10 +1294,11 @@ const BrainFeed = (() => {
   }
 
   function onReelPlay(vid) {
-    if (!vid.closest('.bf-slide-active') || !document.getElementById('vFeed')?.classList.contains('active')) {
-      vid.pause();
+    if (!inPlayer(vid)) {
+      stopVideo(vid);
       return;
     }
+    reflectSound(vid);
     document.getElementById('podAudioElement')?.pause?.();
     const container = vid.closest('.bf-reel-media');
     if (container) {
@@ -1269,26 +1336,13 @@ const BrainFeed = (() => {
     const ripple = container.querySelector('.bf-reel-ripple-icon');
     if (!vid || vid.dataset.err) return;
 
-    if (vid.paused) {
-      vid.muted = !isSoundEnabled;
-      if (isSoundEnabled) vid.volume = 1.0;
-      vid.play().then(() => {
-        showRipple(ripple, '▶');
-        container.classList.remove('is-paused');
-        container.classList.add('is-playing');
-      }).catch(() => {
-        vid.muted = true;
-        vid.play().then(() => {
-          showRipple(ripple, '▶');
-          container.classList.remove('is-paused');
-          container.classList.add('is-playing');
-        }).catch(() => {});
-      });
+    if (vid.paused || (isSoundEnabled && !soundOn(vid))) {
+      playFeedVideo(vid, true);
+      showRipple(ripple, '▶');
     } else {
-      vid.pause();
+      manualPauses.add(vid);
+      stopVideo(vid);
       showRipple(ripple, '❚❚');
-      container.classList.remove('is-playing');
-      container.classList.add('is-paused');
     }
   }
 
@@ -1321,9 +1375,7 @@ const BrainFeed = (() => {
     const vid = container ? container.querySelector('video') : null;
     if (!vid) return;
     vid.currentTime = 0;
-    vid.muted = !isSoundEnabled;
-    if (isSoundEnabled) vid.volume = 1.0;
-    vid.play().catch(() => {});
+    playFeedVideo(vid, true);
   }
 
   function openReelChapter(e, chapId) {
@@ -1348,22 +1400,13 @@ const BrainFeed = (() => {
 
   function toggleSound(e, btn) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
-    isSoundEnabled = !isSoundEnabled;
-    try { localStorage.setItem('bf_sound_unmuted', isSoundEnabled ? 'true' : 'false'); } catch (_) {}
-    
-    document.querySelectorAll('.bf-sound-toggle-btn').forEach(b => {
-      b.classList.toggle('is-unmuted', isSoundEnabled);
-      const icon = b.querySelector('.bf-sound-icon');
-      const label = b.querySelector('.bf-sound-label');
-      if (icon) icon.textContent = isSoundEnabled ? 'Son' : 'Muet';
-      b.setAttribute('aria-pressed',String(isSoundEnabled));
-    });
-
-    document.querySelectorAll('#bfFeed video').forEach(v => {
-      v.muted = !isSoundEnabled;
-      if (isSoundEnabled) v.volume = 1.0;
-    });
-    if (!activeSlide()?.querySelector('.bf-finished')) syncSlideMedia(activeSlide(), true);
+    const video = btn?.closest('.bf-reel-media')?.querySelector('video') || activeSlide()?.querySelector('video');
+    if (!video || !inPlayer(video)) return;
+    isSoundEnabled = !soundOn(video);
+    try { localStorage.setItem('bf_sound_unmuted', String(isSoundEnabled)); } catch (_) {}
+    playAttempts.delete(video);
+    if (isSoundEnabled && !video.ended) playFeedVideo(video, true);
+    else setSound(video, isSoundEnabled);
   }
 
   function renderVisual(card, slideIdx) {
@@ -1396,11 +1439,12 @@ const BrainFeed = (() => {
                   tabindex="0"
                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();BrainFeed.toggleReelPlay(event,this.parentElement)}"
                   data-src="${esc(src)}"
-                  muted
+                  ${isSoundEnabled ? '' : 'muted'}
                   playsinline
                   webkit-playsinline
                   x5-playsinline
                   preload="none"${poster}
+                  onvolumechange="BrainFeed.reflectSound(this)"
                   onplay="BrainFeed.onReelPlay(this)"
                   onpause="BrainFeed.onReelPause(this)"
                   ontimeupdate="BrainFeed.onReelTimeUpdate(this)"
@@ -1429,9 +1473,13 @@ const BrainFeed = (() => {
 
                 <!-- Floating Sidebar Controls (TikTok / Reels Style) -->
                 <div class="bf-reel-actions-column" onclick="event.stopPropagation()">
-                  <button type="button" class="bf-reel-action-btn bf-sound-toggle-btn ${isSoundEnabled ? 'is-unmuted' : ''}" onclick="BrainFeed.toggleSound(event, this)" aria-pressed="${isSoundEnabled}" title="Activer / Couper le son">
-                    <span class="bf-act-icon bf-sound-icon">${isSoundEnabled ? 'Son' : 'Muet'}</span>
-
+                  <button type="button" class="bf-reel-action-btn bf-sound-toggle-btn ${isSoundEnabled ? 'is-unmuted' : ''}" onclick="BrainFeed.toggleSound(event, this)" aria-pressed="${isSoundEnabled}" aria-label="${isSoundEnabled ? 'Couper le son' : 'Activer le son'}" title="${isSoundEnabled ? 'Couper le son' : 'Activer le son'}">
+                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+                      <path class="bfSoundWaves" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/>
+                      <path class="bfSoundCross" d="m16 9 6 6m0-6-6 6"/>
+                    </svg>
+                    <span class="bf-act-label bf-sound-label">${isSoundEnabled ? 'Couper' : 'Activer'}</span>
                   </button>
 
                   <button type="button" class="bf-reel-action-btn bf-speed-toggle-btn" onclick="BrainFeed.cycleReelSpeed(event, this)" title="Vitesse de lecture">
@@ -1827,7 +1875,7 @@ const BrainFeed = (() => {
               <span class="bf-type-badge"> CHIFFRE CLÉ</span>
             </header>
             <main class="bf-card-main">
-              ${card.video ? `<div class="bf-media-container"><video src="${card.video}" controls muted loop playsinline></video></div>` : ''}
+              ${card.video ? `<div class="bf-media-container"><video src="${card.video}" controls ${isSoundEnabled ? '' : 'muted'} loop playsinline></video></div>` : ''}
               ${!card.video && card.image ? `<div class="bf-media-container"><img src="${card.image}" alt=""></div>` : ''}
               <p class="bf-question-text" style="font-size: 1.05rem; margin-top: 8px;">${esc(card.line)}</p>
             </main>
@@ -1844,7 +1892,7 @@ const BrainFeed = (() => {
               <span class="bf-type-badge"> Valeur</span>
             </header>
             <main class="bf-card-main">
-              ${card.video ? `<div class="bf-media-container"><video src="${card.video}" controls muted loop playsinline></video></div>` : ''}
+              ${card.video ? `<div class="bf-media-container"><video src="${card.video}" controls ${isSoundEnabled ? '' : 'muted'} loop playsinline></video></div>` : ''}
               ${!card.video && card.image ? `<div class="bf-media-container"><img src="${card.image}" alt=""></div>` : ''}
               <div class="bf-stat-number-wrap">
                 <span class="bf-stat-number" data-target="${card.value}">${displayVal}</span>
@@ -1929,7 +1977,7 @@ const BrainFeed = (() => {
             </header>
             <main class="bf-card-main scrollable">
               ${formatRichAnswer(card)}
-              ${card.video ? `<div class="bf-media-container"><video src="${card.video}" controls muted playsinline></video></div>` : ''}
+              ${card.video ? `<div class="bf-media-container"><video src="${card.video}" controls ${isSoundEnabled ? '' : 'muted'} playsinline></video></div>` : ''}
               ${!card.video && card.image ? `<div class="bf-media-container"><img src="${card.image}" alt=""></div>` : ''}
             </main>
             <footer class="bf-card-ftr bf-answer-footer">
@@ -1965,7 +2013,7 @@ const BrainFeed = (() => {
       const isVisible = isReel ? true : (visiblePage && visiblePage.contains(video));
 
       if (!active || !isVisible) {
-        try { video.pause(); } catch (_) {}
+        stopVideo(video);
         return;
       }
 
@@ -1976,16 +2024,7 @@ const BrainFeed = (() => {
         video.setAttribute('webkit-playsinline', '');
         video.setAttribute('x5-playsinline', '');
         
-        // Autoplay on mobile: start muted if unmuted playback is rejected
-        video.muted = !isSoundEnabled;
-        const p = video.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(err => {
-            if (err?.name==='AbortError' || !slide.classList.contains('bf-slide-active') || !slide.isConnected || !document.getElementById('vFeed')?.classList.contains('active')) return;
-            video.muted = true;
-            video.play().catch(() => {});
-          });
-        }
+        playFeedVideo(video);
       } catch (_) {}
     });
 
@@ -2179,7 +2218,7 @@ const BrainFeed = (() => {
     if (!feed) return;
     activeTimers.forEach(t=>clearTimeout(t));
     activeTimers.clear();
-    feed.querySelectorAll('video').forEach(v=>v.pause());
+    feed.querySelectorAll('video').forEach(stopVideo);
     feed.innerHTML = '';
     if (!deck.length && activeSession !== 'visual') {
       observer?.disconnect();
@@ -2785,7 +2824,7 @@ const BrainFeed = (() => {
   function destroy() {
     if (activeSession === 'visual') lastReel = deck[idx]?.id || '';
     cardResize?.disconnect();
-    document.querySelectorAll('#bfFeed video').forEach(video => video.pause());
+    document.querySelectorAll('#bfFeed video').forEach(stopVideo);
     if (observer) observer.disconnect();
     activeTimers.forEach(t => clearTimeout(t));
     activeTimers.clear();
@@ -2805,7 +2844,7 @@ const BrainFeed = (() => {
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
     const player=activeSlide()?.querySelector('video');
     pausedForSheet=player&&!player.paused ? player : null;
-    pausedForSheet?.pause();
+    if (player) stopVideo(player);
     const search=document.getElementById('bfSearchVideos');
     if(search){search.value='';search.oninput=filterVideos}
     sheetSelectedPlaylist = activePlaylist;
@@ -2829,7 +2868,7 @@ const BrainFeed = (() => {
       sheet.inert=true;
       if (resume&&wasOpen) activeSlide()?.querySelector('.bf-act-playlist')?.focus({preventScroll:true});
     }
-    if(resume&&pausedForSheet?.isConnected)pausedForSheet.play().catch(()=>{});
+    if (resume && pausedForSheet?.isConnected) playFeedVideo(pausedForSheet, true);
     pausedForSheet=null;
     if (backdrop) backdrop.classList.remove('is-open');
   }
@@ -2859,13 +2898,13 @@ const BrainFeed = (() => {
 
   function applyPlaylist(pId) {
     if ((pId || 'all') === activePlaylist && deck.length) return closePlaylistSheet();
+    closePlaylistSheet(false);
     activePlaylist = pId || 'all';
     deck = buildDeck();
     idx = 0;
     renderSlides();
     const feed = document.getElementById('bfFeed');
     if (feed) feed.scrollTop = 0;
-    closePlaylistSheet();
     const pDef = PLAYLIST_DEFS.find(p => p.id === activePlaylist) || PLAYLIST_DEFS[0];
     showToast(`Playlist : ${pDef.icon} ${pDef.label} (${deck.length} vidéos)`);
   }
@@ -2876,6 +2915,7 @@ const BrainFeed = (() => {
     const targetCard = allVideos.find(c => c.id === cardId);
     if (!targetCard) return;
 
+    closePlaylistSheet(false);
     activePlaylist = sheetSelectedPlaylist === 'all' ? 'all' : targetCard.playlist;
     deck = buildDeck();
     const targetIdx = deck.findIndex(c => c.id === cardId);
@@ -2886,7 +2926,6 @@ const BrainFeed = (() => {
       const el = document.getElementById(`bfScroll-${idx}`);
       if (el) el.scrollIntoView({ behavior: 'auto' });
     }
-    closePlaylistSheet();
   }
 
   function renderPlaylistSheet() {
@@ -2962,6 +3001,7 @@ const BrainFeed = (() => {
     moveBy,
     filterSubCategory,
     toggleSound,
+    reflectSound,
     toggleReelPlay,
     onReelEnd,
     onReelPlay,
@@ -2984,8 +3024,6 @@ const BrainFeed = (() => {
 })();
 
 // Expose for inline handlers + cross-scope access (const is not a window property).
-
-// Audio is unlocked only by the player's explicit sound/play controls.
 
 if (typeof window !== 'undefined') window.BrainFeed = BrainFeed;
 

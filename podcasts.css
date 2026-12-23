@@ -3762,3 +3762,13 @@ body:has(#podcastFullPlayer.is-open){overflow:hidden}
 #vFeed #bfSheetContent .bf-sheet-video-card {height:auto;gap:8px;padding:12px}
 #vFeed #bfSheetContent .bf-sheet-card-num {min-width:24px;width:auto}
 #vFeed #bfSubFilterBar {justify-content:safe center!important;overflow-x:auto;padding-inline:8px}
+
+/* Le bouton reflète le volume du lecteur actif, y compris si l’autoplay a été bloqué. */
+#vFeed .bf-sound-toggle-btn svg{display:block;flex:none;color:white}
+#vFeed .bf-sound-toggle-btn.is-unmuted .bfSoundCross,
+#vFeed .bf-sound-toggle-btn:not(.is-unmuted) .bfSoundWaves{display:none}
+#vFeed .bf-sound-toggle-btn .bf-sound-label{font-size:12px;line-height:1.1}
+#vFeed.bf-session-reels .bf-reel-actions-column button.bf-sound-toggle-btn.bf-needs-sound{
+ background:#874310!important;border:1px solid #ffc783!important;color:white!important;
+}
+#vFeed .bf-sound-toggle-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
