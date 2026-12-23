@@ -1,5 +1,10 @@
 /* Même catalogue que l’édition personnelle. Seuls les identifiants des outils
    ouverts ou épinglés sont conservés sur l’appareil, jamais les résultats. */
+function shownScoreField(f,values){
+ if(!f.when)return true;
+ const [dependency,...allowed]=f.when;
+ return allowed.includes(values[dependency]);
+}
 const CALCULATEURS=(()=>{
  const defs=new Map(CatalogueScores.map(item=>[item.id,{...item}]));
  const seq=(max,min=0)=>Array.from({length:max-min+1},(_,i)=>min+i);
@@ -7,32 +12,27 @@ const CALCULATEURS=(()=>{
  const sum=a=>a.reduce((s,n)=>s+n,0);
  const value=(label,min,max,integer=false)=>({label,min,max,integer});
  const choose=(label,choices)=>({label,choices:choices.map(o=>Array.isArray(o)?o:[o,fr(o)])});
- const range=(label,max,min=0)=>choose(label,seq(max,min));
- const yes=(label,w=1)=>choose(label,[[0,'Non'],[w,'Oui']]);
+ const yes=(label,w=1)=>choose(label.endsWith('?')?label:label+' ?',[[0,'Non'],[w,'Oui']]);
  const steps=(label,...descriptions)=>choose(label,descriptions.map((s,i)=>[i,s]));
  const result=(score,explanation)=>({score,explanation});
  const limited=(score,max)=>fr(score)+' / '+max;
  function add(id,nom,usage,fields,compute,options={}){
    const model=defs.get(id);
    if(!model||model.nom)throw Error('Catalogue des scores · '+id);
-   if(typeof fields==='string'){
-     const names=fields.split('|');
-     if(names.length!==model.points?.length)throw Error('Barème à contrôler · '+id);
-     fields=names.map((label,i)=>choose(label,model.points[i]));
-     options.grid=true;
-   }
-   Object.assign(model,{nom,usage,fields,compute,automatic:!!fields.length,...options});
+   const calculate=compute&&((values)=>{
+     const active=fields.map((f,i)=>shownScoreField(f,values)?values[i]:null);
+     return compute(options.convert?options.convert(active):active);
+   });
+   Object.assign(model,{nom,usage,fields,compute:calculate,automatic:!!fields.length,...options});
  }
  function points(id,nom,usage,fields,max,interpret,extra={}){
    add(id,nom,usage,fields,v=>{
      const total=sum(v);
      return result(limited(total,max),typeof interpret==='function'?interpret(total,v):interpret);
-   },extra);
+   },{breakdown:!extra.convert,...extra});
  }
  const weighted=(id,names)=>names.split('|').map((name,i)=>yes(name,defs.get(id).weights[i]));
- const scoreFields=(names,max)=>names.split('|').map(n=>range(n,max));
  const formLink=(name,url)=>({source:[name,url]});
- const grid={grid:true};
  const mna=formLink('Formulaires MNA officiels','https://www.mna-elderly.com/mna-forms');
  const skin=formLink('AHRQ · Prévention des escarres','https://www.ahrq.gov/patient-safety/settings/hospital/resource/pressureulcer/tool/pu7b.html');
  const sepsis=formLink('SCCM · Définitions du sepsis','https://www.sccm.org/clinical-resources/sepsis-definitions');
@@ -46,42 +46,191 @@ const CALCULATEURS=(()=>{
  const activity='Préciser le niveau habituel et les aides réellement nécessaires. Un total bas traduit une plus grande dépendance.';
  const prevention='Individualiser la décharge, la mobilisation, la surveillance cutanée et les apports. Un score seul ne permet pas de choisir le pansement.';
 
- // Les résultats déjà établis peuvent être rapprochés sans les additionner.
- const egs=[['ADL',6],['IADL abrégées',4],['GIR',6,1],['MMSE',30],['Mini GDS',4],['Tinetti complet',28],['Fried',5],['CFS',9,1],['MNA-SF',14]];
- add('egs','EGS','Évaluation gériatrique standardisée',[
-   ...egs.map(([name,max,min])=>range(name,max,min)),yes('Difficulté visuelle'),yes('Difficulté auditive'),yes('Problème bucco-dentaire')
- ].map(f=>({...f,optional:true})),v=>{
-   const info=v.map((n,i)=>n==null?'':i<egs.length?egs[i][0]+' '+limited(n,egs[i][1]):['Vision','Audition','Santé bucco-dentaire'][i-egs.length]+(n?' à explorer':' sans plainte rapportée')).filter(Boolean);
-   return result('Synthèse par domaine',info.join(' · ')+'. Compléter par les priorités de la personne, l’environnement, les traitements et le plan de suivi.');
- },{hint:'Saisis les résultats disponibles. Les domaines de l’EGS ne donnent pas de note globale.',action:'Faire la synthèse'});
- points('mms','MMSE · MMS','Fonctions cognitives et orientation',[range('Orientation',10),range('Enregistrement',3),range('Attention',5),range('Rappel',3),range('Langage et construction',9)],30,cognition,{...grid,...formLink('MMSE · Éditeur du test','https://www.parinc.com/')});
- add('moca','MoCA','Dépistage des troubles cognitifs',[
-   range('Visuospatial et exécutif',5),range('Dénomination',3),range('Attention',6),range('Langage',3),range('Abstraction',2),range('Rappel',5),range('Orientation',6),yes('Correction scolaire de 1 point applicable à cette version')
- ],v=>result(limited(Math.min(30,sum(v)),30),cognition),{...grid,...formLink('MoCA · Test et formation','https://mocacognition.com/')});
- for(const n of [15,30])points('gds'+n,'GDS-'+n,'Dépression chez la personne âgée · '+(n===15?'forme courte':'forme longue'),[value('Réponses cotées à 1 point',0,n,true)],n,mood,{...grid,...formLink('Stanford · Geriatric Depression Scale','https://web.stanford.edu/~yesavage/GDS.html')});
- add('cam','CAM','Repérage d’un syndrome confusionnel',[
-   yes('Début aigu ou fluctuations'),yes('Inattention'),yes('Pensée désorganisée'),yes('Niveau de conscience altéré')
- ],([a,b,c,d])=>result(a&&b&&(c||d)?'CAM positive':'Critères incomplets pour une CAM positive','Les deux premiers critères et au moins un des deux derniers doivent être présents. Une modification aiguë impose une évaluation rapide.'));
- points('adl','ADL · Katz','Autonomie pour les activités de base','Hygiène|Habillage|Toilettes|Transferts|Continence|Alimentation',6,activity,{hint:'Version binaire. Cote 1 si autonome et 0 si dépendant selon la grille.'});
- points('iadl','IADL · Lawton','Activités instrumentales du quotidien','Téléphone|Courses|Préparation des repas|Entretien du logement|Linge|Transports|Médicaments|Budget',8,activity,{hint:'Version à huit domaines. Cote 1 si autonome et 0 si dépendant selon la grille.'});
- add('aggir','AGGIR · GIR','Estimation du groupe iso-ressources','Cohérence|Orientation|Toilette|Habillage|Alimentation|Élimination|Transferts|Mobilité intérieure|Mobilité extérieure|Communication à distance'.split('|').map(label=>choose(label,[[1,'A'],[2,'B'],[3,'C']])),v=>{
+ // Le choix décrit une observation. Seule sa valeur interne est pondérée.
+ const pick=(question,answers,weights)=>{
+   const labels=answers.split('|');
+   if(weights&&labels.length!==weights.length)throw Error(question);
+   return choose(question,labels.map((text,i)=>[weights?weights[i]:i,text]));
+ };
+ const observed=(spec,weights)=>spec.map((row,i)=>{
+   const [q,...answers]=row.split('|');
+   return pick(q,answers.join('|'),weights?.[i]);
+ });
+ const marked=(id,spec)=>observed(spec,defs.get(id).points);
+ const checks=str=>str.split('|').map(question=>yes(question));
+ const successes=(label,n)=>choose(label,seq(n).map(i=>[i,i===0?'Aucune réussite':i===1?'1 réussite':i+' réussites']));
+ const official='Après passation sur le support autorisé, indique les réussites observées. Cette aide de calcul ne remplace pas le test.';
+ const focus=(domains,values,ceilings)=>{
+   const weak=domains.filter((_,i)=>values[i]<ceilings[i]);
+   return (weak.length?'Difficultés observées en '+weak.join(', ')+'. ':'Toutes les épreuves ont été réussies. ')+cognition;
+ };
+ const egs=[
+   ['Soins personnels','A-t-elle besoin d’aide pour sa toilette, ses repas ou ses transferts ?','adl'],
+   ['Vie quotidienne','A-t-elle du mal à gérer les courses, l’argent ou les médicaments ?','iadl'],
+   ['Mémoire','La personne ou ses proches signalent-ils des oublis inhabituels ?','mms'],
+   ['Humeur','Observe-t-on une perte d’intérêt ou une tristesse persistante ?','gds15'],
+   ['Chutes','A-t-elle chuté récemment ou peur de marcher ?','tug'],
+   ['Nutrition','A-t-elle perdu du poids ou réduit ses repas ?','mna_sf'],
+   ['Douleur','Rapporte-t-elle une douleur ou présente-t-elle un comportement douloureux ?','eva_en'],
+   ['Traitements','Des effets indésirables ou des erreurs de prise sont-ils possibles ?','acb'],
+   ['Vision','A-t-elle du mal à voir malgré ses lunettes ?'],
+   ['Audition','A-t-elle du mal à suivre les conversations ?'],
+   ['Bouche','Mâcher ou avaler est-il difficile ?'],
+   ['Entourage','Une aide manque-t-elle au domicile ou un proche est-il épuisé ?']
+ ];
+ add('egs','EGS','Évaluation gériatrique standardisée',egs.map(([,q])=>steps(q,'Non','Oui','Non évalué')),v=>{
+   const domains=x=>egs.filter((_,i)=>v[i]===x).map(([name])=>name);
+   const priorities=domains(1),unknown=domains(2);
+   return {...result('Synthèse par domaine',(priorities.length?'À approfondir · '+priorities.join(', '):'Aucune difficulté signalée dans les domaines renseignés')+'. '+(unknown.length?'À compléter · '+unknown.join(', ')+'. ':'')+'Préciser les priorités de la personne et organiser le suivi.'),tools:egs.flatMap(([, ,key],i)=>key&&v[i]===1?[key]:[])};
+ },{hint:'Premier repérage avant une évaluation multidisciplinaire. Il n’existe pas de note globale pour l’EGS.'});
+ const mmse=[['Repères dans le temps',5],['Repères dans l’espace',5],['Mots répétés immédiatement',3],['Attention et calcul',5],['Mots retrouvés après délai',3],['Dénomination',2],['Répétition',1],['Étapes de la consigne réalisées',3],['Lecture et exécution',1],['Expression écrite',1],['Construction',1]];
+ const moca=[['Alternance',1],['Copie',1],['Horloge',3],['Dénomination',3],['Empan',2],['Vigilance',1],['Calcul',5],['Répétition',2],['Fluence attendue',1],['Abstraction',2],['Rappel libre',5],['Orientation',6]];
+ const tasks=parts=>parts.map(([label,n])=>n===1?yes(label+' · épreuve réussie ?'):successes(label+' · combien de réussites ?',n));
+ function cognitive(parts,answers,bonus=0){
+   const total=Math.min(30,sum(answers)+bonus);
+   return result(limited(total,30),focus(parts.map(([n])=>n.toLowerCase()),answers,parts.map(([,n])=>n)));
+ }
+ add('mms','MMSE · MMS','Fonctions cognitives et orientation',tasks(mmse),v=>cognitive(mmse,v),{hint:official,...formLink('MMSE · Éditeur du test','https://www.parinc.com/')});
+ add('moca','MoCA','Dépistage des troubles cognitifs',[...tasks(moca),yes('Scolarité formelle de 12 ans ou moins ?')],v=>{
+   const items=v.slice(0,-1);
+   items[6]=[0,1,2,2,3,3][items[6]];
+   const parts=moca.slice();parts[6]=['Calcul',3];
+   return cognitive(parts,items,v.at(-1));
+ },{hint:'Version complète standard. '+official,...formLink('MoCA · Test et formation','https://mocacognition.com/')});
+ const emotions=[
+   'Sa vie lui convient-elle dans l’ensemble ?','A-t-elle délaissé de nombreuses activités ?','Ressent-elle un vide dans sa vie ?','S’ennuie-t-elle souvent ?',
+   'Envisage-t-elle son avenir avec espoir ?','Reste-t-elle préoccupée par des pensées dont elle ne peut se défaire ?','Est-elle de bonne humeur la plupart du temps ?','Craint-elle un événement grave ?',
+   'Se sent-elle heureuse la plupart du temps ?','Se sent-elle démunie ?','Se sent-elle souvent agitée ?','Préfère-t-elle rester chez elle et éviter les nouveautés ?',
+   'S’inquiète-t-elle souvent de l’avenir ?','Se plaint-elle davantage de sa mémoire que son entourage du même âge ?','Se réjouit-elle d’être en vie ?','Se sent-elle souvent découragée ou triste ?',
+   'A-t-elle l’impression de ne rien valoir ?','Repense-t-elle fréquemment au passé avec inquiétude ?','La vie lui paraît-elle passionnante ?','Lui est-il pénible de démarrer un projet ?',
+   'Se sent-elle pleine d’énergie ?','Sa situation lui semble-t-elle sans issue ?','Pense-t-elle que les autres sont mieux lotis ?','Des détails la bouleversent-ils souvent ?',
+   'Lui arrive-t-il souvent de vouloir pleurer ?','A-t-elle du mal à se concentrer ?','Est-elle contente de se lever le matin ?','Évite-t-elle les réunions et les rencontres ?',
+   'Prend-elle facilement des décisions ?','A-t-elle les idées aussi claires qu’avant ?'
+ ];
+ for(const n of [15,30]){
+   const ids=n===15?[1,2,3,4,7,8,9,10,12,14,15,17,21,22,23]:seq(30,1);
+   const fields=ids.map(i=>pick(emotions[i-1],'Non|Oui',[1,5,7,9,15,19,21,27,29,30].includes(i)?[1,0]:[0,1]));
+   points('gds'+n,'GDS-'+n,'Dépression chez la personne âgée · '+(n===15?'forme courte':'forme longue'),fields,n,s=>(s>(n===15?5:9)?'Des symptômes dépressifs sont à explorer. ':'Peu de symptômes rapportés, sans exclure une dépression. ')+mood,{hint:'Comment la personne décrit-elle sa dernière semaine ? Les formulations sont adaptées pour la révision.',...formLink('Stanford · Geriatric Depression Scale','https://web.stanford.edu/~yesavage/GDS.html')});
+ }
+ add('cam','CAM','Repérage d’un syndrome confusionnel',checks('Y a-t-il un changement brutal ou une fluctuation de l’état mental ?|La personne perd-elle le fil de la conversation ?|Les réponses sont-elles incohérentes ou le raisonnement désorganisé ?|La vigilance est-elle anormale ?'),([a,b,c,d])=>result(a&&b&&(c||d)?'CAM positive':'Critères incomplets pour une CAM positive','Les deux premiers critères et au moins un des deux derniers doivent être présents. Une modification aiguë impose une évaluation rapide.'));
+ const dependency=(s,max)=> (s===max?'Autonomie pour l’ensemble des activités évaluées. ':s?'Aide nécessaire pour '+(max-s)+' activité'+(max-s>1?'s':'')+'. ':'Aide nécessaire dans tous les domaines. ')+activity;
+ points('adl','ADL · Katz','Autonomie pour les activités de base',checks('Peut-elle se laver seule, avec au plus une aide limitée à une zone du corps ?|S’habille-t-elle seule, hors laçage éventuel ?|Utilise-t-elle les toilettes et assure-t-elle son hygiène sans aide ?|Peut-elle passer du lit au fauteuil sans aide humaine ?|Contrôle-t-elle urines et selles ?|Porte-t-elle les aliments à sa bouche sans aide ?'),6,s=>dependency(s,6),{hint:'Version binaire. Réponds selon ce que la personne réalise habituellement.'});
+ points('iadl','IADL · Lawton','Activités instrumentales du quotidien',checks('Sait-elle au moins répondre au téléphone ?|Réalise-t-elle ses achats courants sans accompagnement ?|Organise-t-elle et prépare-t-elle seule des repas adaptés ?|Participe-t-elle à l’entretien du logement ?|Entretient-elle au moins ses petits articles de linge ?|Se déplace-t-elle seule ou prend-elle les transports collectifs accompagnée ?|Prend-elle seule ses traitements aux doses et horaires prescrits ?|Gère-t-elle au moins les dépenses courantes ?'),8,s=>dependency(s,8),{hint:'Version en huit domaines. Vérifie les habitudes de vie avant d’interpréter une activité jamais pratiquée.'});
+ const acts='communiquer et agir de façon cohérente|se repérer dans le temps et l’espace|faire sa toilette|s’habiller et se déshabiller|se servir et manger|gérer l’hygiène de l’élimination|se lever, se coucher et s’asseoir|se déplacer dans son logement|se déplacer dehors|alerter quelqu’un à distance'.split('|');
+ add('aggir','AGGIR · GIR','Estimation du groupe iso-ressources',acts.map(a=>pick('Comment parvient-elle à '+a+' ?','Seule, spontanément, entièrement, habituellement et correctement|En partie, sur incitation ou de façon irrégulière ou inadéquate|Jamais seule',[1,2,3])),v=>{
    const r=FormulesScores.aggir(0,v);return result(r.total,r.desc);
- },{hint:'Reporte les codes finaux de la grille AGGIR. A pour une activité réalisée seul, spontanément, totalement, habituellement et correctement. C si la personne ne la réalise pas seule. B dans les autres cas.',...formLink('Code de l’action sociale et des familles · Annexe 2-2','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000019325260/')});
- const six='Apports|Poids|Mobilité|Affection aiguë ou stress|État neuropsychique|IMC';
- points('mna_sf','MNA-SF','Dépistage de la dénutrition',six.replace('|IMC','|IMC ou mollet'),14,s=>['Zone de dénutrition','Risque de dénutrition','Dépistage rassurant'][s<8?0:s<12?1:2]+'. Confronter à la trajectoire pondérale et aux critères diagnostiques de la HAS.',mna);
- points('mna_complet','MNA complet','Évaluation nutritionnelle',six+'|Lieu de vie|Traitements|Peau|Repas|Protéines|Fruits et légumes|Boissons|Aide aux repas|Perception des apports|Santé perçue|Bras|Mollet',30,s=>(s<17?'Zone de dénutrition':s<24?'Risque de dénutrition':'Statut nutritionnel satisfaisant selon la grille')+'. Compléter par les critères diagnostiques de la HAS.',mna);
- points('braden','Braden','Risque d’escarre · 6 domaines','Perception sensorielle|Humidité|Activité|Mobilité|Nutrition|Friction et cisaillement',23,s=>(s<=9?'Risque très élevé. ':s<=12?'Risque élevé. ':s<=14?'Risque modéré. ':s<=18?'Risque présent. ':'Au-dessus du seuil usuel de risque. ')+prevention,skin);
- points('norton','Norton','Risque d’escarre · 5 domaines','État physique|État mental|Activité|Mobilité|Continence',20,'Le risque augmente quand le total diminue. '+prevention,skin);
- points('tinetti','Tinetti · POMA','Équilibre assis et debout · sous-score seul','Assise|Lever|Essais|Stabilité initiale|Station debout|Résistance à la poussée|Yeux fermés|Rotation|Retour assis',16,'Partie équilibre seule. La partie marche est nécessaire pour le score complet sur 28.');
- points('bbs','Berg · BBS','Équilibre fonctionnel',Array.from({length:14},(_,i)=>'Épreuve '+(i+1)).join('|'),56,'Plus le score est bas, plus les difficultés d’équilibre sont importantes. Compléter l’évaluation du risque de chute.');
- points('algoplus','ALGOPLUS','Douleur aiguë en cas de communication difficile',[range('Nombre de domaines positifs',5)],5,s=>(s>=2?'Douleur probable. ':'Une douleur reste possible. ')+pain,{...grid,...formLink('Collectif Doloplus','https://www.doloplus.fr/')});
- points('doloplus','DOLOPLUS-2','Douleur prolongée · observation',[range('Somatique',15),range('Psychomoteur',6),range('Psychosocial',9)],30,s=>(s>=5?'Douleur probable. ':'Un score bas ne permet pas d’écarter la douleur. ')+pain,{...grid,...formLink('Collectif Doloplus','https://www.doloplus.fr/')});
- points('ecpa','ECPA','Douleur avant et pendant les soins',[value('Avant le soin',0,16,true),value('Pendant le soin',0,16,true)],32,pain,grid);
+ },{hint:'Estimation pédagogique. La cotation administrative nécessite une évaluation complète des activités et sous-activités.',...formLink('Code de l’action sociale et des familles · Annexe 2-2','https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000019325260/')});
+
+ const meals=pick('Depuis trois mois, comment les quantités mangées évoluent-elles ?','Forte diminution|Diminution modérée|Pas de diminution');
+ const loss=pick('Quel poids a été perdu en trois mois ?','Plus de 3 kg|Perte inconnue|De 1 à 3 kg|Pas de perte notable');
+ const moves=pick('Jusqu’où la personne peut-elle se déplacer ?','Lit ou fauteuil uniquement|Se lève, reste chez elle|Sort du domicile');
+ const mental=pick('Quels troubles sont connus ?','Démence sévère ou dépression grave|Démence légère|Pas de problème de ce type');
+ const bmi='Moins de 19|De 19 à moins de 21|De 21 à moins de 23|Au moins 23';
+ const baseMna=[meals,loss,moves,pick('Maladie aiguë ou stress psychologique dans les trois derniers mois ?','Oui|Non',[0,2]),mental];
+ const nutritionHint='Aide de calcul pour un exercice. Utilise le formulaire de référence pour une évaluation standardisée.';
+ points('mna_sf','MNA-SF','Dépistage de la dénutrition',[...baseMna,pick('Quel est l’IMC en kg/m² ? À défaut, quel est le tour de mollet ?',bmi+'|IMC indisponible, mollet < 31 cm|IMC indisponible, mollet ≥ 31 cm',[0,1,2,3,4,5])],14,s=>['Zone de dénutrition','Risque de dénutrition','Dépistage rassurant'][s<8?0:s<12?1:2]+'. Confronter à la trajectoire pondérale et aux critères diagnostiques de la HAS.',{...mna,hint:nutritionHint,convert:v=>[...v.slice(0,5),[0,1,2,3,0,3][v[5]]]});
+ const perceived=pick('Comment juge-t-elle sa santé par rapport aux personnes de son âge ?','Moins bonne|Ne sait pas|Comparable|Meilleure',[0,.5,1,2]);
+ points('mna_complet','MNA complet','Évaluation nutritionnelle',[
+   ...baseMna,pick('Quel est l’IMC en kg/m² ?',bmi),yes('Vit-elle hors institution et hors hôpital ?'),
+   pick('Combien de médicaments prescrits prend-elle chaque jour ?','Plus de trois|Trois au maximum'),
+   pick('Présente-t-elle une plaie cutanée ou une escarre ?','Oui|Non'),
+   steps('Combien de repas complets prend-elle par jour ?','Un ou moins','Deux','Trois ou plus'),
+   ...checks('Consomme-t-elle un produit laitier chaque jour ?|Mange-t-elle des œufs ou des légumineuses au moins deux fois par semaine ?|Mange-t-elle chaque jour de la viande, du poisson ou de la volaille ?'),
+   yes('Consomme-t-elle au moins deux portions de fruits ou de légumes par jour ?'),
+   pick('Combien de verres ou tasses boit-elle chaque jour ?','Moins de 3|De 3 à 5|Plus de 5',[0,.5,1]),
+   steps('Comment mange-t-elle ?','Avec aide humaine','Seule, difficilement','Seule, sans difficulté'),
+   steps('Pense-t-elle avoir un problème nutritionnel ?','Oui, important','Ne sait pas ou évoque un problème modéré','Non'),perceived,
+   pick('Quel est le tour de bras ?','Moins de 21 cm|De 21 à 22 cm|Plus de 22 cm',[0,.5,1]),yes('Le tour de mollet atteint-il 31 cm ?')
+ ],30,s=>(s<17?'Zone de dénutrition':s<24?'Risque de dénutrition':'Statut nutritionnel satisfaisant selon la grille')+'. Compléter par les critères diagnostiques de la HAS.',{...mna,hint:nutritionHint,convert:v=>[...v.slice(0,10),[0,0,.5,1][sum(v.slice(10,13))],...v.slice(13)]});
+ points('braden','Braden','Risque d’escarre · 6 domaines',marked('braden',[
+   'Comment signale-t-elle une gêne liée à un appui ?|Aucune réaction ou sensibilité très altérée|Réagit surtout à la douleur, communique très peu|Exprime parfois mal la gêne ou sent moins bien une zone|Perçoit et signale normalement la gêne',
+   'À quelle fréquence sa peau est-elle humide ?|Presque en permanence|Souvent, linge changé à chaque poste|Parfois, environ un change supplémentaire par jour|Rarement, au rythme des changes habituels',
+   'Comment se déplace-t-elle ?|Reste au lit|Se déplace en fauteuil, marche impossible ou très limitée|Marche parfois sur de courtes distances|Marche régulièrement dans et hors de sa chambre',
+   'Peut-elle changer de position au lit ou au fauteuil ?|Aucun changement sans aide|Quelques petits mouvements isolés|De petits changements fréquents sans aide|Change souvent et largement de position seule',
+   'Quels sont ses apports alimentaires habituels ?|Très faibles, rarement plus du tiers du repas|Souvent insuffisants, environ la moitié|Généralement suffisants, plus de la moitié|Repas variés presque toujours terminés',
+   'Que se passe-t-il pendant les transferts ?|Glisse souvent, nécessite une aide importante|Frotte parfois le support ou a besoin d’un peu d’aide|Se soulève sans frotter et reste bien installée'
+ ]),23,(s,v)=>(s<=9?'Risque très élevé. ':s<=12?'Risque élevé. ':s<=14?'Risque modéré. ':s<=18?'Risque présent. ':'Au-dessus du seuil usuel de risque. ')+
+   (v[2]<=2||v[3]<=2?'Prévoir les changements de position et supprimer les appuis prolongés sur les talons. ':'')+
+   (v[1]<=2?'Protéger la peau de l’humidité. ':'')+(v[4]<=2?'Évaluer les apports et la perte de poids. ':'')+
+   (v[5]<3?'Éviter les glissements lors des transferts. ':'')+'Inspecter la peau et adapter la prévention. Le choix du pansement dépend de la plaie.',{...skin,hint:'Choisis la situation la plus proche des observations du cas. Une escarre déjà présente nécessite une prise en charge même si le total est rassurant.'});
+ points('norton','Norton','Risque d’escarre · 5 domaines',marked('norton',[
+   'Comment est l’état physique général ?|Très dégradé|Mauvais|Moyen|Bon',
+   'Comment réagit-elle à son environnement ?|Stupeur|Confusion|Apathie|Éveil normal',
+   'Quels déplacements réalise-t-elle ?|Reste au lit|Fauteuil uniquement|Marche avec aide|Marche seule',
+   'Comment modifie-t-elle ses appuis ?|Ne bouge pas|Mouvements très limités|Légère limitation|Aucune difficulté',
+   'Quels épisodes d’incontinence observe-t-on ?|Urinaire et fécale|Urinaire habituelle|Occasionnels|Aucun'
+ ]),20,s=>(s<=14?'Risque à prendre en compte, au seuil usuel de 14. ':'Au-dessus du seuil usuel de risque. ')+prevention,skin);
+
+ const safeTest='À partir d’une épreuve déjà observée et sécurisée. Ne pas faire réaliser un geste dangereux pour compléter le calcul.';
+ const balance=observed([
+   'Assise, reste-t-elle stable ?|Glisse ou penche|Stable',
+   'Comment se lève-t-elle ?|Aide humaine|Avec les bras|Sans les bras',
+   'Combien de tentatives de lever ?|N’y arrive pas seule|Plusieurs|Une seule',
+   'Pendant les cinq premières secondes debout ?|Instable|Stable avec appui|Stable sans appui',
+   'Comment tient-elle ensuite debout ?|Instable|Pieds écartés ou appui|Pieds rapprochés, sans appui',
+   'Comment récupère-t-elle lors du test de déséquilibre ?|Doit être retenue|Se rattrape|Reste stable',
+   'Reste-t-elle stable les yeux fermés ?|Non|Oui',
+   'Le tour complet est-il réalisé sans interrompre les pas ?|Non|Oui',
+   'Reste-t-elle stable pendant le tour ?|Non|Oui',
+   'Comment se rassoit-elle ?|Mal centrée ou chute sur le siège|S’aide des bras ou mouvement brusque|Mouvement contrôlé sans les bras'
+ ]);
+ const gait=[...checks('Le premier pas est-il immédiat ?|Le pied droit dépasse-t-il le gauche ?|Le pied droit se soulève-t-il complètement ?|Le pied gauche dépasse-t-il le droit ?|Le pied gauche se soulève-t-il complètement ?|Les deux pas ont-ils la même longueur ?|Les pas se suivent-ils sans arrêt ?'),
+   steps('Quelle trajectoire suit-elle ?','Déviation marquée','Légère déviation ou aide de marche','Droite, sans aide'),
+   steps('Comment se tient le tronc ?','Oscillations importantes ou aide de marche','Flexion ou bras utilisés pour s’équilibrer','Stable et droit, sans aide'),yes('Les talons restent-ils près l’un de l’autre pendant la marche ?')];
+ add('tinetti','Tinetti · POMA','Équilibre et marche',[
+   ...balance,yes('La marche a-t-elle aussi été évaluée ?'),...gait.map(f=>({...f,when:[balance.length,1]}))
+ ],v=>{
+   const b=sum(v.slice(0,balance.length)),g=sum(v.slice(balance.length+1)),s=b+g;
+   if(!v[balance.length])return result(limited(b,16),'Équilibre seul. Un résultat plus bas indique plus de difficultés. Évaluer aussi la marche pour interpréter le risque de chute.');
+   return result(limited(s,28),'Équilibre '+limited(b,16)+' · Marche '+limited(g,12)+'. Risque de chute '+(s<19?'élevé':s<25?'intermédiaire':'plus faible')+' selon les seuils usuels. Compléter par l’histoire des chutes et les facteurs modifiables.');
+ },{hint:safeTest,...formLink('Tinetti · protocole POMA','https://www.leadingagemn.org/assets/docs/Tinetti-Balance-Gait--POMA.pdf')});
+ points('bbs','Berg · BBS','Équilibre fonctionnel',observed([
+   'Quel appui pour le lever ?|Aide importante|Petite aide|Plusieurs essais avec les mains|Mains nécessaires dès le premier essai réussi|Sans les mains, stable',
+   'Combien de temps debout sans appui ?|Moins de 30 s|30 s après plusieurs tentatives|30 s seule|2 min sous surveillance|2 min en sécurité',
+   'Combien de temps assise sans dossier ?|Moins de 10 s|10 à 29 s|30 s à moins de 2 min|2 min sous surveillance|2 min en sécurité',
+   'Comment s’assoit-elle ?|Aide indispensable|Descente non contrôlée|Jambes appuyées sur le siège|Mains utilisées|Contrôle avec peu ou pas d’appui des mains',
+   'Pour le transfert entre deux sièges ?|Deux aidants|Un aidant|Supervision ou consignes|Mains indispensables|Appui des mains minime',
+   'Debout, yeux fermés ?|Aide pour éviter la chute|Moins de 3 s, stabilité conservée|3 à 9 s|10 s sous surveillance|10 s seule',
+   'Debout, pieds joints ?|Aide puis moins de 15 s|Aide puis au moins 15 s|Se place seule, moins de 30 s|Se place seule, 1 min supervisée|Seule, 1 min en sécurité',
+   'Quelle avancée du bras sans bouger les pieds ?|Perte d’équilibre|Surveillance requise|Environ 5 à 12 cm|Environ 13 à 25 cm|Plus de 25 cm',
+   'Peut-elle ramasser l’objet au sol ?|Aide pour rester debout|Échec sous surveillance|Approche à quelques centimètres, stable|Réussite supervisée|Réussite aisée en sécurité',
+   'Peut-elle regarder derrière elle des deux côtés ?|Aide physique|Surveillance|Rotation partielle, stable|Réussite d’un seul côté|Réussite des deux côtés avec transfert du poids',
+   'Comment se passe le tour complet dans chaque sens ?|Aide physique|Guidage ou surveillance rapprochée|En sécurité mais lent|En 4 s au plus dans un sens|En 4 s au plus dans chaque sens',
+   'Combien d’appuis alternés sur la marche ?|Besoin de soutien important ou échec|Plus de deux, aide légère|Quatre sans aide physique|Huit en plus de 20 s seule|Huit en 20 s au plus seule',
+   'Quelle position décalée des pieds tient-elle ?|Perd l’équilibre|Placée avec aide, 15 s|Petit décalage seule, 30 s|Un pied devant l’autre, 30 s|Talon contre pointe, 30 s',
+   'Combien de temps sur un pied ?|Doit être retenue|Moins de 3 s seule|3 à moins de 5 s|5 à 10 s|Plus de 10 s'
+ ]),56,s=>(s<45?'Équilibre fragile au seuil usuel de 45. ':'Résultat à confronter à la marche et aux antécédents. ')+'Le score seul ne prédit pas la chute individuelle.',{hint:safeTest,...formLink('Berg · mesures de rééducation','https://www.sralab.org/rehabilitation-measures/berg-balance-scale')});
+
+ const painLink=formLink('SFETD · Échelles d’observation','https://www.sfetd-douleur.org/outils-dhetero-evaluation/');
+ points('algoplus','ALGOPLUS','Douleur aiguë en cas de communication difficile',checks('Le visage se crispe-t-il ou grimace-t-il ?|Le regard exprime-t-il une détresse inhabituelle ?|Entend-on des plaintes, des gémissements ou des cris ?|La personne protège-t-elle une zone ou se raidit-elle ?|Observe-t-on une agitation, une opposition ou un agrippement ?'),5,s=>(s>=2?'Douleur probable. ':'Une douleur reste possible. ')+pain,{...painLink,hint:'Observe le comportement au moment de l’évaluation. Retenir la présence du signe indépendamment de la cause supposée.'});
+ points('doloplus','DOLOPLUS-2','Douleur prolongée · observation',observed([
+   'Quelles plaintes corporelles entend-on ?|Aucune|Seulement si on interroge|Par moments, spontanément|Très souvent, spontanément',
+   'Cherche-t-elle une posture de soulagement au repos ?|Non|Parfois|En permanence, avec soulagement|En permanence, sans soulagement',
+   'Protège-t-elle une région du corps ?|Non|À la mobilisation, soin possible|Au point d’empêcher le soin|Même sans mobilisation',
+   'Qu’exprime le visage ?|Aspect habituel|Grimace au mouvement|Grimace au repos|Expression figée inhabituelle',
+   'Comment dort-elle ?|Comme d’habitude|Endormissement difficile|Réveils répétés|Sommeil durablement perturbé',
+   'La toilette ou l’habillage ont-ils changé ?|Non|Légère gêne|Gêne importante|Soins devenus impossibles',
+   'Comment bouge-t-elle par rapport à avant ?|Comme d’habitude|Moins de certains mouvements|Diminution globale|Mouvement impossible ou refusé',
+   'Comment échange-t-elle ?|Comme d’habitude|Sollicite davantage|Se replie|N’échange plus',
+   'Participe-t-elle aux activités ?|Comme d’habitude|Avec incitation|De façon ponctuelle ou partielle|Plus du tout',
+   'Observe-t-on un changement de comportement ?|Non|Intermittent lors des sollicitations|Systématique dès qu’on la sollicite|Persistant, même au repos'
+ ]),30,s=>(s>=5?'Douleur probable. ':'Un score bas ne permet pas d’écarter la douleur. ')+pain,{hint:'Compare avec le comportement habituel et confronte les observations de l’équipe. Utilise la grille de référence si une rubrique ne peut être évaluée.',...formLink('Collectif Doloplus','https://www.doloplus.fr/lechelle-doloplus/')});
+ points('ecpa','ECPA','Douleur avant et pendant les soins',observed([
+   'Avant · quelle expression au repos ?|Sereine|Inquiète|Grimaces intermittentes|Tension ou peur manifeste|Visage immobile, figé',
+   'Avant · quelle position spontanée ?|Habituelle|Évite une position|Posture qui soulage|Ne trouve pas de position confortable|Immobilité malgré l’inconfort',
+   'Avant · comment bouge-t-elle ?|Comme d’habitude|Évite certains gestes|Bouge moins souvent et plus lentement|Immobilité nouvelle|Prostration ou agitation intense',
+   'Avant · quel contact avec l’entourage ?|Habituel|Contact plus difficile à établir|Évite les échanges|Ne répond plus aux sollicitations|Indifférence complète',
+   'Pendant · comment réagit-elle à l’annonce du geste ?|Calme|Peur visible|Agitation|Agressivité|Cris ou gémissements',
+   'Pendant · que fait-elle au changement de position ?|Se laisse aider|Surveille avec appréhension|Guide ou retient les mains|Se place pour se soulager|S’oppose au soin',
+   'Pendant · à quel moment réagit-elle au soin local ?|Pas de réaction|Au cours du soin|Au contact de la zone|Au moindre effleurement|Dès l’approche, soin impossible',
+   'Pendant · comment exprime-t-elle sa plainte ?|Pas de plainte|Sur question|Spontanément à l’arrivée du soignant|Gémit ou pleure discrètement|Crie ou se plaint vivement'
+ ]),32,(_,v)=>'Avant '+limited(sum(v.slice(0,4)),16)+' · Pendant '+limited(sum(v.slice(4)),16)+'. Plus le total augmente, plus les manifestations douloureuses sont importantes. '+pain,{...painLink,hint:'Observe les quatre premiers signes avant de commencer le soin. Complète les quatre suivants pendant le soin.'});
+
  add('eva_en','EVA · EN','Autoévaluation de la douleur',[steps('Échelle','EN sur 10','EVA en mm sur 100'),value('Mesure',0,100,true)],([eva,v])=>!eva&&v>10?null:result(limited(v,eva?100:10),pain));
  add('cha2ds2vasc','CHA₂DS₂-VASc','Fibrillation atriale · risque thromboembolique',[
    yes('Insuffisance cardiaque'),yes('Hypertension artérielle'),steps('Âge','Moins de 65 ans','65 à 74 ans','75 ans ou plus'),yes('Diabète'),yes('Antécédent d’AVC, AIT ou embolie artérielle',2),yes('Maladie vasculaire'),yes('Sexe féminin')
  ],v=>result(limited(sum(v),9),'CHA₂DS₂-VA sans le critère de sexe (ESC 2024) = '+limited(sum(v.slice(0,-1)),8)+'. Le contexte clinique et les contre-indications guident la décision.'),stroke);
- points('hasbled','HAS-BLED','Fibrillation atriale · risque hémorragique',weighted('hasbled','PAS non contrôlée > 160 mmHg|Atteinte rénale selon la grille|Atteinte hépatique selon la grille|Antécédent d’AVC|Saignement ou prédisposition|INR labile sous AVK|Âge > 65 ans|Antiagrégant ou AINS|Alcool excessif selon la grille'),9,'Corriger les facteurs modifiables et organiser le suivi. Ce total ne justifie pas à lui seul de renoncer à une anticoagulation.');
+ points('hasbled','HAS-BLED','Fibrillation atriale · risque hémorragique',weighted('hasbled','PAS non contrôlée > 160 mmHg|Dialyse, greffe rénale ou créatinine ≥ 200 µmol/L|Cirrhose ou bilirubine > 2 fois la normale avec ASAT, ALAT ou PAL > 3 fois la normale|Antécédent d’AVC|Saignement ou prédisposition|INR instable sous AVK, par exemple moins de 60 % du temps dans la cible|Âge > 65 ans|Antiagrégant ou AINS|Au moins huit consommations alcoolisées par semaine'),9,s=>(s>=3?'Risque hémorragique élevé. ':'Risque hémorragique à réévaluer. ')+'Corriger les facteurs modifiables et organiser le suivi. Ce total ne justifie pas à lui seul de renoncer à une anticoagulation.');
  add('grace','GRACE','Syndrome coronarien aigu',[],null,formLink('Ouvrir le calculateur GRACE','https://www.mdcalc.com/calc/1099/grace-acs-risk-mortality-calculator'));
  const classes=['I','II','III','IV'];
  function classify(id,title,info,labels){
@@ -92,7 +241,7 @@ const CALCULATEURS=(()=>{
  points('curb65','CURB-65','Pneumonie communautaire à l’hôpital',weighted('curb65','Confusion récente ou AMT ≤ 8|Urée > 7 mmol/L|Fréquence respiratoire ≥ 30/min|PAS < 90 ou PAD ≤ 60 mmHg|Âge ≥ 65 ans'),5,s=>'Risque de mortalité '+(s>=3?'élevé':s===2?'intermédiaire':'faible')+'. Tenir compte de l’oxygénation, des comorbidités et des signes de gravité.',formLink('NICE · Pneumonie','https://www.nice.org.uk/guidance/ng250/chapter/Recommendations'));
  add('psi_port','PSI · PORT','Pneumonie communautaire · score de Fine',[
    value('Âge en années',18,120,true),yes('Sexe féminin',-10),yes('Résidence en institution',10),
-   yes('Cancer actif ou récent selon la grille',30),yes('Maladie hépatique',20),yes('Insuffisance cardiaque',10),yes('Maladie cérébrovasculaire',10),yes('Maladie rénale',10),
+   yes('Cancer actif ou diagnostiqué dans l’année, hors carcinome cutané basocellulaire ou épidermoïde',30),yes('Maladie hépatique',20),yes('Insuffisance cardiaque',10),yes('Maladie cérébrovasculaire',10),yes('Maladie rénale',10),
    yes('Trouble de conscience',20),yes('Fréquence respiratoire ≥ 30/min',20),yes('PAS < 90 mmHg',20),yes('Température < 35 °C ou ≥ 40 °C',15),yes('Fréquence cardiaque ≥ 125/min',10),
    yes('pH artériel < 7,35',30),yes('Urée ≥ 11 mmol/L',20),yes('Natrémie < 130 mmol/L',20),yes('Glycémie ≥ 13,9 mmol/L',10),yes('Hématocrite < 30 %',10),yes('PaO₂ < 60 mmHg ou SpO₂ < 90 %',10),yes('Épanchement pleural',10)
  ],v=>{
@@ -100,13 +249,12 @@ const CALCULATEURS=(()=>{
    return result(first?'Classe I':'Classe '+(s<=70?'II':s<=90?'III':s<=130?'IV':'V')+' · '+s+' points','La classe I relève du tri clinique initial. Les autres classes reposent sur la somme pondérée. Évaluer toute anomalie grave indépendamment de la classe.');
  },formLink('MSD · PSI chez l’adulte','https://www.msdmanuals.com/professional/multimedia/clinical-calculator/community-acquired-pneumonia-severity-index-psi-for-adults'));
  const vte='Suivre la filière diagnostique. Un score de probabilité ne confirme ni n’exclut à lui seul la thrombose.';
- add('wells_ep','Wells · EP','Probabilité clinique d’embolie pulmonaire',weighted('wells_ep','Signes cliniques de TVP|EP plus probable que le diagnostic alternatif|Fréquence cardiaque > 100/min|Immobilisation prolongée ou chirurgie récente selon la grille|Antécédent de TVP ou EP|Hémoptysie|Cancer traité depuis moins de six mois, actif ou palliatif'),v=>result(fr(sum(v))+' points',(sum(v)>4?'EP probable. ':'EP peu probable. ')+vte),wells);
- add('wells_tvp','Wells · TVP','Probabilité clinique de thrombose veineuse profonde',weighted('wells_tvp','Cancer actif selon la grille|Parésie, paralysie ou plâtre récent de jambe|Alitement ≥ 3 jours ou chirurgie majeure sous anesthésie dans les 12 semaines|Douleur sur un trajet veineux profond|Gonflement de toute la jambe|Différence de tour de mollet ≥ 3 cm|Godet limité au côté atteint|Collatérales superficielles non variqueuses|TVP antérieure documentée|Autre cause au moins aussi probable'),v=>result(sum(v)+' points',(sum(v)>=2?'TVP probable. ':'TVP peu probable. ')+vte),wells);
+ add('wells_ep','Wells · EP','Probabilité clinique d’embolie pulmonaire',weighted('wells_ep','Signes cliniques de TVP|EP plus probable que le diagnostic alternatif|Fréquence cardiaque > 100/min|Immobilisation de plus de trois jours ou chirurgie dans les quatre dernières semaines|Antécédent de TVP ou EP|Hémoptysie|Cancer traité depuis moins de six mois, actif ou palliatif'),v=>result(fr(sum(v))+' points',(sum(v)>4?'EP probable. ':'EP peu probable. ')+vte),wells);
+ add('wells_tvp','Wells · TVP','Probabilité clinique de thrombose veineuse profonde',weighted('wells_tvp','Cancer traité en cours, dans les six derniers mois ou en soins palliatifs|Parésie, paralysie ou plâtre récent de jambe|Alitement ≥ 3 jours ou chirurgie majeure sous anesthésie dans les 12 semaines|Douleur sur un trajet veineux profond|Gonflement de toute la jambe|Différence de tour de mollet ≥ 3 cm|Godet limité au côté atteint|Collatérales superficielles non variqueuses|TVP antérieure documentée|Autre cause au moins aussi probable'),v=>result(sum(v)+' points',(sum(v)>=2?'TVP probable. ':'TVP peu probable. ')+vte),wells);
  points('geneva_ep','Genève révisé','Probabilité clinique d’embolie pulmonaire',[
    yes('Âge > 65 ans'),yes('TVP ou EP antérieure',3),yes('Fracture ou chirurgie dans le dernier mois',2),yes('Cancer actif ou en rémission depuis moins d’un an',2),yes('Douleur unilatérale de jambe',3),yes('Hémoptysie',2),choose('Fréquence cardiaque',[[0,'< 75/min'],[3,'75 à 94/min'],[5,'≥ 95/min']]),yes('Douleur veineuse profonde à la palpation avec œdème unilatéral',4)
  ],22,s=>'Probabilité '+(s<=3?'faible':s<=10?'intermédiaire':'élevée')+' à trois niveaux. '+vte);
  points('qsofa','qSOFA','Infection suspectée · risque d’évolution défavorable',weighted('qsofa','Fréquence respiratoire ≥ 22/min|Conscience altérée|Pression systolique ≤ 100 mmHg'),3,s=>(s>=2?'Risque accru. Évaluation urgente. ':'Un score bas n’exclut pas un sepsis. ')+'Ne pas utiliser seul pour le dépistage.',sepsis);
- points('sofa','SOFA classique','Défaillances d’organes · six fonctions','Respiration|Coagulation|Foie|Circulation|Neurologie|Rein',24,'Comparer au niveau basal. Une hausse aiguë d’au moins 2 points en lien avec une infection évoque un sepsis.',sepsis);
  add('news2','NEWS2','Adulte · dégradation aiguë · échelle 1',[
    value('Respirations par minute',0,120,true),value('SpO₂ en %',0,100,true),yes('Oxygène supplémentaire',2),value('PAS en mmHg',0,350,true),value('Pouls par minute',0,300,true),yes('Confusion nouvelle ou vigilance altérée',3),value('Température en °C',20,49)
  ],([r,o,a,p,h,c,t])=>{
@@ -114,59 +262,239 @@ const CALCULATEURS=(()=>{
    const {total,max,desc}=FormulesScores.news2(sum(v),v);
    return result(limited(total,max),desc+' Points par paramètre dans l’ordre de saisie — '+v.join(' · ')+'.');
  },{hint:'Échelle 1 uniquement. Si l’échelle 2 est prescrite pour une insuffisance respiratoire hypercapnique confirmée, utiliser la grille correspondante.',...formLink('Royal College of Physicians · NEWS2','https://www.rcp.ac.uk/resources/national-early-warning-score-news-2/')});
- points('glasgow','Glasgow · GCS','Évaluation de la conscience','Ouverture oculaire|Réponse verbale|Réponse motrice',15,(n,[e,v,m])=>'E'+e+' V'+v+' M'+m+'. Préciser les facteurs limitants et surveiller l’évolution.',{hint:'Utilise les meilleures réponses mesurées. Si une composante est non testable, note NT et ne calcule pas le total.',...formLink('Glasgow Coma Scale','https://www.glasgowcomascale.org/')});
+ const gcs=marked('glasgow',[
+   'Quand ouvre-t-elle les yeux ?|Jamais|À la pression|À la voix|Spontanément',
+   'Quelle est la meilleure réponse verbale ?|Aucune|Sons sans mots|Mots isolés|Conversation confuse|Réponses orientées',
+   'Quelle est la meilleure réponse motrice ?|Aucune|Extension|Flexion anormale|Retrait par flexion normale|Localise le stimulus|Exécute une consigne'
+ ]);
+ for(const f of gcs)f.choices.push([0,'Non testable']);
+ add('glasgow','Glasgow · GCS','Évaluation de la conscience',gcs,([e,v,m])=>{
+   const details='E'+(e||'NT')+' V'+(v||'NT')+' M'+(m||'NT')+'. ';
+   return e&&v&&m?result(limited(e+v+m,15),details+(e+v+m===15?'Réponses maximales. ':'Vigilance ou réponses altérées. ')+'Préciser les facteurs limitants et surveiller l’évolution.'):result('Total non calculable',details+'Une composante non testable ne vaut pas une absence de réponse.');
+ },{hint:'Décris les meilleures réponses observées par un examinateur formé. Tiens compte de la sédation, de l’intubation et des obstacles à la communication.',...formLink('Glasgow Coma Scale','https://www.glasgowcomascale.org/')});
+
+
+ const organFailure=observed([
+   'Quel est le rapport PaO₂/FiO₂ en mmHg ?|Au moins 400|300 à moins de 400|Moins de 300 sans assistance ou 200 à moins de 300 avec assistance|100 à moins de 200 avec assistance|Moins de 100 avec assistance respiratoire',
+   'Combien de plaquettes en G/L ?|Au moins 150|100 à moins de 150|50 à moins de 100|20 à moins de 50|Moins de 20',
+   'Quelle bilirubine en mg/dL ?|Moins de 1,2|1,2 à 1,9|2 à 5,9|6 à 11,9|Au moins 12',
+   'Quel soutien circulatoire en µg/kg/min pendant au moins une heure ?|Aucun, PAM ≥ 70 mmHg|Aucun, PAM < 70 mmHg|Dopamine ≤ 5 ou dobutamine|Dopamine > 5 à 15, adrénaline ou noradrénaline ≤ 0,1|Dopamine > 15, adrénaline ou noradrénaline > 0,1',
+   'Quelle créatinine en mg/dL ou diurèse sur 24 h ?|Moins de 1,2|1,2 à 1,9|2 à 3,4|3,5 à 4,9 ou moins de 500 mL|Au moins 5 ou moins de 200 mL'
+ ]);
+ add('sofa','SOFA classique','Défaillances d’organes · six fonctions',[...organFailure,...gcs],v=>{
+   const neuro=v.slice(5);
+   if(neuro.includes(0))return result('Total non calculable','Le Glasgow est incomplet. Vérifier la sédation, les composantes non testables et les données de référence.');
+   const score=sum(neuro),points=score===15?0:score>=13?1:score>=10?2:score>=6?3:4;
+   return result(limited(sum(v.slice(0,5))+points,24),'Glasgow '+limited(score,15)+'. Comparer le SOFA au niveau basal. Une hausse aiguë d’au moins 2 points en lien avec une infection évoque un sepsis.');
+ },{...sepsis,hint:'Version historique. Pour chaque fonction, retiens la situation la plus défavorable sur 24 h. Les trois dernières questions calculent le Glasgow. Prends en compte les facteurs qui gênent son évaluation.'});
  add('charlson','Charlson','Comorbidités · indice ajusté sur l’âge',[
    steps('Âge','< 50 ans','50–59 ans','60–69 ans','70–79 ans','≥ 80 ans'),
    ...'Infarctus|Insuffisance cardiaque|Atteinte artérielle périphérique|Maladie cérébrovasculaire|Démence|Maladie pulmonaire chronique|Connectivite|Ulcère gastroduodénal'.split('|').map(s=>yes(s)),
    choose('Atteinte hépatique',[[0,'Non'],[1,'Légère'],[3,'Modérée à sévère']]),steps('Diabète','Non','Sans complication','Avec atteinte d’organe'),
-   yes('Hémiplégie',2),yes('Maladie rénale modérée ou sévère',2),choose('Tumeur solide',[[0,'Non'],[2,'Localisée selon la grille'],[6,'Métastatique']]),yes('Leucémie',2),yes('Lymphome',2),yes('Sida',6)
+   yes('Hémiplégie',2),yes('Maladie rénale modérée ou sévère',2),choose('Tumeur solide',[[0,'Non'],[2,'Non métastatique, active ou diagnostiquée depuis moins de cinq ans'],[6,'Métastatique']]),yes('Leucémie',2),yes('Lymphome',2),yes('Sida',6)
  ],v=>result(sum(v)+' points','Sans l’âge, '+sum(v.slice(1))+' points. Une charge de comorbidités élevée ne prédit pas à elle seule le devenir individuel.'));
- points('child_pugh','Child-Pugh','Sévérité de la cirrhose','Encéphalopathie|Ascite|Bilirubine|Albumine|Coagulation (TP ou INR)',15,s=>'Classe '+(s<=6?'A':s<=9?'B':'C')+'. Utilise une seule version de la grille pour les cinq domaines.');
+ points('child_pugh','Child-Pugh','Sévérité de la cirrhose',marked('child_pugh',[
+   'Quel tableau neurologique ?|Pas d’encéphalopathie|Troubles légers ou modérés, grades I ou II|Somnolence profonde à coma, grades III ou IV',
+   'L’ascite est-elle contrôlée ?|Aucune ascite|Faible et contrôlée par le traitement|Importante ou réfractaire',
+   'Quelle bilirubine totale en mg/dL ?|Moins de 2|De 2 à 3|Plus de 3',
+   'Quelle albuminémie en g/L ?|Plus de 35|De 28 à 35|Moins de 28',
+   'Quel INR ?|Moins de 1,7|De 1,7 à 2,3|Plus de 2,3'
+ ]),15,s=>'Classe '+(s<=6?'A, atteinte la moins sévère':s<=9?'B, atteinte intermédiaire':'C, atteinte sévère')+'. Interpréter avec le bilan hépatologique.',{hint:'Version usuelle avec INR, hors adaptation pour maladie cholestatique. Un anticoagulant peut fausser l’interprétation.'});
+
  add('meld','MELD-Na','Hépatopathie · formule historique de 2016',[
-   value('Bilirubine en mg/dL',0.01,150),value('INR',0.1,50),value('Créatinine en mg/dL',0.01,50),value('Sodium en mmol/L',80,200),yes('Dialyse selon les critères OPTN de cette formule')
+   value('Bilirubine en mg/dL',0.01,150),value('INR',0.1,50),value('Créatinine en mg/dL',0.01,50),value('Sodium en mmol/L',80,200),yes('Au moins deux dialyses ou 24 h d’épuration continue dans les sept derniers jours ?')
  ],([b,i,c,n,d])=>{
    const ln=x=>Math.log(Math.max(x,1));
    const base=Math.min(40,Math.max(6,Math.round(3.78*ln(b)+11.2*ln(i)+9.57*ln(d?4:Math.min(c,4))+6.43)));
    const diff=137-Math.max(125,Math.min(137,n));
    return result('MELD-Na '+(base<=11?base:Math.min(40,Math.round(base+(1.32-.033*base)*diff))),'MELD initial de '+base+'. Pour une décision de transplantation, consulter le centre spécialisé.');
  },{hint:'Ancienne formule de révision, distincte du MELD 3.0. Vérifie les unités avant de calculer.'});
- points('nihss','NIHSS','AVC · sévérité du déficit neurologique','Vigilance|Questions|Ordres|Regard|Champ visuel|Face|Bras gauche|Bras droit|Jambe gauche|Jambe droite|Coordination|Sensibilité|Langage|Articulation|Négligence',42,'Toute suspicion d’AVC justifie l’alerte immédiate de la filière dédiée, même pour un score nul.',{hint:'Reporte les cotations obtenues avec la grille NIHSS. En présence d’un item non testable, se référer au protocole complet.'});
+ const limb=(side,time)=>side+' · maintien pendant '+time+' s ?|Maintenu|Descend sans toucher le support|Lutte contre la pesanteur puis retombe|Bouge sans vaincre la pesanteur|Aucun mouvement';
+ const nih=observed([
+   'Comment réagit-elle à l’examinateur ?|Éveillée|Réveillée par stimulation légère|Stimulation répétée nécessaire|Réponses réflexes seules ou aucune réaction',
+   'Les deux réponses d’orientation sont-elles justes ?|Les deux|Une seule|Aucune',
+   'Les deux consignes sont-elles exécutées ?|Les deux|Une seule|Aucune',
+   'Comment est le regard horizontal ?|Normal|Limitation partielle|Déviation ou paralysie complète',
+   'Quel est le déficit du champ visuel ?|Aucun|Partiel|Hémianopsie complète|Déficit bilatéral',
+   'Quelle est l’atteinte du visage ?|Aucune asymétrie|Asymétrie discrète|Paralysie partielle surtout inférieure|Paralysie complète',
+   limb('Bras gauche',10),limb('Bras droit',10),limb('Jambe gauche',5),limb('Jambe droite',5),
+   'Ataxie clairement distincte de la faiblesse ?|Absente|Un membre|Deux membres',
+   'Quelle est la perte de sensibilité ?|Aucune|Légère ou modérée|Sévère ou complète',
+   'Comment est le langage ?|Normal|Aphasie légère ou modérée|Aphasie sévère|Aphasie globale ou mutisme',
+   'Comment articule-t-elle ?|Clairement|Dysarthrie compréhensible|Parole inintelligible ou anarthrie',
+   'Observe-t-on une extinction ou une négligence ?|Aucune|Une modalité|Plusieurs modalités ou négligence profonde'
+ ]);
+ for(const i of [6,7,8,9,10,13])nih[i].choices.push([-1,'Non testable selon le protocole']);
+ add('nihss','NIHSS','AVC · sévérité du déficit neurologique',nih,v=>{
+   const n=sum(v);
+   const problem=v.includes(-1);
+   return result(problem?'Total non calculable':limited(n,42),(problem?'Préciser les obstacles à l’examen. ':n?'Déficit coté. Suivre son évolution. ':'Aucun déficit coté. ')+'Toute suspicion d’AVC justifie l’alerte immédiate de la filière dédiée, même pour un score nul.');
+ },{hint:'Exercice après examen standardisé par une personne formée. Utiliser le support officiel, notamment en cas de coma, d’aphasie ou de limitation motrice préexistante.',...formLink('NIH · Échelle AVC','https://www.ninds.nih.gov/health-information/stroke/assess-and-treat/nih-stroke-scale')});
 
  add('tug','Timed Up and Go · TUG','Marche, équilibre et risque de chute',[value('Durée en secondes',0.1,120)],([t])=>{
    const r=FormulesScores.tug({tug_time:t});return result(fr(t)+' s',r.interp);
  },{...mobility,hint:'Chronomètre le lever, la marche sur 3 m, le demi-tour, le retour et la position assise. Sécurise le parcours et note l’aide habituelle.'});
- points('sppb','SPPB','Performance physique des membres inférieurs','Équilibre|Marche|Levers de chaise',12,'Un résultat ≤ 8 indique une performance basse selon EWGSOP2. Interpréter avec la force et la masse musculaires.');
- points('barthel','Barthel','Indépendance fonctionnelle','Repas|Bain|Soins personnels|Habillage|Selles|Urines|WC|Transferts|Déplacement|Escaliers',100,activity);
- points('fab','FAB · BREF','Fonctions exécutives','Concepts|Fluence|Programmation|Interférences|Inhibition|Autonomie vis-à-vis du milieu',18,cognition);
- const np=Array.from({length:12},(_,i)=>choose('Domaine '+(i+1),[0,1,2,3,4,6,8,9,12]));
- points('npi','NPI','Symptômes neuropsychiatriques',np,144,'Évaluer séparément le retentissement pour l’aidant. Rechercher un facteur déclenchant en cas de changement aigu.',{hint:'Pour chaque domaine de la grille NPI à 12 domaines, reporte le produit fréquence × gravité. Un symptôme absent vaut 0.'});
- add('cdr','CDR','Stade clinique des troubles cognitifs','Cotation globale établie',([s])=>result('CDR '+fr(s),({0:'Aucune atteinte cotée',0.5:'Atteinte incertaine ou très légère',1:'Atteinte légère',2:'Atteinte modérée',3:'Atteinte sévère'})[s]+'. Cette cotation est distincte de la somme des cases.'),{hint:'Utilise le stade global déterminé avec la grille CDR et son algorithme.'});
- points('phq9','PHQ-9','Symptômes dépressifs',scoreFields('Item 1|Item 2|Item 3|Item 4|Item 5|Item 6|Item 7|Item 8|Item 9',3),27,(s,v)=>(v[8]?'Évaluer immédiatement la sécurité et le risque suicidaire. ':'')+'Symptômes '+['minimes','légers','modérés','modérément sévères','sévères'][Math.min(4,Math.floor(s/5))]+'. '+mood,grid);
- points('four_at','4AT','Confusion aiguë et troubles cognitifs','Vigilance|Orientation|Attention|Changement aigu ou fluctuant',12,s=>(s>=4?'Syndrome confusionnel possible. Évaluation clinique rapide.':s?'Trouble cognitif possible.':'Un résultat nul n’exclut pas un syndrome confusionnel.')+' Comparer à l’état habituel avec l’entourage.',delirium);
+ points('sppb','SPPB','Performance physique des membres inférieurs',observed([
+   'Quelles positions tient-elle en sécurité ?|Pieds joints moins de 10 s|Pieds joints 10 s, semi-tandem moins de 10 s|Semi-tandem 10 s, tandem moins de 3 s|Tandem de 3 à moins de 10 s|Tandem 10 s',
+   'Meilleur temps de marche sur 4 m ?|Impossible|Plus de 8,70 s|De 6,21 à 8,70 s|De 4,82 à 6,20 s|Moins de 4,82 s',
+   'Temps pour cinq levers de chaise sans les bras ?|Impossible ou plus de 60 s|De 16,70 à 60 s|De 13,70 à 16,69 s|De 11,20 à 13,69 s|11,19 s ou moins'
+ ]),12,s=>(s<=8?'Performance physique basse selon EWGSOP2. ':'Au-dessus du seuil de performance basse d’EWGSOP2. ')+'Interpréter avec la force et la masse musculaires.',{hint:safeTest,...formLink('SPPB · protocole et mesures','https://www.sralab.org/rehabilitation-measures/short-physical-performance-battery')});
+ points('barthel','Barthel','Indépendance fonctionnelle',marked('barthel',[
+   'Comment prend-elle ses repas ?|Doit être nourrie|Aide pour couper ou préparer les bouchées|Mange seule',
+   'Prend-elle un bain ou une douche seule ?|Aide nécessaire|Seule',
+   'Peut-elle assurer ses soins de présentation ?|Aide nécessaire|Seule, matériel disponible',
+   'Comment s’habille-t-elle ?|Dépendante|Réalise au moins la moitié|Entièrement seule',
+   'Contrôle des selles ?|Incontinence ou lavements réalisés par un tiers|Accident occasionnel|Continence',
+   'Contrôle des urines ?|Incontinence ou sonde gérée par un tiers|Fuite occasionnelle|Continence ou sonde gérée seule',
+   'Comment utilise-t-elle les toilettes ?|Dépendante|Fait une partie seule|Entièrement seule',
+   'Comment passe-t-elle du lit au fauteuil ?|Ne tient pas assise|Aide physique importante|Aide légère ou surveillance|Seule',
+   'Comment parcourt-elle environ 50 m ?|N’y arrive pas|En fauteuil de façon autonome|À pied avec une personne|À pied sans aide humaine',
+   'Comment franchit-elle un escalier ?|Impossible|Aide ou surveillance|Seule, aide technique possible'
+ ]),100,s=>(s===100?'Autonomie pour ces activités. ':s<=20?'Dépendance majeure pour les activités observées. ':'Une aide reste nécessaire pour certaines activités. ')+activity);
+ points('fab','FAB · BREF','Fonctions exécutives',[
+   successes('Combien de rapprochements conceptuels corrects ?',3),
+   steps('Combien de mots recevables en une minute ?','0 à 2','3 à 5','6 à 9','10 ou plus'),
+   steps('Comment reproduit-elle la séquence motrice ?','Échec même accompagnée','Trois séries avec le modèle uniquement','Trois à cinq séries seule','Au moins six séries seule'),
+   ...['consignes contradictoires','inhibition'].map(t=>steps('Quelle performance en '+t+' ?','Imite au moins quatre fois de suite','Plus de deux erreurs sans imitation persistante','Une ou deux erreurs','Aucune erreur')),
+   steps('Que fait-elle lors de l’épreuve de préhension ?','Saisit malgré la consigne de ne pas le faire','Saisit spontanément, corrige sur consigne','Hésite, demande quoi faire','Ne saisit pas')
+ ],18,(s,v)=>'Domaines à approfondir · '+(['conceptualisation','fluence','séquences','interférences','inhibition','préhension'].filter((_,i)=>v[i]<3).join(', ')||'aucun écart observé')+'. '+cognition,{hint:official});
+ const np='Convictions délirantes|Hallucinations|Agitation ou agressivité|Humeur dépressive|Anxiété|Euphorie|Apathie|Désinhibition|Irritabilité|Gestes répétitifs inhabituels|Sommeil|Appétit'.split('|');
+ const npiFields=np.flatMap((name,i)=>[
+   steps(name+' · à quelle fréquence ?','Jamais','Moins d’une fois par semaine','Environ une fois par semaine','Plusieurs fois par semaine','Chaque jour ou davantage'),
+   {...pick(name+' · quelle intensité ?','Légère|Modérée|Sévère',[1,2,3]),when:[2*i,1,2,3,4]}
+ ]);
+ points('npi','NPI','Symptômes neuropsychiatriques',npiFields,144,(s,v)=>{
+   const main=np.filter((_,i)=>v[i]&&v[i]===Math.max(...v));
+   return (s?'Manifestations les plus marquées · '+main.join(', ')+'. ':'Aucun signe rapporté. ')+'Évaluer séparément le retentissement pour l’aidant. Rechercher un facteur déclenchant en cas de changement aigu.';
+ },{hint:'À partir de l’entretien de référence avec l’aidant. L’intensité se renseigne seulement si le symptôme est présent.',convert:v=>np.map((_,i)=>v[2*i]*(v[2*i+1]||0))});
+ const cdrFields=observed([
+   'Quelle est la difficulté de mémorisation ?|Pas de retentissement|Oublis légers répétés|Oublis récents gênant le quotidien|Nouvelles informations vite perdues|Souvenirs très fragmentaires',
+   'Comment se repère-t-elle ?|Bien orientée|Légère imprécision dans les dates|Erreurs nettes dans le temps|Difficultés aussi dans les lieux|Se reconnaît seulement elle-même',
+   'Comment résout-elle les problèmes du quotidien ?|Comme avant|Difficulté discrète|Difficulté notable pour les tâches complexes|Jugement très altéré|Ne peut plus décider',
+   'Quelles activités extérieures garde-t-elle ?|Habituelles|Très légère difficulté|Participation possible avec aide|Accompagnement indispensable|Plus d’activité extérieure possible',
+   'À la maison et pour ses loisirs ?|Comme avant|Légère baisse|Abandon des tâches difficiles|Seulement des occupations simples|Plus d’activité significative',
+   'Quelle aide pour les soins personnels ?|Autonome|Rappels nécessaires|Assistance physique|Dépendance importante'
+ ],[...Array(5).fill([0,.5,1,2,3]),[0,1,2,3]]);
+ function globalCdr([m,...rest]){
+   const above=rest.filter(x=>x>m),below=rest.filter(x=>x<m);
+   if(m===0)return above.length>=2 ? .5 : 0;
+   if(m===.5)return above.length>=3?1:.5;
+   if(Math.max(above.length,below.length)<3||Math.min(above.length,below.length)===2)return m;
+   const side=above.length>=3?above:below;
+   const count=x=>side.filter(k=>k===x).length;
+   return Math.max(.5,side.slice().sort((x,y)=>count(y)-count(x)||Math.abs(m-x)-Math.abs(m-y))[0]);
+ }
+ add('cdr','CDR','Stade clinique des troubles cognitifs',cdrFields,v=>{
+   const s=globalCdr(v);
+   return result('CDR '+fr(s),({0:'Aucune atteinte cotée',0.5:'Atteinte incertaine ou très légère',1:'Atteinte légère',2:'Atteinte modérée',3:'Atteinte sévère'})[s]+'. Somme des domaines '+limited(sum(v),18)+'. La mémoire a un rôle central dans le stade global.');
+ },{hint:'Estimation pédagogique après entretien standardisé. Retiens les limitations dues aux troubles cognitifs, indépendamment des limitations physiques.',...formLink('Washington University · Règles du stade global','https://knightadrc.wustl.edu/professionals-clinicians/cdr-dementia-staging-instrument/cdr-scoring-rules/')});
+ const phq='Manque d’intérêt ou de plaisir|Tristesse ou sentiment de désespoir|Sommeil perturbé ou excessif|Fatigue, manque d’énergie|Perte d’appétit ou excès alimentaires|Dévalorisation ou sentiment d’échec|Difficulté à se concentrer|Ralentissement ou agitation perceptible par les autres|Pensées de mort ou envie de se faire du mal'.split('|');
+ points('phq9','PHQ-9','Symptômes dépressifs',phq.map(t=>steps(t+' · à quelle fréquence ?','Jamais','Quelques jours','Plus de la moitié des jours','Presque chaque jour')),27,(s,v)=>(v[8]?'Évaluer immédiatement la sécurité et le risque suicidaire. ':'')+'Symptômes '+['minimes','légers','modérés','modérément sévères','sévères'][Math.min(4,Math.floor(s/5))]+'. '+mood,{hint:'Prends en compte les deux dernières semaines. En présence d’idées suicidaires, évaluer la sécurité sans attendre le total.'});
+ points('four_at','4AT','Confusion aiguë et troubles cognitifs',marked('four_at',[
+   'Quel est le niveau d’éveil ?|Normal ou légère somnolence dissipée en moins de 10 s|Vigilance nettement anormale',
+   'Combien d’erreurs aux quatre questions d’orientation AMT4 ?|Aucune|Une seule|Deux ou plus, ou épreuve impossible',
+   'Combien de mois à rebours depuis décembre ?|Au moins sept corrects|Moins de sept ou refus|Impossible du fait de l’état clinique',
+   'Changement mental aigu ou fluctuant apparu en deux semaines et encore présent dans les dernières 24 h ?|Non|Oui'
+ ]),12,s=>(s>=4?'Syndrome confusionnel possible. Évaluation clinique rapide.':s?'Trouble cognitif possible.':'Un résultat nul n’exclut pas un syndrome confusionnel.')+' Comparer à l’état habituel avec l’entourage.',{...delirium,hint:'Pour l’orientation, on vérifie l’âge, la date de naissance, le lieu et l’année en cours.'});
+
  add('frax','FRAX®','Risque de fracture à 10 ans',[],null,formLink('Ouvrir FRAX® et choisir le pays','https://fraxplus.org/fr/calculation-tool/'));
- points('nrs2002','NRS-2002','Risque nutritionnel à l’hôpital',[range('Dégradation nutritionnelle',3),range('Sévérité de la maladie',3),yes('Âge ≥ 70 ans')],7,s=>s>=3?'Risque nutritionnel. Établir un plan adapté.':'Réévaluer chaque semaine et en cas de changement clinique.',grid);
- points('dn4','DN4','Composante neuropathique de la douleur',[range('Points à l’entretien',7),range('Points à l’examen',3)],10,s=>(s>=4?'Composante neuropathique probable. ':'Le résultat ne suffit pas à exclure une composante neuropathique. ')+pain,grid);
- points('psqi','PSQI','Qualité du sommeil','Qualité ressentie|Endormissement|Durée|Efficacité|Perturbations|Traitements|Retentissement diurne',21,s=>s>5?'Qualité du sommeil altérée à explorer.':'Un score bas ne permet pas d’écarter un trouble du sommeil.');
- add('ramsay','Ramsay','Profondeur de sédation','Niveau relevé',([s])=>result('Ramsay '+s+' / 6',['Agitation','Éveil calme','Réponse aux consignes','Réaction vive au stimulus','Réaction lente au stimulus','Aucune réaction au stimulus'][s-1]+'. Confronter à l’objectif de sédation et contrôler la respiration.'));
- add('acb','ACB','Charge anticholinergique',[1,2,3].map(n=>value('Nombre de traitements cotés '+n,0,50,true)),([a,b,c])=>result((a+2*b+3*c)+' points','Analyser les effets indésirables, les interactions et les alternatives. Toute modification nécessite une revue clinique.'),{hint:'Utilise la même liste ACB pour toutes les molécules. Compte chaque traitement une seule fois et saisis 0 pour une catégorie vide.',...formLink('ACB Calculator · Vérifier une molécule','https://www.acbcalc.com/')});
+ points('nrs2002','NRS-2002','Risque nutritionnel à l’hôpital',[
+   steps('Quel profil nutritionnel s’applique ?','Pas de dégradation rapportée','Perte > 5 % en 3 mois ou apports autour de 50 à 75 % des besoins','Perte > 5 % en 2 mois, IMC de 18,5 à 20,5 avec altération générale ou apports autour de 25 à 50 %','Perte > 5 % en 1 mois ou > 15 % en 3 mois, IMC < 18,5 avec altération générale ou apports ≤ 25 %'),
+   steps('Quel est le retentissement métabolique de la maladie ?','Besoins habituels','Modeste, par exemple fracture de hanche ou maladie chronique compliquée','Important, par exemple AVC, pneumonie sévère ou chirurgie abdominale majeure','Majeur, par exemple traumatisme crânien sévère ou soins intensifs avec APACHE II > 10'),
+   yes('La personne a-t-elle 70 ans ou plus ?')
+ ],7,s=>s>=3?'Risque nutritionnel. Établir un plan adapté.':'Réévaluer chaque semaine et en cas de changement clinique.',{hint:'Étape finale du dépistage. Pour les apports, considère la semaine écoulée. Retiens le profil le plus sévère applicable.',...formLink('ESPEN · Dépistage nutritionnel','https://espen.org/documents/Screening.pdf')});
+ points('dn4','DN4','Composante neuropathique de la douleur',checks('La douleur brûle-t-elle ?|Y a-t-il une sensation douloureuse de froid ?|Ressent-elle des décharges électriques ?|Des fourmillements dans cette zone ?|Des picotements ?|Une impression d’engourdissement ?|Des démangeaisons associées ?|À l’examen, le toucher est-il moins perçu ?|La piqûre est-elle moins perçue ?|Le frottement léger provoque-t-il ou accentue-t-il la douleur ?'),10,s=>(s>=4?'Composante neuropathique probable. ':'Le résultat ne suffit pas à exclure une composante neuropathique. ')+pain,{hint:'Décris une même zone douloureuse pour les sept signes rapportés et les trois constatations à l’examen.'});
+ const sleeps=q=>steps(q,'Jamais','Moins d’une fois par semaine','Une ou deux fois par semaine','Au moins trois fois par semaine');
+ const nights='Réveil nocturne ou trop précoce|Lever pour uriner|Difficulté à respirer|Toux ou ronflements marqués|Froid|Chaleur|Cauchemars|Douleurs|Autre gêne nocturne'.split('|');
+ const pairScore=n=>n===0?0:n<=2?1:n<=4?2:3;
+ add('psqi','PSQI','Qualité du sommeil',[
+   steps('Comment juge-t-elle ses nuits ?','Très bonnes','Plutôt bonnes','Plutôt mauvaises','Très mauvaises'),
+   value('Délai habituel avant le sommeil, en minutes',0,1440,true),
+   sleeps('À quelle fréquence met-elle plus de 30 minutes à dormir ?'),
+   value('Durée habituelle du sommeil en heures, par exemple 6,5',0,24),value('Temps total passé au lit en heures, par exemple 8',.1,24),
+   ...nights.map(n=>sleeps(n+' · à quelle fréquence le sommeil est-il gêné ?')),
+   sleeps('À quelle fréquence utilise-t-elle un traitement pour dormir ?'),
+   sleeps('À quelle fréquence peine-t-elle à rester éveillée en journée ?'),
+   steps('Quel est le retentissement sur son entrain ?','Aucun','Faible','Assez marqué','Très important')
+ ],v=>{
+   const [,delay,late,h,bed]=v;
+   if(h>bed)return {invalid:4,message:'Le temps passé au lit doit couvrir la durée du sommeil.'};
+   const efficiency=100*h/bed;
+   const components=[v[0],pairScore((delay<=15?0:delay<=30?1:delay<=60?2:3)+late),h>7?0:h>=6?1:h>=5?2:3,
+     efficiency>=85?0:efficiency>=75?1:efficiency>=65?2:3,Math.ceil(sum(v.slice(5,14))/9),v[14],pairScore(v[15]+v[16])];
+   const s=sum(components);
+   return result(limited(s,21),(s>5?'Qualité du sommeil altérée à explorer. ':'Un score bas ne permet pas d’écarter un trouble. ')+'Efficacité du sommeil estimée à '+fr(efficiency)+' %.');
+ },{hint:'Exercice de calcul sur le dernier mois. Renseigne les durées moyennes par nuit et la fréquence des troubles à partir du recueil standardisé.',...formLink('Université de Pittsburgh · Sommeil','https://www.sleep.pitt.edu/psqi')});
+ const sedation=['Agitée, anxieuse ou opposante','Calme et coopérante','Répond seulement aux consignes','Endormie, réaction rapide au stimulus','Endormie, réaction lente au stimulus','Pas de réaction au stimulus'];
+ add('ramsay','Ramsay','Profondeur de sédation',[choose('Quelle est la meilleure réaction observée ?',sedation.map((t,i)=>[i+1,t]))],([s])=>result('Ramsay '+s+' / 6',sedation[s-1]+'. Confronter à l’objectif de sédation et contrôler la respiration.'));
+ // Exemples selon la même liste ACB 2012. Ne pas traiter une molécule absente comme un zéro.
+ const medicines=[
+   'Alprazolam|Aténolol|Captopril|Cimétidine|Codéine|Colchicine|Diazépam|Digoxine|Fentanyl|Furosémide|Halopéridol|Lopéramide|Métoprolol|Morphine|Nifédipine|Prednisone|Rispéridone|Warfarine',
+   'Amantadine|Carbamazépine|Cyproheptadine|Loxapine|Oxcarbazépine|Pimozide',
+   'Amitriptyline|Atropine|Chlorpromazine|Clomipramine|Clozapine|Diphénhydramine|Hydroxyzine|Imipramine|Olanzapine|Oxybutynine|Paroxétine|Prométhazine|Quétiapine|Scopolamine|Toltérodine|Trimipramine'
+ ].flatMap((list,i)=>list.split('|').map(name=>[name,i+1])).sort(([a],[b])=>a.localeCompare(b,'fr'));
+ add('acb','ACB','Charge anticholinergique',[
+   {label:'Quels médicaments figurent sur l’ordonnance fictive ?',multi:medicines,min:0,max:sum(medicines.map(([,n])=>n))},
+   yes('Y a-t-il un autre traitement absent de cette liste ?')
+ ],([s,other])=>result((other?'Sous-total · ':'')+s+' point'+(s===1?'':'s'),(other?'Liste incomplète. Vérifier les autres molécules dans la même référence avant toute interprétation. ':s>=3?'Charge notable au seuil usuel de 3. ':'Charge en dessous du seuil de 3. ')+'Rechercher les effets indésirables et revoir les indications avec le prescripteur.'),{hint:'Sélection pédagogique de molécules de la liste ACB 2012. Coche une seule fois chaque substance présente. Une autre version peut attribuer une valeur différente.',...formLink('ACB · Liste de référence 2012','https://www.derbyshiremedicinesmanagement.org.uk/assets/Clinical_Guidelines/Formulary_by_BNF_chapter_prescribing_guidelines/BNF_chapter_4/Drugs_on_the_acb_scale.pdf')});
+
  add('sarcopenie','Sarcopénie · EWGSOP2','Force, masse et performance musculaires',[
    steps('Force musculaire','Conservée','Basse','Non mesurée'),steps('Quantité ou qualité musculaire','Conservée','Basse','Non mesurée'),steps('Performance physique','Conservée','Basse','Non mesurée')
  ],([f,m,p])=>result(f===2?'Mesurer la force':!f?'Force conservée':m!==1?'Sarcopénie probable':p===1?'Sarcopénie sévère':'Sarcopénie confirmée','La force basse définit la probabilité. Une masse ou qualité musculaire basse la confirme. Une performance basse indique ensuite une forme sévère.'),{hint:'Force basse si préhension < 27 kg chez l’homme ou < 16 kg chez la femme, ou cinq levers de chaise en plus de 15 s. Une vitesse ≤ 0,8 m/s traduit une performance basse.',...formLink('EWGSOP2 · Consensus européen','https://academic.oup.com/ageing/article/48/1/16/5126243')});
- points('audit','AUDIT','Consommation d’alcool · questionnaire complet',Array.from({length:10},(_,i)=>'Item '+(i+1)).join('|'),40,'Interpréter selon le contexte. Évaluer les interactions, le risque de chute et le risque de sevrage.');
- points('cage','CAGE · DETA','Repérage d’un mésusage d’alcool',[range('Réponses positives',4)],4,s=>(s>=2?'Repérage positif. ':'Un score bas ne suffit pas à écarter un mésusage. ')+'Préciser les consommations et leurs conséquences.',grid);
- points('g8','G8','Dépistage en oncogériatrie','Alimentation|Poids|Mobilité|Neuropsychologie|IMC|Traitements|Santé perçue|Âge',17,s=>s<=14?'Évaluation gériatrique approfondie à proposer.':'Poursuivre l’évaluation si la situation clinique le justifie.');
- points('lequesne','Lequesne','Retentissement de la gonarthrose ou coxarthrose',[range('Douleur et gêne',8),range('Marche et aides',8),choose('Activités quotidiennes',seq(16).map(n=>n/2))],24,'Un score plus élevé indique un retentissement plus important. Garder la même articulation et la même version lors du suivi.',grid);
- add('lee_index','Lee','Indice pronostique à 4 ans · vie à domicile',[
-   choose('Âge',[[0,'50–59 ans'],[1,'60–64 ans'],[2,'65–69 ans'],[3,'70–74 ans'],[4,'75–79 ans'],[5,'80–84 ans'],[7,'≥ 85 ans']]),yes('Sexe masculin',2),yes('IMC < 25 kg/m²'),yes('Diabète'),yes('Cancer selon la grille',2),yes('Maladie pulmonaire chronique',2),yes('Insuffisance cardiaque',2),yes('Tabagisme actuel',2),yes('Difficulté de marche selon la grille',2),yes('Difficulté à pousser ou tirer des objets lourds'),yes('Difficulté de gestion financière',2),yes('Difficulté pour le bain ou la douche',2)
- ],v=>result(sum(v)+' points','Indice de population, sans prédiction individuelle certaine. Ne fonde pas à lui seul une limitation de soins.'),{...grid,...formLink('UCSF · ePrognosis','https://eprognosis.ucsf.edu/leeschonberg.php')});
- const extras=[
-   ['imc','IMC','Indice de masse corporelle','Poids en kg','Taille en cm',(a,b)=>a/(b/100)**2,'kg/m²','À lui seul, l’IMC ne permet pas de diagnostiquer une dénutrition.',14],
-   ['poids','Évolution du poids','Variation pondérale','Poids de référence en kg','Poids actuel en kg',(a,b)=>(a-b)/a*100,'%','Une valeur positive correspond à une perte de poids, une valeur négative à une prise. Toujours préciser la période.',14],
-   ['pression','Pression au lever','Variation de pression systolique','Systolique couchée en mmHg','Systolique debout en mmHg',(a,b)=>a-b,'mmHg','Une valeur positive indique une baisse. Relever aussi la diastolique, le pouls, les symptômes et les temps de mesure. Ne pas mettre debout si le lever est dangereux.',12]
+ const drank=q=>steps(q,'Jamais','Moins d’une fois par mois','Chaque mois','Chaque semaine','Presque tous les jours');
+ const past=q=>pick(q,'Non|Oui, il y a plus d’un an|Oui, cette année',[0,2,4]);
+ points('audit','AUDIT','Consommation d’alcool · questionnaire complet',[
+   steps('À quelle fréquence boit-elle de l’alcool ?','Jamais','Au plus une fois par mois','Deux à quatre fois par mois','Deux ou trois fois par semaine','Au moins quatre fois par semaine'),
+   ...[steps('Combien de verres standard les jours où elle boit ?','Un ou deux','Trois ou quatre','Cinq ou six','Sept à neuf','Au moins dix'),
+   drank('À quelle fréquence arrive-t-elle à six verres ou davantage en une occasion ?'),
+   drank('Lui arrive-t-il de ne pas réussir à s’arrêter de boire ?'),drank('L’alcool l’empêche-t-il de remplir ses obligations ?'),
+   drank('Boit-elle dès le matin pour se remettre après avoir bu ?'),drank('Éprouve-t-elle des remords après avoir bu ?'),drank('Oublie-t-elle une partie de la soirée après avoir bu ?')].map(f=>({...f,when:[0,1,2,3,4]})),
+   past('Sa consommation a-t-elle déjà provoqué une blessure chez elle ou chez un tiers ?'),
+   past('Un proche ou un professionnel a-t-il exprimé une inquiétude ou conseillé de réduire ?')
+ ],40,s=>(s>=20?'Dépendance possible, évaluation spécialisée à proposer. ':s>=16?'Risque élevé, évaluer les conséquences et organiser le suivi. ':s>=8?'Consommation à risque, discuter une réduction. ':'Sous le seuil usuel de 8. ')+'Tenir compte de la vulnérabilité liée à l’âge, des traitements, des chutes et du risque de sevrage.',{hint:'Période de douze mois sauf indication contraire. En France, un verre standard représente environ 10 g d’alcool pur.',...formLink('OMS · AUDIT','https://www.who.int/publications/i/item/WHO-MSD-MSB-01.6a')});
+ points('cage','CAGE · DETA','Repérage d’un mésusage d’alcool',checks('A-t-elle déjà souhaité diminuer sa consommation ?|Les remarques sur sa façon de boire l’ont-elles déjà agacée ?|S’est-elle déjà sentie coupable de boire ?|A-t-elle déjà eu besoin d’alcool au réveil pour se sentir mieux ?'),4,s=>(s>=2?'Repérage positif. ':'Un score bas ne suffit pas à écarter un mésusage. ')+'Préciser les consommations et leurs conséquences.');
+ points('g8','G8','Dépistage en oncogériatrie',[meals,loss,moves,
+   steps('Quel est le retentissement de la démence ou de la dépression ?','Sévère','Modéré','Aucun trouble de ce type'),
+   pick('Quel est l’IMC en kg/m² ?',bmi),pick('Plus de trois médicaments quotidiens ?','Oui|Non'),perceived,
+   steps('Quel âge a-t-elle ?','Plus de 85 ans','De 80 à 85 ans','Moins de 80 ans')
+ ],17,s=>s<=14?'Évaluation gériatrique approfondie à proposer.':'Poursuivre l’évaluation si la situation clinique le justifie.',formLink('G8 · Oncologik','https://oncologik.fr/uploads/files/Questionnaire-G8.pdf'));
+ const jointTasks=[
+   ['Se relever d’un siège sans les bras est-il douloureux ?','Monter un étage','Descendre un étage','S’accroupir','Marcher sur un sol irrégulier'],
+   ['La douleur apparaît-elle après deux heures assise ?','Mettre ses chaussettes par devant','Ramasser un objet par terre','Sortir d’une voiture ou d’un fauteuil profond','Franchir un étage']
  ];
- extras.forEach(([id,name,usage,a,b,calc,unit,info,n],index)=>{
+ const jointField=(which,f)=>({...f,when:[0,which]});
+ add('lequesne','Lequesne','Retentissement de la gonarthrose ou coxarthrose',[
+   steps('Quelle articulation est évaluée ?','Genou','Hanche'),
+   steps('Quand survient la douleur nocturne ?','Pas de douleur','Au changement de position','Même immobile'),
+   steps('Combien de temps dure la gêne au réveil ?','Moins d’une minute','De 1 à 15 minutes','Plus de 15 minutes'),
+   yes('Une demi-heure debout augmente-t-elle la douleur ?'),steps('À quel moment la marche devient-elle douloureuse ?','Jamais','Après une certaine distance','Très tôt, avec aggravation'),
+   ...jointTasks.map(([q],i)=>jointField(i,yes(q))),
+   steps('Quelle distance peut-elle parcourir ?','Illimitée','Limitée mais plus de 1 km','Environ 1 km','500 à 900 m','300 à moins de 500 m','100 à moins de 300 m','Moins de 100 m'),
+   steps('Quelle aide pour marcher ?','Aucune','Une canne ou béquille','Deux cannes ou béquilles'),
+   ...jointTasks.flatMap(([, ...tasks],i)=>tasks.map(t=>jointField(i,pick(t+' · quelle difficulté ?','Aucune|Légère|Moyenne|Grande|Impossible',[0,.5,1,1.5,2]))))
+ ],v=>{
+   const n=sum(v.slice(1));
+   return result(limited(n,24),(v[0]?'Hanche':'Genou')+' · '+(n===0?'Pas de gêne rapportée':n<5?'Retentissement modeste':n<8?'Retentissement moyen':n<11?'Retentissement important':n<14?'Retentissement très important':'Retentissement extrême')+'. Suivre la même articulation au fil du temps.');
+ },{hint:'Choisis l’articulation pour adapter les activités proposées.'});
+
+ add('lee_index','Lee','Indice pronostique à 4 ans · vie à domicile',[
+   choose('Âge',[[0,'50–59 ans'],[1,'60–64 ans'],[2,'65–69 ans'],[3,'70–74 ans'],[4,'75–79 ans'],[5,'80–84 ans'],[7,'≥ 85 ans']]),yes('Sexe masculin',2),yes('IMC < 25 kg/m²'),yes('Diabète'),yes('Cancer hors cancer cutané mineur',2),yes('Maladie pulmonaire chronique',2),yes('Insuffisance cardiaque',2),yes('Tabagisme actuel',2),yes('Difficulté à marcher environ 400 mètres',2),yes('Difficulté à pousser ou tirer des objets lourds'),yes('Difficulté de gestion financière',2),yes('Difficulté pour le bain ou la douche',2)
+ ],v=>result(sum(v)+' points','Indice de population, sans prédiction individuelle certaine. Ne fonde pas à lui seul une limitation de soins.'),{...formLink('UCSF · ePrognosis','https://eprognosis.ucsf.edu/leeschonberg.php')});
+ const nutritionRef=formLink('HAS · Dénutrition à partir de 70 ans','https://www.has-sante.fr/jcms/p_3165944/fr/diagnostic-de-la-denutrition-de-la-personne-agee-de-70-ans-et-plus');
+ const extras=[
+   ['imc','IMC','Indice de masse corporelle','Poids en kg','Taille en cm',(a,b)=>a/(b/100)**2,'kg/m²',
+     n=>n<22?'À partir de 70 ans, cet IMC est un critère phénotypique de dénutrition. Le diagnostic exige aussi un critère étiologique.':'À partir de 70 ans, le critère d’IMC inférieur à 22 n’est pas retrouvé. Rechercher une perte de poids ou une sarcopénie confirmée, même en cas d’obésité.',14,nutritionRef],
+   ['poids','Évolution du poids','Variation pondérale','Poids de référence en kg','Poids actuel en kg',(a,b)=>(a-b)/a*100,'%',
+     n=>n>0?'Perte de poids. '+(n>=10?'Le seuil de 10 % est atteint. Préciser s’il s’agit des six derniers mois ou du poids habituel avant la maladie.':n>=5?'Le seuil de 5 % est atteint. Vérifier si la perte est survenue en un mois.':'Perte inférieure à 5 %. Poursuivre la surveillance.')+' Le diagnostic de dénutrition nécessite aussi un critère étiologique.':(n<0?'Prise de poids. Rechercher notamment des œdèmes si elle est rapide.':'Poids stable sur la période.'),14,nutritionRef],
+   ['pression','Pression au lever','Variation de pression systolique','Systolique couchée en mmHg','Systolique debout en mmHg',(a,b)=>a-b,'mmHg',
+     n=>(n>=20?'Une telle baisse dans les trois minutes suivant le lever remplit le critère systolique d’hypotension orthostatique.':'Pas de baisse systolique de 20 mmHg sur cette mesure. Une baisse diastolique d’au moins 10 mmHg en trois minutes peut suffire.')+' Vérifier la pression diastolique, le pouls, les symptômes et les temps de mesure.',12,formLink('HAS · Pression artérielle','https://www.has-sante.fr/upload/docs/application/pdf/2016-10/fiche_memo_hta__mel.pdf')]
+ ];
+ extras.forEach(([id,name,usage,a,b,calc,unit,info,n,ref],index)=>{
    defs.set(id,{id,domaine:'Mesures rapides',chapters:[n],index});
-   add(id,name,usage,[value(a,0.01,999),value(b,0.01,999)],([x,y])=>result(fr(calc(x,y))+' '+unit,info));
+   add(id,name,usage,[value(a,0.01,999),value(b,0.01,999)],([x,y])=>{
+     const measured=calc(x,y);
+     return result(fr(measured)+' '+unit,info(measured));
+   },{...ref,hint:id==='pression'?'Utilise les mesures du cas. Ne pas mettre debout si le lever est dangereux.':''});
  });
  return [...defs.values()];
 })();
@@ -254,13 +582,12 @@ const Medicalcul=(()=>{
    persist(favKey,JSON.stringify(f.includes(id)?f.filter(item=>item!==id):[...f,id]));
  }
  function markup(field,i){
-   const {label,choices,optional}=field,req=optional?'':'required';
-   const title=`<span class="scField">${esc(label)}</span>`;
-   if(!choices)return `<label>${title}<input name="p${i}" type="text" inputmode="${field.integer?'numeric':'decimal'}" autocomplete="off" maxlength="10" ${req} placeholder="${field.min.toLocaleString('fr-FR')} à ${field.max.toLocaleString('fr-FR')}"></label>`;
-   if(!optional&&choices.length<=6&&choices.every(([,t])=>t.length<=4)){
-     return `<fieldset><legend>${title}</legend><div class="scRadios">${choices.map(([v,t])=>`<label><input type="radio" name="p${i}" value="${v}" required><span>${esc(t)}</span></label>`).join('')}</div></fieldset>`;
-   }
-   return `<label>${title}<select name="p${i}" ${req}><option value="">${optional?'Non renseigné':'Choisir…'}</option>${choices.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('')}</select></label>`;
+   const {label,choices,multi}=field;
+   const title=`<span class="scField"><span aria-hidden="true" class="scNumber"></span>${esc(label)}</span>`;
+   if(!choices&&!multi)return `<label>${title}<input name="p${i}" type="text" inputmode="${field.integer?'numeric':'decimal'}" autocomplete="off" maxlength="10" required placeholder="${field.min.toLocaleString('fr-FR')} à ${field.max.toLocaleString('fr-FR')}"></label>`;
+   const options=multi?[[0,'Aucune de ces molécules'],...multi.map(([drug],j)=>[j+1,drug])]:choices;
+   const layout=multi?'scMany':options.every(([,t])=>t.length<=5)?'scShort':'scLong';
+   return `<fieldset${field.when?' hidden disabled':''}><legend>${title}</legend><div class="scRadios ${layout}">${options.map(([v,t])=>`<label><input type="${multi?'checkbox':'radio'}" name="p${i}" value="${v}" ${multi?'':'required'}><span>${esc(t)}</span></label>`).join('')}</div></fieldset>`;
  }
  const source=d=>d.source?`<a class="scSource" target="_blank" rel="noopener noreferrer" href="${esc(d.source[1])}">${esc(d.source[0])} ${svg('M5 19 19 5M7 5h12v12')}</a>`:'';
  function detail(root,d,fromPatient){
@@ -268,12 +595,14 @@ const Medicalcul=(()=>{
    root.innerHTML=`<div class="scDetail"><div class="scBar"><button class="scBack">← Tous les outils</button>${favButton(d)}</div>
    <header>${iconsFor(d)}<div><h1 tabindex="-1">${esc(d.nom)}</h1><p>${esc(d.usage)}</p></div></header>
    ${!d.automatic?`<p>Le calcul se fait sur le site de référence. Aucun résultat n’est envoyé par l’application.</p>${source(d)}`:`
-   ${d.hint||d.grid?`<p class="scHint">${esc(d.hint||'Reporte les points de la grille de référence pour chaque rubrique.')} ${source(d)}</p>`:source(d)}
+   ${d.hint?`<p class="scHint">${esc(d.hint)} ${source(d)}</p>`:source(d)}
    <form autocomplete="off" data-calc="${d.index??d.id}" novalidate>
+     <div class="scMeter"><span class="scCountNow"></span><progress aria-label="Questions complétées" max="1" value="0"></progress><button class="scJump" type="button" hidden></button></div>
      <div class="scFields">${d.fields.map(markup).join('')}</div>
-     <div class="scActions"><button type="submit">${esc(d.action||'Calculer')}</button><button type="reset">Effacer</button></div>
      <output tabindex="-1" aria-live="polite"></output>
      ${fromPatient?'<button class="scImport" type="button" hidden>Ajouter à la consultation et revenir</button>':''}
+     <div class="scActions"><button type="submit" aria-controls="scReview">Vérifier mes réponses</button><button type="reset">Effacer</button></div>
+     <div class="scReview" id="scReview" hidden></div>
    </form>`}
    <aside><span>Pour réviser</span>${d.chapters.map(n=>`<button data-chap="${n}">Fiche ${n} · ${esc(GuideEVC[n-1][0])} →</button>`).join('')}</aside>
    <small>Exercice pédagogique. Aucune valeur saisie n’est enregistrée.</small></div>`;
@@ -285,43 +614,77 @@ const Medicalcul=(()=>{
        toggle(d.id);b.outerHTML=favButton(d);root.querySelector('[data-pin]').focus({preventScroll:true});
      }
      if(b.dataset.chap)Fiches.choose(+b.dataset.chap);
+     if(b.dataset.related)sw('scores',{score:b.dataset.related});
    };
    root.querySelector('h1').focus({preventScroll:true});
    const form=root.querySelector('form');
    if(!form)return;
    const out=form.querySelector('output'),send=form.querySelector('.scImport');
-   function clear(){
-     out.textContent='';
-     if(send){send.hidden=true;send.onclick=null}
+   const count=form.querySelector('.scCountNow'),track=form.querySelector('progress'),jump=form.querySelector('.scJump');
+   const groups=Array.from(form.querySelector('.scFields').children);
+   const detailButton=form.querySelector('button[type=submit]'),review=form.querySelector('.scReview');
+   review.onclick=e=>{
+     const row=e.target.closest('button[data-edit]');
+     if(row){
+       const g=groups[+row.dataset.edit];
+       reveal(g.querySelector('input:checked')||g.querySelector('input'));
+     }
+   };
+   function reveal(el){
+     el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'instant'});
+   }
+   function refresh(submit=false){
+     const data=new FormData(form),values=[],problems=[];
+     const expand=submit&&review.hidden;
+     review.hidden=true;review.replaceChildren();
+     detailButton.removeAttribute('aria-expanded');
+     let total=0;
      form.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
      form.querySelectorAll('.scWarn').forEach(el=>el.remove());
-   }
-   form.onreset=clear;
-   form.oninput=clear;
-   form.onsubmit=e=>{
-     e.preventDefault();clear();
-     const data=new FormData(form);
-     const values=[];
-     function error(i,description){
-       const el=form.querySelector('[name="p'+i+'"]');
-       el.setAttribute('aria-invalid','true');
-       const note=document.createElement('span');note.className='scWarn';note.textContent=description;note.setAttribute('role','alert');
-       (el.closest('fieldset')||el.closest('label')).append(note);
-       el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'instant'});
-     }
      for(const [i,f] of d.fields.entries()){
-       const v=String(data.get('p'+i)??'').trim().replace(',','.');
-       if(!v&&f.optional){values.push(null);continue}
-       const n=Number(v);
-       if(!v)return error(i,'Complète cette rubrique.');
-       if(f.choices?!f.choices.some(([val])=>val===n):!/^\d+(\.\d+)?$/.test(v)||n<f.min||n>f.max||f.integer&&!Number.isInteger(n))
-         return error(i,'Vérifie la valeur et l’unité.');
-       values.push(n);
+       const group=groups[i],name='p'+i;
+       const shown=shownScoreField(f,values);
+       if(f.when){
+         group.hidden=group.disabled=!shown;
+         if(!shown){
+           group.querySelectorAll('input:checked').forEach(el=>el.checked=false);
+           values.push(null);continue;
+         }
+       }
+       total++;
+       let raw=String(data.get(name)??'').trim().replace(',','.');
+       if(f.multi&&raw)raw=String(data.getAll(name).reduce((s,key)=>s+(f.multi[+key-1]?.[1]||0),0));
+       const n=Number(raw);
+       const valid=raw&&(f.choices?f.choices.some(([val])=>val===n):/^\d+(\.\d+)?$/.test(raw)&&n>=f.min&&n<=f.max&&(!f.integer||Number.isInteger(n)));
+       if(!valid)problems.push([i,raw?'Vérifie la valeur et l’unité.':'Choisis une réponse ou renseigne la mesure.']);
+       values.push(valid?n:null);
+       group.classList.toggle('scDone',!!valid);
      }
-     if(values.every(v=>v==null))return error(0,'Renseigne au moins un domaine.');
-     const res=d.compute(values);
-     if(!res)return error(1,'Valeur incompatible avec l’échelle choisie.');
-     out.innerHTML=`<strong>${esc(res.score)}</strong><span>${esc(res.explanation)}</span>`;
+     let res;
+     if(!problems.length){
+       res=d.compute(values);
+       if(!res||res.message)problems.push([res?.invalid??1,res?.message||'Valeur incompatible avec l’échelle choisie.']);
+     }
+     const complete=total-problems.length;
+     count.textContent=complete+' / '+total;
+     track.max=total;track.value=complete;
+     jump.hidden=!!problems.length;
+     if(problems.length){
+       detailButton.textContent='Vérifier mes réponses';
+       out.replaceChildren();
+       if(send){send.hidden=true;send.onclick=null}
+       if(submit){
+         const [i,description]=problems[0],el=groups[i].querySelector('input');
+         el.setAttribute('aria-invalid','true');
+         const note=document.createElement('span');note.className='scWarn';note.textContent=description;note.setAttribute('role','alert');
+         groups[i].append(note);reveal(el);
+       }
+       return;
+     }
+     jump.textContent=res.score+' ↓';
+     const actions=(res.tools||[]).map(id=>`<button type="button" data-related="${id}">${esc(map.get(id).nom)} →</button>`).join('');
+     const markup=`<strong>${esc(res.score)}</strong><span>${esc(res.explanation)}</span>${actions}`;
+     if(out.innerHTML!==markup)out.innerHTML=markup;
      if(send){
        send.hidden=false;
        send.onclick=()=>{
@@ -329,8 +692,33 @@ const Medicalcul=(()=>{
          ClinicalAssistant.returnFromScore();
        };
      }
-     out.focus({preventScroll:true});out.scrollIntoView({block:'center',behavior:'instant'});
+     detailButton.setAttribute('aria-expanded',String(expand));
+     detailButton.textContent=expand?'Fermer le détail':d.breakdown?'Détail du calcul':'Revoir mes choix';
+     if(expand){
+       review.innerHTML=d.fields.map((f,i)=>{
+         if(values[i]===null)return '';
+         const answer=f.multi?data.getAll('p'+i).map(k=>+k?f.multi[+k-1][0]:'Aucune de ces molécules').join(', '):
+           f.choices?f.choices.find(([k])=>k===values[i])[1]:data.get('p'+i);
+         const n=values[i];
+         return `<button type="button" data-edit="${i}"><strong>${esc(f.label)}</strong><span>${esc(answer)}</span>${d.breakdown?`<b>${n.toLocaleString('fr-FR')} pt${Math.abs(n)>1?'s':''}</b>`:''}<small>Modifier</small></button>`;
+       }).join('');
+       review.hidden=false;
+     }
+     if(submit)reveal(out);
+   }
+   form.onreset=()=>queueMicrotask(()=>refresh());
+   form.oninput=e=>{
+     const target=e.target;
+     if(target.type==='checkbox'&&target.checked){
+       for(const el of target.closest('fieldset').querySelectorAll('input')){
+         if(el!==target&&(el.value==='0'||target.value==='0'))el.checked=false;
+       }
+     }
+     refresh();
    };
+   form.onsubmit=e=>{e.preventDefault();refresh(true)};
+   jump.onclick=()=>reveal(out);
+   refresh();
  }
  function render(id,fromPatient=false){
    const root=byId('vScores');

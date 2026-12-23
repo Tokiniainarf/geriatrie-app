@@ -32,7 +32,7 @@ test('Bornes et interprétation, nutrition, escarre, cognition et fonction',()=>
  assert.equal(run('aggir',...Array(10).fill(3)).score,'GIR 1');
  assert.equal(run('cam',1,1,0,1).score,'CAM positive');
  assert.notEqual(run('cam',1,0,1,1).score,'CAM positive');
- assert.equal(run('moca',5,3,6,3,2,5,6,1).score,'30 / 30');
+ assert.equal(run('moca',1,1,3,3,2,1,5,2,1,2,5,6,1).score,'30 / 30');
  assert.match(run('four_at',0,0,0,4).explanation,/confusionnel/);
  assert.equal(run('glasgow',4,5,6).score,'15 / 15');
  assert.equal(run('eva_en',0,11),null);
@@ -54,4 +54,71 @@ test('Tests de calcul cardiovasculaire, respiratoire et vigilance',()=>{
  assert.equal(run('meld',1,1,1,132,0).score,'MELD-Na 6');
  assert.equal(run('psi_port',40,...Array(19).fill(0)).score,'Classe I');
  assert.match(run('psi_port',72,...Array(19).fill(0)).score,/Classe III/);
+});
+
+test('Les observations restent lisibles sans connaître les points',()=>{
+ for(const d of lib.filter(d=>d.automatic)){
+   assert.equal(d.grid,undefined,d.id);
+   assert.doesNotMatch(d.hint||'',/report[eé].*(point|cotat)|produit fréquence|résultats disponibles/i);
+   for(const [i,f] of d.fields.entries()){
+     assert.doesNotMatch(f.label,/^(?:points|item \d|domaine \d|réponses cotées|niveau relevé|nombre de traitements cotés)/i);
+     assert(!f.when||f.when[0]<i,d.id);
+     if(f.choices){
+       assert(!f.choices.some(([,s])=>/^[-\d.,]+$/.test(s)),d.id);
+       assert.equal(new Set(f.choices.map(([v])=>v)).size,f.choices.length,d.id);
+     }
+   }
+ }
+});
+test('Les pondérations viennent des réponses et les branches inactives sont exclues',()=>{
+ const response=(id,i,label)=>get(id).fields[i].choices.find(([,s])=>s===label)[0];
+ const all=(id,label)=>get(id).fields.map((f,i)=>response(id,i,label));
+ assert.equal(run('gds15',...all('gds15','Non')).score,'5 / 15');
+ assert.equal(run('gds30',...all('gds30','Oui')).score,'20 / 30');
+ assert.equal(run('adl',...all('adl','Oui')).score,'6 / 6');
+ assert.equal(run('algoplus',1,1,0,0,0).score,'2 / 5');
+ assert.equal(run('glasgow',4,0,6).score,'Total non calculable');
+ assert.match(run('glasgow',4,0,6).explanation,/VNT/);
+ assert.equal(run('g8',2,3,2,2,3,1,2,2).score,'17 / 17');
+ assert.equal(run('mna_sf',2,3,2,2,2,4).score,'11 / 14');
+ assert.equal(run('mna_sf',2,3,2,2,2,5).score,'14 / 14');
+ assert.equal(run('sppb',3,4,1).score,'8 / 12');
+ assert.match(run('sppb',3,4,1).explanation,/basse/);
+ assert.equal(run('npi',0,3,2,3,...Array(20).fill(0)).score,'6 / 144');
+ assert.equal(run('npi',...Array(12).fill([4,3]).flat()).score,'144 / 144');
+ assert.equal(run('audit',0,4,4,4,4,4,4,4,0,0).score,'0 / 40');
+ assert.equal(run('audit',...Array(10).fill(4)).score,'40 / 40');
+ const poma=get('tinetti').fields.map(f=>f.choices.at(-1)[0]);
+ assert.equal(run('tinetti',...poma).score,'28 / 28');
+ poma[10]=0;assert.equal(run('tinetti',...poma).score,'16 / 16');
+ const joint=get('lequesne').fields.map(f=>f.choices.at(-1)[0]);
+ assert.equal(run('lequesne',...joint).score,'24 / 24');
+ joint[0]=0;assert.equal(run('lequesne',...joint).score,'24 / 24');
+});
+test('Cas limites, vigilance, nutrition, cognition et somme des composantes du sommeil',()=>{
+ assert.equal(run('cdr',0,0,0,0,0,0).score,'CDR 0');
+ assert.equal(run('cdr',0,1,1,0,0,0).score,'CDR 0,5');
+ assert.equal(run('cdr',.5,2,2,3,0,0).score,'CDR 1');
+ assert.equal(run('cdr',3,1,1,2,2,3).score,'CDR 2');
+ assert.equal(run('cdr',1,0,0,0,2,3).score,'CDR 1');
+ assert.equal(run('cdr',1,0,0,0,0,0).score,'CDR 0,5');
+ assert.equal(run('moca',1,1,3,3,2,1,1,2,1,2,5,6,0).score,'28 / 30');
+ assert.equal(run('mms',5,5,3,5,3,2,1,3,1,1,1).score,'30 / 30');
+ assert.equal(run('nihss',...Array(15).fill(0)).score,'0 / 42');
+ assert.equal(run('nihss',3,2,2,2,3,3,4,4,4,4,2,2,3,2,2).score,'42 / 42');
+ assert.equal(run('psqi',0,10,0,8,8,...Array(12).fill(0)).score,'0 / 21');
+ assert.equal(run('psqi',3,90,3,4,9,...Array(12).fill(3)).score,'21 / 21');
+ assert.equal(run('psqi',0,10,0,9,8,...Array(12).fill(0)).invalid,4);
+ assert.match(run('phq9',...Array(8).fill(0),1).explanation,/immédiatement/);
+});
+
+test('Le SOFA calcule lui-même le Glasgow et les mesures rapides interprètent la variation',()=>{
+ assert.equal(run('sofa',0,0,0,0,0,4,5,6).score,'0 / 24');
+ assert.equal(run('sofa',0,0,0,0,0,3,4,5).score,'2 / 24');
+ assert.equal(run('sofa',4,4,4,4,4,1,1,1).score,'24 / 24');
+ assert.equal(run('sofa',0,0,0,0,0,4,0,6).score,'Total non calculable');
+ assert.match(run('pression',138,118).explanation,/remplit/);
+ assert.match(run('pression',138,119).explanation,/Pas de baisse systolique de 20/);
+ assert.match(run('poids',60,54).explanation,/seuil de 10 % est atteint/);
+ assert.match(run('imc',54,160).explanation,/critère phénotypique/);
 });

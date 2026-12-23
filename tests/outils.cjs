@@ -14,6 +14,7 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
   const go=async q=>{
     await p.goto(new URL(q,root).href,{waitUntil:'domcontentloaded'});
     await p.waitForFunction(()=>window.__geriBooted,null,{timeout:45000});
+    await p.evaluate(()=>document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))));
   };
   const shot=async n=>{
     await p.waitForTimeout(330);
@@ -49,13 +50,18 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
       await input.tap();
       assert(await input.isChecked(),'Saisie tactile indisponible sur le champ '+i);
     }
+    assert(await l('.scDetail output strong').count(),'Calcul automatique avant toute demande');
     await submit();
   };
   await fill([4,3,2,2,1,1]);
   assert.match(await l('.scDetail output').innerText(),/13 \/ 23/);
+  assert.equal(await l('.scReview button[data-edit]').count(),6);
+  assert.match(await l('.scReview [data-edit="0"] b').innerText(),/4 pts/);
   await shot('resultat');
+  await l('.scReview [data-edit="5"]').tap();
+  assert.equal(await l('#vScores input[name=p5][value="1"]').evaluate(e=>e===document.activeElement),true);
   await l('#vScores input[name=p5][value="3"]').tap();
-  assert.equal(await l('.scDetail output').innerText(),'');
+  assert.match(await l('.scDetail output').innerText(),/15 \/ 23/);
   await p.goBack();await l('.scoreSearch').waitFor();
   assert.equal(await l('.scoreSearch').inputValue(),'escarre');
   await l('.scoreSearch').fill('4AT');
@@ -95,10 +101,13 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
       const f=v.querySelector('form');
       for(const [i,o] of d.fields.entries()){
         const input=f.querySelector('[name=p'+i+']');
-        if(input.type==='radio')input.checked=true;
+        if(input.matches(':disabled'))continue;
+        if(input.type==='radio'||input.type==='checkbox')input.checked=true;
         else if(input.tagName==='SELECT')input.selectedIndex=1;
         else input.value=String(o.min);
+        input.dispatchEvent(new Event('input',{bubbles:true}));
       }
+      if(!f.querySelector('output').textContent)bad.push(d.id+' sans calcul automatique');
       f.requestSubmit();
       const out=f.querySelector('output').textContent;
       if(!out||/NaN|undefined|Infinity/.test(out)||document.documentElement.scrollWidth>innerWidth+1)bad.push(d.id);
@@ -108,6 +117,38 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
   });
   assert.deepEqual(results.bad,[]);assert.equal(results.formIds.length,58);assert.equal(results.links.length,2);
   assert(results.links.every(href=>href.startsWith('https://')));
+  await go('?mode=scores&score=lequesne');
+  const select=async(i,n)=>{
+    const el=l('#vScores input[name=p'+i+'][value="'+n+'"]');
+    await el.tap();
+    assert(await el.isChecked(),p.url()+' · champ '+i+' · choix '+n);
+  };
+  await select(0,0);
+  assert(await l('#vScores input[name=p5]').first().isVisible());
+  await select(5,1);
+  await select(0,1);
+  assert(await l('#vScores input[name=p5]').first().isHidden());
+  assert.equal(await l('#vScores input[name=p5]:checked').count(),0);
+  assert(await l('#vScores input[name=p6]').first().isVisible());
+  await go('?mode=scores&score=npi');
+  assert.equal(await l('#vScores fieldset:visible').count(),12);
+  await select(0,3);await select(1,2);
+  assert.equal(await l('#vScores fieldset:visible').count(),13);
+  for(let i=2;i<24;i+=2)await select(i,0);
+  assert.match(await l('.scDetail output').innerText(),/6 \/ 144/);
+  await select(0,0);
+  assert.match(await l('.scDetail output').innerText(),/0 \/ 144/);
+  await select(0,2);
+  assert.equal(await l('.scDetail output').innerText(),'');
+  await l('#vScores button[type=reset]').tap();
+  assert.equal(await l('#vScores :checked').count(),0);
+  await go('?mode=scores&score=acb');
+  await l('#vScores label').filter({hasText:'Oxybutynine'}).tap();await select(1,0);
+  assert.match(await l('.scDetail output').innerText(),/3 points/);
+  await l('#vScores label').filter({hasText:'Carbamazépine'}).tap();
+  assert.match(await l('.scDetail output').innerText(),/5 points/);
+  await select(0,0);
+  assert.match(await l('.scDetail output').innerText(),/0 points/);
   await go('?mode=scores&score=braden');await p.reload();
   assert.equal(await l('#vScores :checked').count(),0);
   assert.deepEqual(await p.evaluate(()=>[localStorage.pod_positions,localStorage['gDeck.nb-ch02-architecture'],localStorage.gsynth_mastered]),['{"pod-01":35}','3','["ch14"]']);

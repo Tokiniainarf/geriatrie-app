@@ -191,3 +191,46 @@
  .publicEdition #podcastFullPlayer #podFullArtwork{gap:7px!important}
  .publicEdition #podcastFullPlayer #podFullArtwork .pod-full-eq-waves{display:none!important}
 }
+
+/* Les personnes choisissent une observation, les valeurs restent internes. */
+#vScores .scDetail [hidden]{display:none!important}
+#vScores .scFields{counter-reset:scStep}
+#vScores .scFields>*{counter-increment:scStep;padding-block:21px}
+#vScores .scDetail form{padding-top:0}
+#vScores .scMeter{position:sticky;top:calc(68px + env(safe-area-inset-top,0px));z-index:3;display:flex;align-items:center;gap:12px;padding:8px 0;background:var(--bg-base);min-height:53px;border-bottom:var(--hair);font-size:14px;font-weight:720;line-height:1.2;font-variant-numeric:tabular-nums}
+#vScores .scCountNow{white-space:nowrap;color:var(--text2)}
+#vScores .scMeter progress{display:block;flex:1;min-width:28px;max-width:100%;height:7px;appearance:none;border:0;border-radius:20px;overflow:hidden;background:var(--bg-deep);accent-color:var(--accent)}
+#vScores .scMeter progress::-webkit-progress-bar{background:var(--bg-deep)}
+#vScores .scMeter progress::-moz-progress-bar{background:var(--accent)}
+#vScores .scMeter progress::-webkit-progress-value{background:var(--accent);border-radius:20px}
+#vScores .scMeter .scJump,#vScores .scDetail output button{color:var(--accent);font-weight:730;font-size:15px;max-width:58%;min-height:44px;text-align:left;overflow-wrap:anywhere}
+#vScores .scField{display:flex;align-items:baseline;gap:9px;line-height:1.37;margin-bottom:12px}
+#vScores .scNumber::before{content:counter(scStep);display:inline-grid;place-items:center;min-width:25px;height:25px;background:var(--bg-deep);border-radius:8px;font:700 14px/1 system-ui;color:var(--text2);font-variant-numeric:tabular-nums}
+#vScores .scDone .scNumber::before{background:var(--accent-soft);color:var(--accent)}
+#vScores .scLong,#vScores .scMany{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+#vScores .scMany{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
+#vScores .scMany label:first-child{grid-column:1/-1}
+#vScores :is(.scMany,.scLong) label{max-width:none;min-width:0}
+#vScores :is(.scMany,.scLong) label span{display:flex;gap:11px;align-items:center;justify-content:flex-start;padding:11px 13px;border:1px solid var(--glass-border-strong,#ccd5dc);font-size:16px;line-height:1.34;font-weight:490;min-height:46px;color:var(--text);background:var(--bg-base);overflow-wrap:anywhere;height:100%}
+#vScores :is(.scMany,.scLong) label span::before{content:'';flex:none;width:17px;height:17px;border-radius:50%;border:1.6px solid currentColor;opacity:.65}
+#vScores .scMany label span::before{border-radius:5px}
+#vScores :is(.scMany,.scLong) input:checked+span{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:650}
+#vScores :is(.scMany,.scLong) input:checked+span::before{content:'✓';background:var(--accent);color:var(--bg-base);border-color:var(--accent);opacity:1;text-align:center;font:700 13px/16px system-ui}
+#vScores .scFields input,#vScores .scDetail output{scroll-margin-block:148px}
+#vScores .scDetail output:not(:empty){padding:18px;border-left:4px solid var(--accent)}
+#vScores .scDetail output:not(:empty) strong{color:var(--accent)}
+@media(min-width:1040px){
+ #vScores .scMeter{top:80px}
+ #vScores .scLong{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #vScores .scLong label:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(hover:hover){
+ #vScores .scRadios label:hover span{border-color:var(--accent)}
+}
+#vScores .scReview button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px;width:100%;margin-top:5px;padding:14px 3px;border-top:var(--hair);font-size:15px;line-height:1.35;color:var(--text);text-align:left}
+#vScores .scReview :is(strong,span){grid-column:1}
+#vScores .scReview b{grid-area:1/2;font-size:15px;padding:3px 8px;border-radius:8px;color:var(--accent);background:var(--accent-soft)}
+#vScores .scReview span{color:var(--text2)}
+#vScores .scReview small{grid-area:2/2;color:var(--accent);font-weight:680;justify-self:end}
+#vScores .scActions button:focus-visible,#vScores .scReview button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#vScores .scMeter::before{content:'';position:absolute;inset:0 calc(-1 * clamp(15px,3vw,24px));background:var(--bg-base);z-index:-1;border-radius:18px 18px 0 0}
