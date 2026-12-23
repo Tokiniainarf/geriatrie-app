@@ -163,6 +163,14 @@
     const {id,n,title,slides}=deck;
     const image=slides ? `<span class="nbMark">${icon(n)}</span>` :
       `<img src="${esc(pageURL(deck,0))}" alt="" loading="lazy" decoding="async">`;
+    if(!slides&&window.EvcPptx)return `<article class="nbBook">
+      <button type="button" class="nbTile" data-deck="${esc(id)}">
+        <span class="nbCover">${image}</span>
+        <strong>${esc(title)} <span class="nbRead" aria-hidden="true">→</span></strong>
+      </button>
+      <footer><span><small>${n?'Chapitre '+pad(n):'Transversal'}</small><span data-resume>${status(deck)}</span></span>
+      ${EvcPptx.control(deck)}</footer>
+    </article>`;
     return `<button type="button" class="nbTile" data-deck="${esc(id)}" data-hue="${n%4}">
       ${image}<span><small>${n?'Ch. '+pad(n):'Transversal'} · <span data-resume>${status(deck)}</span></small>
       <strong>${esc(title)}</strong></span><i aria-hidden="true">›</i></button>`;
@@ -258,7 +266,13 @@
       hub.classList.toggle('nbOriginalsFirst',originalsFirst);
       if(originalsFirst){
         toggle.setAttribute('aria-controls','nbActive');
-        byId('nbArchives').querySelector('p').textContent='Supports NotebookLM d’origine. Pour les recommandations à jour, consulte les sources des fiches.';
+        if(window.EvcPptx){
+          const group=document.createElement('div');
+          group.className='nbSwitch';
+          group.innerHTML=`<button type="button" data-original>PowerPoint <span>${originals.length}</span></button>`;
+          toggle.before(group);group.append(toggle);
+        }
+        byId('nbArchives').querySelector('p').textContent=window.EvcPptx?'Visuels d’origine · Une image par diapositive. Vérifie les recommandations dans les fiches.':'Supports NotebookLM d’origine. Pour les recommandations à jour, consulte les sources des fiches.';
       }
       const filter=()=>{
         const q=normalize(input.value).replace(/^ch(?:apitre)?(?=[0-9])/,'');
@@ -267,27 +281,37 @@
           const d=index[i];
           card.hidden=!terms.every(t=>/^\d{1,2}$/.test(t)?+t===d.n:d.terms.includes(t));
         });
+        hub.querySelectorAll('.nbBook').forEach(el=>el.hidden=el.querySelector('[data-deck]').hidden);
         const count=el=>el.querySelectorAll('[data-deck]:not([hidden])').length;
         const matching=count(byId('nbArchives'));
         if(originalsFirst){
           byId('nbArchives').querySelector('h2').textContent=matching+(matching===1?' diaporama':' diaporamas');
           input.placeholder=archives?'Rechercher un diaporama…':'Rechercher une révision…';
         }
-        const visible=!!matching&&(archives||!!q);
+        const original=hub.querySelector('[data-original]');
+        const visible=!!matching&&(archives||(!original&&!!q));
         byId('nbArchives').hidden=!visible;
         const active=byId('nbActive');
-        active.hidden=!count(active)||(originalsFirst&&archives&&!q);
+        active.hidden=!count(active)||(originalsFirst&&archives&&(original||!q));
         toggle.setAttribute('aria-expanded',String(originalsFirst?!active.hidden:visible));
         toggle.hidden=!!q||!matching||(originalsFirst&&!decks.length);
         toggle.textContent=originalsFirst?(visible?'Révisions EVC':'Mes diaporamas'):
           visible?'Masquer les originaux':'Originaux · '+originals.length;
+        if(original){
+          toggle.hidden=!decks.length;
+          toggle.textContent='Révisions EVC · '+count(active);
+          toggle.setAttribute('aria-pressed',String(!archives));
+          original.setAttribute('aria-pressed',String(archives));
+          original.querySelector('span').textContent=matching;
+        }
         hub.querySelector('.nbNoMatch').hidden=visible||!byId('nbActive').hidden;
         hub.classList.toggle('nbSearching',!!q);
       };
       hub.onclick=e=>{
         const tile=e.target.closest('[data-deck]');
         if(tile)this.open(tile.dataset.deck);
-        if(e.target.closest('[data-library]')){archives=!archives;filter()}
+        if(e.target.closest('[data-library]')){archives=hub.querySelector('[data-original]')?false:!archives;filter()}
+        if(e.target.closest('[data-original]')){archives=true;filter()}
       };
       byId('nbChapter').onchange=e=>{
         const id=e.target.value;
@@ -319,9 +343,11 @@
           <button type="button" data-do="close" aria-label="Fermer">×</button>
           <div><small>${isArchive?'Original · Non actualisé':`Révision EVC · Chapitre ${pad(deck.n)}`}</small>
           <strong>${esc(deck.title)}</strong></div>
+          ${isArchive&&window.EvcPptx?EvcPptx.control(deck):''}
           ${document.fullscreenEnabled?'<button type="button" data-do="full" aria-label="Plein écran" title="Plein écran (F)">⛶</button>':''}
         </header>
         <div id="nbStage" role="region" aria-live="polite" aria-label="Diapositive" tabindex="0"></div>
+        ${isArchive&&window.EvcPptx?'<div class="nbRibbon" aria-label="Accès rapide aux diapositives"></div>':''}
         <footer class="nbControls">
           <div class="nbMeter"><span></span></div>
           <button type="button" data-do="prev" aria-label="Diapositive précédente">←<span> Précédente</span></button>
@@ -334,6 +360,9 @@
       </div>`;
       document.body.append(view);
       this.view=view;
+      const ribbon=view.querySelector('.nbRibbon');
+      if(ribbon)ribbon.innerHTML=Array.from({length:deck.pageCount},(_,i)=>
+        `<button type="button" aria-label="Diapositive ${i+1}" data-jump="${i}"><img alt="" loading="lazy" src="${esc(pageURL(deck,i))}"><span>${i+1}</span></button>`).join('');
       if(!isArchive)view.querySelector('select').onchange=e=>{
         this.goTo(+e.target.value);
         byId('nbStage').focus({preventScroll:true});
@@ -352,6 +381,7 @@
           }
         }
         if(!button)return;
+        if(button.hasAttribute('data-jump'))return this.goTo(+button.dataset.jump);
         switch(button.dataset.do){
           case 'thumbs':this.thumbnails(true);break;
           case 'prev':this.go(-1);break;
@@ -409,7 +439,8 @@
       this.view.close();
       this.view.remove();
       document.documentElement.classList.remove('nbReading');
-      const tile=byId('notebookHub')?.querySelector(`[data-deck="${this.currentId}"] [data-resume]`);
+      const card=byId('notebookHub')?.querySelector(`[data-deck="${this.currentId}"]`);
+      const tile=(card?.closest('.nbBook')||card)?.querySelector('[data-resume]');
       if(tile)tile.textContent=status(this.deck);
       this.trigger?.focus?.({preventScroll:true});
       this.deck=this.currentId=this.view=this.trigger=this.start=null;
@@ -585,6 +616,11 @@
           image.parentElement.hidden=true;
           stage.querySelector('.nbMissing').hidden=false;
         };
+        for(const btn of this.view.querySelectorAll('[data-jump]')){
+          const here=+btn.dataset.jump===i;
+          btn.setAttribute('aria-current',String(here));
+          if(here)btn.scrollIntoView({block:'nearest',inline:'center'});
+        }
         this.preloadAround();
       }
       stage.scrollTop=stage.scrollLeft=0;

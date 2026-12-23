@@ -120,8 +120,8 @@ async function test(browser){
  await go('?mode=presentations&n=1&page=1');
  await tap('.studyPanel nav:last-child button:last-child');
  await loc('#slideText .guideDrawing > svg[role="img"]').waitFor();
- await page.evaluate(()=>sw('scores'));
- await loc('form[data-calc="0"] input').nth(0).fill('60');await loc('form[data-calc="0"] input').nth(1).fill('150');await tap('form[data-calc="0"] button');
+ await page.evaluate(()=>sw('scores'));await tap('[data-score="imc"]');
+ await loc('form[data-calc="0"] input').nth(0).fill('60');await loc('form[data-calc="0"] input').nth(1).fill('150');await tap('form[data-calc="0"] button[type=submit]');
  assert.match(await loc('form[data-calc="0"] output').innerText(),/26,67/);
  await page.keyboard.press('/');await loc('#searchInput').fill('sarcopénie');await loc('#searchResults button').first().waitFor();
  await page.keyboard.press('Escape');

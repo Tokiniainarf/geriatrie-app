@@ -22,7 +22,7 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
  try{
   await start('');
   await page.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:85000});
-  assert.equal(await l('#vHome .directMedia button').count(),3);
+  assert.equal(await l('#vHome .directMedia button').count(),4);
   assert.deepEqual(await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('raw.githubusercontent.com')).map(r=>r.name)),[]);
   await page.evaluate(()=>{
     localStorage.setItem('pod_positions',JSON.stringify({'pod-01':35,'pod-03':52}));
@@ -138,6 +138,7 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
   await tap('.nbZoom');await tap('#nbCount');await tap('#nbThumbs [data-slide="6"]');await loaded(7);
   await shot('diapo');
   await page.keyboard.press('Escape');
+  assert.match(await l('.nbBook').filter({has:l(chosen)}).locator('[data-resume]').innerText(),/7 \/ 16|7\/16/);
   await page.reload({waitUntil:'domcontentloaded'});
   await l('.nbFind input').fill('architecture');
   await l(chosen).press('Enter');await loaded(7);

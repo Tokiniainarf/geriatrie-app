@@ -143,6 +143,7 @@ function sw(view,opts={}){
  }
  if(!appViews.has(view))view='home';
  if(S.view==='feed')BrainFeed.destroy();
+ if(S.view==='scores'&&view!=='scores'){appViews.get('scores').onclick=null;appViews.get('scores').replaceChildren()}
  if(S.view==='podcasts')Podcasts.closeFullPlayer();
  if(NotebookUI.nb())NotebookUI.close();
  if(view==='feed'||view==='clinique')byId('podAudioElement')?.pause();
@@ -160,6 +161,7 @@ function sw(view,opts={}){
      if(opts.locationInChapter?.has(name))route[name]=opts.locationInChapter.get(name);
    }
  }
+ if(view==='scores'&&opts.score)route.score=opts.score;
  if(view==='feed'&&opts.videos)route.mode='videos';
  if(view==='quiz'&&opts.n)route={mode:view,n:opts.n};
  if(view==='presentations'&&opts.n)route={mode:view,n:opts.n,page:(opts.page||0)+1};
@@ -167,6 +169,7 @@ function sw(view,opts={}){
  if(view==='annales'&&opts.session)route={sujet:opts.session,question:opts.index||null};
  putRoute(route,!!opts.replace);
  WorkspaceUI.syncNavigation(view);
+ if(view==='scores')byId('workspaceTitle').textContent='Scores';
  window.scrollTo({top:0,behavior:'instant'});
  switch(view){
   case 'home':case 'library':renderHome();if(view==='library')renderListening();break;
@@ -185,7 +188,7 @@ function sw(view,opts={}){
   case 'dash':dashboard();break;
   case 'set':settings();break;
   case 'dict':dictionary();break;
-  case 'scores':calculators();break;
+  case 'scores':Medicalcul.render(opts.score,opts.fromPatient);break;
   case 'fav':case 'graph':sw('library',{replace:true});return;
  }
  offlineMedia();
@@ -206,6 +209,7 @@ function restoreRoute(){
   }
   if(mode==='quiz'&&Number.isInteger(+args.get('n'))&&GuideEVC[Number(args.get('n'))-1])return sw('quiz',{n:Number(args.get('n'))});
   if(mode==='presentations'&&GuideEVC[Number(args.get('n'))-1])return sw(mode,{n:Number(args.get('n')),page:Math.max(0,Math.min(3,Number(args.get('page'))-1||0))});
+  if(mode==='scores'||args.get('onglet')==='scores')return sw('scores',{score:args.get('score')});
   if(mode==='videos')return sw('feed',{videos:true});
   sw(mode==='blanc'?'sujets':mode==='notebook'?'presentations':mode||'home');
  }finally{navigating=false}
@@ -235,6 +239,11 @@ function onSearch(query){
   const d=window.Essentiels[n]||{};
   if(match([n,g[0],JSON.stringify(Fiches.cards[i].slice(0,6)),JSON.stringify(d.lignes)].join(' ')))list.push(['Fiche '+n+' · '+g[0],()=>Fiches.choose(n)]);
  });
+ for(const row of CALCULATEURS)if(match(row.nom+' '+row.usage+' '+row.id))list.push(['Score · '+row.nom,()=>sw('scores',{score:row.id})]);
+ for(const deck of NotebookUI.list())if(match('PowerPoint '+deck.title))list.push(['Présentation · '+deck.title,()=>{sw('presentations');NotebookUI.open(deck.id)}]);
+ for(const pod of PODCASTS_DATA)if(match('Podcast '+pod.title))list.push(['Podcast · '+pod.title,()=>{
+   sw('podcasts');Podcasts.reset();byId('podSearch').value=pod.title;Podcasts.filter();
+ }]);
  for(const row of Medicaments.records)if(match(row.dci+' '+row.brand))list.push(['Médicament · '+row.dci,()=>Medicaments.open(row.dci)]);
  for(const row of [...EvcAnnals.trainingCatalogue(),...EvcAnnals.catalogue()])if(match([row.title,row.tags,row.text].join(' ')))list.push([row.title,()=>EvcAnnals.open(row.session,row.index)]);
  for(const [label,action] of list.slice(0,40)){
@@ -859,27 +868,6 @@ function dictionary(){
  search.oninput();
 }
 
-const CALCULATEURS=[...new Set(CLINICAL_PATHWAYS.flatMap(p=>p.scores||[]))].map(id=>({
- id,nom:({egs:'Évaluation gériatrique standardisée',mms:'MMSE',four_at:'4AT',mna_sf:'MNA-SF',tug:'Timed Up and Go',eva_en:'Douleur · EVA ou EN',sarcopenie:'Sarcopénie',mna_complet:'MNA complet'})[id]||id.toUpperCase().replaceAll('_',' '),
- domaine:'Résultat établi avec la grille de référence',automatic:false
-}));
-function calculators(){
- const defs=[
-  ['Indice de masse corporelle',['Poids en kg','Taille en cm'],(a,b)=>a/(b/100)**2,'kg/m²','Poids divisé par la taille en mètres au carré. À lui seul, l’IMC ne permet pas de diagnostiquer une dénutrition.',14],
-  ['Évolution du poids',['Poids de référence en kg','Poids actuel en kg'],(a,b)=>(a-b)/a*100,'%','Une valeur positive correspond à une perte de poids, une valeur négative à une prise. Toujours préciser la période.',14],
-  ['Variation de pression au lever',['Systolique couchée en mmHg','Systolique debout en mmHg'],(a,b)=>a-b,'mmHg','Une valeur positive indique une baisse. Relever aussi la diastolique, le pouls, les symptômes et les temps de mesure. Ne pas mettre debout si le lever est dangereux.',12],
- ];
- showPanel('scores','Scores et calculateurs',defs.map(([title,labels,fn,unit,hint,n],i)=>`<details ${i===0?'open':''}><summary>${title}</summary><form data-calc="${i}">${labels.map(name=>`<label>${name}<input required type="text" inputmode="decimal" maxlength="8" autocomplete="off"></label>`).join('')}<button>Calculer</button><output aria-live="polite"></output></form><p>${hint}</p><button onclick="Fiches.choose(${n})">Fiche et références →</button></details>`).join('')+'<p>Les grilles spécifiques restent à consulter dans leur version de référence. Un résultat déjà mesuré peut être saisi dans l’accueil patient.</p>');
- appViews.get('scores').querySelectorAll('[data-calc]').forEach(form=>{
-  const [,labels,calc,unit]=defs[+form.dataset.calc];
-  form.oninput=()=>form.querySelector('output').textContent='';
-  form.onsubmit=e=>{
-   e.preventDefault();
-   const values=[...form.querySelectorAll('input')].map(i=>i.value.trim().replace(',','.'));
-   form.querySelector('output').textContent=values.every(v=>/^\d+(\.\d+)?$/.test(v)&&Number(v)>0&&Number(v)<1000)?calc(...values.map(Number)).toLocaleString('fr-FR',{maximumFractionDigits:2})+' '+unit:'Vérifie les valeurs et les unités.';
-  };
- });
-}
 function displayPersonal(){
  if(!personal)return;
  const link='<a class="personalLink" href="edition-locale/">Ouvrir mon édition déjà téléchargée ↗</a>';
@@ -912,7 +900,7 @@ function boot(){
  });
  // Les autres raccourcis sont déjà dans la barre du bas sur mobile.
  const media=document.querySelector('#vHome .directMedia');
- media.replaceChildren(...[['feed','Feed'],['podcasts','Podcasts'],['presentations','Présentations']].map(([view,label])=>{
+ media.replaceChildren(...[['feed','Feed'],['podcasts','Podcasts'],['presentations','Présentations'],['scores','Scores']].map(([view,label])=>{
    const button=document.createElement('button'),name=document.createElement('span');
    button.type='button';button.onclick=()=>sw(view);name.textContent=label;
    button.append(document.querySelector('[data-workspace-view="'+view+'"] svg').cloneNode(true),name);

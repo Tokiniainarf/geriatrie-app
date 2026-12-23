@@ -183,6 +183,20 @@ const Podcasts = (function() {
     return `<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="${playing?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3.5v17l15-8.5z'}"/></svg>`;
   }
 
+  function soundCover(p){
+    // Relief imprimé en fonction du numéro et de la durée, indépendant du flux audio.
+    const n=numberOf(p);
+    const lines=Array.from({length:19},(_,i)=>{
+      const h=4+Math.pow(Math.cos(i*.38+p.durationSec),2)*28*Math.sin(i*Math.PI/18)+8*Math.sin(i*12+n)**2;
+      return `<path d="M${14+4*i} ${44-h/2}v${h}"/>`;
+    });
+    return `<svg class="soundCover" aria-hidden="true" viewBox="0 0 100 100" data-tint="${(+p.id.slice(-2)-1)%5}">
+      <circle cx="89" cy="5" r="44" opacity=".14" fill="currentColor"/><circle cx="9" cy="108" r="48" opacity=".2" fill="currentColor"/>
+      <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round">${lines.join('')}</g>
+      <text x="12" y="87" fill="currentColor" font-size="16" letter-spacing="2" font-weight="800">${p.id.slice(-2)}</text>
+    </svg>`;
+  }
+
   function renderList() {
     const grid = byId('podcastsGrid');
     if (!grid) return;
@@ -200,6 +214,7 @@ const Podcasts = (function() {
       const playing=currentPodcast?.id===p.id && isPlaying;
       const label=playing?'Mettre en pause':saved[p.id]?'Reprendre':'Écouter';
       return `<article class="podEntry" id="pod-card-${p.id}">
+        ${window.EvcPublic?soundCover(p):''}
         <div class="podStamp">Chapitre ${numberOf(p)} <span>·</span> ${p.durationSec<120?'Capsule · ':''}${p.duration}${saved[p.id]?` · Reprise à ${time(saved[p.id])}`:''}</div>
         <h2>${favorites.has(p.id)?'<span class="podLoved" aria-label="Favori" role="img">♥ </span>':''}${esc(p.title)}</h2>
         ${saved[p.id]?`<progress class="podBookmark" aria-label="Position de reprise" value="${Number(saved[p.id])}" max="${p.durationSec}"></progress>`:''}
@@ -429,6 +444,13 @@ const Podcasts = (function() {
     if (headerSub) headerSub.textContent = currentPodcast.categoryLabel;
     if (chBadge) chBadge.textContent = 'Chapitre '+numberOf(currentPodcast);
     if (coverIcon) coverIcon.textContent = currentPodcast.duration;
+    if(window.EvcPublic){
+      const cover=byId('podFullArtwork');
+      cover.querySelector('.soundCover')?.remove();
+      cover.insertAdjacentHTML('afterbegin',soundCover(currentPodcast));
+      cover.dataset.tint=cover.querySelector('.soundCover').dataset.tint;
+      document.querySelector('#podcastFullPlayer .pod-full-header-eyebrow').textContent='Épisode '+currentPodcast.id.slice(-2)+' sur '+PODCASTS_DATA.length;
+    }
     if (catPill) catPill.textContent = 'Épisode '+currentPodcast.id.slice(-2);
     if (speedBtn) speedBtn.textContent = playbackSpeed + 'x';
     if (favBtn) {
