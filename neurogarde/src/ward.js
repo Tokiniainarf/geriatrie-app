@@ -1,3 +1,5 @@
+import {personnage,renderEquipe} from './equipe.js';
+import {readyPatient,paint as renderPatient} from './patients.js';
 import {anatomicalFoot,addFinding} from './foot-model.js';
 import {renderBudget} from './render-budget.js';
 import {visibleTime} from './screen-time.js';
@@ -318,7 +320,8 @@ function patient(idx,staff=null,relative=false){
   }
   express();batch(body,head,...shoulders,...spots,bracelet);batch(face,...spots,mouth,...lights,...eyelids);
   shoulders.forEach((s,i)=>{batch(s,arms[i]);batch(arms[i],bracelet,...spots)});
-  return {root,body,face,head,legs,arms,wrists,shoulders,openLip,eyelids};
+  return personnage({root,body,face,head,legs,arms,wrists,shoulders,openLip,eyelids,
+    role:()=>relative?'Proche':'Soignante',talking:()=>openLip.visible});
  }
  const patches=shoulders.map((joint,i)=>{
   const side=i?1:-1;
@@ -445,7 +448,7 @@ function decor(){
  ball(cane,navy,.6,0,0,.06,.055,.057);
  chair=group(props,0,0,.56);
  for(const side of [-1,1]){
-  for(const z of [-.35,.35]){cyl(chair,wood,side*.5,.34,z,.048,.66);cyl(chair,teal,side*.5,.04,z,.062,.074)}
+  for(const z of [-.35,.35]){cyl(chair,wood,side*.5,.261,z,.048,.486);cyl(chair,teal,side*.5,.04,z,.062,.074)}
   box(chair,wood,side*.69,.92,0,.129,.11,1.1,.045);
   box(chair,metal,side*.69,.7,.41,.062,.43,.062,.02)
  }
@@ -516,7 +519,7 @@ function prepareShot(task){
  }else if(shot)actUntil=0;
  shot=next;
 }
-function closeUp(now){
+function closeUp(now,human){
  const {spot,role,spoken}=shot;
  const remote=spoken&&role!=='patient';
  const still=reduced.matches||bladderScan()&&(round?.still||examMode==='done');
@@ -536,6 +539,9 @@ function closeUp(now){
    width=remote?2.11:eyes?.821:mouth?.78:spoken?1.38:1.12;
    angle=eyes?0:spoken?-.065:-.091+(shot.protocol?.157:.86)*sweep;
    elevation=eyes?.023:mouth?-.04:.09+.105*k;
+   if(onBack&&engine.isWebGLRenderer&&['floor','fracture'].includes(story)&&!remote){
+    center=fromBody(0,1.115,.119);height=spoken?1.39:1.04;width=spoken?1.22:.97
+   }
    if(mouth&&story==='plate'){center=atFace(0,-.29,.43);height=.558;width=.559;angle=.064+.29*sweep;elevation=.168}
  }else if(around==='section'){
    center=tissue.root.localToWorld(vec(0,-.091,-.041));
@@ -626,6 +632,27 @@ function closeUp(now){
  }else{
    center=fromBody(.036,around==='skin'?.951:.581,.262);
    height=1.75;width=1.67;elevation=.25;angle=.19+.42*sweep;
+ }
+ if(human&&!remote&&!onBack){
+  // Le visage et les poignets suivent le squelette réellement affiché.
+  if(['head','talk','pupils'].includes(around)){
+    const eyes=around==='pupils';
+    center=human.eye.clone();
+    center.y+=eyes?.012:spoken?-.022:.005;
+    height=eyes?.275:spoken?1.02:.761;
+    width=eyes?.297:spoken?.867:.686;
+    elevation=eyes?.006:spoken?.017:.017+.061*k;
+  }else if(around==='foot'&&story==='wardfall'){
+    center=fromBody(0,-.611,.652);height=.826;width=1.137;
+    elevation=.212;angle=.762+.381*sweep;
+  }else if(around==='pulse'&&story==='wardfall'){
+    const track=still?1:smooth((t-.44)/1.29);
+    center=fromBody(.004,.623,.205).lerp(human.wrist,track*.85);
+    height=1.491-.605*track;width=1.441-.469*track;
+    angle=-.22-.187*track;elevation=.224+.273*track;
+  }else if(around==='arms'&&story==='trauma'){
+    center=fromBody(0,.711,.525);height=1.899;width=1.697;elevation=.418;angle=.31+.221*sweep;
+  }
  }
  // Projection uses the visible width before the floating desktop panel.
  const span=2*Math.tan(camera.fov*pi/360);
@@ -762,7 +789,7 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
 function zone(spot){
  const active=spot||(shot?.protocol&&shot.spot)||procedure;
  const pos={
-  head:[0,1.403,.29],talk:[-.296,1.187,.243],mouth:[0,1.058,.237],skin:[-.49,.55,.18],
+  head:engine.isWebGLRenderer&&onFloor()?[0,1.17,.155]:[0,1.403,.29],talk:[-.296,1.187,.243],mouth:[0,1.058,.237],skin:[-.49,.55,.18],
   breath:[.17,.617,.355],ecg:[-.19,.636,.33],belly:[0,.16,.381],balance:[.49,.21,.23],
   hip:[-.263,-.035,.162],knee:[.2,-.02,.5],foot:[.205,-.5,.715],pulse:[.442,.367,.265],sugar:[.295,.48,.66]
  };
@@ -1210,8 +1237,27 @@ function tick(tms){
   }
  }
  activity?.frame(tms,canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0),canvas.clientHeight);
- if(scene)fallSet.frame(tms,camera,canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0),canvas.clientHeight);
- engine.render(room,camera);
+ if(scene)fallSet.frame(tms,camera);
+ const draw=()=>{
+   if(scene)fallSet.align(canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0),canvas.clientHeight);
+   engine.render(room,camera)
+ };
+ if(engine.isWebGLRenderer){
+   const when=film?poseTime:Math.max(0,(examStamp-examStart)/1000);
+   renderEquipe(canvas,visibleTime.now(tms)/1000,reduced.matches,()=>renderPatient({pt,canvas,story,procedure,round,film,shot,i:current,look:looks[current%looks.length],width:builds[current%builds.length],woman:looks[current%looks.length][0],walk:walking||round?.role==='tug',lying:onFloor()||supine(),calm:mood==='well'||mood==='calm',still:reduced.matches,age:reduced.matches?0:when,t:reduced.matches?0:visibleTime.now(tms)/1000},anchor=>{
+    if(anchor&&shot&&!round&&!walking&&!film)closeUp(tms,anchor);
+    if(anchor&&story==='p11'&&film){
+     // Repère fixe sur le lit pour ne pas compenser l'amplitude respiratoire.
+     const center=pt.root.localToWorld(vec(0,.664,.067));
+     const span=2*Math.tan(camera.fov*pi/360);
+     const available=canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0);
+     const depth=Math.max(1.994,1.681*canvas.clientHeight/available)/span;
+     camera.position.copy(center).addScaledVector(vec(.789,.141,.617).normalize(),depth);
+     camera.lookAt(center);camera.updateMatrixWorld();
+    }
+    draw()
+   }))
+ }else draw();
 }
 function controls(){
  let az,el;
@@ -1279,7 +1325,7 @@ export function markers(html,speaker='',spot=''){
  cart?.exit();
  requestResize();propsExam.enter('',null,0);tissue.enter('',null);
  const task=speaker?{speaker,shot:{spot:'talk',spoken:true,role:speaker}}:null;
- if(speaker==='proche'&&!activity)activity=createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,portrait,shape,batch,view,canvas,camera,zone,point,overlay,reduced,fire:listen});
+ if((speaker==='proche'||speaker==='équipe')&&!activity)activity=createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,portrait,shape,batch,view,canvas,camera,zone,point,overlay,reduced,fire:listen});
  // Les accessoires des autres chambres ne doivent pas apparaître pendant l’entretien.
  salon.visible=mat.visible=chair.visible=contact.visible=plate.visible=water.visible=instruments.visible=false;
  activity?.enter(task);
@@ -1309,7 +1355,7 @@ export function start(onLook){
  batch(bedSet,monitor);batch(monitor);
  for(const p of [infusion,sideTable,chair,salon])batch(p);
  }else{engine=software(canvas)}
- changePatient(0);controls();requestAnimationFrame(tick)
+ if(gl)readyPatient(()=>{paintedRest=false;lastShadow=0;engine.shadowMap.needsUpdate=true;requestResize()});changePatient(0);controls();requestAnimationFrame(tick)
 }
 // CPU rasterizer for browsers with WebGL disabled. Same geometry, depth testing and controls.
 function software(canvas){

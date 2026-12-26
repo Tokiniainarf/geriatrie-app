@@ -1,3 +1,4 @@
+import {personnage} from './equipe.js';
 // Objects are built once. The same meshes and 3D coordinates work with WebGL and the CPU renderer.
 export function createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,portrait,shape,batch,view,canvas,camera,zone,point,overlay,reduced,fire}){
  const navy=0x183555,mint=0x17b39e,ice=0xf5fcff,blue=0x2765bf,sun=0xffbb33,coral=0xee6b54;
@@ -86,6 +87,8 @@ export function createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,portr
  view.append(trail,knob);
  let task=null,drag=null,items=[],hover=null,hit=null,began=0,flight=null,origin=null;
  const setXY=(el,x,y)=>{el.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0) translate(-50%,-50%)'};
+ personnage({root:tablet,replace:[friend,neck],head:friend,screen:true,
+   role:()=>task?.speaker==='équipe'?'Soignante':'Proche',talking:()=>task?.shot?.spoken&&mouth.scale.y>.011});
  function reset(){
    drag=null;knob.classList.remove('dragging');
    hover?.el.classList.remove('ready');hover=null;

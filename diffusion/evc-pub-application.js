@@ -350,7 +350,10 @@ function guideTable(rows,heading){
 }
 function courseBody(block,n,title){
  if(block.example)return '<aside class="guideWorked"><b>En pratique</b><p>'+guideText(block.example)+'</p></aside>';
- if(Planches.get(block.media))return Planches.frame(block.media);
+ if(Planches.get(block.media)){
+  const id=({"muscle":"1","structure-os":"6","vigilance-fluctuante":"11","chute-pression":"12","escarre-contrainte":"13","nutrition-oedemes":"14","vessie-residu":"15","rein-unites":"16","psychotropes-signes":"16p"})[block.media];
+  return (id?'<evc-coupe chapitre="'+id+'"></evc-coupe>':'')+Planches.frame(block.media);
+ }
  if(block.p)return '<p>'+guideText(block.p)+'</p>';
  if(block.note)return '<aside class="guideCaution"><b>Point de vigilance</b><p>'+guideText(block.note)+'</p></aside>';
  if(block.list)return '<ul>'+block.list.map(v=>'<li>'+guideText(v)+'</li>').join('')+'</ul>';

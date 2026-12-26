@@ -1,3 +1,6 @@
+import {acteur,voixLocale} from './voix.js';
+import {openScope,linkVisit,closeScope} from './auscultation.js';
+import {sound} from './dialogues.js';
 import {alignDrawer,alignPack} from './shelf-target.js';
 import {prescription,prescriptionMiss} from './prescription.js';
 import {readingAt} from './pressure-time.js';
@@ -49,17 +52,25 @@ let examStage=0,unmasked=false;
 let saved=true,started=false,route='',search='',family=-1,filterType='',state,caseData,s,idx,reply,order=[],mix=0,modeDay,trial=0,master;
 let audio,voiceLine,delivery=null,freeMix=false;
 function stopDialogue(){
+ sound.stopVoice();
  if(voiceLine){window.speechSynthesis?.cancel();voiceLine=null}
 }
-function speak(text){
+function speak(text,role){
  stopDialogue();
- if(!db.sound||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
- // No audio service is contacted. The bubble is the fallback without a local French voice.
- const voice=window.speechSynthesis.getVoices().find(v=>v.localService&&/^fr(-|$)/i.test(v.lang));
+ if(!db.sound||!text||!caseData||caseData.training||document.hidden||modal.open)return;
+ const who=acteur(role,caseData.avatar);
+ if(!who)return;
+ const fallback=()=>localLine(text,who);
+ if(!sound.say(text,caseData.id,who,fallback))fallback();
+}
+function localLine(text,who){
+ if(!db.sound||!window.speechSynthesis||!window.SpeechSynthesisUtterance||document.hidden||modal.open)return;
+ const voice=voixLocale(window.speechSynthesis.getVoices(),who);
  if(!voice)return;
  const line=new SpeechSynthesisUtterance(text);
  line.lang=voice.lang;line.voice=voice;line.rate=.94;
- line.onend=line.onerror=()=>{if(line===voiceLine)voiceLine=null};
+ line.onstart=()=>{if(line===voiceLine)sound.localSpeaker(who)};
+ line.onend=line.onerror=()=>{if(line===voiceLine){voiceLine=null;sound.localSpeaker(null)}};
  voiceLine=line;
  window.speechSynthesis.speak(line);
 }
@@ -73,7 +84,21 @@ function updateClock(){
  }
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDialogue();updateClock()});
-modal.addEventListener('close',updateClock);
+modal.addEventListener('close',()=>{if(!modal.open)closeScope();updateClock()});
+function openEar(auto=false){
+ if(!caseData||modal.open)return;
+ stopDialogue();
+ const v=visit();
+ openScope({show,modal,patient:caseData.patient,caseId:caseData.id,point:caseData.id==='murmur'&&idx===0&&v?.n===2?'RC':undefined,auto:auto&&!!db.sound})
+}
+function storyAudio(){
+ if(caseData?.id!=='floor')return;
+ sound.line('floor-'+idx,idx===0&&!reply?'J’ai mal à la hanche…':idx===8&&reply?.ok?story[8].cue:'',t=>speak(t,idx===8?'proche':'patient'))
+}
+function woundAudio(){
+ const line=panel.querySelector('.wVoice')?.textContent?.split('«')[1]?.split('»')[0]?.trim();
+ sound.line(caseData.id+'-'+idx+'-'+line,line,t=>speak(t,'patient'))
+}
 updateClock();
 function chime(win=false){
  if(!db.sound||!window.AudioContext)return;
@@ -126,11 +151,12 @@ function header(title,up,action=homeBtn()){
  head.innerHTML=(up?B(up,`<svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg>${title}`,'eBack'):welcome())+action
 }
 function show(title,body,close='Fermer'){
- modal.className='eDialog';modal.innerHTML=`<div class="mHead"><h2>${title}</h2>${B('close',glyph('close'),'ico','aria-label="Fermer"')}</div><div class="mBody">${body}${close?secondary('close',close,'check'):''}</div>`;
+ stopDialogue();modal.className='eDialog';modal.innerHTML=`<div class="mHead"><h2>${title}</h2>${B('close',glyph('close'),'ico','aria-label="Fermer"')}</div><div class="mBody">${body}${close?secondary('close',close,'check'):''}</div>`;
  if(!modal.open)modal.showModal();updateClock();modal.scrollTop=0
 }
 function note(msg){let n=$('#toast');n.textContent=msg;n.className='toast show';clearTimeout(note.timer);note.timer=setTimeout(()=>n.className='toast',2300)}
 function page(name,html,up='home',right){
+ sound.close();
  document.body.classList.remove('inPlay','mixing','hasResult');stage.hidden=true;hub.hidden=false;header(name,up,right??(up==='home'?welcome():undefined));hub.innerHTML=`<div class="ePage">${html}${saved?'':'<p class="eWarning">Stockage indisponible. Garde cette page ouverte pour conserver ta séance.</p>'}</div>`;hub.scrollTop=0
 }
 const refTitles={globe:'Collège d’urologie · Rétention aiguë et levée d’obstacle',hypo:'Assurance Maladie · Repérer et corriger une hypoglycémie',dmGuide:'HAS · Diabète de type 2, parcours 2025',metformin:'Notice professionnelle · Metformine',avkUrgent:'HAS · Saignements sous antivitamine K',tcnice:'NICE · Surveillance neurologique',fallsGuide:'HAS · Bilan après chute',tug:'HAS 2024 · Mobilité et chute',depression:'HAS · Épisode dépressif',experts:'Avis d’experts adultes · AFPBN et FondaMental',pse:'HAS · Sédation en soins palliatifs',midRcp:'RCP · Midazolam',guidePse:'HAS · Guide de fin de vie',tnc:'HAS · Bilan cognitif',diagNut:'HAS 2021 · Critères de dénutrition',priseNut:'HAS 2007 · Prise en charge nutritionnelle',refeed:'NICE · Risque de renutrition',braden:'HUG · Échelle de Braden',dress:'Assurance Maladie · Pansements',heelCare:'VA/DoD · Lésion de pression du talon',seps:'HAS 2025 · Sepsis',smal:'Collège de psychiatrie · Syndrome malin'};
@@ -146,7 +172,7 @@ function startVisit(n){
  state.collection={step:idx,seen:[...seen],focus:n};
  save();chime();cameraAction('apply:'+n);render();
  const v=visit();
- if(v.line)speak(v.line);
+ if(v.line)speak(v.line,v.role);else if(linkVisit(caseData.id,idx,n))openEar(true);
 }
 function visitAction(cmd,action){
  const v=visit();
@@ -159,7 +185,7 @@ function visitAction(cmd,action){
    state.asked??={};state.asked[idx]??={};
    state.asked[idx][v.n]=v.k+1;
    state.collection.focus=v.n;
-   save();render();speak(visit().line);
+   save();render();speak(visit().line,visit().role);
    return;
  }
  if(v.next)return;
@@ -183,6 +209,7 @@ function renderVisit(c,v){
    B('cam:right','›','ico','aria-label="Voir le côté droit de l’image"');
  $('#hud').innerHTML='';
  panel.innerHTML=v.protocol?badge()+'<div class="examQuote"><b>Question posée</b><p>'+esc(v.question)+'</p></div>'+result():ui.panel;
+ if(linkVisit(c.id,idx,v.n))$('.visitCard')?.querySelector('button')?.insertAdjacentHTML('beforebegin',B('stetho',glyph('scope',18)+' Réécouter au stéthoscope','eSecond earFast'));
  if(scanning){
    const report=$('.visitCard p');
    report.setAttribute('aria-busy','true');
@@ -479,6 +506,7 @@ function home(){
  <div class="eSection"><h2>Choisis un thème</h2>${launch==='plan'&&!review?'':B('plan','Plan 30 jours','linkish')}</div>
  <div class="eGrid">${[...groups,'psy'].map(themeTile).join('')}</div>
  <p class="eInfo">${number()} / ${all.length} cas fictifs terminés</p>
+ <p class="eInfo">Voix de synthèse générées par IA · <a href="credits-3d.txt" target="_blank" rel="noopener">Crédits et sons</a> · <a href="https://runway.com/" target="_blank" rel="noopener">Powered by Runway</a></p>
  <div class="eSection">${B('method','Mode d’emploi','linkish')}<a class="linkish" href="${written}">Annales ↗</a></div>`,null,B('bilan',glyph('target',19)+(eCount()?' Bilan · '+eCount()+' à revoir':' Mon bilan'),'eTop'))
 }
 function topicPage(k){
@@ -750,7 +778,7 @@ function playExam(resume=false){
      record(true,s.opts[0],s.why,0)
    }else render();
    const t=testimony(caseData,s);
-   if(t)speak(t.line)
+   if(t)speak(t.line,t.role)
  }
  if(!frames.length||prefersStill()&&!reply)return done();
  stopDialogue();endFilm();
@@ -862,6 +890,7 @@ function takeObject(i,n){
  $(dest)?.focus({preventScroll:true});
 }
 function renderStory(c){
+ storyAudio();
  const view=floorView({index:idx,step:s,answer:reply,selected:seen,order,labOrder,review:master,
   excluded:excluded(),retrying:retrying(),blind:db.blind&&!unmasked,btn:B,glyph,link:externalLink,progress});
  $('#view').classList.remove('examActive','atNight');
@@ -993,6 +1022,7 @@ function renderWound(c){
  const clip=clipMarkup(sequence);
  panel.innerHTML='<div class="wHeading"><b>'+stepLabel+'</b>'+ui.infoButton+'</div>'+clip+
     progress(idx+Number(!!reply?.ok),c.steps.length)+ui.q+(reply&&!ui.then?result():'');
+ woundAudio();
  showCare({id:ui.id,avatar:c.avatar,buttons:ui.pins,data:{subject:ui.subject},order:[],blocked:[],chosen:-1,
    done:!!reply,ok:!!reply?.ok,blind:true,work:ui.work,sequence});
  panel.scrollTop=0;$('#drawer').scrollTop=0;fitScene();
@@ -1122,18 +1152,18 @@ function renderRound(c,playing=false){
  const heading=badge()+(!delivery&&!s.report?'<div class="roundTime">'+esc(r.at)+'</div>':'');
  panel.innerHTML=heading+(reply?result():question());
  fitScene();panel.scrollTop=0;$('#drawer').scrollTop=0;
- if(talk&&(!roundStill||r.sit))speak(text);
+ if(talk&&(!roundStill||r.sit))speak(text,role);
  if(reply)$('#verdict')?.focus({preventScroll:true});
  else {world.tabIndex=-1;world.focus({preventScroll:true})}
 }
 function render(){
- endFilm();
+ endFilm();sound.configure(db.sound&&!caseData.training,caseData.id);
  let c=caseData;
  const film=!c.training&&!isHandover()&&!reply&&!examStage&&filmAt[c.id]===idx?signById[c.id]:null;
  if(modal.open)modal.close();hub.hidden=true;stage.hidden=false;
  document.body.classList.add('inPlay');document.body.classList.toggle('practiceOnly',!!c.training&&!delivery);document.body.classList.toggle('hasResult',!!reply);
  document.body.classList.toggle('mixing',s.kind==='pour'&&!reply&&!delivery);
- header(master?'Bilan':c.training?(['recall','paliers'].includes(c.id)?'Psychotropes':'Préparations'):Number.isInteger(modeDay)?'Garde · J'+(modeDay+1):'Cas cliniques',master?'bilan':c.training?(['recall','paliers'].includes(c.id)?'topic:psy':'doses'):Number.isInteger(modeDay)?'plan':'topic:'+c.group,c.training?homeBtn():`<div class="playTools">${B('sound',glyph(db.sound?'sound':'quiet',17),'eTop toggleAudio','aria-label="Sons et dialogues du jeu" aria-pressed="'+!!db.sound+'"')+B('file',glyph('rx',17)+' Dossier','eTop')}</div>`);
+ header(master?'Bilan':c.training?(['recall','paliers'].includes(c.id)?'Psychotropes':'Préparations'):Number.isInteger(modeDay)?'Garde · J'+(modeDay+1):'Cas cliniques',master?'bilan':c.training?(['recall','paliers'].includes(c.id)?'topic:psy':'doses'):Number.isInteger(modeDay)?'plan':'topic:'+c.group,c.training?homeBtn():`<div class="playTools">${B('sound',glyph(db.sound?'sound':'quiet',17),'eTop toggleAudio','aria-label="Sons et dialogues du jeu" aria-pressed="'+!!db.sound+'"')+B('stetho',glyph('scope',19)+'<span>Auscultation</span>','eTop earBtn','aria-label="Auscultation"')+B('file',glyph('rx',17)+' Dossier','eTop')}</div>`);
  const v=visit();
  $('#view').classList.toggle('visitView',!!v);
  $('#view').classList.toggle('speaking',!!v?.line||!!(inStory()&&idx===8&&reply?.ok));
@@ -1441,7 +1471,7 @@ function review(k){
 }
 function go(next,replace=false,skip=false){
  const [cmd,id,day,restart]=next.split(':'),c=Object.hasOwn(ids,id)?ids[id]:null,d=/^\d+$/.test(day)&&+day<30?+day:undefined;
- stopDialogue();
+ closeScope();sound.close();stopDialogue();
  stopExam();endFilm();
  // « Rejouer » est une action ponctuelle. Recharger son adresse doit reprendre
  // la nouvelle garde au dernier geste et non la remettre à zéro.
@@ -1470,18 +1500,23 @@ function go(next,replace=false,skip=false){
 }
 function handle(action){
  const [a,v]=action.split(':'), [_,id,d]=route.split(':');
+ if(db.sound)sound.fx(a);
  switch(a){
+  case 'stetho':return openEar();
   case 'ask':case 'overview':return visitAction(a,action);
   case 'object':return takeObject(+v,+action.split(':')[2]);
   case 'countBreath':return countCycle();
   case 'signToggle':if(signScene?.player.fraction===1)countCycle(true);return signScene?.player.toggle();
   case 'signReplay':if(signScene){countCycle(true);signScene.player.playing=true;signScene.player.seek(0)}return;
   case 'sound':{
-   db.sound=!db.sound;save();chime();
+   db.sound=!db.sound;save();sound.configure(db.sound,caseData.id);
    if(!db.sound)stopDialogue();
-   else if(visit()?.line)speak(visit().line);
-   else if(!examMovie&&s?.round&&spoken(reply?.ok?s.round.action:s.round.voice))speak(reply?.ok?s.event:s.round.cue);
-   else window.speechSynthesis?.getVoices();
+   else if(visit()?.line)speak(visit().line,visit().role);
+   else if(!examMovie&&s?.round&&spoken(reply?.ok?s.round.action:s.round.voice))speak(reply?.ok?s.event||s.round.effect:s.round.cue,reply?.ok?s.round.action:s.round.voice);
+   else if(panel.querySelector('.wVoice'))woundAudio();
+   else if(caseData.id==='floor')storyAudio();
+   else chime();
+   if(db.sound)note('Voix de synthèse · personnages fictifs');
    const b=$('.toggleAudio');b.setAttribute('aria-pressed',String(db.sound));b.innerHTML=glyph(db.sound?'sound':'quiet',17);return
   }
   case 'intro':if(isHandover()&&['0','1'].includes(v)&&!state.facts?.includes(+v)){

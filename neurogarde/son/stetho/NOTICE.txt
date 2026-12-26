@@ -1,0 +1,5 @@
+HLS-CMDS · Y. Torabi, S. Shirani et J. P. Reilly (2025), UCI Machine Learning Repository, jeu 1202.
+https://archive.ics.uci.edu/dataset/1202/hls-cmds
+Article https://doi.org/10.1109/IEEEDATA.2025.3566012
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Sons enregistrés au stéthoscope numérique sur mannequin clinique. Chaque extrait correspond au fichier homonyme de HS ou LS. Conversion mono MP3, ajustement de gain par extrait et fondus aux extrémités, sans changement du tempo. Les intensités entre extraits ne sont donc pas comparables. sources.json associe les noms et codes du tableau. Les codes C et G du tableau correspondent aux fichiers FC et CC. L'extrait F_T_RC dont le côté n'est pas concordant a été écarté.

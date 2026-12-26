@@ -85,6 +85,18 @@ self.addEventListener('fetch',event=>{
   }else if(Object.hasOwn(manifest,file)){
     // An online update must reach the current network copy.
     if(file==='actualiser.html')event.respondWith(fetch(event.request,{cache:'no-store'}).catch(()=>publicAsset(file)));
+    else if(file.endsWith('.mp3')&&event.request.headers.has('Range'))event.respondWith(partialSound(file,event.request.headers.get('Range')));
     else event.respondWith(publicAsset(file));
   }
 });
+
+// Lecture partielle hors connexion, y compris sur Safari mobile.
+async function partialSound(file,range){
+ const r=await publicAsset(file),m=/^bytes=(\d*)-(\d*)$/i.exec(range);
+ if(!r.ok||!m||(!m[1]&&!m[2]))return r;
+ const b=await r.arrayBuffer(),n=b.byteLength;
+ const a=m[1]?Number(m[1]):Math.max(0,n-Number(m[2]));
+ const z=m[1]&&m[2]?Math.min(n-1,Number(m[2])):n-1;
+ if(a>z||a>=n)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+n}});
+ return new Response(b.slice(a,z+1),{status:206,headers:{'Content-Type':'audio/mpeg','Content-Length':String(z-a+1),'Content-Range':'bytes '+a+'-'+z+'/'+n,'Accept-Ranges':'bytes'}});
+}

@@ -24,7 +24,7 @@ const scripts=['neurogarde/src/parcours.js','neurogarde/src/pansements.js',dir+'
   dir+'images.js',dir+'references.js',dir+'planches.js',dir+'fonctions.js',dir+'mouvement.js',dir+'cognition.js',dir+'soins.js',
   'essentiels-a.js','essentiels-b.js','essentiels-c.js','fiches.js',dir+'annales.js','evc-series.js','evc-annales.js',
   'protocoles-has-officiels.js','clinical-pathways.js','clinical-entretien.js','clinical-assistant.js',dir+'pharmacie.js','workspace.js',
-  dir+'supports.js',dir+'cartes.js','podcasts-app.js','notebook-interactive.js','brainfeed.js',dir+'liaison.js',dir+'export.js',dir+'outils.js',dir+'scores.js',dir+'application.js'];
+  dir+'supports.js',dir+'cartes.js','podcasts-app.js','notebook-interactive.js','brainfeed.js',dir+'liaison.js',dir+'export.js',dir+'outils.js',dir+'scores.js','diffusion/coupes-3d.js',dir+'application.js'];
 // Liste fermée de clichés sous licence. N'autoriser que les fichiers contrôlés, sans scanner de dossier.
 const pictureCredits=vm.runInNewContext(read(dir+'images.js')+';Iconographie',Object.create(null),{timeout:1000});
 const clinicalPictures=Object.values(pictureCredits).map(({file,author,source,license,terms,sha256})=>{
@@ -38,7 +38,14 @@ const clinicalPictures=Object.values(pictureCredits).map(({file,author,source,li
 });
 const media=[...clinicalPictures,dir+'pptxgen.js',dir+'edition.js',dir+'ecg.png',dir+'talon-0.webp',dir+'talon-1.webp',dir+'icone.svg',dir+'app.webmanifest'];
 const shared=['style.css','game.js','scene.jpg','outfit.woff2','nunito.woff2','outfit-LICENSE.txt','nunito-LICENSE.txt','three-LICENSE.txt'].map(f=>'neurogarde/'+f);
-const staticFiles=[...css,...scripts,...media,...shared].sort();
+// Inventaire fermé des fichiers audio et maillages. Aucun fichier de travail,
+// aucune ressource d'une autre édition ne peut entrer par découverte automatique.
+const pack3D=Object.entries(require('./ressources-3d.json')).map(([name,digest])=>{
+ if(!/^neurogarde\/(?:marcel\.bin|patiente\.glb|son\/(?:repliques\.json|(?:r\d{3}|beep|click|drawer|fabric|packet|place|service|shut)\.mp3|stetho\/(?:NOTICE\.txt|sources\.json|[A-Z0-9_]+\.mp3)))$/.test(name)||
+    createHash('sha256').update(fs.readFileSync(name)).digest('hex')!==digest)throw Error('Ressource 3D à contrôler · '+name);
+ return name;
+});
+const staticFiles=[...css,...scripts,...media,...shared,...pack3D,'neurogarde/credits-3d.txt'].sort();
 const templates=Object.keys(routes).map(k=>dir+k+path.extname(routes[k]));
 const allow=[...staticFiles,...templates];
 const hash=data=>createHash('sha256').update(data).digest('hex');

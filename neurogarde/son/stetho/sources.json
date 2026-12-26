@@ -1,0 +1,992 @@
+[
+ {
+  "id": "F_N_RC",
+  "kind": "Normal",
+  "site": "RC",
+  "origin": "HS/F_N_RC.wav",
+  "csv": "F_N_RC",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 47.13115
+ },
+ {
+  "id": "F_N_LC",
+  "kind": "Normal",
+  "site": "LC",
+  "origin": "HS/F_N_LC.wav",
+  "csv": "F_N_LC",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 15.15152
+ },
+ {
+  "id": "M_N_RUSB",
+  "kind": "Normal",
+  "site": "RUSB",
+  "origin": "HS/M_N_RUSB.wav",
+  "csv": "M_N_RUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 6.32563
+ },
+ {
+  "id": "F_N_LUSB",
+  "kind": "Normal",
+  "site": "LUSB",
+  "origin": "HS/F_N_LUSB.wav",
+  "csv": "F_N_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 16.12903
+ },
+ {
+  "id": "F_N_LLSB",
+  "kind": "Normal",
+  "site": "LLSB",
+  "origin": "HS/F_N_LLSB.wav",
+  "csv": "F_N_LLSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 15.21164
+ },
+ {
+  "id": "F_N_A",
+  "kind": "Normal",
+  "site": "Apex",
+  "origin": "HS/F_N_A.wav",
+  "csv": "F_N_A",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 27.87879
+ },
+ {
+  "id": "M_LDM_LC",
+  "kind": "Late Diastolic Murmur",
+  "site": "LC",
+  "origin": "HS/M_LDM_LC.wav",
+  "csv": "M_LDM_LC",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 26.04757
+ },
+ {
+  "id": "M_MSM_A",
+  "kind": "Mid Systolic Murmur",
+  "site": "Apex",
+  "origin": "HS/M_MSM_A.wav",
+  "csv": "M_MSM_A",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 51.68539
+ },
+ {
+  "id": "F_N_RUSB",
+  "kind": "Normal",
+  "site": "RUSB",
+  "origin": "HS/F_N_RUSB.wav",
+  "csv": "F_N_RUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 13.28712
+ },
+ {
+  "id": "F_MSM_A",
+  "kind": "Mid Systolic Murmur",
+  "site": "Apex",
+  "origin": "HS/F_MSM_A.wav",
+  "csv": "F_MSM_A",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 64.42577
+ },
+ {
+  "id": "M_N_LC",
+  "kind": "Normal",
+  "site": "LC",
+  "origin": "HS/M_N_LC.wav",
+  "csv": "M_N_LC",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 52.0362
+ },
+ {
+  "id": "F_LSM_LUSB",
+  "kind": "Late Systolic Murmur",
+  "site": "LUSB",
+  "origin": "HS/F_LSM_LUSB.wav",
+  "csv": "F_LSM_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 22.54902
+ },
+ {
+  "id": "M_LSM_RUSB",
+  "kind": "Late Systolic Murmur",
+  "site": "RUSB",
+  "origin": "HS/M_LSM_RUSB.wav",
+  "csv": "M_LSM_RUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 32.90415
+ },
+ {
+  "id": "F_AF_A",
+  "kind": "Atrial Fibrillation",
+  "site": "Apex",
+  "origin": "HS/F_AF_A.wav",
+  "csv": "F_AF_A",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 28.22086
+ },
+ {
+  "id": "F_S4_RC",
+  "kind": "S4",
+  "site": "RC",
+  "origin": "HS/F_S4_RC.wav",
+  "csv": "F_S4_RC",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 176.92308
+ },
+ {
+  "id": "F_ESM_RUSB",
+  "kind": "Early Systolic Murmur",
+  "site": "RUSB",
+  "origin": "HS/F_ESM_RUSB.wav",
+  "csv": "F_ESM_RUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 40.13962
+ },
+ {
+  "id": "F_LSM_A",
+  "kind": "Late Systolic Murmur",
+  "site": "Apex",
+  "origin": "HS/F_LSM_A.wav",
+  "csv": "F_LSM_A",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 41.1449
+ },
+ {
+  "id": "M_MSM_LUSB",
+  "kind": "Mid Systolic Murmur",
+  "site": "LUSB",
+  "origin": "HS/M_MSM_LUSB.wav",
+  "csv": "M_MSM_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 25.38631
+ },
+ {
+  "id": "F_ESM_LUSB",
+  "kind": "Early Systolic Murmur",
+  "site": "LUSB",
+  "origin": "HS/F_ESM_LUSB.wav",
+  "csv": "F_ESM_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 9.39542
+ },
+ {
+  "id": "M_MSM_RC",
+  "kind": "Mid Systolic Murmur",
+  "site": "RC",
+  "origin": "HS/M_MSM_RC.wav",
+  "csv": "M_MSM_RC",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 23.95833
+ },
+ {
+  "id": "M_LDM_LUSB",
+  "kind": "Late Diastolic Murmur",
+  "site": "LUSB",
+  "origin": "HS/M_LDM_LUSB.wav",
+  "csv": "M_LDM_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 25.81369
+ },
+ {
+  "id": "M_ESM_RUSB",
+  "kind": "Early Systolic Murmur",
+  "site": "RUSB",
+  "origin": "HS/M_ESM_RUSB.wav",
+  "csv": "M_ESM_RUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 6.15632
+ },
+ {
+  "id": "M_S3_LUSB",
+  "kind": "S3",
+  "site": "LUSB",
+  "origin": "HS/M_S3_LUSB.wav",
+  "csv": "M_S3_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 24.46809
+ },
+ {
+  "id": "F_LDM_A",
+  "kind": "Late Diastolic Murmur",
+  "site": "Apex",
+  "origin": "HS/F_LDM_A.wav",
+  "csv": "F_LDM_A",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 25.49889
+ },
+ {
+  "id": "M_ESM_LUSB",
+  "kind": "Early Systolic Murmur",
+  "site": "LUSB",
+  "origin": "HS/M_ESM_LUSB.wav",
+  "csv": "M_ESM_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 10.60396
+ },
+ {
+  "id": "F_S3_LLSB",
+  "kind": "S3",
+  "site": "LLSB",
+  "origin": "HS/F_S3_LLSB.wav",
+  "csv": "F_S3_LLSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 7.92284
+ },
+ {
+  "id": "M_LDM_LLSB",
+  "kind": "Late Diastolic Murmur",
+  "site": "LLSB",
+  "origin": "HS/M_LDM_LLSB.wav",
+  "csv": "M_LDM_LLSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 15.24188
+ },
+ {
+  "id": "F_AF_LUSB",
+  "kind": "Atrial Fibrillation",
+  "site": "LUSB",
+  "origin": "HS/F_AF_LUSB.wav",
+  "csv": "F_AF_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 21.00457
+ },
+ {
+  "id": "F_T_A",
+  "kind": "Tachycardia",
+  "site": "Apex",
+  "origin": "HS/F_T_A.wav",
+  "csv": "F_T_A",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 40.06969
+ },
+ {
+  "id": "F_LDM_LUSB",
+  "kind": "Late Diastolic Murmur",
+  "site": "LUSB",
+  "origin": "HS/F_LDM_LUSB.wav",
+  "csv": "F_LDM_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 27.47909
+ },
+ {
+  "id": "F_S3_A",
+  "kind": "S3",
+  "site": "Apex",
+  "origin": "HS/F_S3_A.wav",
+  "csv": "F_S3_A",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 18.11024
+ },
+ {
+  "id": "M_S4_LUSB",
+  "kind": "S4",
+  "site": "LUSB",
+  "origin": "HS/M_S4_LUSB.wav",
+  "csv": "M_S4_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 23.20888
+ },
+ {
+  "id": "M_AVB_LLSB",
+  "kind": "AV Block",
+  "site": "LLSB",
+  "origin": "HS/M_AVB_LLSB.wav",
+  "csv": "M_AVB_LLSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 19.65812
+ },
+ {
+  "id": "F_S3_LC",
+  "kind": "S3",
+  "site": "LC",
+  "origin": "HS/F_S3_LC.wav",
+  "csv": "F_S3_LC",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 25.9887
+ },
+ {
+  "id": "M_AVB_A",
+  "kind": "AV Block",
+  "site": "Apex",
+  "origin": "HS/M_AVB_A.wav",
+  "csv": "M_AVB_A",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 20.83333
+ },
+ {
+  "id": "M_T_LUSB",
+  "kind": "Tachycardia",
+  "site": "LUSB",
+  "origin": "HS/M_T_LUSB.wav",
+  "csv": "M_T_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 9.51199
+ },
+ {
+  "id": "M_AF_LC",
+  "kind": "Atrial Fibrillation",
+  "site": "LC",
+  "origin": "HS/M_AF_LC.wav",
+  "csv": "M_AF_LC",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 16.46385
+ },
+ {
+  "id": "M_LSM_LUSB",
+  "kind": "Late Systolic Murmur",
+  "site": "LUSB",
+  "origin": "HS/M_LSM_LUSB.wav",
+  "csv": "M_LSM_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 8.62069
+ },
+ {
+  "id": "F_LDM_LLSB",
+  "kind": "Late Diastolic Murmur",
+  "site": "LLSB",
+  "origin": "HS/F_LDM_LLSB.wav",
+  "csv": "F_LDM_LLSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 7.5188
+ },
+ {
+  "id": "F_MSM_LUSB",
+  "kind": "Mid Systolic Murmur",
+  "site": "LUSB",
+  "origin": "HS/F_MSM_LUSB.wav",
+  "csv": "F_MSM_LUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 11.44279
+ },
+ {
+  "id": "F_MSM_LLSB",
+  "kind": "Mid Systolic Murmur",
+  "site": "LLSB",
+  "origin": "HS/F_MSM_LLSB.wav",
+  "csv": "F_MSM_LLSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 15.40522
+ },
+ {
+  "id": "M_AVB_RC",
+  "kind": "AV Block",
+  "site": "RC",
+  "origin": "HS/M_AVB_RC.wav",
+  "csv": "M_AVB_RC",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 7.55833
+ },
+ {
+  "id": "M_N_LLSB",
+  "kind": "Normal",
+  "site": "LLSB",
+  "origin": "HS/M_N_LLSB.wav",
+  "csv": "M_N_LLSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 21.41527
+ },
+ {
+  "id": "M_MSM_RUSB",
+  "kind": "Mid Systolic Murmur",
+  "site": "RUSB",
+  "origin": "HS/M_MSM_RUSB.wav",
+  "csv": "M_MSM_RUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 20.57245
+ },
+ {
+  "id": "M_S3_LLSB",
+  "kind": "S3",
+  "site": "LLSB",
+  "origin": "HS/M_S3_LLSB.wav",
+  "csv": "M_S3_LLSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 7.70519
+ },
+ {
+  "id": "F_ESM_LLSB",
+  "kind": "Early Systolic Murmur",
+  "site": "LLSB",
+  "origin": "HS/F_ESM_LLSB.wav",
+  "csv": "F_ESM_LLSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 22.72727
+ },
+ {
+  "id": "F_LSM_LLSB",
+  "kind": "Late Systolic Murmur",
+  "site": "LLSB",
+  "origin": "HS/F_LSM_LLSB.wav",
+  "csv": "F_LSM_LLSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 20.57245
+ },
+ {
+  "id": "M_ESM_A",
+  "kind": "Early Systolic Murmur",
+  "site": "Apex",
+  "origin": "HS/M_ESM_A.wav",
+  "csv": "M_ESM_A",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 25.73083
+ },
+ {
+  "id": "M_AF_RUSB",
+  "kind": "Atrial Fibrillation",
+  "site": "RUSB",
+  "origin": "HS/M_AF_RUSB.wav",
+  "csv": "M_AF_RUSB",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 15.43624
+ },
+ {
+  "id": "M_N_RUA",
+  "kind": "Normal",
+  "site": "RUA",
+  "origin": "LS/M_N_RUA.wav",
+  "csv": "M_N_RUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 20.01832
+ },
+ {
+  "id": "F_N_LUA",
+  "kind": "Normal",
+  "site": "LUA",
+  "origin": "LS/F_N_LUA.wav",
+  "csv": "F_N_LUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 25.74613
+ },
+ {
+  "id": "F_N_RMA",
+  "kind": "Normal",
+  "site": "RMA",
+  "origin": "LS/F_N_RMA.wav",
+  "csv": "F_N_RMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 9.04799
+ },
+ {
+  "id": "F_N_LMA",
+  "kind": "Normal",
+  "site": "LMA",
+  "origin": "LS/F_N_LMA.wav",
+  "csv": "F_N_LMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 17.79643
+ },
+ {
+  "id": "M_N_RLA",
+  "kind": "Normal",
+  "site": "RLA",
+  "origin": "LS/M_N_RLA.wav",
+  "csv": "M_N_RLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 75.40984
+ },
+ {
+  "id": "M_N_LLA",
+  "kind": "Normal",
+  "site": "LLA",
+  "origin": "LS/M_N_LLA.wav",
+  "csv": "M_N_LLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 6.28931
+ },
+ {
+  "id": "M_PR_RMA",
+  "kind": "Pleural Rub",
+  "site": "RMA",
+  "origin": "LS/M_PR_RMA.wav",
+  "csv": "M_PR_RMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 30.10471
+ },
+ {
+  "id": "M_PR_LUA",
+  "kind": "Pleural Rub",
+  "site": "LUA",
+  "origin": "LS/M_PR_LUA.wav",
+  "csv": "M_PR_LUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 22.00957
+ },
+ {
+  "id": "F_R_LUA",
+  "kind": "Rhonchi",
+  "site": "LUA",
+  "origin": "LS/F_R_LUA.wav",
+  "csv": "F_R_LUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 19.23141
+ },
+ {
+  "id": "M_W_LUA",
+  "kind": "Wheezing",
+  "site": "LUA",
+  "origin": "LS/M_W_LUA.wav",
+  "csv": "M_W_LUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 25.1508
+ },
+ {
+  "id": "M_FC_LUA",
+  "kind": "Fine Crackles",
+  "site": "LUA",
+  "origin": "LS/M_FC_LUA.wav",
+  "csv": "M_C_LUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 21.21771
+ },
+ {
+  "id": "M_N_LUA",
+  "kind": "Normal",
+  "site": "LUA",
+  "origin": "LS/M_N_LUA.wav",
+  "csv": "M_N_LUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 18.41473
+ },
+ {
+  "id": "M_CC_LLA",
+  "kind": "Coarse Crackles",
+  "site": "LLA",
+  "origin": "LS/M_CC_LLA.wav",
+  "csv": "M_G_LLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 77.7027
+ },
+ {
+  "id": "M_CC_LUA",
+  "kind": "Coarse Crackles",
+  "site": "LUA",
+  "origin": "LS/M_CC_LUA.wav",
+  "csv": "M_G_LUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 23.80952
+ },
+ {
+  "id": "F_FC_LUA",
+  "kind": "Fine Crackles",
+  "site": "LUA",
+  "origin": "LS/F_FC_LUA.wav",
+  "csv": "F_C_LUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 15.46738
+ },
+ {
+  "id": "M_CC_RLA",
+  "kind": "Coarse Crackles",
+  "site": "RLA",
+  "origin": "LS/M_CC_RLA.wav",
+  "csv": "M_G_RLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 38.65546
+ },
+ {
+  "id": "F_R_RLA",
+  "kind": "Rhonchi",
+  "site": "RLA",
+  "origin": "LS/F_R_RLA.wav",
+  "csv": "F_R_RLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 121.69312
+ },
+ {
+  "id": "F_W_RUA",
+  "kind": "Wheezing",
+  "site": "RUA",
+  "origin": "LS/F_W_RUA.wav",
+  "csv": "F_W_RUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 61.17021
+ },
+ {
+  "id": "M_PR_LLA",
+  "kind": "Pleural Rub",
+  "site": "LLA",
+  "origin": "LS/M_PR_LLA.wav",
+  "csv": "M_PR_LLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 99.13793
+ },
+ {
+  "id": "M_PR_LMA",
+  "kind": "Pleural Rub",
+  "site": "LMA",
+  "origin": "LS/M_PR_LMA.wav",
+  "csv": "M_PR_LMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 87.78626
+ },
+ {
+  "id": "M_R_RUA",
+  "kind": "Rhonchi",
+  "site": "RUA",
+  "origin": "LS/M_R_RUA.wav",
+  "csv": "M_R_RUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 69.4864
+ },
+ {
+  "id": "M_FC_RUA",
+  "kind": "Fine Crackles",
+  "site": "RUA",
+  "origin": "LS/M_FC_RUA.wav",
+  "csv": "M_C_RUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 86.14232
+ },
+ {
+  "id": "M_R_LUA",
+  "kind": "Rhonchi",
+  "site": "LUA",
+  "origin": "LS/M_R_LUA.wav",
+  "csv": "M_R_LUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 34.2772
+ },
+ {
+  "id": "F_PR_LMA",
+  "kind": "Pleural Rub",
+  "site": "LMA",
+  "origin": "LS/F_PR_LMA.wav",
+  "csv": "F_PR_LMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 26.0181
+ },
+ {
+  "id": "F_CC_LMA",
+  "kind": "Coarse Crackles",
+  "site": "LMA",
+  "origin": "LS/F_CC_LMA.wav",
+  "csv": "F_G_LMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 23.20888
+ },
+ {
+  "id": "F_CC_RLA",
+  "kind": "Coarse Crackles",
+  "site": "RLA",
+  "origin": "LS/F_CC_RLA.wav",
+  "csv": "F_G_RLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 167.88321
+ },
+ {
+  "id": "M_FC_RLA",
+  "kind": "Fine Crackles",
+  "site": "RLA",
+  "origin": "LS/M_FC_RLA.wav",
+  "csv": "M_C_RLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 12.46612
+ },
+ {
+  "id": "F_CC_RMA",
+  "kind": "Coarse Crackles",
+  "site": "RMA",
+  "origin": "LS/F_CC_RMA.wav",
+  "csv": "F_G_RMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 27.71084
+ },
+ {
+  "id": "M_W_RLA",
+  "kind": "Wheezing",
+  "site": "RLA",
+  "origin": "LS/M_W_RLA.wav",
+  "csv": "M_W_RLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 15.04251
+ },
+ {
+  "id": "M_R_RLA",
+  "kind": "Rhonchi",
+  "site": "RLA",
+  "origin": "LS/M_R_RLA.wav",
+  "csv": "M_R_RLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 170.37037
+ },
+ {
+  "id": "F_FC_RLA",
+  "kind": "Fine Crackles",
+  "site": "RLA",
+  "origin": "LS/F_FC_RLA.wav",
+  "csv": "F_C_RLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 16.49928
+ },
+ {
+  "id": "M_N_RMA",
+  "kind": "Normal",
+  "site": "RMA",
+  "origin": "LS/M_N_RMA.wav",
+  "csv": "M_N_RMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 56.09756
+ },
+ {
+  "id": "M_R_LMA",
+  "kind": "Rhonchi",
+  "site": "LMA",
+  "origin": "LS/M_R_LMA.wav",
+  "csv": "M_R_LMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 19.93068
+ },
+ {
+  "id": "F_CC_LLA",
+  "kind": "Coarse Crackles",
+  "site": "LLA",
+  "origin": "LS/F_CC_LLA.wav",
+  "csv": "F_G_LLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 90.19608
+ },
+ {
+  "id": "F_R_LMA",
+  "kind": "Rhonchi",
+  "site": "LMA",
+  "origin": "LS/F_R_LMA.wav",
+  "csv": "F_R_LMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 25.13661
+ },
+ {
+  "id": "F_N_LLA",
+  "kind": "Normal",
+  "site": "LLA",
+  "origin": "LS/F_N_LLA.wav",
+  "csv": "F_N_LLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 32.99857
+ },
+ {
+  "id": "M_W_RUA",
+  "kind": "Wheezing",
+  "site": "RUA",
+  "origin": "LS/M_W_RUA.wav",
+  "csv": "M_W_RUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 38.85135
+ },
+ {
+  "id": "M_N_LMA",
+  "kind": "Normal",
+  "site": "LMA",
+  "origin": "LS/M_N_LMA.wav",
+  "csv": "M_N_LMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 3.66768
+ },
+ {
+  "id": "F_PR_LLA",
+  "kind": "Pleural Rub",
+  "site": "LLA",
+  "origin": "LS/F_PR_LLA.wav",
+  "csv": "F_PR_LLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 51.91874
+ },
+ {
+  "id": "M_W_RMA",
+  "kind": "Wheezing",
+  "site": "RMA",
+  "origin": "LS/M_W_RMA.wav",
+  "csv": "M_W_RMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 42.38585
+ },
+ {
+  "id": "M_PR_RUA",
+  "kind": "Pleural Rub",
+  "site": "RUA",
+  "origin": "LS/M_PR_RUA.wav",
+  "csv": "M_PR_RUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 20.35398
+ },
+ {
+  "id": "M_W_LLA",
+  "kind": "Wheezing",
+  "site": "LLA",
+  "origin": "LS/M_W_LLA.wav",
+  "csv": "M_W_LLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 45.70535
+ },
+ {
+  "id": "M_R_LLA",
+  "kind": "Rhonchi",
+  "site": "LLA",
+  "origin": "LS/M_R_LLA.wav",
+  "csv": "M_R_LLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 44.92188
+ },
+ {
+  "id": "F_N_RLA",
+  "kind": "Normal",
+  "site": "RLA",
+  "origin": "LS/F_N_RLA.wav",
+  "csv": "F_N_RLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 20.17544
+ },
+ {
+  "id": "M_CC_LMA",
+  "kind": "Coarse Crackles",
+  "site": "LMA",
+  "origin": "LS/M_CC_LMA.wav",
+  "csv": "M_G_LMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 21.51543
+ },
+ {
+  "id": "M_W_LMA",
+  "kind": "Wheezing",
+  "site": "LMA",
+  "origin": "LS/M_W_LMA.wav",
+  "csv": "M_W_LMA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 3.66184
+ },
+ {
+  "id": "F_N_RUA",
+  "kind": "Normal",
+  "site": "RUA",
+  "origin": "LS/F_N_RUA.wav",
+  "csv": "F_N_RUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 15.1615
+ },
+ {
+  "id": "M_PR_RLA",
+  "kind": "Pleural Rub",
+  "site": "RLA",
+  "origin": "LS/M_PR_RLA.wav",
+  "csv": "M_PR_RLA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 21.12029
+ },
+ {
+  "id": "F_CC_LUA",
+  "kind": "Coarse Crackles",
+  "site": "LUA",
+  "origin": "LS/F_CC_LUA.wav",
+  "csv": "F_G_LUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 33.38171
+ },
+ {
+  "id": "F_PR_LUA",
+  "kind": "Pleural Rub",
+  "site": "LUA",
+  "origin": "LS/F_PR_LUA.wav",
+  "csv": "F_PR_LUA",
+  "rate": 4000,
+  "seconds": 15.0,
+  "gain": 28.82206
+ }
+]

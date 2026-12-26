@@ -1,3 +1,4 @@
+import {personnage} from './equipe.js';
 // Accessoires originaux construits une seule fois, à l'ouverture du premier cas.
 // Les boutons sont projetés depuis les mêmes objets que le raycaster.
 export function createHomeInterior({props,group,box,ball,garden,batch}){
@@ -86,6 +87,12 @@ export function createFallSet({T,props,group,box,ball,cyl,ring,pipe,rod,cross,la
   return {a,head,mouth,arms,torso}
  }
  const nurse=person(teal,0x99573b,0x33223b),neighbor=person(0xc75565,rose,0x5a3a38);
+ for(const person of [neighbor,nurse]){
+   const {a,head,torso,arms}=person;
+   personnage({root:a,head,body:torso,arms,floor:true,role:()=>person===nurse?'Soignante':'Proche',
+    telephone:()=>person===neighbor?phone:null,
+    talking:()=>person===neighbor&&data?.index===8&&data?.answer?.ok&&person.mouth.scale.y>.012})
+ }
  const collection={},model=k=>collection[k]=group(root,0,0,0);
  const kit=model('kit');
  box(kit,red,0,.27,0,.92,.5,.49,.079);box(kit,navy,0,.336,0,.934,.055,.5,.018);
@@ -303,7 +310,7 @@ export function createFallSet({T,props,group,box,ball,cyl,ring,pipe,rod,cross,la
   if(key==='neighbor')return obj.localToWorld(vec(0,1.69,.303));
   return obj.localToWorld(vec(0,data.index===5?.22:['chair','walker','drip'].includes(key)?.96:key==='phone'?.65:.32,data.index===5?-.29:0));
  }
- function frame(ms,camera,w,h){
+ function frame(ms,camera){
   if(!data)return;
   const {index:i,answer}=data,lab=i===5;
   const dt=reduced.matches?10:(ms-begin)/1000;
@@ -331,7 +338,11 @@ export function createFallSet({T,props,group,box,ball,cyl,ring,pipe,rod,cross,la
     sign.quaternion.copy(camera.quaternion);
     sign.scale.setScalar(.58+.41*clamp(dt*4,0,1));
   }
-  if(!buttons.length)return;
+ }
+ // Projeter les repères après le placement du téléphone dans la paume.
+ function align(w,h){
+  if(!data||!buttons.length)return;
+  const i=data.index,lab=i===5;
   if(lastSize!==w+h*10000){measures=[];lastSize=w+h*10000}
   const occupied=[];
   const targets=buttons.map(b=>point(...target(+b.dataset.object).toArray()));
@@ -381,7 +392,7 @@ export function createFallSet({T,props,group,box,ball,cyl,ring,pipe,rod,cross,la
   }).filter(p=>p.d<24||p.distance<Infinity).sort((a,b)=>a.distance-b.distance||a.d-b.d);
   near[0]?.b.click()
  }
- return {enter,hit,frame}
+ return {enter,hit,frame,align}
 }
 
 export function thermalCover(root,{T,group,box,batch}){

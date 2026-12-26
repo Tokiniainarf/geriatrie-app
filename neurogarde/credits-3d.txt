@@ -1,0 +1,27 @@
+Gériatrie App · Cas cliniques et mécanismes 3D
+
+Toutes les situations et répliques sont fictives. Les voix, l’ambiance et les
+bruitages ont été générés par IA avec Sound. Les voix ne sont pas celles de
+patients ou de soignants réels. Conserver cette indication dans toute réutilisation.
+Les voix françaises locales du navigateur peuvent compléter le dialogue.
+Une phrase sans voix correspondante se lit dans la bulle.
+
+Auscultation sur mannequin
+Y. Torabi, S. Shirani et J. P. Reilly, HLS-CMDS (2025).
+https://archive.ics.uci.edu/dataset/1202/hls-cmds
+https://doi.org/10.1109/IEEEDATA.2025.3566012
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+Conversion MP3 mono, réglage de gain et fondus. Ne pas comparer les niveaux
+absolus des pistes. Voir son/stetho/NOTICE.txt et son/stetho/sources.json.
+
+Personnages et scènes
+Patiente fictive générée via Runway (Hunyuan 3D). Adaptation, squelette et
+animation pour Gériatrie App. Powered by Runway · https://runway.com/
+Patient et éléments anatomiques à partir de la base MakeHuman hm08 et de
+son squelette sous CC0. https://static.makehumancommunity.org/
+Modélisation, gestes, éclairage, tenues et schémas adaptés au scénario.
+Les vues sont pédagogiques et hors échelle. Les références médicales
+figurent dans les cas et les vues du lecteur.
+
+Moteur Three.js sous licence MIT, fichier three-LICENSE.txt.
+Polices Nunito et Outfit sous SIL OFL, fichiers nunito-LICENSE.txt et outfit-LICENSE.txt.

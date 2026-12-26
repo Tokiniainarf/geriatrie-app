@@ -1254,3 +1254,30 @@ dialog.academy.labMode[open]{animation:none}
 @media (max-width:850px) and (orientation:portrait){
  .sprint.inPlay:not(.practiceOnly):not(.mixing) #stage:not([hidden]):has(.roundView.drugView){grid-template-rows:clamp(247px,47dvh,100vw) minmax(0,1fr)}
 }
+
+.sprint .playTools .earBtn{padding:0 10px;justify-content:center;gap:5px;color:#0c6158;background:#d6f2eb}
+@media(max-width:540px){.earBtn span{display:none}.sprint .playTools .earBtn{padding:0;width:40px}.sprint .playTools [data-cmd="file"]{padding:0 7px}.sprint .playTools{gap:4px}}
+@media(max-width:350px){.sprint .playTools [data-cmd="file"] svg{display:none}.sprint .eBack{font-size:.87rem}}
+.ear{font-family:Nunito,system-ui,sans-serif;font-size:15px;line-height:1.28;color:#183852}
+.ear button,.ear select{font:800 14px Nunito,system-ui,sans-serif;min-height:44px;background:#e8f1f5;color:#164257;border-radius:12px;padding:7px;border:0;cursor:pointer;min-width:0}
+.ear button:focus-visible,.ear select:focus-visible{outline:3px solid #e48d21;outline-offset:2px;z-index:5}
+.earTabs,.earRow,.earSpot,.earMeta,.earSelect{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.earTabs button,.earRow button{flex:1}
+.ear .sel,.ear .on{background:#087667;color:white}
+.ear .earHint,.earSelect{margin:8px 0;font-size:14px;line-height:1.18}
+.earSelect select{flex:1;background:#f4f8fa;border:1px solid #b1c9d1}
+.earMap{position:relative;width:min(100%,324px);margin:8px auto;background:linear-gradient(145deg,#dcf4f0,#c6e2eb);border-radius:18px}
+.earMap svg,.earWave svg{display:block;width:100%}
+.earMap button{position:absolute;transform:translate(-50%,-50%);background:transparent;display:grid;place-items:center;width:44px;height:44px;padding:0;isolation:isolate;color:#10334d;font-weight:900;font-size:15px}
+.earMap button:before{content:'';position:absolute;inset:5px;border:2px solid #fff;background:#f5fcff;box-shadow:0 3px 8px #081e3244;border-radius:50%;z-index:-1}
+.earMap button[aria-pressed=true]:before{background:#124360;box-shadow:0 0 0 3px #98eee2,inset 0 0 0 3px #396577}
+.earMap button[aria-pressed=true]{color:white}
+@media(prefers-reduced-motion:no-preference){.earMap.sounds button[aria-pressed=true]:before{animation:earPulse 1.8s ease-in-out infinite alternate}@keyframes earPulse{to{box-shadow:0 0 0 7px #94f4d94c,inset 0 0 0 3px #059683}}}
+.earSpot b{font-size:16px}.earSpot span,.earMeta{font-size:12px}.earSpot span{text-align:right}.ear small{display:block;line-height:1.23;font-size:13px;margin:4px 0}
+.earPlayer{background:#0d3248;padding:8px;border-radius:15px;margin-top:8px;color:#dcf7f7}
+.earWave{position:relative;overflow:hidden;color:#76e3d1}.earWave svg{height:42px}
+.earWave i{position:absolute;inset:0 auto 0 0;background:#ffe4a449;border-right:2px solid #ffcc78;width:0;transition:width .15s linear}
+.earMeta{margin:4px 3px 7px}.ear .earShow{width:100%;margin-top:7px;color:#10695f;background:#e2f5ef}
+.ear .earExplain{background:#fff5e3;border-radius:14px;padding:12px;margin:8px 0}.earExplain b{display:block;color:#734609}.ear .earExplain p{margin:5px 0;line-height:1.24}
+.ear details{font-size:13px;margin:7px 3px}.ear summary{cursor:pointer;padding:7px 0;font-weight:800}.ear a{color:#105688}.earFast{margin:5px 0}
+@media(max-height:735px){.earMap{width:min(100%,265px)}.ear .earHint{font-size:13px}.earWave svg{height:28px}.eDialog:has(.ear) .mBody{padding:8px 13px}.eDialog:has(.ear) .mHead{padding:7px 13px}}

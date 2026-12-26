@@ -389,3 +389,13 @@ body:has(.guideDialog[open]){overflow:hidden}
  .publicEdition .clinical-landing:has(.patientLink) .clinical-privacy-card{padding:10px}
  .publicEdition .linkedPractice.patientLink.smallLink{gap:6px;margin-block:0 12px}
 }
+
+.anatomie-fiche{margin:.65rem 0;display:grid;gap:7px;min-width:0}
+.anatomie-fiche details[data-schema]{border:1px solid #bbd9d6;border-radius:15px;padding:0;background:var(--card,#fff);min-width:0}
+.anatomie-fiche summary{overflow-wrap:anywhere;white-space:normal;height:auto;padding:10px 12px;cursor:pointer;font-size:.96rem;color:#124e55;display:flex;align-items:center;gap:9px;font-weight:700;line-height:1.31;list-style:none;min-height:48px;background:#eef8f5;border-radius:14px}
+.anatomie-fiche summary:focus-visible{outline:3px solid #d47932;outline-offset:1px}
+.anatomie-fiche summary::-webkit-details-marker{display:none}
+.anatomie-fiche summary span{flex:none;display:inline-grid;place-items:center;background:#096a63;color:white;font:700 13px system-ui;padding:5px 8px;border-radius:8px}
+.anatomie-fiche summary:after{content:"+";margin-left:auto;font-size:19px;font-weight:500}
+.anatomie-fiche details[open] summary:after{content:"−"}
+.anatomie-fiche evc-coupe{scroll-margin-top:127px;margin:0;min-width:0;max-width:100%}

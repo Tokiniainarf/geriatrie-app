@@ -1,0 +1,1091 @@
+[
+ {
+  "t": "J’ai mal à la hanche…",
+  "label": "Patiente",
+  "file": "son/r001.mp3",
+  "sec": 2.087,
+  "case": "floor",
+  "orig": "J’ai mal à la hanche…",
+  "at": 0.0
+ },
+ {
+  "t": "J’étais debout, puis je me revois au sol. Entre les deux, je ne sais pas.",
+  "label": "Patiente",
+  "file": "son/r002.mp3",
+  "sec": 6.436,
+  "case": "floor",
+  "orig": "J’étais debout, puis je me revois au sol. Entre les deux, je ne sais pas.",
+  "at": 2.485
+ },
+ {
+  "t": "Je ne connais pas les noms. Mon ordonnance est dans la cuisine.",
+  "label": "Patiente",
+  "file": "son/r003.mp3",
+  "sec": 5.352,
+  "case": "floor",
+  "orig": "Je ne connais pas les noms. Mon ordonnance est dans la cuisine.",
+  "at": 9.319
+ },
+ {
+  "t": "Ici, dans le pli de la cuisse droite. Même sans bouger.",
+  "label": "Patiente",
+  "file": "son/r004.mp3",
+  "sec": 4.924,
+  "case": "floor",
+  "orig": "Ici, dans le pli de la cuisse droite. Même sans bouger.",
+  "at": 15.068
+ },
+ {
+  "t": "Oui, des deux côtés.",
+  "label": "Patiente",
+  "file": "son/r005.mp3",
+  "sec": 2.156,
+  "case": "floor",
+  "orig": "Oui, des deux côtés.",
+  "at": 20.39
+ },
+ {
+  "t": "Je suis tombée sur le côté. Je n’ai pas senti de choc à la tête.",
+  "label": "Patiente",
+  "file": "son/r006.mp3",
+  "sec": 6.31,
+  "case": "fracture",
+  "orig": "Je suis tombée sur le côté. Je n’ai pas senti de choc à la tête.",
+  "at": 22.945
+ },
+ {
+  "t": "Je ne sais pas. Ma fille a la liste de mes médicaments.",
+  "label": "Patiente",
+  "file": "son/r007.mp3",
+  "sec": 5.285,
+  "case": "fracture",
+  "orig": "Je ne sais pas. Ma fille a la liste de mes médicaments.",
+  "at": 29.652
+ },
+ {
+  "t": "Ça me brûle derrière le talon gauche, surtout quand je reste couchée.",
+  "label": "Patiente",
+  "file": "son/r008.mp3",
+  "sec": 5.014,
+  "case": "heel",
+  "orig": "Ça me brûle derrière le talon gauche, surtout quand je reste couchée.",
+  "at": 35.336
+ },
+ {
+  "t": "Ça tire ici, derrière le genou.",
+  "label": "Patiente",
+  "file": "son/r009.mp3",
+  "sec": 2.914,
+  "case": "heel",
+  "orig": "Ça tire ici, derrière le genou.",
+  "at": 40.747
+ },
+ {
+  "t": "Vous allez la percer ?",
+  "label": "Patiente",
+  "file": "son/r010.mp3",
+  "sec": 2.453,
+  "case": "heel",
+  "orig": "Vous allez la percer ?",
+  "at": 44.059
+ },
+ {
+  "t": "Comme ça va mieux, je peux enlever le coussin ?",
+  "label": "Patiente",
+  "file": "son/r011.mp3",
+  "sec": 4.468,
+  "case": "heel",
+  "orig": "Comme ça va mieux, je peux enlever le coussin ?",
+  "at": 46.909
+ },
+ {
+  "t": "Attendez, ça me fait très mal quand vous décollez le bord.",
+  "label": "Patiente",
+  "file": "son/r012.mp3",
+  "sec": 4.803,
+  "case": "heel",
+  "orig": "Attendez, ça me fait très mal quand vous décollez le bord.",
+  "at": 51.776
+ },
+ {
+  "t": "J’ai mal quand je mâche, je laisse la moitié du plateau.",
+  "label": "Patiente",
+  "file": "son/r013.mp3",
+  "sec": 4.805,
+  "case": "dressing",
+  "orig": "J’ai mal quand je mâche, je laisse la moitié du plateau.",
+  "at": 56.976
+ },
+ {
+  "t": "Là, ça va. Prévenez-moi avant de reprendre le soin.",
+  "label": "Patiente",
+  "file": "son/r014.mp3",
+  "sec": 4.215,
+  "case": "dressing",
+  "orig": "Là, ça va. Prévenez-moi avant de reprendre le soin.",
+  "at": 62.179
+ },
+ {
+  "t": "Un Temesta chaque soir, depuis neuf mois.",
+  "label": "Patiente",
+  "file": "son/r015.mp3",
+  "sec": 2.63,
+  "case": "p4",
+  "orig": "Un Temesta chaque soir, depuis neuf mois.",
+  "at": 66.792
+ },
+ {
+  "t": "Je me sens mieux. J’aimerais en prendre moins.",
+  "label": "Patiente",
+  "file": "son/r016.mp3",
+  "sec": 2.981,
+  "case": "p4",
+  "orig": "Je me sens mieux. J’aimerais en prendre moins.",
+  "at": 69.82
+ },
+ {
+  "t": "Retrouver l’appétit et le plaisir de manger avec ma fille.",
+  "label": "Patiente",
+  "file": "son/r017.mp3",
+  "sec": 3.541,
+  "case": "p6",
+  "orig": "Retrouver l’appétit et le plaisir de manger avec ma fille.",
+  "at": 73.199
+ },
+ {
+  "t": "J’ai peur quand on s’approche trop vite.",
+  "label": "Patiente",
+  "file": "son/r018.mp3",
+  "sec": 2.594,
+  "case": "p0",
+  "orig": "J’ai peur quand on s’approche trop vite.",
+  "at": 77.138
+ },
+ {
+  "t": "Non. Je voudrais surtout retrouver l’envie de me lever.",
+  "label": "Patiente",
+  "file": "son/r019.mp3",
+  "sec": 3.312,
+  "case": "p2",
+  "orig": "Non. Je voudrais surtout retrouver l’envie de me lever.",
+  "at": 80.13
+ },
+ {
+  "t": "Jamais. Je suis épuisée quand je dors mal.",
+  "label": "Patiente",
+  "file": "son/r020.mp3",
+  "sec": 3.007,
+  "case": "p2",
+  "orig": "Jamais. Je suis épuisée quand je dors mal.",
+  "at": 83.84
+ },
+ {
+  "t": "Depuis deux mois, mon mari fait tout. Je reste la journée au lit.",
+  "label": "Patiente",
+  "file": "son/r021.mp3",
+  "sec": 4.416,
+  "case": "p2",
+  "orig": "Depuis deux mois, mon mari fait tout. Je reste la journée au lit.",
+  "at": 87.245
+ },
+ {
+  "t": "Je mange à peine la moitié de mes repas.",
+  "label": "Patiente",
+  "file": "son/r022.mp3",
+  "sec": 3.074,
+  "case": "p8",
+  "orig": "Je mange à peine la moitié de mes repas.",
+  "at": 92.06
+ },
+ {
+  "t": "Retrouver mon élan. Je veux poursuivre les entretiens et essayer un traitement.",
+  "label": "Patiente",
+  "file": "son/r023.mp3",
+  "sec": 4.255,
+  "case": "p8",
+  "orig": "Retrouver mon élan. Je veux poursuivre les entretiens et essayer un traitement.",
+  "at": 95.531
+ },
+ {
+  "t": "Ma hanche… quand vous me tournez.",
+  "label": "Patiente",
+  "file": "son/r024.mp3",
+  "sec": 2.605,
+  "case": "agitation",
+  "orig": "Ma hanche… quand vous me tournez.",
+  "at": 100.184
+ },
+ {
+  "t": "J’ai peur… Je vais retomber.",
+  "label": "Patiente",
+  "file": "son/r025.mp3",
+  "sec": 2.269,
+  "case": "fear",
+  "orig": "J’ai peur… Je vais retomber.",
+  "at": 103.187
+ },
+ {
+  "t": "Mâcher me fait mal. Avec la purée, ça va.",
+  "label": "Patiente",
+  "file": "son/r026.mp3",
+  "sec": 3.236,
+  "case": "plate",
+  "orig": "Mâcher me fait mal. Avec la purée, ça va.",
+  "at": 105.854
+ },
+ {
+  "t": "Non, je n’ai rien changé volontairement.",
+  "label": "Patiente",
+  "file": "son/r027.mp3",
+  "sec": 2.344,
+  "case": "bmi",
+  "orig": "Non, je n’ai rien changé volontairement.",
+  "at": 109.489
+ },
+ {
+  "t": "Assise… surtout pas à plat. J’étouffe.",
+  "label": "Patiente",
+  "file": "son/r028.mp3",
+  "sec": 2.758,
+  "case": "fluid",
+  "orig": "Assise… surtout pas à plat. J’étouffe.",
+  "at": 112.23
+ },
+ {
+  "t": "Je n’avais plus de souffle et j’ai failli perdre connaissance.",
+  "label": "Patiente",
+  "file": "son/r029.mp3",
+  "sec": 3.526,
+  "case": "murmur",
+  "orig": "Je n’avais plus de souffle et j’ai failli perdre connaissance.",
+  "at": 115.386
+ },
+ {
+  "t": "Quand j’inspire… ça me lance dans la poitrine.",
+  "label": "Patiente",
+  "file": "son/r030.mp3",
+  "sec": 3.144,
+  "case": "pe",
+  "orig": "Quand j’inspire… ça me lance dans la poitrine.",
+  "at": 119.309
+ },
+ {
+  "t": "Le souffle… Je… manque d’air…",
+  "label": "Patiente",
+  "file": "son/r031.mp3",
+  "sec": 2.448,
+  "case": "lung",
+  "orig": "Le souffle… Je… manque d’air…",
+  "at": 122.852
+ },
+ {
+  "t": "Pardon ? Je ne vous ai pas entendue. Ma fille vient remplir le pilulier.",
+  "label": "Patiente",
+  "file": "son/r032.mp3",
+  "sec": 4.617,
+  "case": "memory",
+  "orig": "Pardon ? Je ne vous ai pas entendue. Ma fille vient remplir le pilulier.",
+  "at": 125.697
+ },
+ {
+  "t": "Je fais mon café et ma toilette. Je préfère que ma fille paie les factures.",
+  "label": "Patiente",
+  "file": "son/r033.mp3",
+  "sec": 5.075,
+  "case": "memory",
+  "orig": "Je fais mon café et ma toilette. Je préfère que ma fille paie les factures.",
+  "at": 130.712
+ },
+ {
+  "t": "Le moindre mouvement me fait très mal.",
+  "label": "Patiente",
+  "file": "son/r034.mp3",
+  "sec": 2.627,
+  "case": "knee",
+  "orig": "Le moindre mouvement me fait très mal.",
+  "at": 136.186
+ },
+ {
+  "t": "Personne. J’allais seule à la salle de bains.",
+  "label": "Patiente",
+  "file": "son/r035.mp3",
+  "sec": 2.965,
+  "case": "home",
+  "orig": "Personne. J’allais seule à la salle de bains.",
+  "at": 139.211
+ },
+ {
+  "t": "Depuis hier soir, presque rien ne sort. Pourtant j’ai très envie.",
+  "label": "Patiente",
+  "file": "son/r036.mp3",
+  "sec": 3.887,
+  "case": "anti",
+  "orig": "Depuis hier soir, presque rien ne sort. Pourtant j’ai très envie.",
+  "at": 142.574
+ },
+ {
+  "t": "Je me lève pour déjeuner. Mais plus de promenades, je n’ai envie de rien.",
+  "label": "Patiente",
+  "file": "son/r037.mp3",
+  "sec": 4.716,
+  "case": "adjust",
+  "orig": "Je me lève pour déjeuner. Mais plus de promenades, je n’ai envie de rien.",
+  "at": 146.859
+ },
+ {
+  "t": "Non. Je n’ai pas de projet de me faire du mal.",
+  "label": "Patiente",
+  "file": "son/r038.mp3",
+  "sec": 3.722,
+  "case": "adjust",
+  "orig": "Non. Je n’ai pas de projet de me faire du mal.",
+  "at": 151.974
+ },
+ {
+  "t": "Un chaque matin, sans oubli. Les nausées du début ont disparu.",
+  "label": "Patiente",
+  "file": "son/r039.mp3",
+  "sec": 3.82,
+  "case": "adjust",
+  "orig": "Un chaque matin, sans oubli. Les nausées du début ont disparu.",
+  "at": 156.094
+ },
+ {
+  "t": "Non. Mon sommeil est encore très mauvais, je me sens épuisée.",
+  "label": "Patiente",
+  "file": "son/r040.mp3",
+  "sec": 3.869,
+  "case": "adjust",
+  "orig": "Non. Mon sommeil est encore très mauvais, je me sens épuisée.",
+  "at": 160.311
+ },
+ {
+  "t": "La sertraline ? Dix jours. J’ai eu la diarrhée et je l’ai arrêtée.",
+  "label": "Patiente",
+  "file": "son/r041.mp3",
+  "sec": 4.497,
+  "case": "resist",
+  "orig": "La sertraline ? Dix jours. J’ai eu la diarrhée et je l’ai arrêtée.",
+  "at": 164.578
+ },
+ {
+  "t": "L’escitalopram, 10 mg chaque jour depuis huit semaines. Je ne vois aucune amélioration.",
+  "label": "Patiente",
+  "file": "son/r042.mp3",
+  "sec": 4.697,
+  "case": "resist",
+  "orig": "L’escitalopram, 10 mg chaque jour depuis huit semaines. Je ne vois aucune amélioration.",
+  "at": 169.474
+ },
+ {
+  "t": "Non, je veux aller mieux. Je n’arrive plus à travailler au jardin.",
+  "label": "Patiente",
+  "file": "son/r043.mp3",
+  "sec": 4.132,
+  "case": "resist",
+  "orig": "Non, je veux aller mieux. Je n’arrive plus à travailler au jardin.",
+  "at": 174.569
+ },
+ {
+  "t": "Au marché… Mon sac ! Est-ce que le train va partir ?",
+  "label": "Patiente",
+  "file": "son/r044.mp3",
+  "sec": 4.421,
+  "case": "mixed",
+  "orig": "Au marché… Mon sac ! Est-ce que le train va partir ?",
+  "at": 179.099
+ },
+ {
+  "t": "Décembre… novembre… oh, qui est là ? Décembre…",
+  "label": "Patiente",
+  "file": "son/r045.mp3",
+  "sec": 3.231,
+  "case": "mixed",
+  "orig": "Décembre… novembre… oh, qui est là ? Décembre…",
+  "at": 183.918
+ },
+ {
+  "t": "Oui, sans problème. J’ai très faim.",
+  "label": "Patiente",
+  "file": "son/r046.mp3",
+  "sec": 2.429,
+  "case": "sugar",
+  "orig": "Oui, sans problème. J’ai très faim.",
+  "at": 187.547
+ },
+ {
+  "t": "Je saute souvent le dîner.",
+  "label": "Patiente",
+  "file": "son/r047.mp3",
+  "sec": 1.999,
+  "case": "fragileDM",
+  "orig": "Je saute souvent le dîner.",
+  "at": 190.374
+ },
+ {
+  "t": "À 8 h, elle me répondait. Je n’ai pas vu la chute.",
+  "label": "Proche",
+  "file": "son/r048.mp3",
+  "sec": 4.565,
+  "case": "floor",
+  "orig": "À 8 h, elle me répondait. Je n’ai pas vu la chute.",
+  "at": 192.771
+ },
+ {
+  "t": "Elle somnole encore. Elle se rattrape aux meubles.",
+  "label": "Proche",
+  "file": "son/r049.mp3",
+  "sec": 2.954,
+  "case": "p4",
+  "orig": "Elle somnole encore. Elle se rattrape aux meubles.",
+  "at": 197.734
+ },
+ {
+  "t": "Je viens chaque jour. Je peux signaler tout changement.",
+  "label": "Proche",
+  "file": "son/r050.mp3",
+  "sec": 3.132,
+  "case": "p6",
+  "orig": "Je viens chaque jour. Je peux signaler tout changement.",
+  "at": 201.086
+ },
+ {
+  "t": "Non, elle me suit aussi bien que d’habitude.",
+  "label": "Proche",
+  "file": "son/r051.mp3",
+  "sec": 2.838,
+  "case": "p0",
+  "orig": "Non, elle me suit aussi bien que d’habitude.",
+  "at": 204.616
+ },
+ {
+  "t": "Non. Il me reconnaît et suit la conversation comme avant.",
+  "label": "Proche",
+  "file": "son/r052.mp3",
+  "sec": 3.518,
+  "case": "p7",
+  "orig": "Non. Il me reconnaît et suit la conversation comme avant.",
+  "at": 207.852
+ },
+ {
+  "t": "Au petit déjeuner. Elle m’a reconnue, puis s’est rendormie.",
+  "label": "Proche",
+  "file": "son/r053.mp3",
+  "sec": 3.191,
+  "case": "quiet",
+  "orig": "Au petit déjeuner. Elle m’a reconnue, puis s’est rendormie.",
+  "at": 211.768
+ },
+ {
+  "t": "La moitié de ce qu’elle mangeait, depuis deux semaines.",
+  "label": "Proche",
+  "file": "son/r054.mp3",
+  "sec": 3.213,
+  "case": "bmi",
+  "orig": "La moitié de ce qu’elle mangeait, depuis deux semaines.",
+  "at": 215.356
+ },
+ {
+  "t": "Elle a besoin de son appareil. Ce matin la pile était vide.",
+  "label": "Proche",
+  "file": "son/r055.mp3",
+  "sec": 3.938,
+  "case": "memory",
+  "orig": "Elle a besoin de son appareil. Ce matin la pile était vide.",
+  "at": 218.968
+ },
+ {
+  "t": "Moi, depuis plusieurs mois. Elle les réglait seule auparavant.",
+  "label": "Proche",
+  "file": "son/r056.mp3",
+  "sec": 3.144,
+  "case": "memory",
+  "orig": "Moi, depuis plusieurs mois. Elle les réglait seule auparavant.",
+  "at": 223.303
+ },
+ {
+  "t": "Elle avait payé trois fois la même facture. La difficulté s’installe depuis un an.",
+  "label": "Proche",
+  "file": "son/r057.mp3",
+  "sec": 4.51,
+  "case": "memory",
+  "orig": "Elle avait payé trois fois la même facture. La difficulté s’installe depuis un an.",
+  "at": 226.845
+ },
+ {
+  "t": "Non, elle suit nos conversations. Elle repose les mêmes questions le lendemain.",
+  "label": "Proche",
+  "file": "son/r058.mp3",
+  "sec": 4.061,
+  "case": "memory",
+  "orig": "Non, elle suit nos conversations. Elle repose les mêmes questions le lendemain.",
+  "at": 231.753
+ },
+ {
+  "t": "À 7 h 45, on parlait normalement. C’est à 9 h que je l’ai trouvé comme ça.",
+  "label": "Proche",
+  "file": "son/r059.mp3",
+  "sec": 5.321,
+  "case": "stroke",
+  "orig": "À 7 h 45, on parlait normalement. C’est à 9 h que je l’ai trouvé comme ça.",
+  "at": 236.211
+ },
+ {
+  "t": "Elle passait du lit au fauteuil toute seule.",
+  "label": "Proche",
+  "file": "son/r060.mp3",
+  "sec": 2.861,
+  "case": "home",
+  "orig": "Elle passait du lit au fauteuil toute seule.",
+  "at": 241.93
+ },
+ {
+  "t": "Oui, sa sœur. Le document est dans son dossier.",
+  "label": "Proche",
+  "file": "son/r061.mp3",
+  "sec": 3.123,
+  "case": "will",
+  "orig": "Oui, sa sœur. Le document est dans son dossier.",
+  "at": 245.188
+ },
+ {
+  "t": "Pour une maladie de Parkinson.",
+  "label": "Proche",
+  "file": "son/r062.mp3",
+  "sec": 1.922,
+  "case": "haldrop",
+  "orig": "Pour une maladie de Parkinson.",
+  "at": 248.709
+ },
+ {
+  "t": "Lexomil, 6 mg. La barrette se divise en quatre parts égales.",
+  "label": "Proche",
+  "file": "son/r063.mp3",
+  "sec": 3.787,
+  "case": "bottle",
+  "orig": "Lexomil, 6 mg. La barrette se divise en quatre parts égales.",
+  "at": 251.028
+ },
+ {
+  "t": "Il le remplit lui-même. J’ai retrouvé des morceaux de comprimés dans les cases du soir.",
+  "label": "Proche",
+  "file": "son/r064.mp3",
+  "sec": 4.785,
+  "case": "bottle",
+  "orig": "Il le remplit lui-même. J’ai retrouvé des morceaux de comprimés dans les cases du soir.",
+  "at": 255.214
+ },
+ {
+  "t": "Je vérifie le pilulier avec elle. Ni phase d’excitation, ni oubli récent.",
+  "label": "Proche",
+  "file": "son/r065.mp3",
+  "sec": 3.945,
+  "case": "resist",
+  "orig": "Je vérifie le pilulier avec elle. Ni phase d’excitation, ni oubli récent.",
+  "at": 260.397
+ },
+ {
+  "t": "Je l’ai rejoint tout de suite. Il était au sol depuis deux minutes.",
+  "label": "Proche",
+  "file": "son/r066.mp3",
+  "sec": 4.122,
+  "case": "wardfall",
+  "orig": "Je l’ai rejoint tout de suite. Il était au sol depuis deux minutes.",
+  "at": 264.74
+ },
+ {
+  "t": "Elle oubliait des détails mais savait où elle était. À midi elle n’arrivait plus à me suivre.",
+  "label": "Proche",
+  "file": "son/r067.mp3",
+  "sec": 5.257,
+  "case": "mixed",
+  "orig": "Elle oubliait des détails mais savait où elle était. À midi elle n’arrivait plus à me suivre.",
+  "at": 269.26
+ },
+ {
+  "t": "Très peu depuis hier soir.",
+  "label": "Proche",
+  "file": "son/r068.mp3",
+  "sec": 1.993,
+  "case": "metformin",
+  "orig": "Très peu depuis hier soir.",
+  "at": 274.915
+ },
+ {
+  "t": "Elle se réveille en sueur et confuse, puis va mieux au petit déjeuner.",
+  "label": "Proche",
+  "file": "son/r069.mp3",
+  "sec": 4.134,
+  "case": "fragileDM",
+  "orig": "Elle se réveille en sueur et confuse, puis va mieux au petit déjeuner.",
+  "at": 277.306
+ },
+ {
+  "t": "Hier elle me reconnaissait. Ce matin elle me prend pour une autre et elle s’endort au milieu de nos phrases.",
+  "label": "Proche",
+  "file": "son/r070.mp3",
+  "sec": 6.111,
+  "case": "fracture",
+  "orig": "Hier elle me reconnaissait. Ce matin elle me prend pour une autre et elle s’endort au milieu de nos phrases.",
+  "at": 281.838
+ },
+ {
+  "t": "Il me reconnaît de nouveau. Je vais rapporter ses lunettes et son appareil auditif. Hier il savait encore où il était.",
+  "label": "Proche",
+  "file": "son/r071.mp3",
+  "sec": 6.447,
+  "case": "p1",
+  "orig": "Il me reconnaît de nouveau. Je vais rapporter ses lunettes et son appareil auditif. Hier il savait encore où il était.",
+  "at": 288.347
+ },
+ {
+  "t": "Non, et je n’ai jamais été traité pour des apnées.",
+  "label": "Patient",
+  "file": "son/r072.mp3",
+  "sec": 4.451,
+  "case": "p3",
+  "orig": "Non, et je n’ai jamais été traité pour des apnées.",
+  "at": 295.192
+ },
+ {
+  "t": "J’ai la diarrhée depuis plusieurs jours. Je bois très peu.",
+  "label": "Patient",
+  "file": "son/r073.mp3",
+  "sec": 4.524,
+  "case": "p5",
+  "orig": "J’ai la diarrhée depuis plusieurs jours. Je bois très peu.",
+  "at": 300.041
+ },
+ {
+  "t": "Depuis plusieurs semaines. J’ai très peur et je dors à peine.",
+  "label": "Patient",
+  "file": "son/r074.mp3",
+  "sec": 4.873,
+  "case": "p7",
+  "orig": "Depuis plusieurs semaines. J’ai très peur et je dors à peine.",
+  "at": 304.964
+ },
+ {
+  "t": "Je ne dormais plus, je dépensais sans compter. On a diagnostiqué un épisode de manie.",
+  "label": "Patient",
+  "file": "son/r075.mp3",
+  "sec": 6.557,
+  "case": "p9",
+  "orig": "Je ne dormais plus, je dépensais sans compter. On a diagnostiqué un épisode de manie.",
+  "at": 310.234
+ },
+ {
+  "t": "Surtout de longues dépressions. Aujourd’hui, je me sens stable.",
+  "label": "Patient",
+  "file": "son/r076.mp3",
+  "sec": 4.297,
+  "case": "p9",
+  "orig": "Surtout de longues dépressions. Aujourd’hui, je me sens stable.",
+  "at": 317.189
+ },
+ {
+  "t": "Il y a plusieurs jours. J’ai encore des gaz.",
+  "label": "Patient",
+  "file": "son/r077.mp3",
+  "sec": 4.154,
+  "case": "stool",
+  "orig": "Il y a plusieurs jours. J’ai encore des gaz.",
+  "at": 321.884
+ },
+ {
+  "t": "Joseph… Je suis toujours chez moi, non ? On est dimanche, je crois.",
+  "label": "Patient",
+  "file": "son/r078.mp3",
+  "sec": 5.945,
+  "case": "trauma",
+  "orig": "Joseph… Je suis toujours chez moi, non ? On est dimanche, je crois.",
+  "at": 326.436
+ },
+ {
+  "t": "Non, j’avale normalement. Je me sens très faible.",
+  "label": "Patient",
+  "file": "son/r079.mp3",
+  "sec": 3.853,
+  "case": "low",
+  "orig": "Non, j’avale normalement. Je me sens très faible.",
+  "at": 332.778
+ },
+ {
+  "t": "Non, je respire comme d’habitude.",
+  "label": "Patient",
+  "file": "son/r080.mp3",
+  "sec": 2.721,
+  "case": "wardfall",
+  "orig": "Non, je respire comme d’habitude.",
+  "at": 337.029
+ },
+ {
+  "t": "Un voile noir en me levant du lit. Je suis resté conscient.",
+  "label": "Patient",
+  "file": "son/r081.mp3",
+  "sec": 5.274,
+  "case": "wardfall",
+  "orig": "Un voile noir en me levant du lit. Je suis resté conscient.",
+  "at": 340.148
+ },
+ {
+  "t": "Depuis quelques mois, j’ai du mal à émerger. J’ai déjà failli tomber en allant aux toilettes. Je prends mon médicament le soir.",
+  "label": "Patient",
+  "file": "son/r082.mp3",
+  "sec": 7.112,
+  "case": "bottle",
+  "orig": "Depuis quelques mois, j’ai du mal à émerger. J’ai déjà failli tomber en allant aux toilettes. Je prends mon médicament le soir.",
+  "at": 345.82
+ },
+ {
+  "t": "Dès ce soir, en rentrant.",
+  "label": "Patient",
+  "file": "son/r083.mp3",
+  "sec": 2.014,
+  "case": "mood",
+  "orig": "Dès ce soir, en rentrant.",
+  "at": 353.33
+ },
+ {
+  "t": "J’étouffe encore. C’est insupportable. La douleur, ça va.",
+  "label": "Patient",
+  "file": "son/r084.mp3",
+  "sec": 2.979,
+  "case": "pump",
+  "orig": "J’étouffe encore. C’est insupportable. La douleur, ça va.",
+  "at": 355.742
+ },
+ {
+  "t": "Aucune apnée connue, myasthénie, insuffisance respiratoire ou hépatique sévère. Ni opioïde ni autre sédatif.",
+  "label": "Soignante",
+  "file": "son/r085.mp3",
+  "sec": 6.016,
+  "case": "p3",
+  "orig": "Aucune apnée connue, myasthénie, insuffisance respiratoire ou hépatique sévère. Ni opioïde ni autre sédatif.",
+  "at": 359.119
+ },
+ {
+  "t": "Huit heures de repos possibles. Nous pouvons accompagner le lever.",
+  "label": "Soignante",
+  "file": "son/r086.mp3",
+  "sec": 4.285,
+  "case": "p3",
+  "orig": "Huit heures de repos possibles. Nous pouvons accompagner le lever.",
+  "at": 365.532
+ },
+ {
+  "t": "Oui. Une révision de son indication avec le prescripteur est prévue.",
+  "label": "Soignante",
+  "file": "son/r087.mp3",
+  "sec": 4.624,
+  "case": "p6",
+  "orig": "Oui. Une révision de son indication avec le prescripteur est prévue.",
+  "at": 370.216
+ },
+ {
+  "t": "Plusieurs semaines. Nous avons tenté la toilette à un autre moment, avec une personne familière.",
+  "label": "Soignante",
+  "file": "son/r088.mp3",
+  "sec": 6.184,
+  "case": "p0",
+  "orig": "Plusieurs semaines. Nous avons tenté la toilette à un autre moment, avec une personne familière.",
+  "at": 375.238
+ },
+ {
+  "t": "Depuis trois semaines, on a adapté le soin. Elle donne encore des coups. Un collègue a été blessé.",
+  "label": "Soignante",
+  "file": "son/r089.mp3",
+  "sec": 7.194,
+  "case": "p0",
+  "orig": "Depuis trois semaines, on a adapté le soin. Elle donne encore des coups. Un collègue a été blessé.",
+  "at": 381.82
+ },
+ {
+  "t": "Ce matin il discutait avec nous. Maintenant, il répond à peine.",
+  "label": "Soignante",
+  "file": "son/r090.mp3",
+  "sec": 4.653,
+  "case": "p12",
+  "orig": "Ce matin il discutait avec nous. Maintenant, il répond à peine.",
+  "at": 389.412
+ },
+ {
+  "t": "Oui, je le lui ai donné à 22 h et j’ai signé la feuille.",
+  "label": "Soignante",
+  "file": "son/r091.mp3",
+  "sec": 5.643,
+  "case": "p10",
+  "orig": "Oui, je le lui ai donné à 22 h et j’ai signé la feuille.",
+  "at": 394.463
+ },
+ {
+  "t": "Trouble bipolaire de type I, sans épisode aigu. On discute une prévention en monothérapie.",
+  "label": "Soignante",
+  "file": "son/r092.mp3",
+  "sec": 5.912,
+  "case": "p9",
+  "orig": "Trouble bipolaire de type I, sans épisode aigu. On discute une prévention en monothérapie.",
+  "at": 400.504
+ },
+ {
+  "t": "Trois kilos perdus. Aide nutritionnelle débutée. Elle marche seule, sans vertiges.",
+  "label": "Soignante",
+  "file": "son/r093.mp3",
+  "sec": 4.86,
+  "case": "p8",
+  "orig": "Trois kilos perdus. Aide nutritionnelle débutée. Elle marche seule, sans vertiges.",
+  "at": 406.813
+ },
+ {
+  "t": "Dépression sévère confirmée. Aucun danger suicidaire immédiat ni épisode maniaque retrouvé.",
+  "label": "Soignante",
+  "file": "son/r094.mp3",
+  "sec": 5.009,
+  "case": "p8",
+  "orig": "Dépression sévère confirmée. Aucun danger suicidaire immédiat ni épisode maniaque retrouvé.",
+  "at": 412.071
+ },
+ {
+  "t": "Elle s’éveille par moments, puis devient difficile à mobiliser.",
+  "label": "Soignante",
+  "file": "son/r095.mp3",
+  "sec": 3.985,
+  "case": "quiet",
+  "orig": "Elle s’éveille par moments, puis devient difficile à mobiliser.",
+  "at": 417.478
+ },
+ {
+  "t": "Il y a un mois, 75 kg. Aujourd’hui, 69 kg. Même balance, pas d’œdèmes.",
+  "label": "Soignante",
+  "file": "son/r096.mp3",
+  "sec": 5.984,
+  "case": "bmi",
+  "orig": "Il y a un mois, 75 kg. Aujourd’hui, 69 kg. Même balance, pas d’œdèmes.",
+  "at": 421.861
+ },
+ {
+  "t": "Elle a fait plusieurs fausses routes. On a suspendu les prises par la bouche.",
+  "label": "Soignante",
+  "file": "son/r097.mp3",
+  "sec": 5.666,
+  "case": "heat",
+  "orig": "Elle a fait plusieurs fausses routes. On a suspendu les prises par la bouche.",
+  "at": 428.243
+ },
+ {
+  "t": "Oui. Il a encore eu plusieurs selles liquides ce matin.",
+  "label": "Soignante",
+  "file": "son/r098.mp3",
+  "sec": 4.22,
+  "case": "loss",
+  "orig": "Oui. Il a encore eu plusieurs selles liquides ce matin.",
+  "at": 434.307
+ },
+ {
+  "t": "Je n’en ai pas observé depuis le début de la surveillance.",
+  "label": "Soignante",
+  "file": "son/r099.mp3",
+  "sec": 4.591,
+  "case": "sodium",
+  "orig": "Je n’en ai pas observé depuis le début de la surveillance.",
+  "at": 438.925
+ },
+ {
+  "t": "Le compte rendu décrit une opacité à la base du poumon droit.",
+  "label": "Soignante",
+  "file": "son/r100.mp3",
+  "sec": 4.966,
+  "case": "lung",
+  "orig": "Le compte rendu décrit une opacité à la base du poumon droit.",
+  "at": 443.914
+ },
+ {
+  "t": "Oui, on a vérifié le relevé. Aucune miction n’a été oubliée.",
+  "label": "Soignante",
+  "file": "son/r101.mp3",
+  "sec": 4.542,
+  "case": "kidney",
+  "orig": "Oui, on a vérifié le relevé. Aucune miction n’a été oubliée.",
+  "at": 449.279
+ },
+ {
+  "t": "Pas de directives anticipées retrouvées dans le dossier, auprès du médecin traitant ou des proches.",
+  "label": "Soignante",
+  "file": "son/r102.mp3",
+  "sec": 4.848,
+  "case": "will",
+  "orig": "Pas de directives anticipées retrouvées dans le dossier, auprès du médecin traitant ou des proches.",
+  "at": 454.218
+ },
+ {
+  "t": "Nous avons adapté la communication, mais le patient ne peut toujours pas se prononcer.",
+  "label": "Soignante",
+  "file": "son/r103.mp3",
+  "sec": 4.472,
+  "case": "will",
+  "orig": "Nous avons adapté la communication, mais le patient ne peut toujours pas se prononcer.",
+  "at": 459.464
+ },
+ {
+  "t": "Ce matin, elle a gémi dès le premier mouvement. Hier elle acceptait ces soins.",
+  "label": "Soignante",
+  "file": "son/r104.mp3",
+  "sec": 4.511,
+  "case": "comfort",
+  "orig": "Ce matin, elle a gémi dès le premier mouvement. Hier elle acceptait ces soins.",
+  "at": 464.334
+ },
+ {
+  "t": "Haldol, solution buvable en gouttes. Aucune prise pour le moment.",
+  "label": "Soignante",
+  "file": "son/r105.mp3",
+  "sec": 3.41,
+  "case": "haldrop",
+  "orig": "Haldol, solution buvable en gouttes. Aucune prise pour le moment.",
+  "at": 469.244
+ },
+ {
+  "t": "Lévodopa. Le neurologue confirme le diagnostic.",
+  "label": "Soignante",
+  "file": "son/r106.mp3",
+  "sec": 2.475,
+  "case": "haldrop",
+  "orig": "Lévodopa. Le neurologue confirme le diagnostic.",
+  "at": 473.052
+ },
+ {
+  "t": "Chaque jour depuis deux ans. D’après le relevé, sa dernière prise remonte à deux jours.",
+  "label": "Soignante",
+  "file": "son/r107.mp3",
+  "sec": 4.777,
+  "case": "withdraw",
+  "orig": "Chaque jour depuis deux ans. D’après le relevé, sa dernière prise remonte à deux jours.",
+  "at": 475.925
+ },
+ {
+  "t": "Les causes accessibles ont été traitées. Installation, accompagnement et traitement spécifique optimisés.",
+  "label": "Soignante",
+  "file": "son/r108.mp3",
+  "sec": 4.193,
+  "case": "pump",
+  "orig": "Les causes accessibles ont été traitées. Installation, accompagnement et traitement spécifique optimisés.",
+  "at": 481.1
+ },
+ {
+  "t": "Très somnolente cet après-midi. À 18 h elle discutait. Depuis, ses phrases se mélangent.",
+  "label": "Soignante",
+  "file": "son/r109.mp3",
+  "sec": 4.572,
+  "case": "mixed",
+  "orig": "Très somnolente cet après-midi. À 18 h elle discutait. Depuis, ses phrases se mélangent.",
+  "at": 485.691
+ },
+ {
+  "t": "Quelques gorgées seulement. C’est toujours le même verre.",
+  "label": "Soignante",
+  "file": "son/r110.mp3",
+  "sec": 2.881,
+  "case": "mixed",
+  "orig": "Quelques gorgées seulement. C’est toujours le même verre.",
+  "at": 490.661
+ },
+ {
+  "t": "Plusieurs glycémies matinales entre 0,52 et 0,61 g/L. Aujourd’hui 1,05 g/L et aucun symptôme.",
+  "label": "Soignante",
+  "file": "son/r111.mp3",
+  "sec": 10.554,
+  "case": "fragileDM",
+  "orig": "Plusieurs glycémies matinales entre 0,52 et 0,61 g/L. Aujourd’hui 1,05 g/L et aucun symptôme.",
+  "at": 493.939
+ },
+ {
+  "t": "La douleur a cédé mais André se déconcentre encore et ne reconnaît pas sa chambre par moments.",
+  "label": "Soignante",
+  "file": "son/r112.mp3",
+  "sec": 5.234,
+  "case": "p1",
+  "orig": "La douleur a cédé mais André se déconcentre encore et ne reconnaît pas sa chambre par moments.",
+  "at": 504.891
+ },
+ {
+  "t": "Berthe est de nouveau attentive. La fracture est survenue après une chute de sa hauteur. Elle n’a encore jamais eu de bilan osseux.",
+  "label": "Soignante",
+  "file": "son/r113.mp3",
+  "sec": 6.943,
+  "case": "fracture",
+  "orig": "Berthe est de nouveau attentive. La fracture est survenue après une chute de sa hauteur. Elle n’a encore jamais eu de bilan osseux.",
+  "at": 510.523
+ },
+ {
+  "t": "Ouverture du tiroir",
+  "label": "Bruitages",
+  "file": "son/drawer.mp3",
+  "sec": 0.605,
+  "case": "",
+  "orig": "",
+  "at": 517.864
+ },
+ {
+  "t": "Fermeture du tiroir",
+  "label": "Bruitages",
+  "file": "son/shut.mp3",
+  "sec": 0.48,
+  "case": "",
+  "orig": "",
+  "at": 518.867
+ },
+ {
+  "t": "Ouverture de l’emballage",
+  "label": "Bruitages",
+  "file": "son/packet.mp3",
+  "sec": 0.891,
+  "case": "",
+  "orig": "",
+  "at": 519.745
+ },
+ {
+  "t": "Frottement du tissu",
+  "label": "Bruitages",
+  "file": "son/fabric.mp3",
+  "sec": 1.133,
+  "case": "",
+  "orig": "",
+  "at": 521.034
+ },
+ {
+  "t": "Bip du matériel",
+  "label": "Bruitages",
+  "file": "son/beep.mp3",
+  "sec": 0.344,
+  "case": "",
+  "orig": "",
+  "at": 522.565
+ },
+ {
+  "t": "Matériel posé",
+  "label": "Bruitages",
+  "file": "son/place.mp3",
+  "sec": 0.637,
+  "case": "",
+  "orig": "",
+  "at": 523.307
+ },
+ {
+  "t": "Déclic",
+  "label": "Bruitages",
+  "file": "son/click.mp3",
+  "sec": 0.309,
+  "case": "",
+  "orig": "",
+  "at": 524.342
+ },
+ {
+  "t": "Ambiance de service",
+  "label": "Ambiance",
+  "file": "son/service.mp3",
+  "sec": 14.94,
+  "case": "",
+  "orig": "",
+  "at": 525.049
+ }
+]
