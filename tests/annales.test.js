@@ -160,3 +160,50 @@ test('Le quiz et les sujets internes utilisent la même correction après mélan
     }
   }
 });
+
+test('Pages affiche les 187 questions pratiques dans leur dossier, sans renvoi obligatoire ni correction anticipée',()=>{
+  const sheet={};
+  const page=vm.createContext({
+    window:{},URL,EvcPublic:{},document:{getElementById:()=>sheet},
+    localStorage:{getItem:()=>null,setItem(){},removeItem(){}}
+  });
+  for(const name of ['diffusion/evc-pub-annales','evc-series','evc-annales'])
+    vm.runInContext(read(name+'.js'),page);
+  const reader=page.window.EvcAnnals;
+  let cases=0,questions=0,documents=0;
+  for(const original of sessions.filter(s=>s.code==='P')){
+    const practical=reader.resolve(original.id);
+    reader.mount({session:original.id});
+    assert.equal(practical.rows.length,original.rows.length);
+    assert.equal(practical.cases.length,original.cases.length);
+    assert.doesNotMatch(sheet.innerHTML,/publicArchive|Ouvrir le sujet du CNG|Document à consulter/);
+    const cards=sheet.innerHTML.split('<article id="written-').slice(1);
+    assert.equal(cards.length,original.rows.length);
+    for(const [i,row] of practical.rows.entries()){
+      const t=row.item,src=original.rows[i].item,card=cards[i];
+      assert.equal(t.id,src.id);
+      assert.equal(JSON.stringify(t.a),JSON.stringify(src.a));
+      assert.equal(Boolean(t.before),Boolean(src.before));
+      assert.equal(Boolean(t.document),Boolean(src.img));
+      assert.equal(t.img,undefined);
+      assert.ok(t.q.length>10&&!/^Question [0-9]+$/.test(t.q),t.id);
+      assert.ok(row.c.intro&&row.c.focus);
+      assert.ok(card.startsWith(t.id+'"'));
+      assert.match(card,/<h2>.+<\/h2>/);
+      assert.match(card,/<details class="wrAnswer">/);
+      assert.ok(card.indexOf('<h2>')<card.indexOf('<details class="wrAnswer">'));
+      if(row.k)assert.match(card,/Relire l’énoncé/);
+      else {cases++;assert.match(card,/class="wrCase"/)}
+      if(t.document)documents++;
+      questions++;
+    }
+  }
+  assert.deepEqual([cases,questions,documents],[26,187,6]);
+  reader.mount({session:'evcp-2024'});
+  const six=sheet.innerHTML.split('id="written-p2024-1-6"')[1].split('</article>')[0];
+  assert.match(six,/CRP 75/);
+  assert.match(six,/26\/min/);
+  assert.match(six,/89 % en air ambiant/);
+  assert.match(six,/<h2>Quels examens complémentaires/);
+  assert.doesNotMatch(six.split('class="wrAnswer"')[0],/J3|halopéridol|Radiographie thoracique/);
+});

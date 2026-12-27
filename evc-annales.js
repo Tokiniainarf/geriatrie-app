@@ -183,7 +183,10 @@ window.EvcAnnals = (() => {
   }
   function settings(s){
     if(s.href)return select('session','Entraînement',documents.map(p=>[p.id,p.title+' · '+p.rows.length+' questions']),s.id);
-    const years=ANNALES_TEXTE.collections.EVCF.sessions.map(y=>[y.year,y.year]);
+    const years=ANNALES_TEXTE.collections.EVCF.sessions.map(y=>{
+      const missing=s.adapted&&!sessions.has('evcp-'+y.year);
+      return [y.year,missing?y.year+' · Pratique indisponible':y.year,missing];
+    });
     const choices=['F','P'].map(code=>{
       const id='evc'+code.toLowerCase()+'-'+s.year;
       return [id,names[code]+(sessions.has(id)?'':' indisponible'),!sessions.has(id)];

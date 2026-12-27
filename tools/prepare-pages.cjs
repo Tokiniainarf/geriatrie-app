@@ -59,19 +59,20 @@ function annales(){
   for(const key of ['EVCF','EVCP']){
     collections[key]={sessions:source[key].sessions.map(({id,year,archive,cases})=>{
       if(!/^https:\/\/www\.cng\.sante\.fr\//.test(archive)||!/^evc[fp]-\d{4}$/.test(id))throw Error(id);
-      const adapted=key==='EVCP'&&!!practice['p'+year+'-1'];
-      return {id,year,archive,adapted,cases:cases.map(({items},d)=>{
-        const c=adapted&&practice['p'+year+'-'+(d+1)];
+      const adapted=key==='EVCP';
+      const dossiers=cases.map(({items},d)=>{
+        const c=adapted?practice['p'+year+'-'+(d+1)]:null;
         if(adapted&&(!c?.intro||!c.focus||c.items.length!==items.length))throw Error('Dossier incomplet · '+id);
-        return {intro:c?.intro,focus:c?.focus,items:items.map(({id,a,tip,synthese,note,ref,label,img,before},i)=>{
-        if(!Array.isArray(a)||!ref?.startsWith('https://')||!/^[a-z0-9-]+$/.test(id))throw Error(id);
-        if(adapted){
+        const questions=items.map(({id,a,tip,synthese,note,ref,label,img,before},i)=>{
+          if(!Array.isArray(a)||!ref?.startsWith('https://')||!/^[a-z0-9-]+$/.test(id))throw Error(id);
+          if(!adapted)return {id,repere:true,q:'Question '+(i+1)+(img?' · Document à consulter dans le sujet CNG.':''),a,tip,synthese,note,ref,label};
           const item=c.items[i];
-          if(item.id!==id||!item.q||!!item.before!==!!before||!!item.document!==!!img)throw Error('Vérifier la question · '+id);
+          if(item.id!==id||!item.q?.trim()||!!item.before!==!!before||!!item.document!==!!img)throw Error('Vérifier la question · '+id);
           return {id,q:item.q,before:item.before,document:item.document,a,tip,synthese,note,ref,label};
-        }
-        return {id,repere:true,q:'Question '+(i+1)+(img?' · Document à consulter dans le sujet CNG.':''),a,tip,synthese,note,ref,label};
-      })}})};
+        });
+        return {intro:c?.intro,focus:c?.focus,items:questions};
+      });
+      return {id,year,archive,adapted,cases:dossiers};
     })};
   }
   write(dir+'annales.js','/* Dossiers reformulés et corrigés pédagogiques non officiels. */\nconst ANNALES_TEXTE='+JSON.stringify({collections}).replaceAll('{"id":"', '\n{"id":"')+';\n');
