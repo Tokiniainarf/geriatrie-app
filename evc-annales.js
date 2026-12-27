@@ -69,7 +69,7 @@ window.EvcAnnals = (() => {
   function catalogue(bank=sessions){
     return Array.from(bank.values()).flatMap(s=>s.rows.map(({item:t,c},i)=>({
       id:t.id,session:s.id,index:i+1,title:s.title+' · '+rowLabel(s,s.rows[i])+' · '+t.q.slice(0,95),
-      text:[t.q,t.before,c.intro,...(t.options||[]),...t.a,t.synthese,t.note].filter(Boolean).join(' ').replace(/\*\*/g,''),
+      text:[t.q,t.before,t.document,c.intro,...(t.options||[]),...t.a,t.synthese,t.note].filter(Boolean).join(' ').replace(/\*\*/g,''),
       tags:[s.href?'sujets probables entraînement':'annales',s.title,s.year===2025?'voie externe':'',s.id].join(' ')
     })));
   }
@@ -144,6 +144,7 @@ window.EvcAnnals = (() => {
     </details>`;
   }
   function figure(t){
+    if(t.document)return '<div class="wrNew"><strong>Document décrit</strong><br>'+rich(t.document)+'</div>';
     if(!t.img)return '';
     const path=globalThis.EvcPublic?'diffusion/evc-pub-ecg.png':'assets/annales/'+encodeURIComponent(t.img);
     return `<a class="wrFig" href="${path}" target="_blank" rel="noopener"><img src="${path}" alt="${t.img==='ecg-blanc-2.png'?'ECG simulé, dérivation DII, 25 mm/s, 10 mm/mV':'Document de la question'}">Agrandir le document</a>`;
@@ -152,17 +153,24 @@ window.EvcAnnals = (() => {
     const prefix=code==='F'?'Fondamentales · ':code==='P'||s.cases.length>1?'Dossier '+(d+1)+' · ':'';
     return prefix+'Q'+(k+1);
   }
+  function caseHistory(c,k){
+    if(!current.adapted||!k)return '';
+    const previous=c.items.slice(0,k).map((t,j)=>t.before||t.document?
+      '<p><strong>Avant la question '+(j+1)+'</strong><br>'+[t.before,t.document].filter(Boolean).map(rich).join('<br>')+'</p>':'').join('');
+    return '<div class="wrSynopsis">'+rich(c.focus)+'</div><details class="wrHistory"><summary>Relire l’énoncé'+
+      (previous?' et les données précédentes':'')+'</summary><div class="wrCase">'+rich(c.intro)+previous+'</div></details>';
+  }
   function article(row,i){
     const {item:t,c,k,code}=row;
     const label=rowLabel(current,row);
-    const context=!k&&c.intro?'<div class="wrCase">'+rich(c.intro)+'</div>':'';
+    const context=!k&&c.intro?'<div class="wrCase">'+rich(c.intro)+'</div>':caseHistory(c,k);
     const section=code&&current.rows[i-1]?.code!==code?
       '<h2 class="wrPart">'+names[code]+' · 2 h</h2>':'';
     const draft=read(draftKey(t.id));
     const input=
       `<details class="wrDraft" ${draft?'open':''}><summary>Ma réponse</summary><textarea maxlength="5000" aria-label="Ma réponse · ${label}" placeholder="Écris les mots-clés de ta réponse…" rows="4">${esc(draft)}</textarea></details>`;
     return `${section}<article id="written-${t.id}" class="wrArticle" data-rank="${i+1}" tabindex="-1">
-      <div class="wrLabel">${t.repere?label.replace(/Q(\d+)/,'Question $1'):label}</div>
+      <div class="wrLabel">${t.repere||current.adapted?label.replace(/Q(\d+)/,'Question $1'):label}</div>
       ${context}${t.before?'<div class="wrNew">'+rich(t.before)+'</div>':''}
       ${t.repere?(t.q.includes(' · ')?'<p class="wrPrompt">'+rich(t.q.split(' · ').slice(1).join(' · '))+'</p>':''):'<h2>'+rich(t.q)+'</h2>'}${figure(t)}
       ${input}
@@ -183,6 +191,7 @@ window.EvcAnnals = (() => {
     return select('year','Année',years,s.year)+select('session','Épreuve',choices,s.id);
   }
   function info(s){
+    if(s.adapted)return '';
     if(globalThis.EvcPublic)return s.href?'':`<div class="wrInfo publicArchive"><a href="${esc(s.archive)}" target="_blank" rel="noopener noreferrer">Ouvrir le sujet du CNG · ${s.year}${s.archive.endsWith('.zip')?' (ZIP)':''} ↗</a><span>Énoncé et documents sur le site du CNG. Les réponses et le bilan restent sur cet appareil.</span></div>`;
     if(s.href)return `<footer class="wrInfo"><a href="${s.href}" target="_blank" rel="noopener">PDF d’origine${s.id.startsWith('blanc')?'':' des trois séries'}</a></footer>`;
     const label=s.archive.includes('.pdf')?'Sujet CNG':'Archive CNG'+(s.archive.endsWith('.zip')?' (ZIP)':'');
@@ -198,8 +207,8 @@ window.EvcAnnals = (() => {
   function render(){
     const el=host(),s=current,rows=s.rows,total=rows.length;
     const prompt=[s.warning,s.instruction].filter(Boolean).map(x=>'<p class="wrHint">'+esc(x)+'</p>').join('');
-    el.innerHTML=`<h1>${s.href?'Entraînements 2026':'Annales officielles CNG'}</h1>
-      <p class="wrHint">${s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':globalThis.EvcPublic?'Feuille de travail · Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
+    el.innerHTML=`<h1>${s.href?'Entraînements 2026':s.adapted?'Annales pratiques · '+s.year:'Annales officielles CNG'}</h1>
+      <p class="wrHint">${s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':s.adapted?'D’après les sujets du CNG · Énoncés reformulés et corrigés pédagogiques non officiels.':globalThis.EvcPublic?'Feuille de travail · Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
       <div class="wrSettings">${settings(s)}</div>${globalThis.EvcPublic?info(s):''}
       <div class="wrTools">
         ${select('jump','Aller à la question',jumpOptions(),rank)}
@@ -236,7 +245,13 @@ window.EvcAnnals = (() => {
     remember(n);
     const el=host(),card=el.querySelector('[data-rank="'+n+'"]');
     card.focus({preventScroll:true});
+    if(current.adapted)return belowTools(card);
     card.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  function belowTools(node){
+    const tools=host().querySelector('.wrTools');
+    const top=(parseFloat(getComputedStyle(tools).top)||0)+tools.offsetHeight+10;
+    window.scrollBy({top:node.getBoundingClientRect().top-top,behavior:'instant'});
   }
   function remember(n){
     host().querySelector('[data-select="jump"]').value=n;
@@ -274,6 +289,13 @@ window.EvcAnnals = (() => {
   function handleAction(event){
     const article=event.target.closest('[data-rank]');
     if(article)remember(Number(article.dataset.rank));
+    if(current.adapted&&event.target.closest('.wrAnswer summary')){
+      const answer=article.querySelector('.wrAnswer');
+      requestAnimationFrame(()=>{
+        if(answer.isConnected&&answer.open&&answer.getBoundingClientRect().top>innerHeight*.48)
+          belowTools(article.querySelector('h2'));
+      });
+    }
     const b=event.target.closest('button');
     if(!b)return;
     const what=b.dataset.do;

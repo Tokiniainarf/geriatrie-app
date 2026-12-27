@@ -1,0 +1,94 @@
+{
+  "p2024-1": {
+    "focus": "Patiente de 87 ans · Perte d’autonomie et fièvre à 39 °C. HTA et diabète de type 2.",
+    "intro": "**Avis de l’équipe mobile de gériatrie**\nIl y a deux jours, une femme de 87 ans vivant à domicile a été admise pour une perte d’autonomie avec une température de 39 °C. Faute de lit en médecine, elle est hébergée en chirurgie. Vous intervenez à la demande du service.\n**Antécédents**\nHypertension artérielle et diabète de type 2. Aucune allergie connue.\n**Ordonnance habituelle**\n• Metformine 1 000 mg deux fois par jour\n• Amlodipine 10 mg, escitalopram 10 mg et ésoméprazole 20 mg, une prise par jour de chaque médicament\n• Atorvastatine 20 mg et aspirine 100 mg, une prise par jour de chaque médicament",
+    "items": [
+      {
+        "id": "p2024-1-1",
+        "q": "Quelle précaution devez-vous prendre avant de poursuivre la metformine ?"
+      },
+      {
+        "id": "p2024-1-2",
+        "q": "Comment jugez-vous le maintien de l’ésoméprazole chez cette patiente ?"
+      },
+      {
+        "id": "p2024-1-3",
+        "q": "Quelles informations recherchez-vous pour préciser la nature de l’élévation de la créatinine ?",
+        "before": "**Premier bilan biologique**\nNa⁺ 148 mmol/L (133–143), K⁺ 4,5 mmol/L (3,4–4,6), Cl⁻ 102 mmol/L (98–107).\nGlycémie 15,7 mmol/L (4,30–6,40). Créatinine 108 µmol/L (45–84), urée 10,9 mmol/L (2,5–6,4). Protéines 71 g/L (67–85), CRP 75 mg/L (< 3,2).\nHématies 4,4 T/L (4,2–5,1), Hb 125 g/L (120–160), hématocrite 46 % (37–48), VGM 92 fL (85–95), leucocytes 14,2 G/L (4–10), plaquettes 480 G/L (150–440)."
+      },
+      {
+        "id": "p2024-1-4",
+        "q": "Comment expliquez-vous la natrémie à 148 mmol/L au vu du reste du bilan ?"
+      },
+      {
+        "id": "p2024-1-5",
+        "q": "Quelle signification donnez-vous à la CRP à 75 mg/L en tenant compte de la clinique et des autres résultats ?"
+      },
+      {
+        "id": "p2024-1-6",
+        "q": "Quels examens complémentaires demandez-vous à ce stade ?",
+        "before": "**Examen respiratoire**\nLa patiente tousse. Sa fréquence respiratoire est de **26/min** et sa SpO₂ de **89 % en air ambiant**. À l’auscultation, vous entendez des crépitants à la base droite."
+      },
+      {
+        "id": "p2024-1-7",
+        "q": "Quelles sont les grandes lignes du traitement médicamenteux à instaurer dans les 24 premières heures ?"
+      },
+      {
+        "id": "p2024-1-8",
+        "q": "Quel diagnostic évoquez-vous devant ce changement de comportement ? Justifiez-le.",
+        "before": "**Nouvel appel à J3**\nLa fièvre a cédé et le bilan s’est normalisé. La patiente devient agressive, refuse les soins et tient des propos incohérents. L’agitation prédomine l’après-midi et en début de nuit. Elle a failli quitter le service à deux reprises.\nL’équipe ferme sa chambre à clé et l’attache la nuit au lit par une ceinture abdominale. L’interne a prescrit de l’halopéridol, 10 gouttes trois fois par jour et jusqu’à deux prises supplémentaires si nécessaire. L’équipe dit ne plus pouvoir l’accueillir et le service demande un transfert en EHPAD.\nSa fille décrit une femme habituellement aimable qui vivait seule, sans aide. Elle signale toutefois des appels répétés pour confirmer ses visites, attribués à l’anxiété, et un besoin d’aide récent pour la déclaration d’impôts."
+      },
+      {
+        "id": "p2024-1-9",
+        "q": "Quels facteurs déclenchants retrouvez-vous déjà dans ce dossier ?"
+      },
+      {
+        "id": "p2024-1-10",
+        "q": "Citez deux autres facteurs déclenchants fréquents chez la personne âgée à rechercher ici."
+      },
+      {
+        "id": "p2024-1-11",
+        "q": "Que proposez-vous pour traiter cet épisode et adapter les soins ?"
+      },
+      {
+        "id": "p2024-1-12",
+        "q": "Quelle hypothèse diagnostique privilégiez-vous désormais ? Donnez vos arguments.",
+        "before": "**Consultation six mois après la sortie**\nLes psychotropes ont tous été arrêtés. Vous observez une akinésie et une marche à petits pas. La fille rapporte trois chutes au cours du dernier mois. Sa mère décrit des chats dans la cuisine et la chambre, alors qu’elle ne possède pas d’animaux. Elle fait des cauchemars et dit être tombée du lit."
+      }
+    ]
+  },
+  "p2024-2": {
+    "focus": "Résidente de 89 ans · Maladie d’Alzheimer, dépendance totale, GIR 1.",
+    "intro": "**En EHPAD, vous assurez la coordination médicale.**\nUne femme de 89 ans est entrée dans l’établissement il y a 18 mois, ses troubles cognitifs ne permettant plus la vie à domicile. Elle est suivie pour hypertension et maladie d’Alzheimer. Grabataire et classée GIR 1, elle dépend d’autrui pour chaque acte quotidien. Depuis huit mois, elle n’interagit plus de façon adaptée avec son entourage.",
+    "items": [
+      {
+        "id": "p2024-2-1",
+        "q": "Le médecin traitant retient un stade très sévère de la maladie d’Alzheimer. Partagez-vous cette appréciation ? Argumentez."
+      },
+      {
+        "id": "p2024-2-2",
+        "q": "Son médecin exclut une dénutrition en raison d’un IMC supérieur à 29. Êtes-vous d’accord ? Justifiez.",
+        "before": "**Évaluation au fauteuil**\nPour 1,65 m, la résidente pèse 80 kg (IMC 29,4 kg/m²). Depuis une pneumopathie il y a deux semaines, elle a perdu 6 kg. En salle à manger, attachée au fauteuil, elle ne prend que la moitié de son repas. Elle présente des troubles de déglutition et reçoit 500 mL de glucose à 5 % par voie sous-cutanée.\nL’examen montre une fonte musculaire des mains et des cuisses, une rougeur sacrée sans effraction de la peau et une impossibilité de se lever du fauteuil."
+      },
+      {
+        "id": "p2024-2-3",
+        "q": "Quels mécanismes expliquent la dénutrition de cette résidente ? Argumentez chacun à partir du cas."
+      },
+      {
+        "id": "p2024-2-4",
+        "q": "Quels arguments opposez-vous à une nutrition entérale chez cette patiente ?",
+        "before": "Sa fille, très présente, est inquiète de la perte de poids et de la baisse des apports. Elle envisage une alimentation par sonde."
+      },
+      {
+        "id": "p2024-2-5",
+        "q": "Quelle prise en charge d’ensemble proposez-vous à la suite de ces observations ?",
+        "before": "Une ceinture pelvienne la retient au fauteuil. Elle glisse vers l’avant et risque de tomber. À trois reprises, vous la voyez tenter de se réinstaller en fronçant les sourcils et le front, tout en gémissant."
+      },
+      {
+        "id": "p2024-2-6",
+        "q": "Quels éléments du dossier justifient le recours à l’équipe mobile de soins palliatifs ?",
+        "before": "Quelques jours après votre visite, une infirmière propose de solliciter l’équipe mobile de soins palliatifs pour réévaluer le projet de soins."
+      }
+    ]
+  }
+}

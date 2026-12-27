@@ -51,20 +51,30 @@ const allow=[...staticFiles,...templates];
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const fingerprint=f=>hash(fs.readFileSync(f)).slice(0,12);
 function annales(){
-  // Factual identifiers preserve existing drafts. Only the application's own
-  // teaching notes and references are exported. No exam text, patients or scans.
+  // Keep the original identifiers for drafts. The public cases have their
+  // own wording and document descriptions, separate from the source scans.
+  const practice=JSON.parse(read('tools/annales-pratiques.json'));
   const source=vm.runInNewContext(read('annales-texte.js')+';ANNALES_TEXTE.collections',Object.create(null),{timeout:1000});
   const collections={};
   for(const key of ['EVCF','EVCP']){
     collections[key]={sessions:source[key].sessions.map(({id,year,archive,cases})=>{
       if(!/^https:\/\/www\.cng\.sante\.fr\//.test(archive)||!/^evc[fp]-\d{4}$/.test(id))throw Error(id);
-      return {id,year,archive,cases:cases.map(({items})=>({items:items.map(({id,a,tip,synthese,note,ref,label,img},i)=>{
+      const adapted=key==='EVCP'&&!!practice['p'+year+'-1'];
+      return {id,year,archive,adapted,cases:cases.map(({items},d)=>{
+        const c=adapted&&practice['p'+year+'-'+(d+1)];
+        if(adapted&&(!c?.intro||!c.focus||c.items.length!==items.length))throw Error('Dossier incomplet · '+id);
+        return {intro:c?.intro,focus:c?.focus,items:items.map(({id,a,tip,synthese,note,ref,label,img,before},i)=>{
         if(!Array.isArray(a)||!ref?.startsWith('https://')||!/^[a-z0-9-]+$/.test(id))throw Error(id);
+        if(adapted){
+          const item=c.items[i];
+          if(item.id!==id||!item.q||!!item.before!==!!before||!!item.document!==!!img)throw Error('Vérifier la question · '+id);
+          return {id,q:item.q,before:item.before,document:item.document,a,tip,synthese,note,ref,label};
+        }
         return {id,repere:true,q:'Question '+(i+1)+(img?' · Document à consulter dans le sujet CNG.':''),a,tip,synthese,note,ref,label};
-      })}))};
+      })}})};
     })};
   }
-  write(dir+'annales.js','/* Grille et commentaires pédagogiques de révision. Aucun énoncé ni document du CNG. */\nconst ANNALES_TEXTE='+JSON.stringify({collections}).replaceAll('{"id":"', '\n{"id":"')+';\n');
+  write(dir+'annales.js','/* Dossiers reformulés et corrigés pédagogiques non officiels. */\nconst ANNALES_TEXTE='+JSON.stringify({collections}).replaceAll('{"id":"', '\n{"id":"')+';\n');
 }
 function pharmacy(){
   const {buildSync}=require('../neurogarde/node_modules/esbuild');

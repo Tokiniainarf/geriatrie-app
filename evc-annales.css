@@ -95,3 +95,8 @@
 body:has(:is(#vAnnales,#vSujets).active) :is(#fab,#scrollTopBtn){display:none!important}
 
 :is(#vAnnales,#vSujets) .wrLesson{display:block;padding-block:8px}
+
+#vAnnales .wrSynopsis{color:var(--text2);font-size:15px;line-height:1.45}
+#vAnnales .wrHistory summary{font-size:15px;color:var(--inkblue);padding-block:10px}
+#vAnnales .wrHistory[open] .wrCase{margin-top:0;padding:0 0 12px;border-bottom:1px solid var(--glass-border)}
+#vAnnales .wrArticle .wrNew{margin-top:4px}
