@@ -4,7 +4,7 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="437a64732dab4090";
+const version="8ff86228027ea66d";
 const manifest={
   "brainfeed.js": "2bc917485d35e9076e99eca0b3128e97c96bf0632a889c9e246c770be2bd837b",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
@@ -68,7 +68,7 @@ const manifest={
   "diffusion/evc-med-vertebre.png": "6bf66926246446c68c474a548cfe40fd2a60b496a9c789e2e2a59bb5ed98e7ea",
   "diffusion/evc-med-volume-reduit.jpg": "73b459471114bda3ce993239c5fe04cfc910a52a39b34d4ce45f4ba6daf53e71",
   "diffusion/evc-med-volume-temoin.jpg": "ccd16755fb063bcb3cc54a1b64df7e9bbdf400df33874c7b686578ff0e07139d",
-  "diffusion/evc-pub-annales.js": "c1fbc1bd52470ee5f6fc88085b40f0b0340c8e7b1825d7d8f798b35319fa3adf",
+  "diffusion/evc-pub-annales.js": "b04decc51340b8362b862819c4e65805651b09af8e512efd9f44cef89a0e9138",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
   "diffusion/evc-pub-application.js": "46452d137c3dbd89315e8f9c3d301289d1606d754fd753d0305ba4c419403542",
   "diffusion/evc-pub-base.js": "5d66a7e58ae1d8ed698daf3b6e41c15451736f1193e74d17042b818acd917818",
@@ -82,7 +82,7 @@ const manifest={
   "diffusion/evc-pub-icone.svg": "62d3757e8f616c8747c3046852c57ccd9ff23f073d1e15d7d034a0d4b51fbb8d",
   "diffusion/evc-pub-images.js": "3551884f2dae3e249a7f85e8b2fc211955e9cabc344fe69c803ba500cec56534",
   "diffusion/evc-pub-lecture.css": "44ecea4167fa0584a8bf58d17a0d9917798697c3e7ac0169af2616b05717ca23",
-  "diffusion/evc-pub-liaison.js": "b999a86270436fbd991eeb0be54a1af7211f6435784aa8c5148d7573c5b3d09a",
+  "diffusion/evc-pub-liaison.js": "533a883cd3b81edd790ca2d969264840d8d2cee840c660fdb42387eeee38d074",
   "diffusion/evc-pub-manuel.js": "50e4ac948c3b53926cf32aabe341622da386f6d87bafb66aec3389cb617567fe",
   "diffusion/evc-pub-mouvement.js": "97f99339b352dfb8c40897ae054ff301afbba8fe4e7b1934014d3ebc0d421cf5",
   "diffusion/evc-pub-outils.js": "6377cc1e86232ca1decb15ef72643f239d49c95e8f02429435e51c6982e6da55",
@@ -91,9 +91,9 @@ const manifest={
   "diffusion/evc-pub-pptxgen.js": "ed06ddba7c1827b41f272e62a9430390a6c2e3e0559c2cfbd7625c3916e15f89",
   "diffusion/evc-pub-references.js": "3dca2f30e229f6fa4af45c6a9453ab837d3febbe7a60154247db065e12ffcccb",
   "diffusion/evc-pub-reperes.js": "03af4640a8f3ad5eddcaafa7707da7eb6ee221a74f9188e61536be9ccf90bef8",
-  "diffusion/evc-pub-scores.js": "caea764653c2a60e6c386ffb4de597309cb1925bcf87a4aae34257db311bdc36",
+  "diffusion/evc-pub-scores.js": "924f68324831c164d0bca5d2a1bf39ec8af1398e684816b5f3812937d6b2e377",
   "diffusion/evc-pub-soins.js": "5e0d76d14be58d71297e3207d6518c3d95c55e0575dd388798bcb461afbbe987",
-  "diffusion/evc-pub-studio.css": "2a561369c924f4d5d4c3c87df7e70b3d4ab324f6ee47c7102c8586c87cb435d3",
+  "diffusion/evc-pub-studio.css": "879586e478955244e4c543767bbdbd3f2380018b50a9e035175063a936b9418e",
   "diffusion/evc-pub-supports.css": "3d342e3ee6f75d179e89d7a685ae83c19fcb36e8f72ca469eaa45937f6cfa554",
   "diffusion/evc-pub-supports.js": "848d0398fdef8eb7a736e9ca8a13545b951ba19969cd989cf2c63c77bc112cfc",
   "diffusion/evc-pub-talon-0.webp": "9fc971b27b94c65e7648f531453342d9240e4286f440ebe60fddb18bc21089d2",
@@ -103,7 +103,7 @@ const manifest={
   "essentiels-c.js": "d2468c89a2e2fba5c78602e725b5c5e56de079cb167f90968efd619d61d87eec",
   "essentiels.css": "ac4915ce47c9b68d93ae215e0078a4947064e4af3c4ae4ed0e256503de91756b",
   "evc-annales.css": "f4d1da58f4a076a0d87f8f18a762a6e3d30cdb5da4a7fe5832e335af971c913e",
-  "evc-annales.js": "1f0dea73c7e8635aa281bd391b3999d54bdb97859d892a81e0ed06684b3defc1",
+  "evc-annales.js": "0a191d28a842854250da500cb502c9247518a5d379cef87e110d0d333f51b5be",
   "evc-series.js": "82d9d4cababc6205dd1c3a3ce0130b0820573af7911cd90729e9c6700c955545",
   "fiches.js": "856715ce92a3a92e50fcb9e64e47eac80595a18cb649a9ce46700d4cfb7beb31",
   "manuel-evc.css": "ef2504bce78e3dc9543d785a22326ffa13a7c14e4b7a8210e810a4bc6b2b0192",
@@ -355,9 +355,9 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "12a4278098bc527e79e6b15ca42a238ae8b6c9232a5b7263e8b35deab818a5a2",
+  "index.html": "1575862ae0958c04749f151812c592090cbfaff8b2fe71d8bcfadfe75f1cc5fe",
   "neurogarde/index.html": "a241390a585b3a99cbfeda98639e0729a4de9886872d1c02832c366232f44a63",
-  "actualiser.html": "4b0462426316ac74267753e197f54256b314cad37c644b9ab5a16e34a9d8109b"
+  "actualiser.html": "4dd9b2953bb331a528537ca3f7528b90cf1a8b617f4702e065197c8fffba6b24"
 };
 const scope=self.registration.scope;
 const prefix='geriatrie-public-'+new URL(scope).pathname+'-';

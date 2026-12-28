@@ -192,7 +192,7 @@
  .publicEdition #podcastFullPlayer #podFullArtwork .pod-full-eq-waves{display:none!important}
 }
 
-/* Les personnes choisissent une observation, les valeurs restent internes. */
+/* Cotation par observation. */
 #vScores .scDetail [hidden]{display:none!important}
 #vScores .scFields{counter-reset:scStep}
 #vScores .scFields>*{counter-increment:scStep;padding-block:21px}
@@ -206,8 +206,9 @@
 #vScores .scMeter progress::-webkit-progress-value{background:var(--accent);border-radius:20px}
 #vScores .scMeter .scJump,#vScores .scDetail output button{color:var(--accent);font-weight:730;font-size:15px;max-width:58%;min-height:44px;text-align:left;overflow-wrap:anywhere}
 #vScores .scField{display:flex;align-items:baseline;gap:9px;line-height:1.37;margin-bottom:12px}
-#vScores .scNumber::before{content:counter(scStep);display:inline-grid;place-items:center;min-width:25px;height:25px;background:var(--bg-deep);border-radius:8px;font:700 14px/1 system-ui;color:var(--text2);font-variant-numeric:tabular-nums}
-#vScores .scDone .scNumber::before{background:var(--accent-soft);color:var(--accent)}
+#vScores .scNumber:empty::before{content:counter(scStep)}
+#vScores .scNumber{display:inline-grid;place-items:center;min-width:25px;height:25px;background:var(--bg-deep);border-radius:8px;font:700 14px/1 system-ui;color:var(--text2);font-variant-numeric:tabular-nums}
+#vScores .scDone .scNumber{background:var(--accent-soft);color:var(--accent)}
 #vScores .scLong,#vScores .scMany{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 #vScores .scMany{grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr))}
 #vScores .scMany label:first-child{grid-column:1/-1}
@@ -250,25 +251,110 @@
  #vScores #clinicalScoreReturn + .scDetail .scMeter{top:var(--scTop)}
 }
 
-/* Chaque outil conserve son formulaire pendant la consultation des critères. */
-#vScores .scModes{display:grid;grid-template-columns:1fr 1.15fr;gap:4px;padding:4px;background:var(--bg-base);border:var(--hair);border-radius:16px;margin:16px 0}
-#vScores .scModes button{border-radius:12px;padding:8px 4px;line-height:1.2;font-size:clamp(14px,3.8vw,16px);min-height:44px;color:var(--text2);font-weight:680}
-#vScores .scModes [aria-pressed=true]{background:var(--accent);color:var(--bg-base)}
-#vScores .scGuide{line-height:1.48;overflow-wrap:anywhere}
-#vScores .scGuide h2{font:700 19px/1.3 var(--display);margin:18px 0 10px}
-#vScores .scReading{background:var(--accent-soft);padding:16px 18px;border-radius:16px;margin-block:16px}
-#vScores .scReading h2{margin:0 0 6px;color:var(--accent)}
-#vScores .scGuide p{margin:0;font-size:16px}
-#vScores .scGuide .scOutline{margin-top:16px;line-height:1.55;font-weight:600}
-#vScores .scItems{display:grid;padding:0;gap:10px;list-style:none;margin:0 0 16px}
-#vScores .scItems li{border:var(--hair);border-radius:16px;padding:15px 17px;background:var(--bg-base)}
-#vScores .scItems h3{display:flex;align-items:baseline;gap:10px;margin:0;font-size:17px;font-weight:700;line-height:1.3}
-#vScores .scItems h3 span{min-width:24px;color:var(--accent);font-variant-numeric:tabular-nums}
-#vScores .scItems p{color:var(--text2);margin-top:7px}
-#vScores .scItems dl{margin:10px 0 0;display:grid;gap:7px}
-#vScores .scItems dl div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-top:var(--hair);padding-top:7px}
-#vScores .scItems dd{order:-1;min-width:33px;text-align:center;margin:0;font-weight:700;font-variant-numeric:tabular-nums;background:var(--accent-soft);color:var(--accent);padding:1px 5px;border-radius:6px}
-#vScores .scItems dt{flex:1}
-#vScores .scItems .scInline{display:flex;gap:10px 20px;flex-wrap:wrap}
-#vScores .scItems .scInline div{border:0;padding:0}
-#vScores .scItems .scInline dd{order:1}
+/* Un repère par échelle, critères et réponses dans la même grille. */
+#vScores .scDetail{--tone:#007668;--pale:color-mix(in srgb,var(--tone) 9%,var(--bg-base));--ink:color-mix(in srgb,var(--tone) 75%,var(--text))}
+#vScores .scDetail:is([data-sign=brain],[data-sign=mood],[data-sign=eye],[data-sign=moon]){--tone:#7251bd}
+#vScores .scDetail:is([data-sign=lungs],[data-sign=pulse],[data-sign=chart],[data-sign=watch]){--tone:#1362b4}
+#vScores .scDetail:is([data-sign=heart],[data-sign=pain],[data-sign=drop],[data-sign=vessel]){--tone:#ba375e}
+#vScores .scDetail:is([data-sign=meal],[data-sign=liver],[data-sign=scale],[data-sign=glass]){--tone:#ac5212}
+#vScores .scDetail:is([data-sign=walk],[data-sign=bone],[data-sign=pill]){--tone:#4052b4}
+[data-theme=dark] #vScores .scDetail{--ink:color-mix(in srgb,var(--tone) 28%,#fff);--pale:color-mix(in srgb,var(--tone) 23%,var(--bg-base))}
+#vScores .scBar{margin:0 0 6px}
+#vScores .scDetail header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;margin-bottom:16px}
+#vScores .scDetail header h1{font:740 clamp(25px,4vw,36px)/1.07 var(--display);letter-spacing:-.032em;margin:0}
+#vScores .scDetail header p{font-size:16px}
+#vScores .scSign,#vScores [data-tool=qsofa] .scNumber{background:var(--pale);color:var(--ink);display:grid;place-items:center}
+#vScores .scSign{width:62px;height:62px;border-radius:20px}
+#vScores .scSign svg{width:34px;height:34px}
+#vScores .scUnit{font:690 17px/1.26 var(--display);color:var(--ink);padding:7px 12px;border-radius:12px;background:var(--pale);text-align:center;max-width:175px}
+#vScores .scMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:5px;margin-bottom:10px;counter-reset:criterion}
+#vScores .scMap button{display:flex;align-items:center;gap:7px;background:var(--pale);color:var(--ink);font:630 15px/1.2 var(--display);text-align:left;overflow-wrap:anywhere;padding:8px 10px;border-radius:10px;min-height:44px;counter-increment:criterion}
+#vScores .scMap button:before{content:counter(criterion);min-width:21px;height:21px;display:grid;place-items:center;background:var(--bg-base);font:680 12px/1 system-ui;border-radius:50%}
+#vScores .scMap .scChecked:before{content:'✓';background:var(--tone);color:white}
+#vScores .scMap button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px var(--ink)}
+#vScores .scDetail .scHint{font-size:14px;line-height:1.42;background:none;color:var(--text2);margin:10px 0 12px;padding:0}
+#vScores .scDetail form{margin-top:10px}
+#vScores .scMeter{min-height:42px;padding:4px 0;font-size:13px}
+#vScores .scMeter progress{height:5px}
+#vScores .scMeter progress::-webkit-progress-value{background:var(--tone)}
+#vScores .scMeter progress::-moz-progress-bar{background:var(--tone)}
+#vScores .scFields>*{scroll-margin-top:calc(var(--scTop) + 60px);padding-block:17px}
+#vScores #clinicalScoreReturn + .scDetail .scFields>*{scroll-margin-top:calc(var(--scTop) + var(--scReturn) + 60px)}
+#vScores .scField{align-items:flex-start;line-height:1.32}
+#vScores .scNumber{flex:none;padding-inline:4px;font-family:var(--display)}
+#vScores .scDone .scNumber{background:var(--tone);color:#fff}
+#vScores .scPrompt{font-size:17px;overflow-wrap:anywhere}
+#vScores .scPrompt span{display:block;color:var(--text2);font-family:inherit;font-weight:470;font-size:15px;line-height:1.38;margin-top:3px}
+#vScores .scPrompt .scRule{font-variant-numeric:tabular-nums;color:var(--ink);font-size:14px}
+#vScores .scRadios label span{gap:9px;justify-content:space-between;align-items:center;padding:9px 11px;font-size:15px;font-weight:560}
+#vScores .scRadios label span::before{display:none}
+#vScores .scRadios label span b{min-width:24px;padding:4px 5px;text-align:center;border-radius:7px;font:700 14px/1.15 var(--display);background:var(--pale);color:var(--ink);font-variant-numeric:tabular-nums}
+#vScores :is(.scShort,.scTiles) label{max-width:none;flex-basis:100px}
+#vScores :is(.scShort,.scTiles) label span{display:flex;justify-content:center;line-height:1.23;height:100%;border:1px solid var(--glass-border-strong,#ccd5dc)}
+#vScores .scTiles label{flex:1 1 124px}
+#vScores .scRadios input:checked+span{background:var(--tone);color:white;border-color:transparent;box-shadow:none}
+#vScores .scRadios input:checked+span b{background:#ffffff33;color:white}
+#vScores .scRadios input:checked+span:before{display:inline;content:'✓';font-weight:750;color:white;line-height:1;opacity:1;border:0;background:none;width:auto;height:auto}
+#vScores .scRadios input:focus-visible+span{outline-color:var(--ink)}
+#vScores .scShort{display:grid;grid-template-columns:1fr 1fr}
+#vScores .scPair legend{float:left;width:calc(100% - 216px);padding-right:10px}
+#vScores .scPair .scField{margin:10px 0 0}
+#vScores .scPair .scShort{clear:none;min-width:0;margin-left:auto;width:216px}
+#vScores .scPair::after{content:'';display:block;clear:both}
+#vScores .scNumberField{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,28%);gap:10px;align-items:center}
+#vScores .scNumberField .scField{margin:0}
+#vScores .scDetail .scActions button[type=submit]{background:var(--tone);color:white}
+#vScores .scReading{line-height:1.5;margin:16px 0;overflow-wrap:anywhere}
+#vScores .scReading h2{color:var(--ink);margin:0 0 5px;font:720 19px/1.3 var(--display)}
+#vScores .scReading p{margin:0}
+#vScores .scDetail .scSource{color:var(--ink);font-size:14px}
+#vScores .scItems{padding:10px 16px 10px 40px;line-height:1.45;border:var(--hair);border-radius:18px;background:var(--bg-base);list-style:decimal}
+#vScores .scItems li{padding:7px}
+#vScores .scItems li::marker{font-weight:bold;color:var(--ink)}
+#vScores [data-tool=qsofa] .scNumber{width:40px;height:40px;border-radius:12px}
+#vScores [data-tool=qsofa] .scNumber svg{width:25px;height:25px}
+#vScores [data-tool=qsofa] .scField{align-items:center;margin-top:2px;gap:12px}
+#vScores [data-tool=qsofa] .scPrompt strong{white-space:nowrap;color:var(--ink);display:inline-block;font-variant-numeric:tabular-nums}
+#vScores [data-sign=layers] .scMap{grid-template-columns:repeat(3,minmax(0,1fr))}
+#vScores :is([data-tool=killip],[data-tool=nyha],[data-tool=ramsay]) .scRadios{display:grid;grid-template-columns:100%}
+#vScores :is([data-tool=killip],[data-tool=nyha],[data-tool=ramsay]) .scRadios label span{flex-direction:row-reverse;justify-content:flex-end;gap:14px}
+#vScores :is([data-tool=killip],[data-tool=nyha],[data-tool=ramsay]) .scRadios label b{min-width:34px}
+@media(min-width:650px){
+ #vScores .scLong{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #vScores .scLong label:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(max-width:640px){
+ #vScores .scDetail header{gap:8px;grid-template-columns:auto minmax(0,1fr) auto;margin-block:0 12px}
+ #vScores .scDetail header p{font-size:14px;line-height:1.3}
+ #vScores .scSign{width:40px;height:40px;align-self:start;border-radius:12px}
+ #vScores .scSign svg{width:25px;height:25px}
+ #vScores .scUnit{font-size:14px;max-width:90px;padding:7px 8px;align-self:start}
+ #vScores .scMap,#vScores [data-sign=layers] .scMap{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #vScores .scMap button{font-size:14px;padding:6px;gap:5px}
+ #vScores .scPair legend{float:left;width:100%;padding-right:0}
+ #vScores .scPair .scField{margin:0 0 8px}
+ #vScores .scPair .scShort{width:100%;clear:both}
+ #vScores .scDetail form{padding-inline:13px;border-radius:16px}
+ #vScores .scFields>*{padding-block:13px}
+ #vScores .scField{margin-bottom:9px;gap:7px}
+ #vScores .scPrompt{font-size:16px}
+ #vScores .scNumberField{grid-template-columns:100%}
+ #vScores [data-tool=qsofa] .scField{margin-top:0;gap:8px}
+ #vScores [data-tool=qsofa] .scNumber{width:31px;height:31px;border-radius:10px}
+ #vScores [data-tool=qsofa] .scNumber svg{width:22px;height:22px}
+ #vScores .scMeter:has(.scJump:not([hidden])) progress{display:none}
+ #vScores .scMeter .scJump{text-align:right;margin-left:auto}
+}
+
+#vScores .scTiles label span{overflow-wrap:normal}
+#vScores .scTiles label{flex-basis:136px}
+@media(max-width:640px){
+ #vScores .scDetail .scMap button:last-child:nth-child(odd){grid-column:1/-1}
+ #vScores .scPair .scField{margin-top:0}
+}
+
+#vScores .scBands{display:flex;gap:4px;line-height:1.25;font-size:14px}
+#vScores .scBands span{flex:1;background:var(--bg-base);border:var(--hair);border-top:3px solid #148c79;border-radius:10px;padding:8px 4px;text-align:center}
+#vScores .scBands span:nth-child(2){border-top-color:#cc8b24}
+#vScores .scBands span:last-child{border-top-color:#ba375e}
+#vScores .scBands b{display:block;font:690 18px/1.26 var(--display)}

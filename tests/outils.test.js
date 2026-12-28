@@ -10,7 +10,7 @@ const get=id=>lib.find(d=>d.id===id);
 const run=(id,...args)=>get(id).compute(args);
 test('Catalogue public, identifiants historiques et champs bornés',()=>{
  assert.equal(source,build());
- assert.equal(lib.length,60);
+ assert.equal(lib.length,72);
  assert.deepEqual(Array.from(lib.slice(0,57),d=>d.id),personal.map(d=>d.id));
  assert.deepEqual(Array.from(lib.filter(d=>!d.automatic),d=>d.id),['grace','frax']);
  for(const d of lib){
@@ -123,7 +123,7 @@ test('Le SOFA calcule lui-même le Glasgow et les mesures rapides interprètent 
  assert.match(run('imc',54,160).explanation,/critère phénotypique/);
 });
 
-test('Éléments consultables séparément pour les scores, les échelles et les mesures',()=>{
+test('Éléments accessibles dès l’ouverture pour les scores, les échelles et les mesures',()=>{
  for(const d of lib){
    const rows=d.elements();
    assert(d.reading&&rows.length,d.id);
@@ -148,4 +148,46 @@ test('Éléments consultables séparément pour les scores, les échelles et les
  assert.match(get('mna_complet').elements()[10].note,/0,5/);
  assert.equal(get('cam').elements()[1].title,'Inattention');
  assert.match(get('cam').reading,/1 et 2.*3 ou le 4/);
+});
+
+test('Repères des annales et du Blanc 2 · seuils et sens de la cotation',()=>{
+ assert.equal(get('fried').elements().length,5);
+ for(let mask=0;mask<32;mask++){
+   const v=Array.from({length:5},(_,i)=>(mask>>i)&1);
+   const n=v.reduce((s,x)=>s+x,0),r=run('fried',...v);
+   assert.equal(r.score,n+' / 5');
+   assert.match(r.explanation,n===0?/^Robuste/:n<3?/^Préfragile/:/^Fragile/);
+ }
+ assert.equal(run('spesi',1,0,1,1,0,1).score,'4 / 6');
+ assert.equal(run('iadl4',1,1,0,0).score,'2 activités avec aide sur 4');
+ assert.equal(run('cockcroft',1.04,90,61,152).score,'20,87 mL/min');
+ assert.equal(run('cst',4,80).score,'5 %');
+ assert.equal(run('cst',81,80).invalid,1);
+ assert.equal(run('eau',.45,70,160).score,'≈ 4,5 L');
+ assert.match(run('unipodal',5).explanation,/au moins/);
+ assert.match(run('unipodal',4.9).explanation,/accru/);
+ assert.match(run('marche4',5).explanation,/Performance basse/);
+ assert.match(run('levers5',15.1).explanation,/Force basse/);
+ assert.equal(run('mots5',5,4).score,'9 / 10');
+ assert.match(run('horloge',1,1,0).explanation,/aiguilles/);
+ assert.match(run('pression',130,120,75,65).explanation,/critère diastolique est atteint/);
+ assert.equal(run('pression',130,110,75,111).invalid,3);
+ assert.equal(run('denutrition',0,0,0,1,0,0,2).score,'Diagnostic non établi');
+ assert.equal(run('denutrition',0,1,0,0,0,0,2).score,'Diagnostic non établi');
+ assert.equal(run('denutrition',1,0,0,0,0,1,1).score,'Dénutrition modérée');
+ assert.equal(run('denutrition',1,0,0,0,0,1,0).score,'Dénutrition établie');
+ assert.equal(run('denutrition',1,1,0,0,0,1,2).score,'Dénutrition sévère');
+ assert.equal(run('denutrition',1,2,0,0,0,1,0).score,'Dénutrition sévère');
+});
+test('Les liens des corrigés ne pointent que vers des questions et des outils existants',()=>{
+ const js=fs.readFileSync('evc-annales.js','utf8');
+ const links=vm.runInNewContext('('+js.match(/const scales=(\{[^;]+\});/)[1]+')');
+ const source=['annales-texte.js','evc-series.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+ for(const [question,tools] of Object.entries(links)){
+   assert(source.includes('"id":"'+question+'"'),question);
+   for(const [id,title] of tools)assert(title&&get(id),question+' → '+id);
+ }
+ for(const id of ['q2025-1-2','q2023-1-2','q2021-1-22','b1F-1-2','b2F-1-28','p2009-1-4']){
+   assert(links[id].some(([key])=>key==='fried'));
+ }
 });

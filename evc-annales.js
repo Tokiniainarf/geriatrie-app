@@ -127,7 +127,97 @@ window.EvcAnnals = (() => {
   };
   // Liens dans le corrigé seulement, sans dévoiler l’échelle dans la question.
   const scales={
-    'q2025-1-10':[['tug','Timed Up and Go']],
+    'surprises-25':[["four_at","4AT"]],
+    'surprises-11':[["g8","G8"]],
+    'social-3':[["aggir","AGGIR"]],
+    'social-1':[["aggir","AGGIR"]],
+    'q2025-1-7':[["eau","Déficit en eau"]],
+    'q2025-1-2':[["fried","Fried · 5 critères"]],
+    'q2024-1-5':[["algoplus","ALGOPLUS"],["doloplus","DOLOPLUS-2"]],
+    'q2024-1-23':[["pression","Pression au lever"]],
+    'q2024-1-20':[["sarcopenie","Sarcopénie · EWGSOP2"]],
+    'q2024-1-19':[["denutrition","Dénutrition · HAS 2021"]],
+    'q2024-1-18':[["cam","CAM"]],
+    'q2023-1-5':[["aggir","AGGIR"]],
+    'q2023-1-4':[["iadl4","IADL à quatre items"]],
+    'q2023-1-27':[["denutrition","Dénutrition · HAS 2021"]],
+    'q2023-1-22':[["pression","Pression au lever"]],
+    'q2023-1-2':[["fried","Fried · 5 critères"]],
+    'q2023-1-19':[["unipodal","Appui unipodal"],["tug","Timed Up and Go"]],
+    'q2021-1-9':[["unipodal","Appui unipodal"],["tug","Timed Up and Go"],["marche4","Marche sur 4 m"],["levers5","Cinq levers de chaise"]],
+    'q2021-1-7':[["hasbled","HAS-BLED"],["cha2ds2vasc","CHA₂DS₂-VASc et CHA₂DS₂-VA"]],
+    'q2021-1-22':[["fried","Fried · 5 critères"]],
+    'q2021-1-19':[["algoplus","ALGOPLUS"],["doloplus","DOLOPLUS-2"],["ecpa","ECPA"]],
+    'q2021-1-13':[["npi","NPI"]],
+    'q2021-1-12':[["denutrition","Dénutrition · HAS 2021"]],
+    'q2021-1-1':[["pression","Pression au lever"]],
+    'q2019-2-8':[["denutrition","Dénutrition · HAS 2021"]],
+    'q2019-2-7':[["imc","IMC"],["poids","Perte de poids"]],
+    'q2019-2-5':[["norton","Norton"],["braden","Braden"]],
+    'q2019-1-8':[["unipodal","Appui unipodal"],["tug","Timed Up and Go"]],
+    'q2018-4-4':[["cockcroft","Cockcroft-Gault"]],
+    'q2018-4-3':[["cha2ds2vasc","CHA₂DS₂-VASc et CHA₂DS₂-VA"]],
+    'q2018-4-2':[["cha2ds2vasc","CHA₂DS₂-VASc et CHA₂DS₂-VA"]],
+    'q2018-4-1':[["cha2ds2vasc","CHA₂DS₂-VASc et CHA₂DS₂-VA"]],
+    'q2013-1-3':[["denutrition","Dénutrition · HAS 2021"]],
+    'q2011-1-5':[["iadl4","IADL à quatre items"],["mms","MMSE"],["mots5","Cinq mots"],["horloge","Horloge"]],
+    'pharmaco-10':[["cockcroft","Cockcroft-Gault"]],
+    'p2025-4-5':[["adl","ADL · Katz"],["iadl","IADL · Lawton"],["mms","MMSE"]],
+    'p2025-4-1':[["poids","Perte de poids"],["denutrition","Dénutrition · HAS 2021"]],
+    'p2025-3-4':[["cockcroft","Cockcroft-Gault"]],
+    'p2025-2-7':[["spesi","sPESI · Pronostic"]],
+    'p2025-2-3':[["wells_ep","Wells · EP"],["geneva_ep","Genève révisé"]],
+    'p2024-2-5':[["algoplus","ALGOPLUS"]],
+    'p2024-2-2':[["poids","Perte de poids"],["denutrition","Dénutrition · HAS 2021"]],
+    'p2023-3-6':[["eau","Déficit en eau"]],
+    'p2023-1-2':[["pression","Pression au lever"]],
+    'p2018-3-3':[["cockcroft","Cockcroft-Gault"]],
+    'p2018-1-4':[["poids","Perte de poids"],["denutrition","Dénutrition · HAS 2021"]],
+    'p2018-1-3':[["imc","IMC"]],
+    'p2017-2-8':[["denutrition","Dénutrition · HAS 2021"]],
+    'p2017-1-5':[["cha2ds2vasc","CHA₂DS₂-VASc et CHA₂DS₂-VA"]],
+    'p2017-1-2':[["pression","Pression au lever"]],
+    'p2015-1-5':[["adl","ADL · Katz"],["iadl","IADL · Lawton"],["mms","MMSE"],["gds15","GDS-15"]],
+    'p2015-1-3':[["denutrition","Dénutrition · HAS 2021"]],
+    'p2015-1-1':[["denutrition","Dénutrition · HAS 2021"]],
+    'p2013-1-9':[["aggir","AGGIR"]],
+    'p2013-1-7':[["mms","MMSE"],["mots5","Cinq mots"],["horloge","Horloge"]],
+    'p2013-1-5':[["denutrition","Dénutrition · HAS 2021"]],
+    'p2012-1-5':[["aggir","AGGIR"]],
+    'p2010-1-8':[["aggir","AGGIR"]],
+    'p2010-1-7':[["adl","ADL · Katz"],["iadl","IADL · Lawton"]],
+    'p2009-1-4':[["fried","Fried · 5 critères"]],
+    'p2009-1-3':[["mots5","Cinq mots"],["horloge","Horloge"]],
+    'p2009-1-2':[["cockcroft","Cockcroft-Gault"]],
+    'b3P-3-5':[["dn4","DN4"]],
+    'b3P-3-2':[["adl","ADL · Katz"],["iadl","IADL · Lawton"]],
+    'b3P-3-1':[["g8","G8"]],
+    'b3P-1-1':[["cst","Saturation de la transferrine"]],
+    'b3F-1-24':[["gds15","GDS-15"]],
+    'b3F-1-23':[["dn4","DN4"]],
+    'b3F-1-2':[["tug","Timed Up and Go"]],
+    'b3F-1-18':[["braden","Braden"]],
+    'b3F-1-16':[["imc","IMC"],["denutrition","Dénutrition · HAS 2021"]],
+    'b3F-1-11':[["horloge","Horloge"]],
+    'b2P-2-4':[["imc","IMC"],["poids","Perte de poids"],["denutrition","Dénutrition · HAS 2021"]],
+    'b2P-1-8':[["cockcroft","Cockcroft-Gault"]],
+    'b2P-1-7':[["cha2ds2vasc","CHA₂DS₂-VASc et CHA₂DS₂-VA"]],
+    'b2F-1-8':[["npi","NPI"]],
+    'b2F-1-28':[["fried","Fried · 5 critères"]],
+    'b2F-1-24':[["unipodal","Appui unipodal"]],
+    'b2F-1-18':[["cockcroft","Cockcroft-Gault"]],
+    'b2F-1-17':[["cha2ds2vasc","CHA₂DS₂-VASc et CHA₂DS₂-VA"]],
+    'b1P-3-1':[["adl","ADL · Katz"],["iadl","IADL · Lawton"]],
+    'b1P-2-4':[["sarcopenie","Sarcopénie · EWGSOP2"]],
+    'b1P-2-1':[["imc","IMC"],["poids","Perte de poids"],["denutrition","Dénutrition · HAS 2021"]],
+    'b1P-1-6':[["cam","CAM"]],
+    'b1F-1-24':[["cam","CAM"]],
+    'b1F-1-2':[["fried","Fried · 5 critères"]],
+    'b1F-1-18':[["denutrition","Dénutrition · HAS 2021"]],
+    'b1F-1-17':[["denutrition","Dénutrition · HAS 2021"]],
+    'b1F-1-16':[["denutrition","Dénutrition · HAS 2021"]],
+    'b1F-1-15':[["sarcopenie","Sarcopénie · EWGSOP2"]],
+    'q2025-1-10':[['unipodal','Appui unipodal'],['tug','Timed Up and Go']],
     'q2025-1-11':[['algoplus','ALGOPLUS'],['doloplus','DOLOPLUS-2'],['ecpa','ECPA']],
     'q2025-1-12':[['dn4','DN4']],
     'q2025-1-15':[['sarcopenie','Sarcopénie · EWGSOP2']],
@@ -138,16 +228,23 @@ window.EvcAnnals = (() => {
   };
   function solution(t){
     const lesson=lessons[t.id];
+    // Distinguer le nom de l’outil des critères à énumérer.
+    const lead=['q2024-1-18','q2021-1-13','p2025-2-7','q2013-1-3'].includes(t.id);
     return `<details class="wrAnswer">
       <summary><span class="wrClosed">Voir le corrigé</span><span class="wrOpen">Corrigé pédagogique</span></summary>
       <div class="wrBody">
-        ${answerHTML(t.a)}
+        ${lead?'<p><strong>'+rich(t.a[0])+'</strong></p>'+answerHTML(t.a.slice(1)):answerHTML(t.a)}
         ${t.tip?'<p class="wrNote"><b>Astuce EVC</b> '+rich(t.tip)+'</p>':''}
         ${t.synthese?'<p class="wrConclusion">'+rich(t.synthese)+'</p>':''}
         ${t.note?'<p class="wrNote"><b>À retenir</b> '+rich(t.note)+'</p>':''}
         ${source(t)}
+        ${['q2013-1-3','p2013-1-5','p2013-1-6','p2015-1-1','p2017-2-8','p2018-1-3','p2018-1-6','p2020-1-1'].includes(t.id)?source({ref:'https://www.has-sante.fr/jcms/c_546549/fr/strategie-de-prise-en-charge-en-cas-de-denutrition-proteino-energetique-chez-la-personne-agee',label:'HAS · Dénutrition, 2007'}):''}
+        ${['q2019-2-8','p2020-1-1'].includes(t.id)?source({ref:'https://www.has-sante.fr/upload/docs/application/pdf/2021-11/reco368_recommandations_denutrition_pa_cd_20211110_v1.pdf',label:'HAS · Diagnostic de dénutrition, 2021'}):''}
+        ${t.id==='p2014-1-5'?source({ref:'https://www.has-sante.fr/jcms/p_3587144/fr/prise-en-charge-du-sepsis-du-nouveau-ne-de-l-enfant-et-de-l-adulte-recommandations-pour-un-parcours-de-soins-integre',label:'HAS · Sepsis'}):''}
+        ${t.id==='p2024-2-5'?source({ref:'https://www.has-sante.fr/jcms/p_3587832/fr/iqss-2025-liste-des-echelles-acceptees-pour-mesurer-la-douleur-2025#page=5',label:'HAS · Échelles de douleur'}):''}
+        ${['p2025-3-4','p2025-3-5'].includes(t.id)?source({ref:'https://www.ema.europa.eu/fr/documents/product-information/tamiflu-epar-product-information_fr.pdf',label:'EMA · Oseltamivir'}):''}
         ${t.id==='q2025-1-4'?source({ref:'https://www.has-sante.fr/jcms/p_4606429/fr/vaccination-contre-les-infections-invasives-a-pneumocoques-place-du-vaccin-capvaxive-recommandation',label:'HAS · Pneumocoque, actualisation 2026'}):''}
-        ${(scales[t.id]||[]).map(([id,name])=>`<a class="wrRef wrLesson" href="?mode=scores&amp;score=${id}&amp;vue=elements" target="_blank" rel="noopener">Éléments et cotation · ${esc(name)}</a>`).join('')}
+        ${(scales[t.id]||[]).map(([id,name])=>`<a class="wrRef wrLesson" href="?mode=scores&amp;score=${id}" target="_blank" rel="noopener">${esc(name)}</a>`).join('')}
         ${lesson?`<a class="wrRef wrLesson" href="?fiche=${lesson[0]}" target="_blank" rel="noopener">Revoir la fiche · ${esc(lesson[1])}</a>`:''}
         <div class="wrMark" role="group" aria-label="Autoévaluation">
           <button data-mark="retry" aria-pressed="${marks[t.id]==='retry'}">À revoir</button>
@@ -179,8 +276,10 @@ window.EvcAnnals = (() => {
     const context=!k&&c.intro?'<div class="wrCase">'+rich(c.intro)+'</div>':caseHistory(c,k);
     const section=code&&current.rows[i-1]?.code!==code?
       '<h2 class="wrPart">'+names[code]+' · 2 h</h2>':'';
-    const draft=read(draftKey(t.id));
-    const input=
+    // Les annales s’ouvrent directement sur leur corrigé replié. Les copies
+    // historiques restent sur cet appareil, les entraînements gardent la saisie.
+    const draft=current.href?read(draftKey(t.id)):'';
+    const input=!current.href?'':
       `<details class="wrDraft" ${draft?'open':''}><summary>Ma réponse</summary><textarea maxlength="5000" aria-label="Ma réponse · ${label}" placeholder="Écris les mots-clés de ta réponse…" rows="4">${esc(draft)}</textarea></details>`;
     return `${section}<article id="written-${t.id}" class="wrArticle" data-rank="${i+1}" tabindex="-1">
       <div class="wrLabel">${current.adapted?label.replace(/Q(\d+)/,'Question $1'):label}</div>

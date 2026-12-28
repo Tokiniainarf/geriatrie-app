@@ -202,6 +202,7 @@ test('Pages affiche les 251 fondamentales et 187 pratiques, sans renvoi obligato
       assert.equal(t.repere,undefined);
       assert.equal(Boolean(row.c.intro),Boolean(original.rows[i].c.intro));
       assert.equal(Boolean(row.c.focus),Boolean(row.c.intro));
+      assert.doesNotMatch(card,/wrDraft|Ma réponse|textarea/);
       assert.ok(card.startsWith(t.id+'"'));
       assert.match(card,/<h2>.+<\/h2>/);
       assert.match(card,/<details class="wrAnswer">/);

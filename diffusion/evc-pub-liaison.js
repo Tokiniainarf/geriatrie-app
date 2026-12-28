@@ -157,7 +157,18 @@
      return {id,param:'sujet='+encodeURIComponent(paper)+'&question='+index};
    }
  }
+ // Seuls les appareils déjà reliés ont cet accès facultatif, après le corrigé.
  function attach(area){
+   if(area.classList.contains('wrBody')){
+     if(area.querySelector('.wrDraft'))return;
+     const card=area.closest('.wrArticle');
+     const draft=document.createElement('details');
+     draft.className='linkedPractice wrDraft';
+     draft.innerHTML='<summary>Revoir avec le Coach</summary><textarea rows="4" maxlength="5000" aria-label="Texte pour le Coach" placeholder="Écris ici ta proposition…"></textarea>';
+     area.append(draft);
+     area=draft.querySelector('textarea');
+     try{area.value=localStorage.getItem('evc.ecrits.draft.'+card.id.slice(8))||''}catch{}
+   }
    const container=area.closest('.learnerResponse,.wrDraft,.recallDraft');
    if(!container||container.dataset.linked)return;
    const task=lookup(area);
@@ -198,7 +209,7 @@
      pending.set(button,cancel);window.addEventListener('message',onReady);
    };
  }
- const selector='.learnerResponse textarea[data-exercise],.wrDraft textarea,.recallDraft textarea';
+ const selector='#annalesAuthentiquesContent .wrBody,.learnerResponse textarea[data-exercise],.wrDraft textarea,.recallDraft textarea';
  for(const id of ['vQuiz','vCh','synthGrid','paperList','annalesAuthentiquesContent']){
     const root=document.getElementById(id);
     if(!root)continue;

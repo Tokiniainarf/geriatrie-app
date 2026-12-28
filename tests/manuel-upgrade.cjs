@@ -86,7 +86,7 @@ const site=http.createServer((req,res)=>{
   assert.match(await l('#etape-7').innerText(),/stade 4/);
   await nav('fiche=14');assert.equal(await l('#noteKnow').getAttribute('aria-pressed'),'true');
   await nav('sujet=blanc-2&question=55');assert.equal(await l('#paperList [data-rank="55"] textarea').inputValue(),'Essai antérieur du Blanc 2.');
-  await nav('sujet=evcf-2025&question=2');assert.equal(await l('#written-q2025-1-2 textarea').inputValue(),'Essai antérieur de l’annale.');
+  await nav('sujet=evcf-2025&question=2');assert.equal(await p.evaluate(()=>localStorage.getItem('evc.ecrits.draft.q2025-1-2')),'Essai antérieur de l’annale.');
   const current=await p.evaluate(names=>Object.fromEntries(names.map(k=>[k,localStorage.getItem(k)])),Object.keys(prev));
   assert.deepEqual(current,prev);assert.deepEqual(errors,[]);
   await l('#bnav [data-v=library]').tap();

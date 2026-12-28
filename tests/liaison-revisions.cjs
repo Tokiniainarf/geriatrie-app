@@ -102,6 +102,10 @@ assert(partner&&new URL(partner).origin===partner);
  for(const [path,id,sel] of [['?mode=quiz&n=13','test-13','#vQuiz .guideQuiz'],['?mode=quiz&n=12','cas-12-1','.chapterPractice'],['?chapitre=ch19','cas-19-2','.guideExercise'],['?fiche=14&rappel=1','memo-14-0','.noteAsk'],['?sujet=blanc-2&question=11','b2F-1-11','#written-b2F-1-11'],['?sujet=evcf-2025&question=2','q2025-1-2','#written-q2025-1-2']]){
     await go(path);
     const group=l(sel).nth(id==='cas-19-2'?1:0);
+    if(id==='q2025-1-2'){
+      assert.equal(await group.locator(':scope > .wrDraft').count(),0);
+      await group.locator('.wrAnswer > summary').tap();
+    }
     if(await group.locator('details.wrDraft:not([open])').count())await group.locator('.wrDraft summary').tap();
     const area=group.locator('textarea').first(),btn=group.locator('.linkAnswer button').first();
     await area.fill('Exemple fictif.');

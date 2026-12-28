@@ -281,7 +281,7 @@ async function main(){
    if(n===14)assert.equal(await page.locator('#noteKnow').getAttribute('aria-pressed'),'true');
   }
   await study('sujet=evcf-2025&question=2');
-  assert.equal(await page.locator('#written-q2025-1-2 textarea').inputValue(), 'Reprise de la version 311');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('evc.ecrits.draft.q2025-1-2')), 'Reprise de la version 311');
   assert.deepEqual(await savedStudy(),priorSheet);
   assert.deepEqual((await data()).done.p4,witness);
   assert.equal((await data()).runs.floor.i,3);

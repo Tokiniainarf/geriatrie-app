@@ -29,7 +29,7 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
     localStorage.gsynth_mastered='["ch14"]';
   });
   await l('.directMedia button:has-text("Scores")').tap();
-  assert.equal(await l('[data-score]').count(),60);
+  assert.equal(await l('[data-score]').count(),72);
   await shot('liste');
   await l('[data-group="pinned"]').tap();
   assert.equal(await l('[data-score]').count(),1);
@@ -121,12 +121,14 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
     }
     return {bad,links,formIds};
   });
-  assert.deepEqual(results.bad,[]);assert.equal(results.formIds.length,58);assert.equal(results.links.length,2);
+  assert.deepEqual(results.bad,[]);assert.equal(results.formIds.length,70);assert.equal(results.links.length,2);
   assert(results.links.every(href=>href.startsWith('https://')));
   await go('?mode=scores&score=lequesne');
   const select=async(i,n)=>{
     const el=l('#vScores input[name=p'+i+'][value="'+n+'"]');
+    await el.evaluate(input=>input.scrollIntoView({block:'center',behavior:'instant'}));
     await el.tap();
+    await p.waitForFunction(([id,value])=>document.querySelector('#vScores input[name=p'+id+'][value="'+value+'"]').checked,[i,n]);
     assert(await el.isChecked(),p.url()+' · champ '+i+' · choix '+n);
   };
   await select(0,0);
@@ -158,7 +160,7 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
   await go('?mode=scores&score=braden');await p.reload();
   assert.equal(await l('#vScores :checked').count(),0);
   assert.deepEqual(await p.evaluate(()=>[localStorage.pod_positions,localStorage['gDeck.nb-ch02-architecture'],localStorage.gsynth_mastered]),['{"pod-01":35}','3','["ch14"]']);
-  console.log('Hors ligne · 58 formulaires et 2 liens externes, aucune valeur résiduelle, progression conservée.');
+  console.log('Hors ligne · 70 formulaires et 2 liens externes, aucune valeur résiduelle, progression conservée.');
   await c.setOffline(false);
   for(const w of [320,1280]){
     await p.setViewportSize({width:w,height:820});
