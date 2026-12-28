@@ -10,7 +10,7 @@ const get=id=>lib.find(d=>d.id===id);
 const run=(id,...args)=>get(id).compute(args);
 test('Catalogue public, identifiants historiques et champs bornés',()=>{
  assert.equal(source,build());
- assert.equal(lib.length,72);
+ assert.equal(lib.length,78);
  assert.deepEqual(Array.from(lib.slice(0,57),d=>d.id),personal.map(d=>d.id));
  assert.deepEqual(Array.from(lib.filter(d=>!d.automatic),d=>d.id),['grace','frax']);
  for(const d of lib){

@@ -109,6 +109,44 @@ Glucose hypertonique|Glucose 30 % Lavoisier|63051200|Hypoglycémie · présentat
 `);
  const acute=new Set(['Amiodarone','Morphine','Diazépam','Hydrocortisone','Furosémide','Salbutamol','Ceftriaxone','Vancomycine','Amoxicilline + acide clavulanique','Paracétamol','Insuline humaine rapide','Énoxaparine','Ciprofloxacine']);
  const supplements={Morphine:67553944};
+ add('Douleur',`
+Fentanyl|Durogesic|68108025|Douleur chronique sévère nécessitant un opioïde continu, forme transdermique|Dépression respiratoire. Un patch continue d’agir après son retrait.|Relever le débit en µg/h et l’heure de pose, rechercher un ancien patch et une exposition à la chaleur. Pour un relais, utiliser un protocole validé.
+Ibuprofène|Advil|68634000|AINS par voie orale|Hémorragie digestive, atteinte rénale et rétention hydrosodée.|Rechercher automédication, déshydratation, anticoagulant ou association avec un diurétique et un IEC ou un sartan.
+Diclofénac|Voltarène|62431527|AINS par voie orale|Atteinte rénale, digestive ou cardiovasculaire.|Rechercher les contre-indications cardiovasculaires et le cumul avec un sartan et un diurétique.
+Kétoprofène|Profénid|66771790|AINS par voie orale|Ulcère, saignement et atteinte rénale.|Vérifier fonction rénale, hydratation, anticoagulants et prise d’un autre AINS.
+`);
+ add('Digestif',`
+Ésoméprazole|Inexium|64578892|Inhibiteur de la pompe à protons|En traitement prolongé, risque d’hypomagnésémie.|Rechercher le motif initial, les antécédents digestifs et les médicaments à risque. Réévaluer durée et dose.
+`);
+ add('Diabète et métabolisme',`
+Répaglinide|NovoNorm|63576333|Glinide, insulinosécréteur lié au repas|Hypoglycémie en cas de prise sans repas.|Devant chute ou malaise, vérifier glycémie, horaires et repas effectivement pris. Rechercher une association contre-indiquée au gemfibrozil.
+Insuline NPH|Insulatard|69704932|Insuline humaine isophane d’action intermédiaire|Hypoglycémie retardée ou nocturne.|Contrôler le type d’insuline, le dispositif, les apports et les glycémies autour d’un malaise.
+`);
+ add('Anticoagulants et antiagrégants',`
+Fluindione|Préviscan|68133651|AVK réservé en France au renouvellement chez un patient équilibré|Saignements et complications immunoallergiques notamment rénales.|Vérifier INR, signes de saignement, interactions et fonction rénale. Ne pas initier la fluindione.
+`);
+ add('Anti-infectieux',`
+Roxithromycine|Rulid|65393957|Antibiotique macrolide|Allongement du QT. Déséquilibre possible d’un AVK.|Vérifier ECG et autres médicaments allongeant le QT selon le terrain. Renforcer le contrôle de l’INR sous AVK.
+Ofloxacine|Oflocet|66484819|Fluoroquinolone à indications restreintes|Tendinopathie et effets neuropsychiatriques dont confusion.|Vérifier l’indication actuelle, la fonction rénale, les corticoïdes associés et la chronologie des symptômes.
+Oseltamivir|Tamiflu|63601338|Antiviral de la grippe|Nausées, vomissements et risque de surexposition en cas d’insuffisance rénale.|Distinguer traitement et prophylaxie. Vérifier la clairance rénale et le schéma indiqué dans le RCP.
+`);
+ add('Cœur et tension',`
+Simvastatine|Zocor|67037301|Hypolipémiant de la famille des statines|Myalgies et rhabdomyolyse rare.|Rechercher une interaction et un début récent. Devant des symptômes musculaires, évaluer la gravité et les CK.
+Pravastatine|Pravastatine Accord|61650728|Statine|Myalgies, élévation possible des CK.|Vérifier l’indication et la chronologie d’une faiblesse ou d’une douleur musculaire.
+Cartéolol|Cartéol LP|69261892|Bêtabloquant en collyre, hypertonie oculaire|Bradycardie ou bronchospasme malgré la voie locale.|Inclure les collyres dans la revue d’ordonnance. Rechercher un bêtabloquant oral associé.
+Rilménidine|Hyperium|62174246|Antihypertenseur central|Somnolence, hypotension orthostatique et chute.|Vérifier le pouls, la pression au lever et la fonction rénale. Éviter un arrêt brutal.
+Altizide + spironolactone|Aldactazine|69724251|Association d’un thiazidique apparenté et d’un épargneur de potassium|Hyponatrémie et variations de la kaliémie.|Identifier les deux substances, contrôler rein, hydratation, sodium et potassium.
+Lisinopril|Zestril|67284159|IEC|Hypotension, toux et hyperkaliémie.|Vérifier pression, fonction rénale et potassium, surtout en cas de déshydratation.
+Énalapril|Renitec|68128273|IEC|Hypotension, toux et hyperkaliémie.|Vérifier pression, fonction rénale et potassium, surtout en cas de déshydratation.
+Périndopril|Coversyl|68391071|IEC|Hypotension, toux et hyperkaliémie.|Vérifier pression, fonction rénale et potassium, surtout en cas de déshydratation.
+Losartan|Cozaar|66928996|Antagoniste des récepteurs de l’angiotensine II|Hypotension, hyperkaliémie ou altération de la fonction rénale.|Contrôler pression, potassium et créatinine. Repérer l’association à un AINS et à un diurétique.
+Valsartan|Tareg|61823653|Antagoniste des récepteurs de l’angiotensine II|Hypotension, hyperkaliémie ou altération de la fonction rénale.|Contrôler pression, potassium et créatinine. Repérer l’association à un AINS et à un diurétique.
+Irbésartan|Aprovel|67481345|Antagoniste des récepteurs de l’angiotensine II|Hypotension, hyperkaliémie ou altération de la fonction rénale.|Contrôler pression, potassium et créatinine. Repérer l’association à un AINS et à un diurétique.
+Lercanidipine|Lercan|60483685|Inhibiteur calcique, forme orale|Œdèmes périphériques, vertiges ou hypotension.|Rechercher une relation temporelle entre le traitement et les symptômes. Mesurer la pression au lever.
+Nicardipine|Loxen|65984700|Inhibiteur calcique, forme orale|Œdèmes périphériques, vertiges ou hypotension.|Rechercher une relation temporelle entre le traitement et les symptômes. Mesurer la pression au lever.
+Aténolol|Tenormine|65366472|Bêtabloquant|Bradycardie, hypotension et atténuation des signes adrénergiques d’hypoglycémie.|Contrôler pouls, pression et traitements associés, y compris les collyres. Éviter un arrêt brutal.
+Propranolol|Propranolol Accord|65135519|Bêtabloquant|Bradycardie, hypotension et atténuation des signes adrénergiques d’hypoglycémie.|Contrôler pouls, pression et traitements associés, y compris les collyres. Éviter un arrêt brutal.
+`);
  const classes=['Antipsychotiques','Antidépresseurs','Anxiété','Sommeil','Humeur','Neurologie'];
  const aliases={'Paracétamol':'efferalgan dafalgan paracetamol iv','Morphine':'skénan morphine injectable','Lévodopa + bensérazide':'levodopa benserazide', 'Amoxicilline + acide clavulanique':'amoxicilline clavulanate amox clav','Insuline humaine rapide':'insuline rapide','Insuline glargine':'insuline lente','Warfarine':'AVK','Énoxaparine':'HBPM','Héparine sodique':'HNF','Paroxétine':'ISRS','Fluoxétine':'ISRS','Rispéridone':'neuroleptique','Solifénacine':'anticholinergique','Midazolam':'hypnovel BZD','Gabapentine':'douleur neuropathique','Prégabaline':'douleur neuropathique','Mémantine':'glutamate NMDA','Carbamazépine':'épilepsie','Lamotrigine':'épilepsie'};
  const abbr={Apixaban:'AOD anticoagulants',Rivaroxaban:'AOD anticoagulants',Ramipril:'IEC',Bisoprolol:'bêtabloquant beta bloquant',Amlodipine:'inhibiteur calcique',Furosémide:'diurétiques',Spironolactone:'diurétiques',Hydrochlorothiazide:'diurétiques',Indapamide:'diurétiques'};
@@ -133,7 +171,7 @@ Glucose hypertonique|Glucose 30 % Lavoisier|63051200|Hypoglycémie · présentat
     m.acute=acute.has(m.dci)||m.family.startsWith('Urgences');
     m.pairs=cautions.filter(([a,b])=>a===m.dci||b===m.dci);
     m.names=simplify([m.dci,m.brand,aliases[m.dci],abbr[m.dci]].join(' '));
-    m.keys=simplify([m.names,m.family,m.use,m.risk,m.watch,m.pairs.flat().join(' '),m.f<5?'psychotropes':''].join(' '));
+    m.keys=simplify([m.names,m.family,m.use,m.risk,m.watch,window.EvcReperes?.keywords('med:'+m.dci)||'',m.pairs.flat().join(' '),m.f<5?'psychotropes':''].join(' '));
    }
  }
  index();
@@ -148,6 +186,7 @@ Glucose hypertonique|Glucose 30 % Lavoisier|63051200|Hypoglycémie · présentat
    return `<article class="drugBody"><dl>${field('Utilisation · exemple',m.use)}${field('Risque à retenir',m.risk)}${field('À vérifier',m.watch)}</dl>
    ${links?`<aside class="noteTrap"><b>Interactions à connaître · exemples</b><ul>${links}</ul></aside>`:''}
    ${m.details?`<details class="readDetail"><summary>Repères de dose pour cette indication</summary><dl>${field('Présentation',m.form)}${field('Départ',m.details[0])}${field('Évolution',m.details[1])}${field('Limites',m.details[2])}${field('Précautions',m.warning)}</dl></details>`:''}
+   ${window.EvcReperes?.medLinks(m.dci)||''}
    <div class="drugLink"><span>Vérifier la forme, l’indication et la dose pour le patient dans le RCP de la spécialité.</span>
    <a target="_blank" rel="noopener" href="${e(m.url)}">${supplements[m.dci]?'RCP · exemple oral':'Fiche officielle · présentation de référence'} ↗</a>
    ${supplements[m.dci]?`<a href="${db}${supplements[m.dci]}/extrait" target="_blank" rel="noopener">RCP · exemple injectable ↗</a>`:''}</div></article>`;
@@ -167,7 +206,7 @@ Glucose hypertonique|Glucose 30 % Lavoisier|63051200|Hypoglycémie · présentat
   target.innerHTML=`<p class="rxCount" aria-live="polite">${matches.length} fiche${matches.length===1?'':'s'}${failed?' · Complément neurologique indisponible':loaded?'':' · Chargement…'}</p>`+
     (matches.length?'':`<p>Aucun résultat pour cette sélection. <button class="rxClear">Réinitialiser</button></p>`)+
     (cross.length&&!matches.some(m=>m.pairs.some(p=>cross.includes(p)))?`<ul>${cross.map(([a,b,r])=>`<li>${e(a)} + ${e(b)} · ${e(r)}</li>`).join('')}</ul>`:'')+
-    matches.map((m,i)=>`<details class="med-card" name="dcis" ${m===match?'open':''}><summary><span>${e(m.dci)}<small>${e(m.brand)}</small></span><i>${e(m.family)}</i></summary><div data-entry="${i}">${m===match?body(m):''}</div></details>`).join('');
+    matches.map((m,i)=>`<details class="med-card" name="dcis" ${m===match?'open':''}><summary><span>${e(m.dci)}${window.EvcReperes?.medFlag(m.dci)||''}<small>${e(m.brand)}</small></span><i>${e(m.family)}</i></summary><div data-entry="${i}">${m===match?body(m):''}</div></details>`).join('');
   target.querySelectorAll('.med-card').forEach((d,i)=>d.ontoggle=()=>{
    if(!d.open)return;
    const box=d.querySelector('[data-entry]');
@@ -176,9 +215,10 @@ Glucose hypertonique|Glucose 30 % Lavoisier|63051200|Hypoglycémie · présentat
   const clear=target.querySelector('.rxClear');
   if(clear)clear.onclick=()=>{sel.value='';document.getElementById('txSearch').value='';draw()};
  }
- function render(){
+ function render(name){
    const sel=document.getElementById('txFilter'),search=document.getElementById('txSearch');
    if(!sel||!search)return;
+   if(name){search.value=name;sel.value=''}
    const refresh=()=>{
     const old=sel.value;
     const groups=[...new Set(records.map(m=>m.family))].sort((a,b)=>a.localeCompare(b,'fr'));
@@ -189,7 +229,7 @@ Glucose hypertonique|Glucose 30 % Lavoisier|63051200|Hypoglycémie · présentat
    if(!loaded&&!failed)ready.then(refresh);
  }
  function open(name){
-   sw('meds');document.getElementById('txSearch').value=name;document.getElementById('txFilter').value='';draw();
+   sw('meds',{med:name});document.getElementById('txSearch').value=name;document.getElementById('txFilter').value='';draw();
  }
  return {open,render,records,ready};
 })();

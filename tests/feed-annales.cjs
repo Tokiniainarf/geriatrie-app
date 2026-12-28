@@ -1,0 +1,61 @@
+/* Depuis l'entrée publique, dans un profil fictif et sans requête au Coach. */
+'use strict';
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const root=new URL(process.env.APP_URL||'http://127.0.0.1:3849/geriatrie-app/');
+assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname));
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--disable-webgl']});
+ const ctx=await browser.newContext({hasTouch:true,isMobile:true,viewport:{width:360,height:800},locale:'fr-FR'});
+ const page=await ctx.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.setDefaultTimeout(25000);
+ const l=s=>page.locator(s),tap=s=>l(s).tap(),here='.eaHere ';
+ const go=async params=>{
+   await page.goto(new URL('index.html?'+params,root).href,{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>window.__geriBooted);
+ };
+ try{
+   await go('mode=feed');
+   await tap('[data-session=annales]');
+   const time=l('.eaTools [data-time]'),session=l('.eaTools [data-subject]');
+   assert.equal(await session.locator('option').count(),31);
+   assert.equal(await l('.eaSolution .wrBody').count(),0);
+   await time.selectOption('10');
+   await tap(here+'.eaClock');
+   const sec=await l(here+'.eaClock b').innerText();
+   await page.waitForTimeout(1150);
+   assert.equal(await l(here+'.eaClock b').innerText(),sec);
+   await tap(here+'.eaClock');
+   await l(here+'.wrPlan').waitFor();
+   await tap(here+'[data-mark=retry]');
+   await time.selectOption('0');
+   await tap(here+'[data-exam=next]');
+   await l('.eaHere[data-index="1"]').waitFor();
+   assert.equal(await l('.eaSolution .wrBody').count(),0);
+   await session.selectOption('evcp-2024');
+   await time.selectOption('30');
+   assert.equal(await l(here+'.eaClock b').innerText(),'Lire');
+   await l(here+'.eaReading').evaluate(el=>el.scrollTop=el.scrollHeight);
+   await page.waitForFunction(()=>/^\d+$/.test(document.querySelector('.eaHere .eaClock b').textContent));
+   await tap('[data-session=mix]');assert.equal(await l('.eaWrap').count(),0);
+   await page.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:150000});
+   await ctx.setOffline(true);
+   await go('sujet=evcf-2025&question=1');
+   assert.equal(await l('#written-q2025-1-1 [data-mark=retry]').getAttribute('aria-pressed'),'true');
+   await go('mode=meds&med=Laroxyl');
+   await tap('.med-card[open] [data-evc-id=q2024-1-7]');
+   assert.equal(ctx.pages().length,1);
+   await tap('#written-q2024-1-7 .wrAnswer>summary');
+   assert.equal(await l('#written-q2024-1-7 .wrCaption').count(),5);
+   await page.emulateMedia({reducedMotion:'reduce'});
+   await go('mode=feed&serie=evcf-2024&question=7');
+   await l('.eaHere[data-index="6"]').waitFor();
+   await time.selectOption('0');
+   await page.evaluate(()=>document.activeElement?.blur());await page.keyboard.press('ArrowDown');
+   await l('.eaHere[data-index="7"]').waitFor();
+   assert.equal(await l(here+'.eaDraw').evaluate(el=>el.getAnimations().length),0);
+   await page.keyboard.press('Enter');await l(here+'.wrPlan').waitFor();
+   assert.deepEqual(errors,[]);
+   console.log('Feed · 31 épreuves, minuteur, énoncé long, progression, Laroxyl, hors ligne et clavier OK');
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

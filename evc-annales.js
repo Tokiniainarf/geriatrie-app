@@ -127,6 +127,22 @@ window.EvcAnnals = (() => {
   };
   // Liens dans le corrigé seulement, sans dévoiler l’échelle dans la question.
   const scales={
+    'p2018-3-1':[["wells_tvp","Wells · TVP"]],
+    'q2011-1-10':[["npi","NPI"]],
+    'q2020-2-4':[["lequesne","Lequesne · retentissement"]],
+    'q2020-2-3':[["eva_en","Échelle de douleur"]],
+    'q2019-1-5':[["pression","Hypotension orthostatique"]],
+    'p2019-1-4':[["acb","Charge anticholinergique"]],
+    'q2018-3-5':[["acb","Charge anticholinergique"]],
+    'q2024-1-8':[["acb","Charge anticholinergique"]],
+    'p2025-2-5':[["ddimeres","D-dimères et âge"]],
+    'p2014-1-2':[["natremie","Natrémie corrigée"],["tonicite","Osmolarité efficace"]],
+    'q2025-1-5':[["natremie","Natrémie corrigée"],["tonicite","Osmolarité efficace"]],
+    'p2024-1-4':[["natremie","Natrémie corrigée"],["tonicite","Osmolarité efficace"]],
+    'p2018-1-6':[["albumine","Albumine et CRP"],["denutrition","Dénutrition · HAS 2021"]],
+    'p2013-1-6':[["albumine","Albumine et CRP"],["denutrition","Dénutrition · HAS 2021"]],
+    'p2015-1-4':[["albumine","Albumine et CRP"],["denutrition","Dénutrition · HAS 2021"]],
+    'p2009-1-5':[["calcemie","Calcémie corrigée"]],
     'surprises-25':[["four_at","4AT"]],
     'surprises-11':[["g8","G8"]],
     'social-3':[["aggir","AGGIR"]],
@@ -136,11 +152,11 @@ window.EvcAnnals = (() => {
     'q2024-1-5':[["algoplus","ALGOPLUS"],["doloplus","DOLOPLUS-2"]],
     'q2024-1-23':[["pression","Pression au lever"]],
     'q2024-1-20':[["sarcopenie","Sarcopénie · EWGSOP2"]],
-    'q2024-1-19':[["denutrition","Dénutrition · HAS 2021"]],
+    'q2024-1-19':[["albumine","Albumine et CRP"],["sarcopenie","Sarcopénie · EWGSOP2"],["denutrition","Dénutrition · HAS 2021"]],
     'q2024-1-18':[["cam","CAM"]],
     'q2023-1-5':[["aggir","AGGIR"]],
     'q2023-1-4':[["iadl4","IADL à quatre items"]],
-    'q2023-1-27':[["denutrition","Dénutrition · HAS 2021"]],
+    'q2023-1-27':[["albumine","Albumine et CRP"],["denutrition","Dénutrition · HAS 2021"]],
     'q2023-1-22':[["pression","Pression au lever"]],
     'q2023-1-2':[["fried","Fried · 5 critères"]],
     'q2023-1-19':[["unipodal","Appui unipodal"],["tug","Timed Up and Go"]],
@@ -151,7 +167,7 @@ window.EvcAnnals = (() => {
     'q2021-1-13':[["npi","NPI"]],
     'q2021-1-12':[["denutrition","Dénutrition · HAS 2021"]],
     'q2021-1-1':[["pression","Pression au lever"]],
-    'q2019-2-8':[["denutrition","Dénutrition · HAS 2021"]],
+    'q2019-2-8':[["albumine","Albumine et CRP"],["denutrition","Dénutrition · HAS 2021"]],
     'q2019-2-7':[["imc","IMC"],["poids","Perte de poids"]],
     'q2019-2-5':[["norton","Norton"],["braden","Braden"]],
     'q2019-1-8':[["unipodal","Appui unipodal"],["tug","Timed Up and Go"]],
@@ -163,7 +179,7 @@ window.EvcAnnals = (() => {
     'q2011-1-5':[["iadl4","IADL à quatre items"],["mms","MMSE"],["mots5","Cinq mots"],["horloge","Horloge"]],
     'pharmaco-10':[["cockcroft","Cockcroft-Gault"]],
     'p2025-4-5':[["adl","ADL · Katz"],["iadl","IADL · Lawton"],["mms","MMSE"]],
-    'p2025-4-1':[["poids","Perte de poids"],["denutrition","Dénutrition · HAS 2021"]],
+    'p2025-4-1':[["albumine","Albumine et CRP"],["poids","Perte de poids"],["denutrition","Dénutrition · HAS 2021"]],
     'p2025-3-4':[["cockcroft","Cockcroft-Gault"]],
     'p2025-2-7':[["spesi","sPESI · Pronostic"]],
     'p2025-2-3':[["wells_ep","Wells · EP"],["geneva_ep","Genève révisé"]],
@@ -174,7 +190,7 @@ window.EvcAnnals = (() => {
     'p2018-3-3':[["cockcroft","Cockcroft-Gault"]],
     'p2018-1-4':[["poids","Perte de poids"],["denutrition","Dénutrition · HAS 2021"]],
     'p2018-1-3':[["imc","IMC"]],
-    'p2017-2-8':[["denutrition","Dénutrition · HAS 2021"]],
+    'p2017-2-8':[["albumine","Albumine et CRP"],["denutrition","Dénutrition · HAS 2021"]],
     'p2017-1-5':[["cha2ds2vasc","CHA₂DS₂-VASc et CHA₂DS₂-VA"]],
     'p2017-1-2':[["pression","Pression au lever"]],
     'p2015-1-5':[["adl","ADL · Katz"],["iadl","IADL · Lawton"],["mms","MMSE"],["gds15","GDS-15"]],
@@ -226,6 +242,72 @@ window.EvcAnnals = (() => {
     'q2025-1-22':[['aggir','AGGIR']],
     'b1F-1-6':[['adl','ADL · Katz']]
   };
+  // Les intertitres suivent les sous-questions. Les points et les notes restent
+  // ceux de la correction et ne constituent pas une grille de notation.
+  const captions={
+    'q2025-1-2':'Poids|Énergie|Activité|Marche|Préhension',
+    'q2023-1-2':'Poids|Énergie|Marche|Préhension',
+    'q2021-1-22':'Poids|Énergie|Marche',
+    'q2024-1-7':'Bouche|Transit|Vessie|Vision|Vigilance',
+    'q2024-1-6':'Prescription de départ|Équivalence|Retrait|Relais|Surveillance',
+    'q2025-1-5':'Tolérance|Tonicité|Examen clinique|Biologie|Mécanisme',
+    'q2025-1-7':'Eau corporelle|Natrémie',
+    'q2025-1-19':'Mesure|Seuils',
+    'q2024-1-18':'Chronologie|Attention|Pensée|Vigilance',
+    'q2024-1-19':'Trajectoire|Corpulence|Muscle',
+    'q2023-1-27':'Perte de poids|IMC|Albumine',
+    'p2024-1-4':'Interprétation|Effet du glucose',
+    'p2024-2-2':'Phénotype|Cause|Gravité',
+    'p2024-2-5':'Sécurité|Douleur|Pression|Suivi',
+    'p2025-2-3':'Wells|Genève',
+    'p2025-2-5':'Seuil ajusté|Décision',
+    'p2025-2-7':'Âge|Fréquence cardiaque|Oxygénation',
+    'p2025-2-8':'Phase initiale|Relais',
+    'p2025-4-1':'Phénotype|Cause|Conclusion',
+    'p2017-2-8':'Diagnostic|Contexte inflammatoire',
+    'p2014-1-2':'Diagnostic|Terrain|Mécanisme',
+    'p2013-1-6':'Marqueur nutritionnel|Inflammation',
+    'p2015-1-4':'Nutrition|Bilan hydrique|Diabète|Fonction rénale',
+    'q2019-2-8':'Référentiel de 2019|Gravité'
+  };
+  const reminders={
+    'q2024-1-7':'Cinq effets sont demandés. Réserve le mécanisme pharmacologique pour la question suivante.',
+    'q2024-1-8':'Le blocage muscarinique réduit les sécrétions, ralentit le transit et gêne la vidange vésicale. Chez la personne âgée, il peut aussi favoriser une confusion.',
+    'q2023-1-2':'Le phénotype complet comporte cinq critères. Ici, la question en demande quatre.',
+    'q2021-1-22':'Trois critères à citer dans cette question. Le seuil de fragilité se calcule sur les cinq critères évalués.',
+    'q2024-1-19':'L’albuminémie n’est pas un critère phénotypique de la HAS 2021. Elle sert à apprécier la sévérité après le diagnostic.',
+    'q2023-1-27':'Un seul de ces critères de gravité suffit une fois la dénutrition diagnostiquée.',
+    'p2009-1-5':'Si l’albuminémie est basse, la calcémie totale peut être basse malgré un calcium ionisé normal. Le calcium ionisé mesuré reste la référence en cas de doute.',
+    'p2025-2-5':'Vérifier l’unité FEU, le seuil du laboratoire et la probabilité clinique avant d’utiliser la règle d’âge.',
+    'p2014-1-2':'Pour la tonicité, employer la natrémie mesurée. Utiliser la natrémie corrigée compterait deux fois l’effet du glucose.'
+  };
+  function answerPlan(t,lead){
+    const row=window.EvcReperes?.item(t.id);
+    if(!row)return lead?'<p><strong>'+rich(t.a[0])+'</strong></p>'+answerHTML(t.a.slice(1)):answerHTML(t.a);
+    const lines=t.a.slice(lead?1:0),labels=captions[t.id]?.split('|');
+    const words=normalize(t.q);
+    const kind=labels?'repere':lines.length===1?'direct':
+      /dans l.ordre|etapes|chronologi|successi|deroulement|procedure|conduite a tenir|premieres mesures/.test(words)?'ordre':
+      /calcul|formule|seuil|chiffr|resultat|analysez le bilan|interpretez/.test(words)?'calcul':
+      /enumer|citez|nommez|liste|donnez|identifiez|relevez|decrivez les [0-9]/.test(words)?'liste':'analyse';
+    const action=({repere:'Repères',direct:'Réponse',ordre:'Étapes',calcul:'Interprétation',liste:'À citer',analyse:'Raisonnement'})[kind];
+    const intro=lead?`<p class="wrLead">${rich(t.a[0])}</p>`:'';
+    const numbers=!labels&&['ordre','liste'].includes(kind)&&!lines.some(value=>/^(?:\d+[.)]|[a-z][.)]|Stade \d)/i.test(value));
+    function formatted(value){
+      // Emphase après échappement, sans remplacer de caractères numériques.
+      if(lines.length===1&&/^1\. .+ 2\. /.test(value))return rich(value).replace(/ (?=\d+\. )/g,'<br>');
+      const pieces=value.match(/^((?:[^.\n]{2,36}[.] |[a-z]\) |Stade [1-4], |\d\. [^—]+ — ))(.{26,})$/i);
+      if(pieces&&!/\*\*|\d\.$/.test(pieces[1].trim()))return '<strong>'+rich(pieces[1])+'</strong>'+rich(pieces[2]);
+      return rich(value);
+    }
+    const items=lines.map((value,i)=>{
+      const label=labels?.[i];
+      return `<li>${numbers?'<span class="wrNo" aria-hidden="true">'+(i+1)+'</span>':''}<div>${label?'<b class="wrCaption">'+esc(label)+'</b>':''}<span class="wrText">${formatted(value)}</span></div></li>`;
+    }).join('');
+    return `<div class="wrPlan" data-layout="${kind}" data-field="${row.ch}">
+      <div class="wrSubject"><span>${esc(row.title)}</span><small>${action}</small></div>
+      ${intro}<ul class="wrLines${numbers?' wrCounted':''}">${items}</ul></div>`;
+  }
   function solution(t){
     const lesson=lessons[t.id];
     // Distinguer le nom de l’outil des critères à énumérer.
@@ -233,19 +315,23 @@ window.EvcAnnals = (() => {
     return `<details class="wrAnswer">
       <summary><span class="wrClosed">Voir le corrigé</span><span class="wrOpen">Corrigé pédagogique</span></summary>
       <div class="wrBody">
-        ${lead?'<p><strong>'+rich(t.a[0])+'</strong></p>'+answerHTML(t.a.slice(1)):answerHTML(t.a)}
+        ${answerPlan(t,lead)}
         ${t.tip?'<p class="wrNote"><b>Astuce EVC</b> '+rich(t.tip)+'</p>':''}
         ${t.synthese?'<p class="wrConclusion">'+rich(t.synthese)+'</p>':''}
         ${t.note?'<p class="wrNote"><b>À retenir</b> '+rich(t.note)+'</p>':''}
-        ${source(t)}
+        ${reminders[t.id]?'<p class="wrNote wrTrap"><b>Piège EVC</b> '+rich(reminders[t.id])+'</p>':''}
+        <div class="wrEvidence">${source(t)}
         ${['q2013-1-3','p2013-1-5','p2013-1-6','p2015-1-1','p2017-2-8','p2018-1-3','p2018-1-6','p2020-1-1'].includes(t.id)?source({ref:'https://www.has-sante.fr/jcms/c_546549/fr/strategie-de-prise-en-charge-en-cas-de-denutrition-proteino-energetique-chez-la-personne-agee',label:'HAS · Dénutrition, 2007'}):''}
         ${['q2019-2-8','p2020-1-1'].includes(t.id)?source({ref:'https://www.has-sante.fr/upload/docs/application/pdf/2021-11/reco368_recommandations_denutrition_pa_cd_20211110_v1.pdf',label:'HAS · Diagnostic de dénutrition, 2021'}):''}
         ${t.id==='p2014-1-5'?source({ref:'https://www.has-sante.fr/jcms/p_3587144/fr/prise-en-charge-du-sepsis-du-nouveau-ne-de-l-enfant-et-de-l-adulte-recommandations-pour-un-parcours-de-soins-integre',label:'HAS · Sepsis'}):''}
         ${t.id==='p2024-2-5'?source({ref:'https://www.has-sante.fr/jcms/p_3587832/fr/iqss-2025-liste-des-echelles-acceptees-pour-mesurer-la-douleur-2025#page=5',label:'HAS · Échelles de douleur'}):''}
         ${['p2025-3-4','p2025-3-5'].includes(t.id)?source({ref:'https://www.ema.europa.eu/fr/documents/product-information/tamiflu-epar-product-information_fr.pdf',label:'EMA · Oseltamivir'}):''}
         ${t.id==='q2025-1-4'?source({ref:'https://www.has-sante.fr/jcms/p_4606429/fr/vaccination-contre-les-infections-invasives-a-pneumocoques-place-du-vaccin-capvaxive-recommandation',label:'HAS · Pneumocoque, actualisation 2026'}):''}
+        ${t.id==='p2009-1-5'?source({ref:'https://manuel.cuen.fr/hypercalcemie-hypocalcemie/',label:'CUEN · Calcium'}):''}
+        </div><div class="wrLinks">
         ${(scales[t.id]||[]).map(([id,name])=>`<a class="wrRef wrLesson" href="?mode=scores&amp;score=${id}" target="_blank" rel="noopener">${esc(name)}</a>`).join('')}
         ${lesson?`<a class="wrRef wrLesson" href="?fiche=${lesson[0]}" target="_blank" rel="noopener">Revoir la fiche · ${esc(lesson[1])}</a>`:''}
+        ${window.EvcReperes?.connections(t,lesson)||''}</div>
         <div class="wrMark" role="group" aria-label="Autoévaluation">
           <button data-mark="retry" aria-pressed="${marks[t.id]==='retry'}">À revoir</button>
           <button data-mark="ok" aria-pressed="${marks[t.id]==='ok'}">Acquis</button>
@@ -263,8 +349,8 @@ window.EvcAnnals = (() => {
     const prefix=code==='F'?'Fondamentales · ':code==='P'||s.cases.length>1?'Dossier '+(d+1)+' · ':'';
     return prefix+'Q'+(k+1);
   }
-  function caseHistory(c,k){
-    if(!current.adapted||!k||!c.intro)return '';
+  function caseHistory(c,k,session=current){
+    if(!session.adapted||!k||!c.intro)return '';
     const previous=c.items.slice(0,k).map((t,j)=>t.before||t.document?
       '<p><strong>Avant la question '+(j+1)+'</strong><br>'+[t.before,t.document].filter(Boolean).map(rich).join('<br>')+'</p>':'').join('');
     return '<div class="wrSynopsis">'+rich(c.focus)+'</div><details class="wrHistory"><summary>Relire l’énoncé'+
@@ -289,6 +375,28 @@ window.EvcAnnals = (() => {
       ${solution(t)}
     </article>`;
   }
+  // Le Feed utilise le même énoncé et les mêmes choix de révision que le lecteur.
+  function toggleMark(id,value){
+    if(value!=='ok'&&value!=='retry')return;
+    if(marks[id]===value)delete marks[id];else marks[id]=value;
+    write(key,JSON.stringify(marks));
+    window.Agenda?.marked(id,marks[id]);
+    return marks[id];
+  }
+  function reviewPrompt(session,i){
+    const row=session.rows[i],{c,k,item:t}=row;
+    const context=k?caseHistory(c,k,session):c.intro?'<div class="wrCase">'+rich(c.intro)+'</div>':'';
+    return `${context}${t.before?'<div class="wrNew">'+rich(t.before)+'</div>':''}
+      <h2>${rich(t.q)}</h2>${figure(t)}`;
+  }
+  const feed={
+    subjects:()=>[...sessions.values()],
+    prompt:reviewPrompt,
+    correction:t=>solution(t),
+    mark:toggleMark,
+    label:rowLabel
+  };
+
   function status(id){return marks[id]==='ok'?'Acquis':marks[id]==='retry'?'À revoir':''}
   function select(kind,label,options,chosen){
     return `<select data-select="${kind}" aria-label="${label}">${options.map(([id,text,disabled])=>`<option value="${esc(id)}" ${id===chosen?'selected':''} ${disabled?'disabled':''}>${esc(text)}</option>`).join('')}</select>`;
@@ -410,8 +518,7 @@ window.EvcAnnals = (() => {
     const what=b.dataset.do;
     if(b.dataset.mark){
       const card=b.closest('[data-rank]'),n=Number(card.dataset.rank),id=current.rows[n-1].item.id;
-      if(marks[id]===b.dataset.mark)delete marks[id];else marks[id]=b.dataset.mark;
-      write(key,JSON.stringify(marks));
+      toggleMark(id,b.dataset.mark);
       card.querySelectorAll('[data-mark]').forEach(x=>x.setAttribute('aria-pressed',String(marks[id]===x.dataset.mark)));
       if(!host().querySelector('.wrReport').hidden)report();
     }else if(b.dataset.go){
@@ -439,5 +546,5 @@ window.EvcAnnals = (() => {
       if(b)open(b.dataset.session,Number(b.dataset.n));
     };
   }
-  return {mount,open,resolve,answerHTML,catalogue,trainingCatalogue:()=>catalogue(training),journal,papers,paperFor,documents};
+  return {mount,open,resolve,answerHTML,scales,feed,catalogue,trainingCatalogue:()=>catalogue(training),journal,papers,paperFor,documents};
 })();

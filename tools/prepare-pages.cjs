@@ -22,7 +22,7 @@ function page(name,html){
 const css=['style.css','podcasts.css','workspace.css','pulse.css','mobile.css','revision.css','essentiels.css','protocoles-evc.css','presentations.css','manuel-evc.css','evc-annales.css',dir+'lecture.css','clinical-entretien.css',dir+'supports.css',dir+'studio.css'];
 const scripts=['neurogarde/src/parcours.js','neurogarde/src/pansements.js',dir+'reperes.js',dir+'manuel.js',dir+'cours.js',dir+'base.js',
   dir+'images.js',dir+'references.js',dir+'planches.js',dir+'fonctions.js',dir+'mouvement.js',dir+'cognition.js',dir+'soins.js',
-  'essentiels-a.js','essentiels-b.js','essentiels-c.js','fiches.js',dir+'annales.js','evc-series.js','evc-annales.js',
+  'essentiels-a.js','essentiels-b.js','essentiels-c.js','fiches.js',dir+'annales.js','evc-series.js','evc-annales.js','evc-reperes.js',
   'protocoles-has-officiels.js','clinical-pathways.js','clinical-entretien.js','clinical-assistant.js',dir+'pharmacie.js','workspace.js',
   dir+'supports.js',dir+'cartes.js','podcasts-app.js','notebook-interactive.js','brainfeed.js',dir+'liaison.js',dir+'export.js',dir+'outils.js',dir+'scores.js','diffusion/coupes-3d.js',dir+'application.js'];
 // Liste fermée de clichés sous licence. N'autoriser que les fichiers contrôlés, sans scanner de dossier.

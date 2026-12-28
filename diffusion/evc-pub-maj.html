@@ -19,7 +19,7 @@ a[hidden]{display:none}a{display:inline-block;text-decoration:none;padding:12px 
  const status=document.getElementById('info');
  const target=new URL('index.html',location.href);
  const params=new URLSearchParams(location.search);
- for(const key of ['chapitre','partie','sous','figure','vue','cles','fiche','mode','onglet','score','sujet','question','rappel','jour','theme'])if(params.has(key))target.searchParams.set(key,params.get(key));
+ for(const key of ['chapitre','partie','sous','figure','vue','cles','fiche','mode','serie','onglet','med','score','sujet','question','rappel','jour','theme'])if(params.has(key))target.searchParams.set(key,params.get(key));
  if(params.get('mode')==='clinique'&&/^#revisions=[a-z0-9.%-]{12,210}$/i.test(location.hash))target.hash=location.hash;
  const game=params.get('cas');
  if(/^[a-zA-Z0-9]{1,24}$/.test(game||'')){target.pathname=target.pathname.replace(/index\.html$/,'neurogarde/index.html');target.hash='play:'+game}
@@ -36,7 +36,7 @@ a[hidden]{display:none}a{display:inline-block;text-decoration:none;padding:12px 
      setTimeout(fail,120000);
    });
    const channel=new MessageChannel();
-   const receipt=new Promise((ok,fail)=>{channel.port1.onmessage=e=>e.data?.reader==='b04decc51340:0a191d28a842:924f68324831'?ok():fail();setTimeout(fail,4500)});
+   const receipt=new Promise((ok,fail)=>{channel.port1.onmessage=e=>e.data?.reader==='b04decc51340:3c74035ce9c3:e3efa17ea908'?ok():fail();setTimeout(fail,4500)});
    w.postMessage({type:'edition'},[channel.port2]);await receipt;
    location.replace(target.href);
  }catch{link.hidden=false;status.textContent='Mise à jour non confirmée. Tu peux reprendre la version disponible et réessayer en ligne.'}

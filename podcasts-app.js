@@ -222,6 +222,7 @@ const Podcasts = (function() {
         <p>${esc(p.summary)}</p>
         <details id="key-${p.id}" ${opened.has('key-'+p.id)?'open':''}>
           <summary id="expand-${p.id}">Repères EVC</summary>
+          ${window.EvcReperes?.support(p.id,numberOf(p))||''}
           ${notes(p)}
         </details>
       </article>`;

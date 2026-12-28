@@ -1097,6 +1097,265 @@ const BrainFeed = (() => {
     renderSlides();
   }
 
+  // Mode Annales du Feed. Un seul chrono, uniquement sur la carte arrêtée.
+  const exam=(()=>{
+    let owner,rail,toolbar,controller,observer,session,subjects,index=-1,spent,started,timeout,settle,paused,reading,pages;
+    const durations=[0,10,20,30,45,60,90,120],bookmarks='evc.feed.position.',clockKey='evc.feed.seconds';
+    const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
+    const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+    const reduce=()=>!motionOK()||read('evc.ui.quiet')==='1';
+    const parts=['Fondamentales','Pratiques'];
+    const icon=(path,size=22)=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="${path}"/></svg>`;
+    const prev=icon('M17 7l-5-5-5 5M12 2v20'),next=icon('M17 17l-5 5-5-5M12 22V2'),play=icon('M6 4l13 8-13 8z',16),pause=icon('M8 5v14M16 5v14',16);
+    const lines=[
+      'M0 40h45l6-9 9 18 10-42 12 57 8-24h14c9-22 17-22 26 0h46',
+      'M0 35h26c18 0 14-21 32-21s14 42 32 42 14-42 32-42 14 21 32 21h22',
+      'M0 44h30V28h24V12h24v46h24V28h24v16h50',
+      'M0 35h45C97 35 73-3 54 18c-9 12 9 26 34 43 25-17 43-31 34-43-19-21-43 17 9 17h45',
+      'M0 35h23q11 0 13-7l4-13 7 39 6-19h17l6-14 6 27 7-13h12l8-26 8 52 6-26h53',
+      'M0 44h26c12 0 14-30 30-30s17 37 34 37 11-27 30-27c13 0 12 20 24 20h32'
+    ];
+    const face=()=>pages?.[index];
+    const api=()=>window.EvcAnnals.feed;
+    const duration=()=>Number(toolbar.querySelector('[data-time]').value);
+    const isSolved=()=>face()?.classList.contains('eaSolved');
+    function decorate(i){
+      const f=pages[i];if(!f||f.firstChild)return;
+      const row=session.rows[i],pattern=(i+session.year+row.d*2+(session.code==='P'?1:0))%lines.length;
+      const ordinal=String(row.k+1).padStart(2,'0'),episode=session.cases.length>1?'Dossier '+(row.d+1):'Question';
+      f.dataset.theme=pattern;
+      f.innerHTML=`<article class="eaPaper">
+        <header class="eaBanner">
+          <div class="eaCount"><small>${episode}</small><div><span>Q</span>${ordinal}</div></div>
+          <svg aria-hidden="true" class="eaLines" viewBox="0 0 176 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+           <path stroke-width="1" opacity=".18" d="M0 10h176M0 35h176M0 60h176M27 1v68M88 1v68M149 1v68"/>
+           <path class="eaDraw" pathLength="1" d="${lines[pattern]}"/><circle cx="170" cy="${[40,35,44,35,35,44][pattern]}" r="4" fill="currentColor"/>
+          </svg>
+          <button type="button" class="eaClock" data-exam="pause" aria-label="Mettre en pause">
+            <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32" opacity=".16"/><circle class="eaHand" cx="36" cy="36" r="32" pathLength="1"/></svg>
+            <b></b><span>${pause}</span></button>
+        </header>
+        <div class="eaReading" tabindex="0" role="region" aria-label="Énoncé et correction">
+         <div class="eaAsk">${api().prompt(session,i)}</div><div class="eaSolution"></div>
+        </div>
+        <footer class="eaFoot">
+          <button type="button" data-exam="prev" aria-label="Question précédente" ${i?'':'disabled'}>${prev}</button>
+          <button type="button" data-exam="answer">Voir la réponse</button>
+          <button type="button" data-exam="next" aria-label="${i===pages.length-1?'Épreuve suivante':'Question suivante'}">${next}</button>
+        </footer>
+      </article>`;
+      const clock=f.querySelector('.eaClock');
+      clock.querySelector('b').textContent=duration()||'Libre';
+      clock.disabled=!duration();
+    }
+    function stop(){
+      clearTimeout(timeout);
+      if(started!=null)spent+=Math.max(0,performance.now()-started);
+      started=null;
+    }
+    function freeze(){
+      stop();
+      if(!face()||isSolved())return;
+      paused=true;paint();
+    }
+    function paint(){
+      if(!face()||isSolved())return;
+      const t=duration(),clock=face().querySelector('.eaClock');
+      clock.classList.toggle('eaWaiting',reading);
+      if(reading){
+        clock.disabled=false;clock.setAttribute('aria-label','Lire la suite avant le départ du minuteur');
+        clock.querySelector('b').textContent='Lire';
+        clock.querySelector('span').innerHTML=next;clock.dataset.icon='read';
+        clock.querySelector('.eaHand').style.strokeDashoffset=0;
+        return;
+      }
+      const remaining=Math.max(0,t*1000-spent-(started==null?0:performance.now()-started));
+      const seconds=Math.ceil(remaining/1000);
+      clock.querySelector('b').textContent=t?seconds:'Libre';
+      clock.querySelector('.eaHand').style.strokeDashoffset=t?1-remaining/(t*1000):0;
+      clock.disabled=!t;
+      clock.setAttribute('aria-label',!t?'Temps libre':(paused?'Reprendre':'Mettre en pause')+' · '+seconds+' secondes');
+      const symbol=!t?'':paused?play:pause;
+      if(clock.dataset.icon!==symbol){clock.dataset.icon=symbol;clock.querySelector('span').innerHTML=symbol}
+      if(started==null)return;
+      if(remaining<=0){reveal();return}
+      timeout=setTimeout(paint,Math.min(remaining,remaining%1000+15));
+    }
+    function waiting(){
+      const box=face().querySelector('.eaReading');
+      return duration()>0 && box.scrollHeight-box.scrollTop>box.clientHeight+8;
+    }
+    function checkReading(e){
+      if(!face()||isSolved()||!e.target.classList?.contains('eaReading')||!face().contains(e.target))return;
+      if(reading && !waiting()){reading=false;start()}
+    }
+    function start(){
+      if(!face()||isSolved()||started!=null)return;
+      if(document.hidden)paused=true;
+      if(duration()&&!paused&&!reading)started=performance.now();
+      paint();
+    }
+    function reset(keepPlace=false){
+      const f=face();if(!f)return;
+      stop();spent=0;paused=false;
+      f.classList.remove('eaSolved');
+      f.querySelector('.eaSolution').replaceChildren();
+      if(!keepPlace)f.querySelector('.eaReading').scrollTop=0;
+      reading=waiting();
+      f.querySelector('[data-exam=answer]').textContent='Voir la réponse';
+      start();
+    }
+    function announce(text){owner.querySelector('.eaLive').textContent=text}
+    function reveal(){
+      const f=face();if(!f||isSolved())return;
+      stop();
+      const sol=f.querySelector('.eaSolution'),item=session.rows[index].item;
+      // Le balisage complet est créé au dévoilement, jamais dans l'énoncé.
+      const content=document.createElement('template');content.innerHTML=api().correction(item);
+      sol.innerHTML='<h3 tabindex="-1">Corrigé pédagogique</h3>';
+      sol.append(content.content.querySelector('.wrBody'));
+      f.classList.remove('eaEnter');f.classList.add('eaSolved');
+      f.querySelector('[data-exam=answer]').textContent='Revoir la question';
+      const box=f.querySelector('.eaReading');
+      box.scrollTop=sol.offsetTop<box.clientHeight*.38?0:sol.offsetTop-8;
+      announce('Corrigé disponible. '+api().label(session,session.rows[index]));
+    }
+    function activate(n,force=false){
+      if(!pages?.[n]||n===index&&!force){start();return}
+      stop();clearTimeout(settle);
+      const old=face(),transfer=old?.contains(document.activeElement);
+      if(old){old.classList.remove('eaHere','eaSolved','eaEnter');old.inert=true;old.replaceChildren()}
+      index=n;
+      decorate(n-1);decorate(n);decorate(n+1);
+      const f=face();f.inert=false;
+      f.classList.toggle('eaQuiet',reduce());
+      f.classList.add('eaHere','eaEnter');
+      const counter=(index+1)+' / '+pages.length;
+      owner.querySelector('.eaPosition').textContent=counter;
+      owner.querySelector('.eaProgress').style.setProperty('--pos',(index+1)*100/pages.length+'%');
+      save(bookmarks+session.id,String(index+1));save('evc.feed.subject',session.id);
+      window.EvcPublic?.feedTab?.(false,session.id,index+1);
+      announce(parts[session.code==='F'?0:1]+' '+session.year+' · '+api().label(session,session.rows[index])+'. '+counter);
+      reset();
+      if(transfer)rail.focus({preventScroll:true});
+    }
+    function settleScroll(){
+      if(!rail?.clientHeight)return;
+      const n=Math.max(0,Math.min(pages.length-1,Math.round(rail.scrollTop/rail.clientHeight)));
+      activate(n);
+    }
+    function motion(){
+      stop();clearTimeout(settle);
+      settle=setTimeout(settleScroll,95);
+    }
+    function go(n){
+      if(!pages||n<0)return;
+      if(n>=pages.length){
+        const nextSubject=subjects[(subjects.indexOf(session)+1)%subjects.length];
+        return load(nextSubject.id,1);
+      }
+      stop();decorate(n);
+      rail.scrollTo({top:n*rail.clientHeight,behavior:reduce()?'instant':'smooth'});
+      motion();
+    }
+    function load(id,rank){
+      stop();clearTimeout(settle);
+      session=subjects.find(s=>s.id===id)||subjects[0];
+      const idInput=toolbar.querySelector('select[data-subject]');
+      idInput.value=session.id;
+      const n=Number(rank||read(bookmarks+session.id));
+      const target=Number.isInteger(n)&&n>=1&&n<=session.rows.length?n-1:0;
+      index=-1;
+      rail.innerHTML=session.rows.map((row,i)=>`<section class="eaPage" aria-label="${api().label(session,row)}" data-index="${i}" inert></section>`).join('');
+      pages=[...rail.children];
+      decorate(target);
+      rail.scrollTop=target*rail.clientHeight;
+      activate(target);
+    }
+    function commands(e){
+      const b=e.target.closest('button');
+      if(!b||!face()?.contains(b))return;
+      if(b.dataset.mark){
+        const id=session.rows[index].item.id,mark=api().mark(id,b.dataset.mark);
+        face().querySelectorAll('[data-mark]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mark===mark)));
+        announce(mark==='ok'?'Question acquise':mark==='retry'?'Question à revoir':'Marque retirée');
+        return;
+      }
+      switch(b.dataset.exam){
+        case 'prev':return go(index-1);
+        case 'next':return go(index+1);
+        case 'pause':
+          if(reading){
+            const box=face().querySelector('.eaReading');
+            box.scrollBy({top:box.clientHeight*.85,behavior:reduce()?'instant':'smooth'});
+            checkReading({target:box});return;
+          }
+          if(paused){paused=false;start()}else freeze();return;
+        case 'answer':return isSolved()?reset():reveal();
+      }
+    }
+    function keyboard(e){
+      if(e.key==='Escape'){e.preventDefault();document.querySelector('#vFeed .bf-close-btn')?.click();return}
+      if(e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||e.target.closest?.('input,textarea,select,summary,a,button,[contenteditable=true]'))return;
+      if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();go(index+1)}
+      else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(index-1)}
+      else if(e.key===' '){e.preventDefault();face()?.querySelector('.eaClock').click()}
+      else if(e.key==='Enter'){e.preventDefault();face()?.querySelector('[data-exam=answer]').click()}
+    }
+    function mount(id,rank){
+      if(controller)unmount();
+      controller=new AbortController();
+      const opt={signal:controller.signal};
+      const root=document.getElementById('vFeed');
+      subjects=api().subjects().sort((a,b)=>b.year-a.year||a.code.localeCompare(b.code));
+      root.classList.add('bfExam');
+      owner=document.createElement('div');owner.className='eaWrap';
+      const seconds=Number(read(clockKey)??30);
+      owner.innerHTML=`<div class="eaTools">
+       <select aria-label="Année et épreuve" data-subject>${subjects.map(s=>`<option value="${s.id}">${s.year} · ${parts[s.code==='F'?0:1]}</option>`).join('')}</select>
+       <select aria-label="Temps avant la réponse" data-time>${durations.map(t=>`<option value="${t}" ${t===(durations.includes(seconds)?seconds:30)?'selected':''}>${t?t+' s':'Libre'}</option>`).join('')}</select>
+       <span class="eaPosition"></span></div><div class="eaProgress" aria-hidden="true"></div>
+       <div class="eaRail" aria-label="Questions des annales" role="region" tabindex="0"></div>
+       <div class="eaLive" role="status"></div>`;
+      root.append(owner);
+      rail=owner.querySelector('.eaRail');toolbar=owner.querySelector('.eaTools');
+      toolbar.querySelector('[data-time]').addEventListener('change',e=>{
+        save(clockKey,e.target.value);
+        if(!isSolved())reset(true);
+      },opt);
+      toolbar.querySelector('[data-subject]').addEventListener('change',e=>load(e.target.value),opt);
+      rail.addEventListener('scroll',checkReading,{...opt,passive:true,capture:true});
+      rail.addEventListener('scroll',motion,{...opt,passive:true});
+      rail.addEventListener('scrollend',settleScroll,opt);
+      rail.addEventListener('click',commands,opt);
+      owner.addEventListener('focusin',e=>{if(e.target.matches('select')&&!reading)freeze()},opt);
+      rail.addEventListener('toggle',e=>{if(e.target.open&&e.target.classList.contains('wrHistory'))freeze()}, {...opt,capture:true});
+      document.addEventListener('keydown',keyboard,opt);
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)freeze()},opt);
+      window.addEventListener('pagehide',freeze,opt);
+      if(typeof ResizeObserver==='function'){
+        observer=new ResizeObserver(()=>{if(rail&&face()&&rail.clientHeight)rail.scrollTop=index*rail.clientHeight});
+        observer.observe(rail);
+      }
+      load(id||read('evc.feed.subject'),rank);
+    }
+    function unmount(){
+      if(!controller)return;
+      controller.abort();observer?.disconnect();clearTimeout(settle);stop();owner.remove();
+      controller=observer=rail=owner=toolbar=session=pages=null;index=-1;
+      document.getElementById('vFeed')?.classList.remove('bfExam');
+    }
+    function tab(){
+      const list=document.getElementById('bfSessionTabs');
+      if(!window.EvcAnnals?.feed||!list||list.querySelector('[data-session=annales]'))return;
+      const btn=document.createElement('button');btn.type='button';
+      btn.className='bf-session-tab';btn.dataset.session='annales';btn.setAttribute('role','tab');
+      btn.textContent='Annales';btn.onclick=()=>selectSession('annales');list.append(btn);
+    }
+    return {mount,unmount,tab};
+  })();
+
+
   function updateSessionChrome() {
     const vFeed = document.getElementById('vFeed');
     if (vFeed) {
@@ -1129,6 +1388,21 @@ const BrainFeed = (() => {
   }
 
   function selectSession(session) {
+    if (session === 'annales' && window.EvcAnnals?.feed) {
+      if(activeSession==='annales')return;
+      destroy();
+      activeSession='annales';
+      deck=[];
+      document.getElementById('bfFeed')?.replaceChildren();
+      updateSessionChrome();
+      exam.mount();
+      return;
+    }
+    if(activeSession==='annales'){
+      destroy();
+      window.EvcPublic?.feedTab?.(session==='visual');
+      return init(session==='visual');
+    }
     if (session === 'flash') session = 'mix';
     if (!['mix', 'visual'].includes(session)) session = 'mix';
     if (session === activeSession && deck.length) return;
@@ -1594,6 +1868,7 @@ const BrainFeed = (() => {
     if(answerHeader && /^ch([1-9]|1\d|20)$/.test(card.chapter)){
       const n=Number(card.chapter.slice(2));
       answerHeader.insertAdjacentHTML('beforeend',`<button class="bfReadSheet" onclick="Fiches.choose(${n})">Fiche ${n} ↗</button>`);
+      slide.querySelector('.page-2 .bf-card-main')?.insertAdjacentHTML('beforeend',window.EvcReperes?.group('ch:'+n)||'');
     }
     slide.dataset.tier = card.feedTier || (activeSession === 'mix' && slideIdx < DAILY_GOAL ? 'essential' : 'session');
 
@@ -2126,7 +2401,7 @@ const BrainFeed = (() => {
   function setupDoubleTap(slide, slideIdx) {
     let lastTap = 0;
     slide.addEventListener('pointerup', (e) => {
-      if (slide.querySelector('.bf-reel-media') || e.target.closest('button') || e.target.closest('.bf-quiz-opt')) return;
+      if (slide.querySelector('.bf-reel-media') || e.target.closest('button,.evcTrail') || e.target.closest('.bf-quiz-opt')) return;
       const now = Date.now();
       const delay = now - lastTap;
       if (delay < 300 && delay > 0) {
@@ -2670,6 +2945,7 @@ const BrainFeed = (() => {
   }
 
   function onKeyDown(e) {
+    if(activeSession==='annales')return;
     if (!document.getElementById('vFeed')?.classList.contains('active')) return;
     if (e.key === 'Escape') {
       const sheet = document.getElementById('bfPlaylistSheet');
@@ -2691,7 +2967,7 @@ const BrainFeed = (() => {
       }
       return;
     }
-    if (e.target?.closest?.('input,textarea,select,button,a,[contenteditable="true"]') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target?.closest?.('input,textarea,select,button,a,summary,[contenteditable="true"]') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (activeSession==='visual' && e.key===' ') {
       const media=activeSlide()?.querySelector('.bf-reel-media');
       if (media) {e.preventDefault();toggleReelPlay(e,media);}
@@ -2781,7 +3057,16 @@ const BrainFeed = (() => {
     updateHeader();
   }
 
-  function init(videos = false) {
+  function init(videos = false,serie,question) {
+    exam.tab();
+    if(serie && window.EvcAnnals?.feed){
+      activeSession='annales';
+      deck=[];
+      document.getElementById('bfFeed')?.replaceChildren();
+      updateSessionChrome();
+      exam.mount(serie,question);
+      return;
+    }
     activeSession = videos ? 'visual' : 'mix';
     activeSubFilter='all';
     document.querySelectorAll('#bfSubFilterBar .bf-sub-chip').forEach(b=>b.classList.toggle('active', b.dataset.filter==='all'));
@@ -2822,6 +3107,7 @@ const BrainFeed = (() => {
   }
 
   function destroy() {
+    exam.unmount();
     if (activeSession === 'visual') lastReel = deck[idx]?.id || '';
     cardResize?.disconnect();
     document.querySelectorAll('#bfFeed video').forEach(stopVideo);

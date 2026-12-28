@@ -170,6 +170,7 @@
       </button>
       <footer><span><small>${n?'Chapitre '+pad(n):'Transversal'}</small><span data-resume>${status(deck)}</span></span>
       ${EvcPptx.control(deck)}</footer>
+      ${window.EvcReperes?.support(id,n)||''}
     </article>`;
     return `<button type="button" class="nbTile" data-deck="${esc(id)}" data-hue="${n%4}">
       ${image}<span><small>${n?'Ch. '+pad(n):'Transversal'} · <span data-resume>${status(deck)}</span></small>
@@ -181,7 +182,7 @@
     return `<ul>${items.map(item => `<li>${gloss(item)}</li>`).join('')}</ul>`;
   }
   function nextSteps(deck){
-    return `<div class="nbFurther">
+    return `<div class="nbFurther">${window.EvcReperes?.group('ch:'+deck.n)||''}
       <button type="button" data-do="sheet">Fiche et sources →</button>
       <button type="button" data-do="read">${deck.n>=18?'Questions du manuel':'Lire le chapitre'} →</button>
       </div>`;

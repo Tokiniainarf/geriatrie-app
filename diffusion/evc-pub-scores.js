@@ -592,6 +592,59 @@ const CALCULATEURS=(()=>{
 
  // Les repères se consultent sans répondre. Le libellé de chaque choix et son
  // poids proviennent des mêmes champs que le calcul, sauf conversion explicite.
+ // Les paramètres correspondent à un seul bilan fictif. La mesure initiale
+ // reste visible et aucun débit de traitement n’est déduit d'un calcul.
+ const lab=(id,chapters)=>defs.set(id,{id,domaine:'Biologie et corrections',chapters});
+ const alb=()=>value('Albuminémie en g/L',1,70);
+ const sodium=()=>value('Natrémie mesurée en mmol/L',80,220);
+ const glucose=()=>value('Glycémie en mmol/L',0.1,120);
+ const precision=(value,places)=>value.toLocaleString('fr-FR',{minimumFractionDigits:places,maximumFractionDigits:places});
+ const sodiumRef=formLink('Katz et tonicité · revue clinique','https://pmc.ncbi.nlm.nih.gov/articles/PMC7479837/');
+ lab('calcemie',[6,14]);
+ add('calcemie','Calcémie corrigée','Calcium total et hypoalbuminémie',[
+   value('Calcémie totale en mmol/L',0.1,6),alb(),
+   choose('Convention de l’exercice',[[0.025,'CUEN · 0,025'],[0.02,'Payne simplifiée · 0,020']])
+ ],([ca,a,k])=>{
+   if(a>=40)return result('Pas de correction','Albuminémie ≥ 40 g/L. Conserver la calcémie totale mesurée de '+fr(ca)+' mmol/L dans cette convention. Interpréter avec les valeurs du laboratoire.');
+   return result('≈ '+precision(ca+k*(40-a),2)+' mmol/L',fr(ca)+' + '+precision(k,3)+' × (40 − '+fr(a)+'). '+(a<30?'Albuminémie < 30 g/L, estimation particulièrement incertaine. ':'')+'Le calcium ionisé est la fraction active. Le mesurer directement si le résultat modifie la décision ou si le contexte est discordant.');
+ },{hint:'Si albumine < 40 g/L, Ca total + coefficient × (40 − albumine). Respecter la formule du sujet. En France, le CUEN utilise 0,025.',...formLink('CUEN · Hypercalcémie et hypocalcémie','https://manuel.cuen.fr/hypercalcemie-hypocalcemie/'),
+ second:['Fiabilité des formules · JAMA Network Open','https://pubmed.ncbi.nlm.nih.gov/39836424/']});
+ lab('albumine',[14]);
+ add('albumine','Albuminémie','Dénutrition à partir de 70 ans · sévérité',[
+   alb(),steps('Le diagnostic de dénutrition est-il déjà établi ?','Non ou inconnu','Oui'),
+   steps('Existe-t-il un contexte inflammatoire ?','Pas de signe connu','Inflammation présente','Non renseigné')
+ ],([a,known,infl])=>{
+   const msg=infl===1?'L’inflammation peut abaisser l’albuminémie. ':infl===2?'Vérifier le contexte inflammatoire. ':'';
+   return {...result(!known?'Diagnostic à établir':a<=30?'Dénutrition sévère':'Seuil non atteint',msg+(!known?'L’albumine seule ne suffit pas. Rechercher au moins un critère phénotypique et un critère étiologique.':a<=30?'Une albuminémie ≤ 30 g/L est un critère de sévérité, même en cas d’inflammation.':'Une valeur > 30 g/L n’exclut pas une forme sévère. Vérifier la perte de poids et l’IMC.')),tools:['denutrition']};
+ },{hint:'Commencer par le diagnostic. La HAS utilise ensuite le seuil de 30 g/L pour la gravité. Ne pas ajouter de correctif chiffré selon la CRP.',...nutritionRef});
+ lab('natremie',[2,16,19]);
+ add('natremie','Natrémie corrigée','Hyperglycémie · effet de dilution',[
+   sodium(),glucose(),choose('Coefficient retenu',[[1.6,'Katz · 1,6'],[2.4,'Hillier · 2,4']])
+ ],([na,g,k])=>{
+   if(g<=5.6)return result('Pas de correction','La glycémie ne dépasse pas le repère de 5,6 mmol/L. Conserver la natrémie mesurée de '+fr(na)+' mmol/L.');
+   return result('≈ '+precision(na+k*(g-5.6)/5.6,1)+' mmol/L',fr(na)+' + '+fr(k)+' × ('+fr(g)+' − 5,6) ÷ 5,6. '+(na>145?'La natrémie était déjà élevée avant correction. ':'')+'L’hyperglycémie attire l’eau vers le secteur extracellulaire et abaisse la natrémie mesurée. Estimation à glycémie normalisée, hors autres entrées et pertes.');
+ },{hint:'Na mesuré + coefficient × (glycémie − 5,6) ÷ 5,6. Les deux valeurs sont en mmol/L. Pour la glycémie, 1 g/L ≈ 5,55 mmol/L.',...sodiumRef,
+ second:['Hillier et coll. · variation du coefficient','https://pubmed.ncbi.nlm.nih.gov/10225241/']});
+ lab('tonicite',[2,16]);
+ add('tonicite','Osmolarité efficace','Tonicité plasmatique estimée',[sodium(),glucose()],([na,g])=>result(fr(2*na+g)+' mOsm/L','2 × '+fr(na)+' + '+fr(g)+'. La glycémie est déjà prise en compte. Employer le sodium mesuré pour ne pas compter deux fois son effet.'),{hint:'2 × Na mesuré + glucose, en mmol/L. L’urée est exclue de cette estimation de la tonicité.',...sodiumRef});
+ lab('trou_anionique',[2,16]);
+ add('trou_anionique','Trou anionique corrigé','Acidose métabolique · sans potassium',[
+   sodium(),value('Chlorémie en mmol/L',30,180),value('Bicarbonates en mmol/L',1,70),alb()
+ ],([na,cl,h,a])=>{
+   const gap=na-cl-h;
+   return result(fr(gap+.25*(40-a))+' mmol/L','Trou brut = '+fr(na)+' − ('+fr(cl)+' + '+fr(h)+') = '+fr(gap)+' mmol/L. Correction = '+fr(gap)+' + 0,25 × (40 − '+fr(a)+'). '+(gap<0?'Trou brut négatif, vérifier en priorité les mesures et les unités. ':'')+'Comparer à la norme locale calculée sans potassium.');
+ },{hint:'TA = Na − (Cl + HCO₃). TA corrigé = TA + 0,25 × (40 − albumine en g/L).',...formLink('SRLF et SFMU · Acidose métabolique','https://afmu.revuesonline.com/articles/lvafmu/pdf/2019/06/lvafmu_2019_sprurge001018.pdf#page=7')});
+ lab('ddimeres',[2,16]);
+ add('ddimeres','D-dimères ajustés à l’âge','Suspicion d’embolie pulmonaire · seuil en FEU',[
+   value('Âge révolu en années',18,120,true),value('D-dimères en ng/mL FEU',0,200000),
+   steps('Patient stable avec probabilité clinique non forte et test très sensible ?','Non ou incertain','Oui')
+ ],([age,dd,ok])=>{
+   if(!ok)return result('Règle non applicable','Ne pas utiliser ce seuil pour exclure une embolie pulmonaire. En cas d’instabilité ou de forte probabilité, la stratégie diagnostique est différente.');
+   const limit=Math.max(500,10*age);
+   return result('Seuil '+fr(limit)+' ng/mL FEU',(age>50?age+' × 10 = '+fr(limit)+'. ':'Seuil fixe jusqu’à 50 ans inclus. ')+fr(dd)+(dd<limit?' est inférieur au seuil. Dans les conditions indiquées, ce résultat permet d’écarter l’embolie pulmonaire.':' atteint ou dépasse le seuil. Ce résultat ne confirme pas une embolie pulmonaire. Poursuivre la démarche diagnostique.'));
+ },{hint:'À partir de 50 ans, âge × 10 pour un dosage dont le seuil usuel est 500 ng/mL FEU. Ne pas saisir de valeur en DDU. 1 µg/L = 1 ng/mL.',...formLink('Étude ADJUST-PE','https://pubmed.ncbi.nlm.nih.gov/24643601/')});
+
+
  const names={
    fried:'Perte de poids involontaire|Épuisement|Faible activité physique|Lenteur de marche|Faible force de préhension',
    spesi:'Âge > 80 ans|Cancer|Maladie cardiopulmonaire chronique|Fréquence cardiaque ≥ 110/min|Pression systolique < 100 mmHg|Saturation en oxygène < 90 %',
@@ -638,6 +691,12 @@ const CALCULATEURS=(()=>{
  };
  names.gds15=[1,2,3,4,7,8,9,10,12,14,15,17,21,22,23].map(i=>names.gds30.split('|')[i-1]);
  const readings={
+   calcemie:'La fraction liée à l’albumine varie avec la concentration de cette protéine. Une calcémie totale basse peut coexister avec un calcium ionisé normal. La formule est approximative, notamment en cas d’hypoalbuminémie marquée, d’insuffisance rénale ou de trouble du pH.',
+   albumine:'Une inflammation, une dilution ou des pertes peuvent abaisser l’albumine. Lire la cinétique et la CRP, puis confronter au poids, à l’IMC, aux apports et à la maladie en cours. Les questions anciennes peuvent se référer à la HAS 2007.',
+   natremie:'Katz utilise 1,6 et Hillier propose une moyenne de 2,4. L’écart augmente avec la glycémie. Préciser le coefficient utilisé et s’en tenir à la convention de l’énoncé. Le résultat ne fixe ni le débit ni la cible quotidienne de correction.',
+   tonicite:'L’osmolarité efficace estime la force osmotique des solutés qui déplacent l’eau entre les compartiments. La distinguer de l’osmolalité totale mesurée au laboratoire.',
+   trou_anionique:'L’albumine est un anion non mesuré. Un taux bas peut masquer un trou augmenté. Le facteur est ici 0,25 et non celui de la calcémie. Interpréter avec le pH, les bicarbonates, le lactate et les cétones selon le contexte.',
+   ddimeres:'Cette stratégie est validée chez des patients ambulatoires stables avec suspicion d’embolie et probabilité clinique non forte. En cas de probabilité forte, ne pas s’appuyer sur un dosage négatif pour exclure une embolie.',
    fried:'Un point par critère. Aucun pour le profil robuste, 1 à 2 pour la préfragilité et 3 à 5 pour la fragilité. Une observation manquante ne vaut pas une absence.',
    spesi:'Un point par élément. À 0, faible risque sur le sPESI. Dès 1, approfondir l’évaluation de la gravité. Les antécédents cardiaques et pulmonaires ne comptent ensemble qu’une fois.',
    unipodal:'Yeux ouverts, sans se tenir, sur la jambe de son choix. Chronométrer le maintien en sécurisant la personne. Un temps inférieur à 5 secondes signale une difficulté d’équilibre.',
@@ -744,7 +803,7 @@ const CALCULATEURS=(()=>{
      const title=items?items[i]:f.label.replace(/\s*\?$/,'');
      const note=measures[id]?.[i];
      if(f.multi)return {title,grades:[1,2,3].map(n=>[n,f.multi.filter(([,score])=>score===n).map(([m])=>m).join(', ')])};
-     if(!f.choices||['horloge','cockcroft','eau','denutrition','iadl4'].includes(id)||id==='sarcopenie'||id==='meld'||id==='mna_complet'&&i>=10&&i<=12)return {title,note};
+     if(!f.choices||['calcemie','natremie','ddimeres','albumine','horloge','cockcroft','eau','denutrition','iadl4'].includes(id)||id==='sarcopenie'||id==='meld'||id==='mna_complet'&&i>=10&&i<=12)return {title,note};
      if(id==='egs')return {title,note:['Aide pour la toilette, les repas, les transferts.','Courses, budget et gestion des médicaments.','Changement par rapport aux capacités habituelles, signalé par la personne ou son entourage.','Perte d’intérêt, tristesse persistante.','Chutes récentes, peur de marcher et équilibre.','Poids, évolution des apports, difficultés au repas.','Autoévaluation si possible, observation du comportement à défaut.','Indications, effets indésirables, erreurs de prise.','Gêne malgré la correction.','Compréhension des conversations.','État buccodentaire, mastication, déglutition.','Aide disponible au domicile et charge des proches.'][i]};
      if(id==='acb'&&i===1)return {title,note:'Si la liste est incomplète, ne retenir qu’un sous-total.'};
      if(id==='tinetti'&&i===10)return {title,note:'Si elle ne peut pas être testée, s’arrêter à l’équilibre sur 16.'};
@@ -797,7 +856,7 @@ const Medicalcul=(()=>{
  };
  let search='',filter='',group='',last='';
  const compact=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
- const aliases={pression:'hypotension orthostatique PAS PAD',fried:'critères de Fried phénotype de fragilité préfragile',spesi:'score de gravité embolie pulmonaire simplifié PESI',iadl4:'IADL 4 Lawton abrégé',marche4:'vitesse de marche 4 mètres',levers5:'test des 5 levers de chaise',mots5:'5 mots de Dubois',eau:'déficit hydrique déshydratation',cockcroft:'clairance rénale',cha2ds2vasc:'CHA2DS2 VASc CHA2DS2 VA',mms:'mini mental état mental',moca:'montreal',adl:'dépendance',iadl:'dépendance',aggir:'autonomie apa',braden:'plaie pression',four_at:'delirium',cam:'delirium',tug:'test chronométré timed',lee_index:'mortalité',mna_complet:'dénutrition',phq9:'dépression',sarcopenie:'sarcopenia ewgsop 2',egs:'bilan fragilité'};
+ const aliases={calcemie:'albumine hypoalbuminémie calcium total corrigé Payne CUEN',albumine:'albumine nutrition CRP inflammation sévérité',natremie:'sodium glycémie Katz Hillier hyponatrémie',tonicite:'osmolalité sodium glycémie hyperosmolaire',ddimeres:'seuil ajusté âge D-dimères embolie pulmonaire',trou_anionique:'albumine trou anionique TA acidose',pression:'hypotension orthostatique PAS PAD',fried:'critères de Fried phénotype de fragilité préfragile',spesi:'score de gravité embolie pulmonaire simplifié PESI',iadl4:'IADL 4 Lawton abrégé',marche4:'vitesse de marche 4 mètres',levers5:'test des 5 levers de chaise',mots5:'5 mots de Dubois',eau:'déficit hydrique déshydratation',cockcroft:'clairance rénale',cha2ds2vasc:'CHA2DS2 VASc CHA2DS2 VA',mms:'mini mental état mental',moca:'montreal',adl:'dépendance',iadl:'dépendance',aggir:'autonomie apa',braden:'plaie pression',four_at:'delirium',cam:'delirium',tug:'test chronométré timed',lee_index:'mortalité',mna_complet:'dénutrition',phq9:'dépression',sarcopenie:'sarcopenia ewgsop 2',egs:'bilan fragilité'};
  function list(root){
    root.innerHTML=`<div class="scIntro"><h1>Scores et calculateurs</h1>
    <div class="scTools">
@@ -811,11 +870,11 @@ const Medicalcul=(()=>{
    q.value=search;sel.value=filter;
    function draw(){
      const recent=read(recentKey),favorites=read(favKey);
-     const order=group==='pinned'?favorites:group==='recent'?recent:[...favorites,...recent,'fried','braden','mna_sf','four_at','aggir','mms','adl','tug','glasgow','news2'];
+     const order=group==='pinned'?favorites:group==='recent'?recent:[...favorites,...recent,'fried','calcemie','natremie','albumine','ddimeres','braden','mna_sf','four_at','aggir','mms','adl','tug','glasgow','news2'];
      const all=[...new Set(group?order:[...order,...map.keys()])].map(id=>map.get(id)).filter(d=>{
        if(!d||filter&&d.domaine!==filter)return false;
        if(!search)return true;
-       const s=compact([d.id,d.nom,d.usage,d.domaine,aliases[d.id]].join(' '));
+       const s=compact([d.id,d.nom,d.usage,d.domaine,aliases[d.id],window.EvcReperes?.keywords('score:'+d.id)].join(' '));
        return search.split(/\s+/).every(t=>s.includes(compact(t)));
      });
      root.querySelectorAll('[data-group]').forEach(btn=>btn.setAttribute('aria-pressed',String(group===btn.dataset.group)));
@@ -825,7 +884,7 @@ const Medicalcul=(()=>{
        <div class="scCount" role="status">${quick.length?others.length+' outils · '+quick.length+' mesures rapides':all.length+' résultat'+(all.length===1?'':'s')}</div>
        ${all.length?'':`<p>${!search&&!filter&&group==='pinned'?'Utilise l’étoile pour retrouver ici tes outils favoris.':!search&&!filter&&group==='recent'?'Tes trois derniers outils apparaîtront ici.':'Aucun outil trouvé.'}</p><button class="scBack" data-clear>Afficher tous les outils</button>`}
        <div class="scGrid">${others.map(d=>`<article class="scCard">
-       <button class="scOpen" data-score="${d.id}">${iconsFor(d)}<span><strong>${esc(d.nom)}</strong><small>${esc(d.usage)}${d.automatic?'':' · En ligne'}</small></span></button>${favButton(d)}</article>`).join('')}</div>`;
+       <button class="scOpen" data-score="${d.id}">${iconsFor(d)}<span><strong>${esc(d.nom)}</strong><small>${esc(d.usage)}${d.automatic?'':' · En ligne'}</small>${window.EvcReperes?.stamp('score:'+d.id)||''}</span></button>${favButton(d)}</article>`).join('')}</div>`;
    }
    q.oninput=()=>{search=q.value;draw()};
    sel.onchange=()=>{filter=sel.value;draw()};
@@ -852,6 +911,8 @@ const Medicalcul=(()=>{
  }
  // Repères courts par outil. Le calcul et les points affichés gardent une seule source.
  const identity={
+   calcemie:['bone','mmol/L'],natremie:['drop','mmol/L'],albumine:['meal','g/L'],ddimeres:['vessel','ng/mL FEU'],
+   tonicite:['drop','mOsm/L'],trou_anionique:['drop','mmol/L'],
    fried:['walk','0–5 pts'],spesi:['lungs','0–6 pts'],denutrition:['meal','≥ 70 ans'],iadl4:['house','4 activités'],
    unipodal:['watch','Seuil < 5 s'],marche4:['walk','m/s'],levers5:['watch','5 levers'],
    cockcroft:['drop','mL/min'],cst:['drop','%'],eau:['drop','Litres'],mots5:['brain','0–10 pts'],horloge:['watch','Observation'],
@@ -985,6 +1046,7 @@ const Medicalcul=(()=>{
    root.innerHTML=`<div class="scDetail" data-tool="${d.id}" data-sign="${symbol}">
    <div class="scBar"><button class="scBack">← Tous les outils</button>${favButton(d)}</div>
    <header><span class="scSign">${sign(d)}</span><div><h1 tabindex="-1">${esc(d.nom)}</h1><p>${esc(d.usage)}</p></div><b class="scUnit">${esc(unit)}</b></header>
+   ${window.EvcReperes?.group('score:'+d.id)||''}
    ${landmarks(d,items)}
    ${d.id==='fried'?'<div class="scBands"><span><b>0</b> Robuste</span><span><b>1–2</b> Préfragile</span><span><b>3–5</b> Fragile</span></div>':''}
    ${before?`<p class="scHint">${esc(d.hint)}</p>`:''}
@@ -998,9 +1060,9 @@ const Medicalcul=(()=>{
      <div class="scActions"><button type="submit" aria-controls="scReview">Vérifier mes réponses</button><button type="reset">Effacer</button></div>
      <div class="scReview" id="scReview" hidden></div>
    </form>`}
-   <section class="scReading"><h2>Interprétation</h2><p>${esc(d.reading)}${d.id==='braden'?' Une escarre présente nécessite des soins quel que soit le total.':''}</p>${source(d)}</section>
+   <section class="scReading"><h2>Interprétation</h2><p>${esc(d.reading)}${d.id==='braden'?' Une escarre présente nécessite des soins quel que soit le total.':''}</p>${source(d)}${d.second?source({source:d.second}):''}</section>
 
-   <aside><span>Pour réviser</span>${d.chapters.map(n=>`<button data-chap="${n}">Fiche ${n} · ${esc(GuideEVC[n-1][0])} →</button>`).join('')}</aside>
+   <aside><span>Pour réviser</span>${window.EvcReperes?.tools('score:'+d.id)||''}${d.chapters.map(n=>`<button data-chap="${n}">Fiche ${n} · ${esc(GuideEVC[n-1][0])} →</button>`).join('')}</aside>
    <small>Exercice pédagogique. Aucune valeur saisie n’est enregistrée.</small></div>`;
    root.onclick=e=>{
      const b=e.target.closest('button');

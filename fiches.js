@@ -374,7 +374,7 @@ window.Fiches=(()=>{
    const last=+get('note'),due=globalThis.RevisionPath?.due()||[];
    root.innerHTML=`<div class="sheetIndex"><div class="findNote"><input type="search" id="synthSearch" aria-label="Rechercher une fiche" placeholder="N° de chapitre, notion ou sigle…" value="${e(query)}" autocomplete="off"><span>${getSynthMastered().length} / ${cards.length} maîtrisées</span></div>
     ${due.length?`<button type="button" class="dueReminder" onclick="Fiches.choose(${due[0]},true)">${due.length} rappel${due.length>1?'s':''} aujourd’hui <span>Commencer →</span></button>`:''}
-    <div class="noteGrid">${cards.map(([title],i)=>`<button type="button" data-note="${i+1}"><b>${String(i+1).padStart(2,'0')}</b><span>${e(titleFor(i+1))}<small>${status(i+1)|| (i+1===last?'Dernière lecture · ':'')}${e(topics[i])}</small></span><i>${isSynthMastered('ch'+(i+1))?'✓':'›'}</i></button>`).join('')}</div>
+    <div class="noteGrid">${cards.map(([title],i)=>`<button type="button" data-note="${i+1}"><b>${String(i+1).padStart(2,'0')}</b><span>${e(titleFor(i+1))}<small>${status(i+1)|| (i+1===last?'Dernière lecture · ':'')}${e(topics[i])}</small>${window.EvcReperes?.stamp('ch:'+(i+1))||''}</span><i>${isSynthMastered('ch'+(i+1))?'✓':'›'}</i></button>`).join('')}</div>
     <p id="synthEmpty" hidden>Aucune fiche trouvée. Essaie un mot plus court.</p></div>`;
    const input=root.querySelector('input');
    const filter=()=>{
@@ -397,6 +397,7 @@ window.Fiches=(()=>{
    </nav>
    <article class="studyNote" data-ch="${ch}">
     <small>Chapitre ${String(n).padStart(2,'0')} · L’essentiel</small><h2>${e(titleFor(n))}</h2>
+    ${recalling?'':window.EvcReperes?.group('ch:'+n)||''}
     ${!recalling&&details(n)?`<nav class="sheetShortcuts" aria-label="Dans la fiche"><button onclick="Fiches.jump('chapterPoints')">Repères</button><button onclick="${separate?'EvcPublic.practice('+n+')':"Fiches.jump('examCase')"}">Cas EVC</button><button onclick="Fiches.choose(${n},true)">Me tester</button></nav>`:''}
     ${!recalling?(["","","","","<div class=\"anatomie-fiche\" data-fiche=\"5\"><details name=\"schema-partage\" data-schema=\"vision\"><summary><span aria-hidden=\"true\">3D</span> Vision centrale et périphérique</summary></details></div>","","<div class=\"anatomie-fiche\" data-fiche=\"7\"><details name=\"schema-partage\" data-schema=\"genou\"><summary><span aria-hidden=\"true\">3D</span> Cartilage et épanchement</summary></details></div>","","","","<div class=\"anatomie-fiche\" data-fiche=\"11\"><details name=\"schema-partage\" data-schema=\"siah\"><summary><span aria-hidden=\"true\">3D</span> SIADH et hyponatrémie</summary></details><details name=\"schema-partage\" data-schema=\"musca\"><summary><span aria-hidden=\"true\">3D</span> Effets anticholinergiques</summary></details></div>","","","","<div class=\"anatomie-fiche\" data-fiche=\"15\"><details name=\"schema-partage\" data-schema=\"musca\"><summary><span aria-hidden=\"true\">3D</span> Effets anticholinergiques</summary></details></div>","<div class=\"anatomie-fiche\" data-fiche=\"16\"><details name=\"schema-partage\" data-schema=\"siah\"><summary><span aria-hidden=\"true\">3D</span> SIADH et hyponatrémie</summary></details><details name=\"schema-partage\" data-schema=\"musca\"><summary><span aria-hidden=\"true\">3D</span> Effets anticholinergiques</summary></details></div>","","","",""])[n-1]||"":""}
     <p class="noteKey">${g(key)}</p>${flow(n)}
@@ -405,7 +406,7 @@ window.Fiches=(()=>{
     ${block(c,n===14?'noteThreshold':'noteSteps')}
     ${extras[n]&&(!details(n)||![1,14].includes(n))?block(extras[n],'noteExtra'):''}
     ${n===14?'<p class="noteFormula"><b>Perte de poids (%)</b> = (poids de référence − poids actuel) × 100 / poids de référence.</p>':''}
-    <aside class="noteTrap"><b>Piège à éviter</b>${g(trap)}</aside>
+    <aside class="noteTrap"><b>Piège à éviter</b>${g(trap)}${window.EvcReperes?.tools('ch:'+n)||''}</aside>
     ${details(n)?`<section class="chapterPoints" id="chapterPoints"><h3>${examples[n]?'Application · '+e(examples[n]):'Repères pratiques'}</h3>${essentials(n)}</section>`:''}
     ${fig?'<div class="noteImage"></div>':''}
     ${details(n)&&separate?(recalling?'':`<nav id="examCase" class="ficheLinks" aria-label="Pour aller plus loin">

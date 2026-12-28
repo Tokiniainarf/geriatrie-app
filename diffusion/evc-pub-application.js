@@ -93,7 +93,7 @@ window.EvcPublic={
     <strong class="ch-row-title">${esc(ch.t)}</strong><span class="chapterTopic">${match?'→ '+esc(match.name):esc(ch.topic)}</span></span>`;
  },
  practice(n){sw('quiz',{n})},
- feedTab(videos){if(S.view==='feed')putRoute({mode:videos?'videos':'feed'},true)},
+ feedTab(videos,serie,question){if(S.view==='feed')putRoute({mode:videos?'videos':'feed',serie,question},true)},
  onIndex(){putRoute({mode:'synth'},true)},
  paper(id,n){putRoute({sujet:id,question:n>1?n:null},true)}
 };
@@ -161,8 +161,10 @@ function sw(view,opts={}){
      if(opts.locationInChapter?.has(name))route[name]=opts.locationInChapter.get(name);
    }
  }
+ if(view==='meds'&&opts.med)route.med=opts.med;
  if(view==='scores'&&opts.score)route.score=opts.score;
  if(view==='feed'&&opts.videos)route.mode='videos';
+ if(view==='feed'&&opts.serie)route={mode:'feed',serie:opts.serie,question:opts.question};
  if(view==='quiz'&&opts.n)route={mode:view,n:opts.n};
  if(view==='presentations'&&opts.n)route={mode:view,n:opts.n,page:(opts.page||0)+1};
  if(view==='sujets'&&opts.paper)route={sujet:opts.paper,question:opts.index||null};
@@ -180,10 +182,10 @@ function sw(view,opts={}){
   case 'erreurs':EvcAnnals.journal();renderReview();break;
   case 'clinique':ClinicalAssistant.init();document.dispatchEvent(new CustomEvent('entretien:actif'));break;
   case 'proto':renderProto();break;
-  case 'meds':Medicaments.render();break;
+  case 'meds':Medicaments.render(opts.med);break;
   case 'presentations':renderSlides(opts.n,opts.page);break;
   case 'podcasts':Podcasts.init();break;
-  case 'feed':BrainFeed.init(!!opts.videos);break;
+  case 'feed':BrainFeed.init(!!opts.videos,opts.serie,opts.question);break;
   case 'flash':case 'quiz':practice(view,opts.n);break;
   case 'dash':dashboard();break;
   case 'set':settings();break;
@@ -209,7 +211,9 @@ function restoreRoute(){
   }
   if(mode==='quiz'&&Number.isInteger(+args.get('n'))&&GuideEVC[Number(args.get('n'))-1])return sw('quiz',{n:Number(args.get('n'))});
   if(mode==='presentations'&&GuideEVC[Number(args.get('n'))-1])return sw(mode,{n:Number(args.get('n')),page:Math.max(0,Math.min(3,Number(args.get('page'))-1||0))});
+  if(mode==='meds')return sw('meds',{med:args.get('med')?.slice(0,100)});
   if(mode==='scores'||args.get('onglet')==='scores')return sw('scores',{score:args.get('score')});
+  if(mode==='feed'&&EvcAnnals.feed.subjects().some(s=>s.id===args.get('serie')))return sw('feed',{serie:args.get('serie'),question:Number(args.get('question'))||1});
   if(mode==='videos')return sw('feed',{videos:true});
   sw(mode==='blanc'?'sujets':mode==='notebook'?'presentations':mode||'home');
  }finally{navigating=false}
@@ -239,12 +243,12 @@ function onSearch(query){
   const d=window.Essentiels[n]||{};
   if(match([n,g[0],JSON.stringify(Fiches.cards[i].slice(0,6)),JSON.stringify(d.lignes)].join(' ')))list.push(['Fiche '+n+' · '+g[0],()=>Fiches.choose(n)]);
  });
- for(const row of CALCULATEURS)if(match(row.nom+' '+row.usage+' '+row.id))list.push(['Score · '+row.nom,()=>sw('scores',{score:row.id})]);
+ for(const row of CALCULATEURS)if(match(row.nom+' '+row.usage+' '+row.id+' '+(window.EvcReperes?.keywords('score:'+row.id)||'')))list.push(['Score · '+row.nom,()=>sw('scores',{score:row.id})]);
  for(const deck of NotebookUI.list())if(match('PowerPoint '+deck.title))list.push(['Présentation · '+deck.title,()=>{sw('presentations');NotebookUI.open(deck.id)}]);
  for(const pod of PODCASTS_DATA)if(match('Podcast '+pod.title))list.push(['Podcast · '+pod.title,()=>{
    sw('podcasts');Podcasts.reset();byId('podSearch').value=pod.title;Podcasts.filter();
  }]);
- for(const row of Medicaments.records)if(match(row.dci+' '+row.brand))list.push(['Médicament · '+row.dci,()=>Medicaments.open(row.dci)]);
+ for(const row of Medicaments.records)if(match(row.dci+' '+row.brand+' '+(window.EvcReperes?.keywords('med:'+row.dci)||'')))list.push(['Médicament · '+row.dci,()=>Medicaments.open(row.dci)]);
  for(const row of [...EvcAnnals.trainingCatalogue(),...EvcAnnals.catalogue()])if(match([row.title,row.tags,row.text].join(' ')))list.push([row.title,()=>EvcAnnals.open(row.session,row.index)]);
  for(const [label,action] of list.slice(0,40)){
   const b=document.createElement('button');b.textContent=label;b.onclick=action;root.appendChild(b);
@@ -381,7 +385,7 @@ function trainBody(n,i,row){
    <strong>Question ${i+1}</strong><p>${esc(prompt)}</p>
    ${draftBox('evc.public.cas.'+n+'.'+(i+1))}
    <details><summary>Voir le corrigé proposé</summary>${modelAnswer(answers)}
-   <aside class="solutionWhy"><b>Raisonnement</b><p>${esc(why)}</p></aside></details>
+   <aside class="solutionWhy"><b>Raisonnement</b><p>${esc(why)}</p></aside>${window.EvcReperes?.group('ch:'+n)||''}</details>
   </div>`
 }
 function renderChapter(n,locationInChapter){
@@ -412,6 +416,8 @@ function renderChapter(n,locationInChapter){
    let sub=0;
    return `<section class="guidePart" id="etape-${i+1}" data-index="${i+1}" tabindex="-1">
     <h2><span>${i+1}</span>${esc(heading)}</h2>
+    ${window.EvcReperes?.group('part:'+n+'-'+(i+1))||''}
+    ${window.EvcReperes?.tools('part:'+n+'-'+(i+1))||''}
     ${lesson?body.map(b=>b.sub?
       `<h3 class="courseSub" id="etape-${i+1}-${++sub}" data-subindex="${sub}" tabindex="-1">${guideText(b.sub)}</h3>`:
       courseBody(b,n,heading)).join(''):trainBody(n,i,GuideTraining[n][i])}</section>`;
@@ -421,6 +427,7 @@ function renderChapter(n,locationInChapter){
  <article class="guideChapter ${lesson?'longLesson':'trainingChapter'}">
  <div class="guideEyebrow">Chapitre ${String(n).padStart(2,'0')} · ${label}</div>
  <h1>${esc(lesson?.title||g[0])}</h1>
+ ${window.EvcReperes?.group('ch:'+n)||''}
  ${mark?`<button class="continueReading" data-part="${mark.part}">Reprendre au point ${mark.part} · ${esc(mark.name)} ↓</button>`:''}
  ${lesson?`<p class="courseLead">${guideText(lesson.lead)}</p>`:`<div class="guideIntro"><b>Cas fictif</b> ${esc(g[3])}</div>`}
  <div class="guideActions">
@@ -623,6 +630,7 @@ function renderSlides(n,page=0){
  for(const el of root.children)el.hidden=!!g;
  if(!g)return NotebookUI.renderHub(true);
  root.insertAdjacentHTML('beforeend',`<section class="studyPanel"><h1>${esc(g[0])}</h1><nav class="guideChoices"><button onclick="sw('presentations')">Sommaire</button><span>Vue ${page+1} / 4</span></nav>
+ ${window.EvcReperes?.group('ch:'+n)||''}
  <section class="guideSlide" id="slideText" aria-live="polite">
  <h2>${esc(page?g[page*2+2]:g[1])}</h2><p>${esc(page?g[page*2+3]:g[3])}</p>
  ${page===1?buildFigureBlock(n):page===0?Fiches.flow(n):''}</section>
@@ -794,7 +802,7 @@ function guideQuestion(n){
  return `<article class="guideQuiz chapterPractice"><small>Cas clinique fictif · ${esc(g[1])}</small>
  <p>${esc(g[3])}${observation?' '+esc(observation):''}</p>
  <h2>${esc(ask)}</h2>${draftBox('evc.public.cas.'+n+'.1','caseDraft')}
- <details><summary>Voir le corrigé proposé</summary>${modelAnswer(answers)}<aside class="solutionWhy"><b>${esc(title)}</b><p>${esc(why)}</p></aside></details>
+ <details><summary>Voir le corrigé proposé</summary>${modelAnswer(answers)}<aside class="solutionWhy"><b>${esc(title)}</b><p>${esc(why)}</p></aside>${window.EvcReperes?.group('ch:'+n)||''}</details>
  </article>`
 }
 function practice(view,number){
@@ -812,6 +820,7 @@ function practice(view,number){
  <h2>${esc(prompt)}</h2>
  ${active?draftBox('evc.public.draft.'+n,'practiceDraft'):''}
  <details><summary>Vérifier ma réponse</summary>${modelAnswer(answer)}
+ ${window.EvcReperes?.group('ch:'+n)||''}
  <div id="cardAction" class="guideChoices" role="status"><button onclick="assessPractice(${n},false)">À revoir</button><button onclick="assessPractice(${n},true)">J’avais trouvé</button></div>
  </details></article>
  ${active&&n<=17?guideQuestion(n):''}
@@ -862,12 +871,12 @@ function renderProto(){
 function filterProto(){
  const q=Pocket.normal(byId('protoSearch').value);
  const list=PROTOCOLES_HAS_OFFICIELS.filter(p=>Pocket.normal(p.title+' '+p.keywords+' '+p.scope).includes(q));
- byId('protoContent').innerHTML='<div class="studyPanel">'+(list.map(p=>`<details ${list.length===1?'open':''}><summary>${esc(p.title)}</summary><p>${esc(p.scope)}</p><ol>${p.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol>${p.alert?'<p>'+esc(p.alert)+'</p>':''}<a href="${esc(p.sourceUrl)}" rel="noopener noreferrer" target="_blank">HAS · ${esc(p.date)} ↗</a></details>`).join('')||'Aucun résultat.')+'</div>';
+ byId('protoContent').innerHTML='<div class="studyPanel">'+(list.map(p=>`<details ${list.length===1?'open':''}><summary>${esc(p.title)} ${window.EvcReperes?.stamp('proto:'+p.id)||''}</summary>${window.EvcReperes?.group('proto:'+p.id)||''}<p>${esc(p.scope)}</p><ol>${p.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol>${p.alert?'<p>'+esc(p.alert)+'</p>':''}<a href="${esc(p.sourceUrl)}" rel="noopener noreferrer" target="_blank">HAS · ${esc(p.date)} ↗</a></details>`).join('')||'Aucun résultat.')+'</div>';
 }
 function dictionary(){
  showPanel('dict','Dictionnaire',`<input class="guideInput" type="search" placeholder="Abréviation ou définition" aria-label="Rechercher une définition" id="dictionarySearch"><dl id="dictionaryList"></dl>`);
  const search=byId('dictionarySearch');
- search.oninput=()=>{byId('dictionaryList').innerHTML=Object.entries(terms).filter(row=>Pocket.normal(row.join(' ')).includes(Pocket.normal(search.value))).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')||'Aucun résultat.'};
+ search.oninput=()=>{byId('dictionaryList').innerHTML=Object.entries({...terms,...(window.EvcReperes?.definitions||{})}).filter(row=>Pocket.normal(row.join(' ')).includes(Pocket.normal(search.value))).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}${window.EvcReperes?.group('term:'+k)||''}${window.EvcReperes?.tools('term:'+k)||''}</dd>`).join('')||'Aucun résultat.'};
  search.oninput();
 }
 

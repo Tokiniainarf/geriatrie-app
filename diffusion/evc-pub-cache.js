@@ -4,9 +4,9 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="8ff86228027ea66d";
+const version="5eb4aad70e4bdbe8";
 const manifest={
-  "brainfeed.js": "2bc917485d35e9076e99eca0b3128e97c96bf0632a889c9e246c770be2bd837b",
+  "brainfeed.js": "83cd2b2d6b77d14f5b1a417eabc79ea8d6448da4b3603988bfa283618c55c6e8",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
   "clinical-entretien.css": "de128f910cacb599ebd6eb3d363fd13389e550aa9caed5a6ee6f135a9bbc2fb7",
   "clinical-entretien.js": "0c4dd1a7ca056b65511905c8bc4492eb53d680a30b8e6c0c351cbaf8f61bbe88",
@@ -70,7 +70,7 @@ const manifest={
   "diffusion/evc-med-volume-temoin.jpg": "ccd16755fb063bcb3cc54a1b64df7e9bbdf400df33874c7b686578ff0e07139d",
   "diffusion/evc-pub-annales.js": "b04decc51340b8362b862819c4e65805651b09af8e512efd9f44cef89a0e9138",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
-  "diffusion/evc-pub-application.js": "46452d137c3dbd89315e8f9c3d301289d1606d754fd753d0305ba4c419403542",
+  "diffusion/evc-pub-application.js": "6518ff420fdc4a1525bc6db0bdd5488c0fc9a4b640245f88718bcacdebe740d1",
   "diffusion/evc-pub-base.js": "5d66a7e58ae1d8ed698daf3b6e41c15451736f1193e74d17042b818acd917818",
   "diffusion/evc-pub-cartes.js": "da3c82476a71c9eba26df68148acef3aea9ee82ae76911f8e7818831e57e97d5",
   "diffusion/evc-pub-cognition.js": "f831f3eceaa1fa60fedc6424dc10d1e42f89ab99928da2cd2de0ebb1d8d210fa",
@@ -86,12 +86,12 @@ const manifest={
   "diffusion/evc-pub-manuel.js": "50e4ac948c3b53926cf32aabe341622da386f6d87bafb66aec3389cb617567fe",
   "diffusion/evc-pub-mouvement.js": "97f99339b352dfb8c40897ae054ff301afbba8fe4e7b1934014d3ebc0d421cf5",
   "diffusion/evc-pub-outils.js": "6377cc1e86232ca1decb15ef72643f239d49c95e8f02429435e51c6982e6da55",
-  "diffusion/evc-pub-pharmacie.js": "b7981bde3c995cd437ad842ce63b712a9091e708eef527f131920f7aaab22b50",
+  "diffusion/evc-pub-pharmacie.js": "99628f2a723acd165222646dd36c062454666638b190cfa3930bf682f3a24ac4",
   "diffusion/evc-pub-planches.js": "d682547576b506cc980437331dfc42ebe518abaf81877296feb83b81b1a35352",
   "diffusion/evc-pub-pptxgen.js": "ed06ddba7c1827b41f272e62a9430390a6c2e3e0559c2cfbd7625c3916e15f89",
   "diffusion/evc-pub-references.js": "3dca2f30e229f6fa4af45c6a9453ab837d3febbe7a60154247db065e12ffcccb",
   "diffusion/evc-pub-reperes.js": "03af4640a8f3ad5eddcaafa7707da7eb6ee221a74f9188e61536be9ccf90bef8",
-  "diffusion/evc-pub-scores.js": "924f68324831c164d0bca5d2a1bf39ec8af1398e684816b5f3812937d6b2e377",
+  "diffusion/evc-pub-scores.js": "e3efa17ea90897f08383ccd62ac979fdb1a66f72fdcede744fcd6dd492786519",
   "diffusion/evc-pub-soins.js": "5e0d76d14be58d71297e3207d6518c3d95c55e0575dd388798bcb461afbbe987",
   "diffusion/evc-pub-studio.css": "879586e478955244e4c543767bbdbd3f2380018b50a9e035175063a936b9418e",
   "diffusion/evc-pub-supports.css": "3d342e3ee6f75d179e89d7a685ae83c19fcb36e8f72ca469eaa45937f6cfa554",
@@ -102,10 +102,11 @@ const manifest={
   "essentiels-b.js": "1e43fbc4a8ef5ba41d96554166b8b5495c0cd8a5aa4323b9db86966c72874b1b",
   "essentiels-c.js": "d2468c89a2e2fba5c78602e725b5c5e56de079cb167f90968efd619d61d87eec",
   "essentiels.css": "ac4915ce47c9b68d93ae215e0078a4947064e4af3c4ae4ed0e256503de91756b",
-  "evc-annales.css": "f4d1da58f4a076a0d87f8f18a762a6e3d30cdb5da4a7fe5832e335af971c913e",
-  "evc-annales.js": "0a191d28a842854250da500cb502c9247518a5d379cef87e110d0d333f51b5be",
+  "evc-annales.css": "ada3892602424e1d26716b32068b6a3694864737c7e723bd7d5a4a5713ce2c05",
+  "evc-annales.js": "3c74035ce9c3b6b0df83f43bef2ed204e5556f43db27ab7bba29f5cf9fb79753",
+  "evc-reperes.js": "3142be79bd2c246f8a59aa38b709fc7cfd176f8e854e26bf26eb2967d64a314d",
   "evc-series.js": "82d9d4cababc6205dd1c3a3ce0130b0820573af7911cd90729e9c6700c955545",
-  "fiches.js": "856715ce92a3a92e50fcb9e64e47eac80595a18cb649a9ce46700d4cfb7beb31",
+  "fiches.js": "e661fa20ceb79d5702003e1047b01ceef7647dbdf13b0a88fe7f7c8560bc563d",
   "manuel-evc.css": "ef2504bce78e3dc9543d785a22326ffa13a7c14e4b7a8210e810a4bc6b2b0192",
   "mobile.css": "f1bc2219637ec6981c93cf163c4fab56b5fec4cbd0c33ac5b316caa2257f6272",
   "neurogarde/credits-3d.txt": "a2645075dbd566429ead3f20df36b917785caf81c1e496cf915a82027658b23e",
@@ -344,8 +345,8 @@ const manifest={
   "neurogarde/src/parcours.js": "2ac15732691c70a5c23b50f05f9b020c210d03b18bb0ec23076303b69d0d163c",
   "neurogarde/style.css": "c46fb0026f2241470525e6ee6c54cc78ee03422f688296f3d6fe3ee236a5064b",
   "neurogarde/three-LICENSE.txt": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
-  "notebook-interactive.js": "dd4c3cd94ca1f971a788f45f34cacfdf609d581560cef05660effb0a6b7e0180",
-  "podcasts-app.js": "cc00dbc7b1fae948bb59743c5b6115140ffbf71e8bbf93a6381f9cf038d1360f",
+  "notebook-interactive.js": "28065c729f2d8da83185322678380eff1aec0e3ffabd919a68b924fdbc3fabc6",
+  "podcasts-app.js": "6444e3f0c69e2f177c3979a4004da8ae1bd162d662ffb1a89b63fc4838584995",
   "podcasts.css": "4185a7a5b79f5e505804782015afa79ac7231b8688a4fcd8d045efe1148ccf5f",
   "presentations.css": "fa13f2030b72c48ef74a28040a2bbf95fb4d99ae1121081345d1dc36cd556bdd",
   "protocoles-evc.css": "b28ed2efe4d56d8ff1ecc9a6fed9d750846581b7c4b3910719d0e9e0a1bda3ce",
@@ -355,9 +356,9 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "1575862ae0958c04749f151812c592090cbfaff8b2fe71d8bcfadfe75f1cc5fe",
+  "index.html": "3d0e9d7f5bbb2140ffd00b4ac2d5739eacfc2b6309eba632c035a31f522258af",
   "neurogarde/index.html": "a241390a585b3a99cbfeda98639e0729a4de9886872d1c02832c366232f44a63",
-  "actualiser.html": "4dd9b2953bb331a528537ca3f7528b90cf1a8b617f4702e065197c8fffba6b24"
+  "actualiser.html": "b2630ae0be6b433ef11a69a935a001b3a56fc8d689aed19b5006791c729c66c3"
 };
 const scope=self.registration.scope;
 const prefix='geriatrie-public-'+new URL(scope).pathname+'-';
