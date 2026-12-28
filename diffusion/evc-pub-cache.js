@@ -4,9 +4,9 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="5eb4aad70e4bdbe8";
+const version="9896d13a473a630c";
 const manifest={
-  "brainfeed.js": "83cd2b2d6b77d14f5b1a417eabc79ea8d6448da4b3603988bfa283618c55c6e8",
+  "brainfeed.js": "02a1924e9fb7548d95512f423b980362a27a8b3d22e0fd92813b1c6e2683737c",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
   "clinical-entretien.css": "de128f910cacb599ebd6eb3d363fd13389e550aa9caed5a6ee6f135a9bbc2fb7",
   "clinical-entretien.js": "0c4dd1a7ca056b65511905c8bc4492eb53d680a30b8e6c0c351cbaf8f61bbe88",
@@ -102,8 +102,8 @@ const manifest={
   "essentiels-b.js": "1e43fbc4a8ef5ba41d96554166b8b5495c0cd8a5aa4323b9db86966c72874b1b",
   "essentiels-c.js": "d2468c89a2e2fba5c78602e725b5c5e56de079cb167f90968efd619d61d87eec",
   "essentiels.css": "ac4915ce47c9b68d93ae215e0078a4947064e4af3c4ae4ed0e256503de91756b",
-  "evc-annales.css": "ada3892602424e1d26716b32068b6a3694864737c7e723bd7d5a4a5713ce2c05",
-  "evc-annales.js": "3c74035ce9c3b6b0df83f43bef2ed204e5556f43db27ab7bba29f5cf9fb79753",
+  "evc-annales.css": "f2e36c765129d78b52cb6c685b180f0ff2d3c838af4060c891fc327b2d175afb",
+  "evc-annales.js": "063dc905856f02c65bd8d4de3a70b07b414bd63516a837312212125a1af425d9",
   "evc-reperes.js": "3142be79bd2c246f8a59aa38b709fc7cfd176f8e854e26bf26eb2967d64a314d",
   "evc-series.js": "82d9d4cababc6205dd1c3a3ce0130b0820573af7911cd90729e9c6700c955545",
   "fiches.js": "e661fa20ceb79d5702003e1047b01ceef7647dbdf13b0a88fe7f7c8560bc563d",
@@ -356,9 +356,9 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "3d0e9d7f5bbb2140ffd00b4ac2d5739eacfc2b6309eba632c035a31f522258af",
+  "index.html": "9a2453c27f79d9559f4943093eb119fa38de91cf009d39ac426eefefb036497e",
   "neurogarde/index.html": "a241390a585b3a99cbfeda98639e0729a4de9886872d1c02832c366232f44a63",
-  "actualiser.html": "b2630ae0be6b433ef11a69a935a001b3a56fc8d689aed19b5006791c729c66c3"
+  "actualiser.html": "fb34c950a6ed75f13baf894de36840509201dc8201a2013fba7babd82c1afa7f"
 };
 const scope=self.registration.scope;
 const prefix='geriatrie-public-'+new URL(scope).pathname+'-';

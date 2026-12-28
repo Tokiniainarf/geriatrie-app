@@ -1099,7 +1099,7 @@ const BrainFeed = (() => {
 
   // Mode Annales du Feed. Un seul chrono, uniquement sur la carte arrêtée.
   const exam=(()=>{
-    let owner,rail,toolbar,controller,observer,session,subjects,index=-1,spent,started,timeout,settle,paused,reading,pages;
+    let owner,rail,toolbar,controller,observer,watcher,session,subjects,index=-1,spent,started,timeout,settle,paused,reading,pages;
     const durations=[0,10,20,30,45,60,90,120],bookmarks='evc.feed.position.',clockKey='evc.feed.seconds';
     const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
     const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
@@ -1107,36 +1107,791 @@ const BrainFeed = (() => {
     const parts=['Fondamentales','Pratiques'];
     const icon=(path,size=22)=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="${path}"/></svg>`;
     const prev=icon('M17 7l-5-5-5 5M12 2v20'),next=icon('M17 17l-5 5-5-5M12 22V2'),play=icon('M6 4l13 8-13 8z',16),pause=icon('M8 5v14M16 5v14',16);
-    const lines=[
-      'M0 40h45l6-9 9 18 10-42 12 57 8-24h14c9-22 17-22 26 0h46',
-      'M0 35h26c18 0 14-21 32-21s14 42 32 42 14-42 32-42 14 21 32 21h22',
-      'M0 44h30V28h24V12h24v46h24V28h24v16h50',
-      'M0 35h45C97 35 73-3 54 18c-9 12 9 26 34 43 25-17 43-31 34-43-19-21-43 17 9 17h45',
-      'M0 35h23q11 0 13-7l4-13 7 39 6-19h17l6-14 6 27 7-13h12l8-26 8 52 6-26h53',
-      'M0 44h26c12 0 14-30 30-30s17 37 34 37 11-27 30-27c13 0 12 20 24 20h32'
-    ];
+    // Repères visuels calculés à partir de la consigne et du corrigé du lecteur.
+    // Les éléments de solution restent absents du document pendant la réflexion.
+    // Un repère par question, sans donner davantage d'indices que la consigne.
+    const guidance={
+      'q2025-1-1':'Critères du syndrome',
+      'q2025-1-2':'Critères et score',
+      'q2025-1-3':'Dans l’ordre',
+      'q2025-1-4':'Doses et rappels',
+      'q2025-1-5':'Démarche à J7',
+      'q2025-1-6':'6 causes',
+      'q2025-1-7':'Données du calcul',
+      'q2025-1-8':'Choix probabiliste',
+      'q2025-1-9':'4 signes',
+      'q2025-1-10':'Test puis résultat',
+      'q2025-1-11':'3 échelles',
+      'q2025-1-12':'Un outil',
+      'q2025-1-13':'7 effets précoces',
+      'q2025-1-14':'Première ligne',
+      'q2025-1-15':'Définir le syndrome',
+      'q2025-1-16':'Quelle molécule ?',
+      'q2025-1-17':'Définition clinique',
+      'q2025-1-18':'Forme humide',
+      'q2025-1-19':'Mesure et seuils',
+      'q2025-1-20':'Après la chute',
+      'q2025-1-21':'Une échelle',
+      'q2025-1-22':'Accès à l’APA',
+      'q2025-1-23':'3 missions',
+      'q2025-1-24':'4 réponses',
+      'q2025-1-25':'5 sites',
+      'q2025-1-26':'Sens des variations',
+      'q2025-1-27':'6 complications',
+      'q2025-1-28':'Mécanisme de l’HTA',
+      'q2025-1-29':'3 étiologies',
+      'q2025-1-30':'4 formes',
+      'q2025-1-31':'2 par catégorie',
+      'q2025-1-32':'Vie quotidienne',
+      'q2025-1-33':'Options de traitement',
+      'q2025-1-34':'Axes de soins',
+      'q2025-1-35':'Tableau typique',
+      'q2024-1-1':'5 exemples',
+      'q2024-1-2':'3 éléments légaux',
+      'q2024-1-3':'Oui ou non',
+      'q2024-1-4':'Oui ou non',
+      'q2024-1-5':'2 outils',
+      'q2024-1-6':'Dose puis relais',
+      'q2024-1-7':'5 effets',
+      'q2024-1-8':'Mécanisme',
+      'q2024-1-9':'Définir la dépendance',
+      'q2024-1-10':'6 causes',
+      'q2024-1-11':'5 complications',
+      'q2024-1-12':'Trouble majeur',
+      'q2024-1-13':'2 non modifiables',
+      'q2024-1-14':'5 modifiables',
+      'q2024-1-15':'Trouble léger',
+      'q2024-1-16':'Hausse ou baisse',
+      'q2024-1-17':'4 signes cardinaux',
+      'q2024-1-18':'Outil et 4 critères',
+      'q2024-1-19':'3 critères',
+      'q2024-1-20':'2 critères',
+      'q2024-1-21':'5 paramètres',
+      'q2024-1-22':'Décrire le stade',
+      'q2024-1-23':'Seuils et délai',
+      'q2023-1-1':'3 changements et effets',
+      'q2023-1-2':'4 critères',
+      'q2023-1-3':'5 causes',
+      'q2023-1-4':'4 activités',
+      'q2023-1-5':'2 conditions',
+      'q2023-1-6':'5 aides et financeurs',
+      'q2023-1-7':'3 caractéristiques',
+      'q2023-1-8':'4 sites',
+      'q2023-1-9':'Classer les sites',
+      'q2023-1-10':'6 effets précoces',
+      'q2023-1-11':'2 différences',
+      'q2023-1-12':'2 lésions',
+      'q2023-1-13':'4 signes cardinaux',
+      'q2023-1-14':'Profil du LCS',
+      'q2023-1-15':'5 critères',
+      'q2023-1-16':'2 diagnostics',
+      'q2023-1-17':'Examen et objectif',
+      'q2023-1-18':'2 indications',
+      'q2023-1-19':'2 tests à décrire',
+      'q2023-1-20':'5 complications',
+      'q2023-1-21':'6 classes seules',
+      'q2023-1-22':'Procédure et seuils',
+      'q2023-1-23':'3 manifestations',
+      'q2023-1-24':'5 prédispositions',
+      'q2023-1-25':'Nature et stade',
+      'q2023-1-26':'4 axes',
+      'q2023-1-27':'Critères de gravité',
+      'q2023-1-28':'Cibles par jour',
+      'q2023-1-29':'Rythme par lieu',
+      'q2023-1-30':'Seuils et cibles',
+      'q2023-1-31':'2 axes',
+      'q2023-1-32':'3 étiologies',
+      'q2023-1-33':'Intra puis extra',
+      'q2023-1-34':'Classer les signes',
+      'q2023-1-35':'3 causes',
+      'q2021-1-1':'Seuils et délai',
+      'q2021-1-2':'5 manifestations',
+      'q2021-1-3':'5 critères DSM-5',
+      'q2021-1-4':'Bilan des chutes',
+      'q2021-1-5':'8 facteurs',
+      'q2021-1-6':'Première intention',
+      'q2021-1-7':'Risque par score',
+      'q2021-1-8':'3 critères',
+      'q2021-1-9':'4 tests',
+      'q2021-1-10':'Indications du scanner',
+      'q2021-1-11':'5 familles',
+      'q2021-1-12':'3 critères HAS',
+      'q2021-1-13':'Échelle et 5 critères',
+      'q2021-1-14':'5 classes',
+      'q2021-1-15':'4 stades',
+      'q2021-1-16':'6 facteurs internes',
+      'q2021-1-17':'Bilan initial',
+      'q2021-1-18':'4 classes',
+      'q2021-1-19':'3 échelles',
+      'q2021-1-20':'3 caractères',
+      'q2021-1-21':'Classe à éviter',
+      'q2021-1-22':'3 critères de Fried',
+      'q2021-1-23':'2 paramètres',
+      'q2020-1-1':'Diagnostic et indices',
+      'q2020-1-2':'Connus et à chercher',
+      'q2020-1-3':'Bilan puis traitement',
+      'q2020-1-4':'Explorer davantage ?',
+      'q2020-1-5':'Mesures sans médicament',
+      'q2020-1-6':'Décision motivée',
+      'q2020-2-1':'Profil de la douleur',
+      'q2020-2-2':'Examen physique',
+      'q2020-2-3':'Mesurer l’intensité',
+      'q2020-2-4':'Retentissement',
+      'q2020-2-5':'Signes radiologiques',
+      'q2020-2-6':'2 autres causes',
+      'q2020-2-7':'Mesures sans médicament',
+      'q2020-2-8':'Premier traitement',
+      'q2020-2-9':'Options et arguments',
+      'q2019-1-1':'Définir la répétition',
+      'q2019-1-2':'Après le séjour au sol',
+      'q2019-1-3':'Tableau clinique',
+      'q2019-1-4':'3 familles et exemples',
+      'q2019-1-5':'Seuils et délai',
+      'q2019-1-6':'Selon le contexte',
+      'q2019-1-7':'Hors routine',
+      'q2019-1-8':'2 tests',
+      'q2019-1-9':'Principes communs',
+      'q2019-2-1':'Croiser les indices',
+      'q2019-2-2':'2 mécanismes',
+      'q2019-2-3':'2 complications',
+      'q2019-2-4':'4 mécanismes',
+      'q2019-2-5':'Une échelle',
+      'q2019-2-6':'3 mesures',
+      'q2019-2-7':'Formule de l’IMC',
+      'q2019-2-8':'État nutritionnel',
+      'q2018-1-1':'Lire le bilan',
+      'q2018-1-2':'Urgence à exclure',
+      'q2018-1-3':'4 examens',
+      'q2018-1-4':'Risque et sodium',
+      'q2018-1-5':'Baisse du potassium',
+      'q2018-1-6':'Hausse du potassium',
+      'q2018-1-7':'Mécanisme probable',
+      'q2018-1-8':'Corriger le trouble',
+      'q2018-2-1':'Anomalies de la NFS',
+      'q2018-2-2':'Déficit probable',
+      'q2018-2-3':'Un seul dosage',
+      'q2018-2-4':'Relier au déficit',
+      'q2018-2-5':'Relier au résultat',
+      'q2018-2-6':'Diagnostic commun',
+      'q2018-3-1':'Nom du tableau',
+      'q2018-3-2':'Causes iatrogènes',
+      'q2018-3-3':'Imagerie urgente',
+      'q2018-3-4':'4 au maximum',
+      'q2018-3-5':'Médicament à risque',
+      'q2018-3-6':'2 autres causes',
+      'q2018-3-7':'Suivi et objectif',
+      'q2018-4-1':'Éléments du score',
+      'q2018-4-2':'Calcul du risque',
+      'q2018-4-3':'Indication motivée',
+      'q2018-4-4':'Avant traitement',
+      'q2018-4-5':'Nom de la loi',
+      'q2018-4-6':'Terme juridique',
+      'q2018-4-7':'Rôle du conjoint',
+      'q2017-1-1':'Symptômes rapportés',
+      'q2017-1-2':'Signes à rechercher',
+      'q2017-1-3':'Causes de fond',
+      'q2017-1-4':'Déclencheurs',
+      'q2017-1-5':'Bilan de poussée',
+      'q2017-1-6':'Phase aiguë',
+      'q2017-1-7':'Traitement adapté',
+      'q2017-1-8':'Suivi à domicile',
+      'q2017-1-9':'Prévention',
+      'q2017-2-1':'Définition DSM-5',
+      'q2017-2-2':'3 signes cardinaux',
+      'q2017-2-3':'Examen clinique',
+      'q2017-2-4':'Hypothèses',
+      'q2017-2-5':'Signes distinctifs',
+      'q2017-2-6':'Critères actuels',
+      'q2017-2-7':'Avec et sans médicament',
+      'q2016-1-1':'Autres signes',
+      'q2016-1-2':'Diagnostics proches',
+      'q2016-1-3':'Déclencheurs',
+      'q2016-1-4':'Bilan justifié',
+      'q2016-1-5':'Soins immédiats',
+      'q2016-1-6':'Suivi au long cours',
+      'q2015-1-1':'Agents probables',
+      'q2015-1-2':'3 signes',
+      'q2015-1-3':'5 signes de gravité',
+      'q2015-1-4':'Indices biologiques',
+      'q2015-1-5':'Bactériologie',
+      'q2015-1-6':'Antibiotiques et doses',
+      'q2015-1-7':'Autres médicaments',
+      'q2015-1-8':'Mesures de soins',
+      'q2015-1-9':'5 facteurs de terrain',
+      'q2015-1-10':'En institution',
+      'q2014-1-1':'Signes cognitifs',
+      'q2014-1-2':'Comportement',
+      'q2014-1-3':'3 traits évolutifs',
+      'q2014-1-4':'2 signes physiques',
+      'q2014-1-5':'Terrain prédisposant',
+      'q2014-1-6':'Causes iatrogènes',
+      'q2014-1-7':'Autres déclencheurs',
+      'q2014-1-8':'Complications',
+      'q2014-1-9':'Bilan initial',
+      'q2014-1-10':'Principes de soins',
+      'q2013-1-1':'Risque osseux',
+      'q2013-1-2':'Anomalie et causes',
+      'q2013-1-3':'Critères nutritionnels',
+      'q2013-1-4':'Effets du décubitus',
+      'q2013-1-5':'Prévention et 4 stades',
+      'q2013-1-6':'Règles de prescription',
+      'q2012-1-1':'Urgences à chercher',
+      'q2012-1-2':'Causes fréquentes',
+      'q2012-1-3':'Bilan en deux temps',
+      'q2012-1-4':'Risque de récidive',
+      'q2012-1-5':'Tableau post-chute',
+      'q2011-1-1':'Critères DSM-IV',
+      'q2011-1-2':'Interroger le patient',
+      'q2011-1-3':'Apport de l’aidant',
+      'q2011-1-4':'Examen et motifs',
+      'q2011-1-5':'Noms seuls',
+      'q2011-1-6':'Examens et résultats',
+      'q2011-1-7':'Traitement spécifique',
+      'q2011-1-8':'Suivi sous traitement',
+      'q2011-1-9':'Organisation au quotidien',
+      'q2011-1-10':'Manifestations à citer',
+      'q2010-1-1':'Diagnostic clinique',
+      'q2010-1-2':'Prédispositions',
+      'q2010-1-3':'Déclencheurs',
+      'q2010-1-4':'Premiers examens',
+      'q2010-1-5':'Scanner d’emblée',
+      'q2010-1-6':'Seconde intention',
+      'q2010-1-7':'Principes généraux',
+      'q2010-1-8':'Indication et stratégie',
+      'q2009-1-1':'Examen à l’arrivée',
+      'q2009-1-2':'Explorations',
+      'q2009-1-3':'Risques par mécanisme',
+      'q2009-1-4':'Conduite thérapeutique',
+      'p2025-1-1':'Hiérarchiser',
+      'p2025-1-2':'2 associations',
+      'p2025-1-3':'Examen et résultat',
+      'p2025-1-4':'Adapter et justifier',
+      'p2025-1-5':'Prescription initiale',
+      'p2025-2-1':'Ordonnance de fond',
+      'p2025-2-2':'Indices en faveur',
+      'p2025-2-3':'2 outils et emploi',
+      'p2025-2-4':'Autres causes',
+      'p2025-2-5':'Lire les D-dimères',
+      'p2025-2-6':'Confirmer le diagnostic',
+      'p2025-2-7':'Score et 3 signes',
+      'p2025-2-8':'Dix jours à prescrire',
+      'p2025-2-9':'Prévenir les risques',
+      'p2025-3-1':'Signes de gravité',
+      'p2025-3-2':'Diagnostic retenu',
+      'p2025-3-3':'Réponse motivée',
+      'p2025-3-4':'À l’arrivée',
+      'p2025-3-5':'Choix et durée',
+      'p2025-3-6':'Indication de SMR',
+      'p2025-4-1':'Diagnostic et gravité',
+      'p2025-4-2':'Médicaments et risques',
+      'p2025-4-3':'Facteurs et gravité',
+      'p2025-4-4':'Critères et contexte',
+      'p2025-4-5':'Tests puis bilan',
+      'p2024-1-1':'Avant de poursuivre',
+      'p2024-1-2':'Garder ou arrêter ?',
+      'p2024-1-3':'Créatinine et contexte',
+      'p2024-1-4':'Expliquer le sodium',
+      'p2024-1-5':'Interpréter la CRP',
+      'p2024-1-6':'Bilan à ce stade',
+      'p2024-1-7':'Premières 24 h',
+      'p2024-1-8':'Diagnostic et indices',
+      'p2024-1-9':'Déclencheurs présents',
+      'p2024-1-10':'2 autres facteurs',
+      'p2024-1-11':'Adapter les soins',
+      'p2024-1-12':'Nouvelle hypothèse',
+      'p2024-2-1':'Discuter le stade',
+      'p2024-2-2':'Discuter l’IMC',
+      'p2024-2-3':'Relier au cas',
+      'p2024-2-4':'Arguments contre',
+      'p2024-2-5':'Plan de soins',
+      'p2024-2-6':'Justifier le recours',
+      'p2023-1-1':'Mécanismes et indices',
+      'p2023-1-2':'Qualifier la baisse',
+      'p2023-1-3':'Indices en faveur',
+      'p2023-1-4':'Objectifs de l’IRM',
+      'p2023-1-5':'Médical et social',
+      'p2023-1-6':'Trouble suspecté',
+      'p2023-1-7':'Lire l’ECG',
+      'p2023-1-8':'Lire la coupe',
+      'p2023-2-1':'Urgence et ordonnance',
+      'p2023-2-2':'2 mécanismes',
+      'p2023-2-3':'Pertinence du choix',
+      'p2023-2-4':'Trouble et cause',
+      'p2023-2-5':'Sortie et encadrement',
+      'p2023-2-6':'Après réintroduction',
+      'p2023-3-1':'Terrain de chute',
+      'p2023-3-2':'Un effet par traitement',
+      'p2023-3-3':'Complications aiguës',
+      'p2023-3-4':'Anomalies et causes',
+      'p2023-3-5':'Décisions à 24 h',
+      'p2023-3-6':'Voie, soluté, volume',
+      'p2020-1-1':'Hypothèses et indices',
+      'p2020-1-2':'Après le bilan',
+      'p2020-1-3':'Plan des 24 h',
+      'p2020-1-4':'Réviser l’ordonnance',
+      'p2020-1-5':'Étapes de décision',
+      'p2020-2-1':'Premières mesures',
+      'p2020-2-2':'Réviser les hypothèses',
+      'p2020-2-3':'Diagnostic et soins',
+      'p2020-2-4':'Causes et bilan',
+      'p2019-1-1':'Indices du récit',
+      'p2019-1-2':'Critères à compléter',
+      'p2019-1-3':'Formes cliniques',
+      'p2019-1-4':'Déclencheurs et causes',
+      'p2019-1-5':'Examen justifié',
+      'p2019-1-6':'Lire l’ECG',
+      'p2019-1-7':'Diagnostic retenu',
+      'p2019-1-8':'Biologie urgente',
+      'p2019-1-9':'Indication et emploi',
+      'p2019-1-10':'Nouveaux syndromes',
+      'p2018-1-1':'NFS et réticulocytes',
+      'p2018-1-2':'2 examens',
+      'p2018-1-3':'Calcul et sens',
+      'p2018-1-4':'Évaluation clinique',
+      'p2018-1-5':'2 signes physiques',
+      'p2018-1-6':'4 anomalies',
+      'p2018-1-7':'8 facteurs',
+      'p2018-1-8':'2 médicaments',
+      'p2018-1-9':'Cause des myalgies',
+      'p2018-1-10':'Retour à domicile',
+      'p2018-2-1':'Signes présents',
+      'p2018-2-2':'2 points à préciser',
+      'p2018-2-3':'6 éléments',
+      'p2018-2-4':'10 au maximum',
+      'p2018-2-5':'Famille à choisir',
+      'p2018-2-6':'Adapter sans délai',
+      'p2018-3-1':'Première hypothèse',
+      'p2018-3-2':'Examen décisif',
+      'p2018-3-3':'4 au maximum',
+      'p2018-3-4':'Traitement immédiat',
+      'p2018-3-5':'3 paramètres',
+      'p2018-4-1':'Définir la répétition',
+      'p2018-4-2':'3 indices',
+      'p2018-4-3':'3 examens',
+      'p2018-4-4':'Bilan anormal',
+      'p2018-4-5':'Révision justifiée',
+      'p2018-4-6':'Risque psychologique',
+      'p2017-1-1':'Caractères du souffle',
+      'p2017-1-2':'Donnée manquante',
+      'p2017-1-3':'Lecture de l’ECG',
+      'p2017-1-4':'Compléter le bilan',
+      'p2017-1-5':'Urgence et justification',
+      'p2017-1-6':'Intervention et motif',
+      'p2017-1-7':'Lire la NFS',
+      'p2017-1-8':'Chercher la cause',
+      'p2017-1-9':'2 priorités',
+      'p2017-2-1':'3 hypothèses',
+      'p2017-2-2':'Examen à compléter',
+      'p2017-2-3':'But de chaque examen',
+      'p2017-2-4':'Geste à double visée',
+      'p2017-2-5':'Cause, bilan et soins',
+      'p2017-2-6':'Mécanismes en jeu',
+      'p2017-2-7':'Diagnostic et stratégie',
+      'p2017-2-8':'Nutrition et albumine',
+      'p2017-2-9':'Soins par étapes',
+      'p2016-1-1':'Facteurs de chute',
+      'p2016-1-2':'Biologie initiale',
+      'p2016-1-3':'Imagerie et indications',
+      'p2016-1-4':'Hypothèses à ce stade',
+      'p2016-1-5':'Urgence par hypothèse',
+      'p2016-1-6':'Causes probables',
+      'p2016-1-7':'Sortie et ordonnance',
+      'p2015-1-1':'État et arguments',
+      'p2015-1-2':'Causes suspectées',
+      'p2015-1-3':'Bilan nutritionnel',
+      'p2015-1-4':'Bilan et médicaments',
+      'p2015-1-5':'3 domaines et outils',
+      'p2015-1-6':'Adapter l’ordonnance',
+      'p2015-1-7':'Aider à domicile',
+      'p2014-1-1':'5 hypothèses',
+      'p2014-1-2':'Diagnostic et séquence',
+      'p2014-1-3':'Autres examens',
+      'p2014-1-4':'Risques aigus',
+      'p2014-1-5':'Traitement proposé',
+      'p2014-1-6':'Soins sur 48 h',
+      'p2014-1-7':'Décision et conditions',
+      'p2014-1-8':'Bilan et suite des soins',
+      'p2014-1-9':'Trier les traitements',
+      'p2013-1-1':'Expliquer les chutes',
+      'p2013-1-2':'Un seul examen',
+      'p2013-1-3':'Interpréter le bilan',
+      'p2013-1-4':'Ordonnance sur 24 h',
+      'p2013-1-5':'Diagnostic argumenté',
+      'p2013-1-6':'2 examens',
+      'p2013-1-7':'Tests brefs',
+      'p2013-1-8':'Profil des erreurs',
+      'p2013-1-9':'Classement pour l’APA',
+      'p2012-1-1':'Syndrome et causes',
+      'p2012-1-2':'Interpréter et prescrire',
+      'p2012-1-3':'Hypothèse et contrôle',
+      'p2012-1-4':'Syndrome et orientation',
+      'p2012-1-5':'Aides et financement',
+      'p2011-1-1':'4 examens',
+      'p2011-1-2':'Expliquer la valeur',
+      'p2011-1-3':'Réagir à l’INR',
+      'p2011-1-4':'Contrôles cliniques',
+      'p2011-1-5':'Biologie sur 24 h',
+      'p2011-1-6':'Imagerie et motif',
+      'p2011-1-7':'Lire l’hémogramme',
+      'p2011-1-8':'Poursuivre le bilan',
+      'p2011-1-9':'Recherche de cause',
+      'p2011-1-10':'Conseils au retour',
+      'p2010-1-1':'Urgences vitales',
+      'p2010-1-2':'Explorations urgentes',
+      'p2010-1-3':'Soins immédiats',
+      'p2010-1-4':'4 causes',
+      'p2010-1-5':'Facteurs de chute',
+      'p2010-1-6':'Consignes à l’équipe',
+      'p2010-1-7':'Mesurer l’autonomie',
+      'p2010-1-8':'Aides au retour',
+      'p2009-1-1':'Terrain et cause',
+      'p2009-1-2':'Étiologie et indices',
+      'p2009-1-3':'Tests cognitifs',
+      'p2009-1-4':'Indices de fragilité',
+      'p2009-1-5':'Hypothèse et soins',
+    };
+    function promptFocus(t){
+      const label=guidance[t.id]||'À résoudre';
+      const n=label.match(/(?:^| et )([2-9]|10) /);
+      return [label,t.id==='q2025-1-31'?0:Number(n?.[1]||0)];
+    }
+    function cue(t){
+      const [word,n]=promptFocus(t);
+      const slots=n?Array.from({length:n},(_,i)=>`<i style="--j:${i}"></i>`).join(''):'';
+      return `<div class="eaCue"><strong>${esc(word)}</strong>${slots?'<span aria-hidden="true">'+slots+'</span>':''}</div>`;
+    }
+    function underline(root,pattern){
+      if(!root)return;
+      const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+      let node;
+      while((node=walker.nextNode())){
+        const m=node.nodeValue.match(pattern);if(!m)continue;
+        const tail=node.splitText(m.index);tail.splitText(m[0].length);
+        const mark=document.createElement('mark');mark.textContent=tail.nodeValue;tail.replaceWith(mark);return true;
+      }
+    }
+    const act=/\b(?:précisez|donnez|décrivez|expliquez|citez|nommez|calculez|indiquez|proposez|justifiez|argumentez|relevez|recherchez|analysez|identifiez|définissez|interprétez)\b|énumérez|mécanisme|propriété pharmacologique|oui ou non|critères|conduite à tenir|hypothèse|diagnostic|précaution|traitement|démarche|signes|précisez|définit|famille|proposez|interventions|distinguez|caractérisez|explorations|examens|indices|choisissez|décidez|commentez|calcul|modalités|mécanismes|manifestations|anomalies|facteurs|retentissement|classe|conditions|mesurez|nommez|estimez|réagissez|recherchez|est-il|retenez|complétez|détaillez|organisez|suggèrent/i;
+    function preparePrompt(el,t){
+      const [,n]=promptFocus(t),q=el.querySelector('h2');
+      const digit=['','','deux','trois','quatre','cinq','six','sept','huit','neuf','dix'][n];
+      const count=n&&new RegExp('(?:^|(?<=\\s))('+n+'|'+digit+')(?:\\s+(?:grandes? |principales? |autres? )?[a-zéèêàâîôùûç-]+)?(?![a-z0-9])','iu');
+      if(!n||!underline(q,count))underline(q,act);
+    }
+    // Petites scènes vectorielles originales. Le mouvement porte sur la fonction
+    // illustrée, par exemple le ralentissement du transit ou la rétention.
+    const drawings={
+     salive:`<path fill="#f1aaa1" d="M5 31Q21 19 26 21L32 24Q39 17 45 22L59 31Q49 48 32 48T5 31Z"/><path d="M6 31Q32 37 58 31"/><path class="edDry" fill="#60c5ea" d="M43 40q-12 15 0 16 11-2 0-16Z"/><path class="edShow" d="M22 35l2 5-2 4m15-9-2 6 2 6"/>`,
+     bowel:`<path d="M13 44V20Q13 11 22 13H46Q53 13 52 21V42Q52 48 45 48H34V57" stroke="#984c47" stroke-width="12"/><path d="M13 44V20Q13 11 22 13H46Q53 13 52 21V42Q52 48 45 48H34V57" stroke="#f5af99" stroke-width="8"/><path d="M23 27h13q8 0 3 6H25q-6 4 0 8h12" stroke="#cd7d64" stroke-width="5"/><path d="M7 25h5m-5 9h5m13-27v6m12-6v6m15 17h6m-7 9h6"/><circle class="edSlow" cx="32" cy="13" r="4" fill="#824437"/>`,
+     bladder:`<path d="M13 6q0 12 9 18M51 6q0 12-9 18M29 46v13m6-13v13"/><path class="edFill" d="M11 28C11 9 53 9 53 28Q53 48 32 50Q11 48 11 28" fill="#edb866"/><path d="M15 27q15 4 34 0" opacity=".6"/><path class="edShow" stroke="#b53f3e" stroke-width="4" d="M25 54h14"/>`,
+     focus:`<path fill="#fff" d="M4 31Q32 0 60 31Q32 62 4 31Z"/><circle cx="32" cy="31" r="12" fill="#72cad2"/><circle class="edBlur" cx="32" cy="31" r="7" fill="#183c52"/><path class="edShow" d="M6 16V9h8m36 0h8v7M6 46v7h8m36 0h8v-7"/>`,
+     thought:`<path d="M19 54v-9C3 34 10 8 31 8q18 0 20 18l6 10-6 2v9H39v9" fill="#e1dcff"/><path class="edPath" pathLength="1" d="M14 30q12-22 19-9t-6 10q-6-2 5-12t10 14q-1 6-10 5" stroke="#7353bd" stroke-width="3"/><circle cx="42" cy="29" r="1.5" fill="#214566"/>`,
+     scale:`<rect x="7" y="9" width="50" height="46" rx="9" fill="#c6e8df"/><path d="M17 25q15-21 30 0l-7 7H24Z" fill="#fff"/><path d="M32 30V19" stroke-width="3" class="edNeedle"/><path d="M18 41v6m28-6v6"/>`,
+     energy:`<rect x="6" y="19" width="48" height="26" rx="5" fill="#fff"/><path d="M56 27h3v10h-3"/><rect class="edDrain" x="11" y="24" width="10" height="16" rx="2" fill="#e49353" stroke="none"/>`,
+     muscle:`<path d="M5 38l9-24 13-4 5 7-10 7-2 9c10-7 20-4 24 1l10-4 5 19q-17 8-46 0Z" fill="#edaf89"/><path class="edFlex" d="M23 39q6-15 18-3m-7 9q6 0 10-4"/><path class="edShow" d="M39 15v7m9-4-4 6"/>`,
+     walking:`<g fill="#72beb1"><path class="edStep" d="M17 30C2 4 35 6 28 29l-2 7H16Zm0 10h10v4q-5 10-10 0Z"/><path class="edStep2" d="M46 20C60-4 29-4 36 19l2 7h10zm0 10H36v4q6 10 10 0Z"/></g><path d="M14 57h35" stroke-dasharray="3 5"/>`,
+     grip:`<rect x="27" y="8" width="25" height="43" rx="6" fill="#99d2d5"/><rect x="34" y="16" width="10" height="26" rx="4" fill="white"/><g class="edFlex" fill="#eeb887"><path d="M13 57q3-6-3-15Q3 23 14 23l8 6V16q0-5 5-5h10q7 0 5 7 6 4 1 10 6 3 0 9 4 7-6 10l-6 10"/><path d="M27 19h15m-15 9h16m-16 9h16"/></g>`,
+     heart:`<path class="edBeat" d="M32 54C-21 14 23 0 32 20 42 0 84 14 32 54Z" fill="#ee9c9b"/><path class="edPath" pathLength="1" d="M3 32h18l6-9 7 19 6-10h21"/>`,
+     lungs:`<path d="M32 6v22m-13 9 13-12 13 12" stroke-width="5"/><g class="edFlex" fill="#ffb6ab"><path d="M27 16Q12 11 6 44T27 44ZM37 16Q52 11 58 44T37 44Z"/></g><path d="M17 40l10-11m10 0 10 11"/>`,
+     pill:`<g class="edRoll" transform="rotate(-40 32 32)"><rect x="6" y="20" width="52" height="24" rx="12" fill="#fff"/><path d="M31 20H18a12 12 0 0 0 0 24h13Z" fill="#7dc7af"/></g><path d="m43 52 5 5 11-13" class="edPath" pathLength="1"/>`,
+     pressure:`<path fill="#f2bc93" d="M4 36q11-4 16 0q12 6 24 0q5-4 16 0v15H4z"/><path fill="#cf7670" d="M4 51h56v8H4z"/><g class="edDown"><path d="M32 6v23M21 19l11 11 11-11" stroke-width="4"/><rect x="13" y="29" width="38" height="7" rx="3" fill="#b9c9e6"/></g>`,
+     shear:`<path fill="#f2bc93" d="M4 30h43l13 22H16z"/><path d="M5 53h55M11 16h37l-7-7m7 7-7 7" class="edPath" pathLength="1"/><path d="M19 31l11 18m0-18 10 18" stroke="#bf6451"/>`,
+     friction:`<path d="M5 46h54M5 54h54" stroke="#d88b78" stroke-width="6"/><g class="edSide"><rect x="14" y="28" width="36" height="12" rx="3" fill="#abc7ec"/><path d="M13 16h38m-31-7-7 7 7 7m24-14 7 7-7 7"/></g>`,
+     water:`<path fill="#91d2e8" d="M32 6C18 27 12 35 17 46q15 21 30 0C52 35 46 27 32 6Z"/><path class="edShow" d="M23 34q-3 9 5 12" stroke="white" stroke-width="4"/>`,
+     protein:`<path fill="#e4edfb" d="M21 10h22v39a11 11 0 0 1-22 0Z"/><path fill="#f5c762" class="edFill" d="M22 30h20v19a10 10 0 0 1-20 0Z"/><path d="M22 24h6m-6 10h6m-6 10h6M16 9h32" stroke-width="4"/>`,
+     meal:`<circle cx="32" cy="32" r="19" fill="#fff"/><circle cx="32" cy="32" r="13" stroke="#80b69f"/><path d="M5 11v17h4V11m-2 17v25M59 12q-8 9-5 20h5m0-20v41"/><path class="edPath" pathLength="1" stroke-width="7" stroke="#d69252" d="M24 32h15"/>`,
+     bone:`<path fill="#fff" d="M10 17Q5 1 20 7q8 2 8 12l18 18q13-2 12 8 0 8-9 8-4 12-13 3-4-4-2-10L17 28Q0 30 5 20Z"/><path class="edPath" pathLength="1" stroke="#a75435" d="m23 32 9-4-4 10 11-4"/>`,
+     balance:`<circle cx="32" cy="9" r="6" fill="#efa777"/><path class="edFlex" d="M32 16v18L20 53m12-19 12 19M12 19l20 6 20-9" stroke-width="5"/><path d="M8 57h48"/>`,
+     time:`<circle cx="32" cy="34" r="23" fill="white"/><path d="M32 5v5M25 5h14M32 34h12"/><path class="edTick" stroke-width="4" d="M32 34V17"/>`,
+     age:`<path class="edPath" pathLength="1" d="M7 52V9m0 43h50M15 43l12-9 9 2 18-22m-11 0h11v11" stroke-width="3"/>`,
+     merge:`<circle cx="12" cy="16" r="7" fill="#e5a56d"/><circle cx="12" cy="48" r="7" fill="#92cfc6"/><path class="edPath" pathLength="1" d="M20 16q9 0 12 16H47M20 48q9 0 12-16"/><circle cx="52" cy="32" r="8" fill="#c4b5e3"/>`,
+     care:`<path class="edPath" pathLength="1" d="M4 32l10-8 10 9 13-3q11 0 4 7l-11 5h13l12-10q10 0 3 8L44 53H20L5 44"/><path fill="#9adac6" d="M29 5h10v8h8v10h-8v7H29v-7h-8V13h8Z"/>`
+    };
+    Object.assign(drawings,{
+      leak:`<path d="M13 6q0 12 9 18M51 6q0 12-9 18M29 40v10m6-10v10"/><path d="M11 25C11 9 53 9 53 25Q53 43 32 43Q11 43 11 25" fill="#edb866"/><path fill="#65c7ec" class="edLeak" d="M32 46q-10 13 0 14 10-1 0-14Z"/>`,
+      rest:`<path d="M6 17v34m52-12v12M6 39h52q2-12-9-12H29v12" fill="#9adac6"/><circle cx="18" cy="31" r="6" fill="#ecaf93"/><path class="edPath" pathLength="1" d="M36 8v14m-5-6 5 6 5-6" stroke-width="4"/>`,
+      up:`<path d="M9 49h46" stroke="#90b0ca" stroke-dasharray="3 4"/><g stroke="#7d387d" stroke-width="5" class="edHigher"><path d="M32 48V12m-13 13 13-13 13 13"/></g>`,
+      down:`<path d="M9 15h46" stroke="#90b0ca" stroke-dasharray="3 4"/><g stroke="#126d86" stroke-width="5" class="edLower"><path d="M32 16v36M19 39l13 13 13-13"/></g>`
+    });
+    const selected={
+      'q2025-1-26':'down up up','q2024-1-16':'down up up','q2023-1-14':'down up up',
+      'q2024-1-7':'salive bowel bladder focus thought',
+      'q2025-1-2':'scale energy muscle walking grip','q2023-1-2':'scale energy walking grip','q2021-1-22':'scale energy walking',
+      'q2025-1-1':'age merge balance care','q2024-1-1':'balance thought meal leak rest',
+      'q2019-2-4':'pressure shear friction water','q2023-1-27':'scale scale protein','q2024-1-19':'scale scale muscle',
+      'q2025-1-20':'balance balance walking walking'
+    };
+    function mini(key){
+      return `<svg aria-hidden="true" viewBox="0 0 64 64" class="edMini" fill="none" stroke="#213f55" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${drawings[key]}</svg>`;
+    }
+    function findDrawing(line){
+      const names=[
+        [/xérostomie|sécheresse buccale/i,'salive'],[/constipation|fécalome|transit intestinal/i,'bowel'],
+        [/rétention (aiguë )?(d.urine|urinaire)|globe vésical/i,'bladder'],[/incontinence urinaire/i,'leak'],
+        [/acuité visuelle|accommodation|vision floue|ophtalmolog/i,'focus'],
+        [/syndrome confusionnel|confusion aiguë|troubles cognitifs|inattention/i,'thought'],
+        [/perte (de |du )?poids|amaigrissement|\bIMC\b/i,'scale'],[/préhension|dynamomètre/i,'grip'],
+        [/sarcopénie|musculaire/i,'muscle'],[/épuisement|asthénie/i,'energy'],
+        [/vitesse de marche|troubles? de (la )?marche|aide à la marche/i,'walking'],
+        [/tachycardie|fréquence cardiaque|insuffisance cardiaque|fibrillation (atriale|auriculaire)/i,'heart'],
+        [/dyspnée|pneumopathie|respiratoire|SpO₂/i,'lungs'],[/révision de l.ordonnance|réévalu.*traitement|polymédication|médicaments? (à risque|favorisant)/i,'pill'],
+        [/déshydratation|hydratation|apports hydriques|natrémie|déficit (en eau|hydrique)/i,'water'],
+        [/albuminémie|bilan biologique|prélèvement sanguin|hémogramme/i,'protein'],[/dénutrition|apports (nutritionnels|alimentaires|énergétiques)|enrichissement/i,'meal'],
+        [/fracture (de|du|vertébrale)/i,'bone'],[/équilibre|chutes répétées/i,'balance']
+      ];
+      return names.find(([re])=>re.test(line))?.[1];
+    }
+
+    const casesWithMath={
+      'p2018-1-3':['Indice de masse corporelle','42|÷|1,58²','≈ 16,8 kg/m²'],
+      'p2025-4-1':['Perte de poids en six mois','(60 − 52)|÷|60|×|100','≈ 13,3 %'],
+      'p2024-1-4':['Natrémie corrigée · Katz','148|+|1,6|×|(15,7 − 5,6) / 5,6','≈ 150,9 mmol/L'],
+      'p2025-2-5':['Seuil ajusté si dosage en FEU','85|×|10|=|850 ng/mL','1 200 > 850 · EP non exclue'],
+      'p2014-1-2':['Osmolarité efficace','2|×|168|+|22','= 358 mOsm/L'],
+      'q2025-1-7':['Déficit en eau · repère à 140 mmol/L','Poids (kg)|×|Fraction d’eau|×|(160 / 140 − 1)','Volume en litres inconnu sans le poids'],
+      'q2019-2-7':['IMC après une perte de 6 %','62 × 0,94|÷|1,74²','≈ 19,25 kg/m²'],
+      'q2018-4-2':['CHA₂DS₂-VASc demandé','IC 1|+|Âge 2|+|Sexe 1','= 4 points'],
+      'q2024-1-19':['Dénutrition à partir de 70 ans','1 critère phénotypique|+|1 critère étiologique','Les deux sont nécessaires'],
+      'q2023-1-27':['Dénutrition déjà diagnostiquée','Perte de poids|ou|IMC|ou|Albuminémie','Un critère de sévérité suffit'],
+      'q2025-1-1':['Plusieurs facteurs peuvent se cumuler','Terrain prédisposant|+|Événement aigu','Risque de perte d’autonomie']
+    };
+    function formula(t){
+      const [title,values,result]=casesWithMath[t.id];
+      return `<div class="edBoard edFormula"><strong>${title}</strong><div>${values.split('|').map((x,i)=>`<span style="--j:${i}" class="${i%2?'edOperator':'edValue'}">${x}</span>`).join('')}</div>
+        <b style="--j:${values.split('|').length}">${result}</b></div>`;
+    }
+    function ordinalModel(cam){
+      const terms=cam?['1 · Début aigu et fluctuations','2 · Inattention','3 · Pensée désorganisée','4 · Vigilance altérée']:['Poids','Épuisement','Activité','Marche','Préhension'];
+      return `<div class="edBoard edTest" data-rule="${cam?'cam':'fried'}">
+       <strong>${cam?'CAM · 1 et 2, avec 3 ou 4':'Fried · 1 point par critère'}</strong>
+       <small>Exemple fictif · touche les critères présents.</small>
+       <div class="edTerms">${terms.map((v,i)=>`<button type="button" aria-pressed="false" data-criterion="${i}" style="--j:${i}">${v}</button>`).join('')}</div>
+       <output aria-live="polite"></output></div>`;
+    }
+    function updateRule(box){
+      const picks=[...box.querySelectorAll('button')].map(b=>b.getAttribute('aria-pressed')==='true');
+      const n=picks.filter(Boolean).length;
+      const title=box.dataset.rule==='cam'?
+        !picks[0]?'Critère 1 nécessaire':!picks[1]?'Critère 2 nécessaire':picks[2]||picks[3]?'CAM positive':'Il manque le critère 3 ou 4':
+        n+' / 5 · '+(n>=3?'Fragile':n?'Préfragile':'Robuste');
+      const out=box.querySelector('output');out.textContent=title;
+      out.dataset.high=String(title==='CAM positive'||title.includes('Fragile'));
+      if(!reduce())out.animate?.([{transform:'translateY(4px)',opacity:.45},{transform:'none',opacity:1}],{duration:205});
+    }
+    // Coupes indépendantes. Les tissus exposés guident le classement, sans échelle de profondeur.
+    function wound(stage){
+      const names=['','Peau intacte','Derme exposé','Graisse visible','Muscle exposé'];
+      const y=[0,12,25,48,70][stage];
+      return `<svg class="edCut" role="img" aria-label="Schéma du stade ${stage} · ${names[stage]}" viewBox="0 0 152 94">
+       <rect x="4" y="12" width="144" height="76" rx="6" fill="#ec9a82"/>
+       <rect x="4" y="12" width="144" height="6" rx="3" fill="#a65943"/>
+       <path fill="#f3ce77" d="M4 35q9-8 18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0v26H4Z"/>
+       <g fill="#e2aa42">${[16,34,52,70,88,106,124,141].map((x,i)=>`<ellipse cx="${x}" cy="${45+i%2*6}" rx="7" ry="6"/>`).join('')}</g>
+       <rect x="4" y="61" width="144" height="27" rx="3" fill="#c15e58"/>
+       <path stroke="#e89184" stroke-width="2" d="M7 67h138M7 74h138M7 81h138"/>
+       ${stage===1?'<ellipse cx="76" cy="15" rx="30" ry="6" fill="#c0383d"/>':
+         `<path d="M41 8Q55 ${y} 76 ${y}T111 8Z" fill="#fff" stroke="#a34143" stroke-width="3"/><path d="M38 6h77" stroke="#fff" stroke-width="9"/>`}
+       <path class="edPath" stroke="#193650" stroke-width="2.8" stroke-linecap="round" fill="none" pathLength="1" d="M76 2V${y}m-4-4 4 4 4-4"/>
+       <circle class="edShow" cx="76" cy="${y}" r="5" stroke="#fff" fill="#193650" stroke-width="1.5"/>
+      </svg>`;
+    }
+    function receptor(){
+      return `<figure class="edBoard edReceptor">
+       <svg viewBox="0 0 294 114" aria-hidden="true">
+        <path stroke="#73b9bb" stroke-width="12" stroke-linecap="round" d="M14 78H280"/>
+        <path d="M116 95V54h17v12h28V54h17v41" fill="#217373" stroke="#195061" stroke-width="3"/>
+        <g class="edBlock"><rect x="135" y="45" width="24" height="18" rx="4" fill="#b5483f"/><path stroke="#b5483f" stroke-width="2" d="M161 52h31"/></g>
+        <g fill="#244977" class="edBounce"><circle cx="147" cy="17" r="9"/><circle cx="132" cy="13" r="5.5"/></g>
+        <path stroke="#244977" stroke-width="1.6" d="M103 15h18"/>
+        <g fill="#1e3b56" font-size="12" font-weight="650">
+         <text x="6" y="19">Acétylcholine</text><text x="195" y="56" fill="#91372f">Amitriptyline</text>
+         <text x="147" y="110" text-anchor="middle">Récepteur muscarinique</text>
+        </g>
+       </svg><figcaption>Le médicament occupe le récepteur et réduit l’action de l’acétylcholine.</figcaption>
+      </figure>`;
+    }
+    function standing(){
+      return `<figure class="edBoard edStanding">
+       <strong>Pression artérielle et pouls</strong>
+       <div class="edPostures">
+        <div><svg viewBox="0 0 84 54" aria-hidden="true"><path d="M4 41h76M5 23v25m74-6v6"/><path d="M24 33h48" stroke-width="8"/><circle cx="13" cy="32" r="5"/></svg>Allongé<br>≥ 5 min</div>
+        ${['1 min','3 min'].map((time,i)=>`<div style="--j:${i+1}"><svg viewBox="0 0 84 54" aria-hidden="true"><path d="M19 48h46M42 17v15l-7 14m7-14 7 14M34 30l8-12 8 12"/><circle cx="42" cy="9" r="5"/></svg>Debout<br>${time}</div>`).join('')}
+       </div>
+       <figcaption>Baisse soutenue en 3 min<br><strong>PAS ≥ 20 ou PAD ≥ 10 mmHg</strong></figcaption>
+      </figure>`;
+    }
+    function diagram(t){
+      // Respecter les consignes partielles. Les outils de calcul ne remplacent pas la liste demandée.
+      if(casesWithMath[t.id])return formula(t);
+      if(t.id==='q2024-1-8')return receptor();
+      if(t.id==='q2024-1-18'||t.id==='q2025-1-2')return ordinalModel(t.id==='q2024-1-18');
+      if(['q2025-1-19','q2024-1-23','q2023-1-22','q2021-1-1','q2019-1-5'].includes(t.id))return standing();
+      if(t.id==='q2023-1-25')return `<figure class="edBoard edWound">${wound(2)}<figcaption><strong>Exemple de stade 2</strong>Perte superficielle avec derme exposé. Une phlyctène séreuse liée à la pression est une autre présentation possible.</figcaption></figure>`;
+      if(t.id==='q2024-1-22')return `<figure class="edBoard edWound">${wound(3)}<figcaption><strong>Stade 3</strong>La perte de peau atteint la graisse. Le muscle reste recouvert.</figcaption></figure>`;
+      return '';
+    }
+    const measurement=/(?:≥|≤|>|<|≈)?\s*\d+(?:[,.]\d+)?\s*(?:mmHg|mL\/min|mL|mmol\/L|mOsm\/L|mg\/L|ng\/mL|kg\/m²|kg|g\/L|g\/dL|minutes?|min|ans?|jours?|mois|heures?|semaines?|%)(?![a-z])/i;
+    function assemble(sol,t){
+      const plan=sol.querySelector('.wrPlan');
+      if(!plan)return;
+      const h=sol.querySelector('h3');
+      h.insertAdjacentHTML('beforeend',`<button type="button" class="edReplay" data-exam="replay" aria-label="Rejouer les repères animés">${icon('M4 3v6h6M4 9a9 9 0 1 1-1 6',18)}Rejouer</button>`);
+      const blocks=[...plan.querySelectorAll('.wrLines>li')];
+      const special=diagram(t);
+      if(special){
+        const end=['q2024-1-18','q2025-1-2','q2024-1-8','q2024-1-19','q2023-1-27','q2025-1-1'].includes(t.id);
+        plan.querySelector('.wrLines').insertAdjacentHTML(end?'afterend':'beforebegin',special);
+        const box=plan.querySelector('.edTest');if(box)updateRule(box);
+      }
+      const pics=selected[t.id]?.split(' ')||[];
+      const isStages=['q2021-1-15','q2013-1-5'].includes(t.id);
+      if(isStages)plan.querySelector('.wrSubject small').textContent='Coupes indépendantes';
+      const order=plan.dataset.layout==='ordre';
+      blocks.forEach((li,i)=>{
+        const value=li.querySelector('.wrText');if(!value)return;
+        const line=value.textContent;
+        const level=isStages&&line.match(/stade ([1-4]),/i)?.[1];
+        const drawing=pics[i]||(!pics.length&&!special&&!order&&!isStages&&findDrawing(line));
+        if(level||drawing){
+          const svg=level?wound(+level):mini(drawing);
+          const num=li.querySelector('.wrNo');
+          if(num)num.remove();
+          li.classList.add('edPicture');
+          li.insertAdjacentHTML('afterbegin',svg);
+        }
+        // Souligner le seuil exact sans le recomposer ni modifier les unités.
+        if(!underline(value,measurement)&&!li.querySelector('.wrCaption,strong')){
+          underline(value,/^(?:[a-z]\)\s)?[^,.():;]{2,38}(?=[,.():;]|\s(?:si|car|en cas de|dans|avec|pour|par|puis|afin de)\s|$)/i);
+        }
+        if(/^(?:oui|non)[.!]?$/i.test(line))li.dataset.binary=/^oui/i.test(line)?'oui':'non';
+      });
+    }
+    function runLesson(sol){
+      watcher?.disconnect();
+      if(reduce())return;
+      const items=sol.querySelectorAll('.wrLines>li,.edBoard,.wrLead,.wrTrap,.wrConclusion');
+      const play=entries=>{
+        let i=0;
+        for(const entry of entries){
+          if(!entry.isIntersecting)continue;
+          const el=entry.target;
+          el.style.setProperty('--wait',Math.min(4,i++)*75+'ms');
+          el.classList.add('edPlay');
+          watcher?.unobserve(el);
+        }
+      };
+      if(!window.IntersectionObserver){items.forEach(el=>el.classList.add('edPlay'));return}
+      watcher=new IntersectionObserver(play,{root:sol.closest('.eaReading'),threshold:0});
+      items.forEach(el=>watcher.observe(el));
+    }
+
+    // Le même noeud reste en dehors du défilement des questions. Un aller-retour
+    // retire seulement les données qui n'étaient pas encore connues à cette étape.
+    let chart,caseText,seriesCase,unread=false;
+    const atEnd=el=>el.scrollHeight-el.scrollTop<=el.clientHeight+8;
+    function createChart(opt){
+      chart=document.createElement('aside');
+      chart.className='eaChart';chart.hidden=true;
+      chart.setAttribute('aria-label','Dossier clinique');
+      chart.innerHTML=`<div class="eaChartBar">
+        <strong></strong>
+        <button type="button" data-visit="start" aria-label="Revenir au début de l’énoncé">Énoncé ↑</button>
+        <button type="button" data-visit="recent" hidden></button>
+        <button type="button" data-visit="size" aria-pressed="false" aria-label="Agrandir l’énoncé">${icon('M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',17)}</button>
+       </div>
+       <div class="eaChartText" role="region" aria-label="Énoncé et données disponibles" tabindex="0"></div>
+       <div class="eaChartMeter" aria-hidden="true"></div>`;
+      owner.insertBefore(chart,rail);
+      caseText=chart.querySelector('.eaChartText');
+      chart.addEventListener('click',e=>{
+        const cmd=e.target.closest('button')?.dataset.visit;
+        if(!cmd)return;
+        if(cmd==='size'){
+          expandChart(!owner.classList.contains('eaWide'));
+          if(!reading)freeze();
+          if(rail.clientHeight)rail.scrollTop=index*rail.clientHeight;
+          chartScroll();
+          return;
+        }
+        if(!reading)freeze();
+        const pos=cmd==='start'?0:caseText.lastElementChild.offsetTop-8;
+        caseText.scrollTo({top:pos,behavior:reduce()?'instant':'smooth'});
+      },opt);
+      caseText.addEventListener('scroll',chartScroll,{...opt,passive:true});
+    }
+    function expandChart(on){
+      owner.classList.toggle('eaWide',on);
+      const b=chart.querySelector('[data-visit=size]');
+      b.setAttribute('aria-pressed',String(on));
+      b.setAttribute('aria-label',on?'Réduire l’énoncé':'Agrandir l’énoncé');
+      b.innerHTML=on?icon('M4 9H9V4M15 4V9H20M20 15H15V20M9 20V15H4',17):icon('M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',17);
+    }
+    function chartScroll(){
+      if(chart.hidden||!face())return;
+      const end=atEnd(caseText);
+      const ratio=(caseText.clientHeight+caseText.scrollTop)/Math.max(1,caseText.scrollHeight);
+      chart.style.setProperty('--read',Math.min(1,ratio)*100+'%');
+      if(unread&&end){
+        unread=false;
+        if(reading&&!waiting()){reading=false;start()}
+      }else if(!end&&!unread&&!reading&&started!=null)freeze();
+    }
+    function displayCase(row){
+      const parts=api().caseParts(row);
+      const changed=seriesCase!==row.c;
+      const wasVisible=!chart.hidden;
+      seriesCase=row.c;
+      if(changed){
+        expandChart(false);caseText.replaceChildren();
+        chart.hidden=!parts.length;
+        owner.classList.toggle('eaWithCase',!chart.hidden);
+        chart.querySelector('strong').textContent='Dossier '+(row.d+1)+(session.cases.length>1?' / '+session.cases.length:'');
+        unread=false;
+      }
+      if(!parts.length)return wasVisible;
+      const last=parts.at(-1).key;
+      if(!changed&&Number(caseText.lastElementChild?.dataset.step)===last)return false;
+      while(caseText.children.length>parts.length)caseText.lastElementChild.remove();
+      const added=parts.slice(caseText.children.length);
+      for(const {key,html} of added){
+        const el=document.createElement('div');
+        el.dataset.step=key;
+        el.className=key<0?'eaInitial':'eaEvent';
+        el.innerHTML=(key<0?'':`<div class="eaMoment">Donnée de la question ${key+1}</div>`)+html;
+        caseText.append(el);
+      }
+      const latest=chart.querySelector('[data-visit=recent]');
+      latest.hidden=last<0;
+      latest.textContent=last<0?'':'Ajout Q'+(last+1)+' ↓';
+      if(changed)caseText.scrollTop=0;
+      else if(added.length)caseText.scrollTop=caseText.lastElementChild.offsetTop-8;
+      if(!reduce()&&added.length){
+        const block=changed?chart:caseText.lastElementChild;
+        block.animate?.([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:245,easing:'ease-out'});
+      }
+      unread=!!added.length&&!atEnd(caseText);
+      chart.style.setProperty('--read',Math.min(1,(caseText.clientHeight+caseText.scrollTop)/Math.max(1,caseText.scrollHeight))*100+'%');
+      return changed;
+    }
+
+
     const face=()=>pages?.[index];
     const api=()=>window.EvcAnnals.feed;
     const duration=()=>Number(toolbar.querySelector('[data-time]').value);
     const isSolved=()=>face()?.classList.contains('eaSolved');
     function decorate(i){
       const f=pages[i];if(!f||f.firstChild)return;
-      const row=session.rows[i],pattern=(i+session.year+row.d*2+(session.code==='P'?1:0))%lines.length;
+      const row=session.rows[i];
       const ordinal=String(row.k+1).padStart(2,'0'),episode=session.cases.length>1?'Dossier '+(row.d+1):'Question';
-      f.dataset.theme=pattern;
       f.innerHTML=`<article class="eaPaper">
         <header class="eaBanner">
           <div class="eaCount"><small>${episode}</small><div><span>Q</span>${ordinal}</div></div>
-          <svg aria-hidden="true" class="eaLines" viewBox="0 0 176 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-           <path stroke-width="1" opacity=".18" d="M0 10h176M0 35h176M0 60h176M27 1v68M88 1v68M149 1v68"/>
-           <path class="eaDraw" pathLength="1" d="${lines[pattern]}"/><circle cx="170" cy="${[40,35,44,35,35,44][pattern]}" r="4" fill="currentColor"/>
-          </svg>
+          ${cue(row.item)}
           <button type="button" class="eaClock" data-exam="pause" aria-label="Mettre en pause">
             <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32" opacity=".16"/><circle class="eaHand" cx="36" cy="36" r="32" pathLength="1"/></svg>
             <b></b><span>${pause}</span></button>
         </header>
         <div class="eaReading" tabindex="0" role="region" aria-label="Énoncé et correction">
-         <div class="eaAsk">${api().prompt(session,i)}</div><div class="eaSolution"></div>
+         <div class="eaAsk">${api().prompt(session,i,true)}</div><div class="eaSolution"></div>
         </div>
         <footer class="eaFoot">
           <button type="button" data-exam="prev" aria-label="Question précédente" ${i?'':'disabled'}>${prev}</button>
@@ -1144,9 +1899,14 @@ const BrainFeed = (() => {
           <button type="button" data-exam="next" aria-label="${i===pages.length-1?'Épreuve suivante':'Question suivante'}">${next}</button>
         </footer>
       </article>`;
-      const clock=f.querySelector('.eaClock');
-      clock.querySelector('b').textContent=duration()||'Libre';
-      clock.disabled=!duration();
+      preparePrompt(f,row.item);
+      previewClock(f.querySelector('.eaClock'));
+    }
+    function previewClock(clock){
+      const seconds=duration();
+      clock.querySelector('b').textContent=seconds||'Libre';
+      clock.querySelector('span').innerHTML=seconds?pause:'';
+      clock.disabled=!seconds;
     }
     function stop(){
       clearTimeout(timeout);
@@ -1183,7 +1943,7 @@ const BrainFeed = (() => {
     }
     function waiting(){
       const box=face().querySelector('.eaReading');
-      return duration()>0 && box.scrollHeight-box.scrollTop>box.clientHeight+8;
+      return duration()>0&&(unread||!atEnd(box));
     }
     function checkReading(e){
       if(!face()||isSolved()||!e.target.classList?.contains('eaReading')||!face().contains(e.target))return;
@@ -1197,7 +1957,7 @@ const BrainFeed = (() => {
     }
     function reset(keepPlace=false){
       const f=face();if(!f)return;
-      stop();spent=0;paused=false;
+      stop();watcher?.disconnect();spent=0;paused=false;
       f.classList.remove('eaSolved');
       f.querySelector('.eaSolution').replaceChildren();
       if(!keepPlace)f.querySelector('.eaReading').scrollTop=0;
@@ -1212,12 +1972,14 @@ const BrainFeed = (() => {
       const sol=f.querySelector('.eaSolution'),item=session.rows[index].item;
       // Le balisage complet est créé au dévoilement, jamais dans l'énoncé.
       const content=document.createElement('template');content.innerHTML=api().correction(item);
-      sol.innerHTML='<h3 tabindex="-1">Corrigé pédagogique</h3>';
+      sol.innerHTML='<h3 tabindex="-1">'+(chart.hidden?'Corrigé pédagogique':'Corrigé · Q'+(session.rows[index].k+1))+'</h3>';
       sol.append(content.content.querySelector('.wrBody'));
+      assemble(sol,item);
       f.classList.remove('eaEnter');f.classList.add('eaSolved');
       f.querySelector('[data-exam=answer]').textContent='Revoir la question';
       const box=f.querySelector('.eaReading');
       box.scrollTop=sol.offsetTop<box.clientHeight*.38?0:sol.offsetTop-8;
+      runLesson(sol);
       announce('Corrigé disponible. '+api().label(session,session.rows[index]));
     }
     function activate(n,force=false){
@@ -1230,6 +1992,7 @@ const BrainFeed = (() => {
       const f=face();f.inert=false;
       f.classList.toggle('eaQuiet',reduce());
       f.classList.add('eaHere','eaEnter');
+      if(displayCase(session.rows[n]))rail.scrollTop=n*rail.clientHeight;
       const counter=(index+1)+' / '+pages.length;
       owner.querySelector('.eaPosition').textContent=counter;
       owner.querySelector('.eaProgress').style.setProperty('--pos',(index+1)*100/pages.length+'%');
@@ -1246,7 +2009,15 @@ const BrainFeed = (() => {
     }
     function motion(){
       stop();clearTimeout(settle);
-      settle=setTimeout(settleScroll,95);
+      // Faire entrer la question pendant le geste, avant la fin de l'inertie.
+      const offset=rail.scrollTop/Math.max(1,rail.clientHeight);
+      const n=Math.round(offset),incoming=pages[n];
+      if(incoming && n!==index){
+        decorate(n);
+        incoming.classList.toggle('eaQuiet',reduce());
+        incoming.classList.add('eaEnter');
+      }
+      settle=setTimeout(settleScroll,45);
     }
     function go(n){
       if(!pages||n<0)return;
@@ -1255,12 +2026,15 @@ const BrainFeed = (() => {
         return load(nextSubject.id,1);
       }
       stop();decorate(n);
-      rail.scrollTo({top:n*rail.clientHeight,behavior:reduce()?'instant':'smooth'});
-      motion();
+      // Les flèches changent la carte dans le même événement que l'appui.
+      rail.scrollTop=n*rail.clientHeight;
+      activate(n);
     }
     function load(id,rank){
       stop();clearTimeout(settle);
       session=subjects.find(s=>s.id===id)||subjects[0];
+      watcher?.disconnect();
+      owner.dataset.edition=(2025-session.year)%6;
       const idInput=toolbar.querySelector('select[data-subject]');
       idInput.value=session.id;
       const n=Number(rank||read(bookmarks+session.id));
@@ -1275,6 +2049,17 @@ const BrainFeed = (() => {
     function commands(e){
       const b=e.target.closest('button');
       if(!b||!face()?.contains(b))return;
+      if(b.hasAttribute('data-criterion')){
+        b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+        updateRule(b.closest('.edTest'));return;
+      }
+      if(b.dataset.exam==='replay'){
+        const sol=b.closest('.eaSolution');
+        sol.querySelectorAll('.edPlay').forEach(el=>el.classList.remove('edPlay'));
+        // Un seul calcul de disposition pour tout le corrigé, sans perdre les choix.
+        void sol.offsetWidth;
+        runLesson(sol);return;
+      }
       if(b.dataset.mark){
         const id=session.rows[index].item.id,mark=api().mark(id,b.dataset.mark);
         face().querySelectorAll('[data-mark]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mark===mark)));
@@ -1286,9 +2071,10 @@ const BrainFeed = (() => {
         case 'next':return go(index+1);
         case 'pause':
           if(reading){
-            const box=face().querySelector('.eaReading');
+            const box=unread?caseText:face().querySelector('.eaReading');
             box.scrollBy({top:box.clientHeight*.85,behavior:reduce()?'instant':'smooth'});
-            checkReading({target:box});return;
+            if(unread)chartScroll();else checkReading({target:box});
+            return;
           }
           if(paused){paused=false;start()}else freeze();return;
         case 'answer':return isSolved()?reset():reveal();
@@ -1296,6 +2082,7 @@ const BrainFeed = (() => {
     }
     function keyboard(e){
       if(e.key==='Escape'){e.preventDefault();document.querySelector('#vFeed .bf-close-btn')?.click();return}
+      if(chart.contains(e.target))return;
       if(e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||e.target.closest?.('input,textarea,select,summary,a,button,[contenteditable=true]'))return;
       if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();go(index+1)}
       else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(index-1)}
@@ -1321,9 +2108,12 @@ const BrainFeed = (() => {
       rail=owner.querySelector('.eaRail');toolbar=owner.querySelector('.eaTools');
       toolbar.querySelector('[data-time]').addEventListener('change',e=>{
         save(clockKey,e.target.value);
+        // Les voisines deviennent visibles avant la fin du balayage.
+        rail.querySelectorAll('.eaPage[inert] .eaClock').forEach(previewClock);
         if(!isSolved())reset(true);
       },opt);
       toolbar.querySelector('[data-subject]').addEventListener('change',e=>load(e.target.value),opt);
+      createChart(opt);
       rail.addEventListener('scroll',checkReading,{...opt,passive:true,capture:true});
       rail.addEventListener('scroll',motion,{...opt,passive:true});
       rail.addEventListener('scrollend',settleScroll,opt);
@@ -1334,15 +2124,22 @@ const BrainFeed = (() => {
       document.addEventListener('visibilitychange',()=>{if(document.hidden)freeze()},opt);
       window.addEventListener('pagehide',freeze,opt);
       if(typeof ResizeObserver==='function'){
-        observer=new ResizeObserver(()=>{if(rail&&face()&&rail.clientHeight)rail.scrollTop=index*rail.clientHeight});
-        observer.observe(rail);
+        observer=new ResizeObserver(()=>{
+          if(rail&&face()&&rail.clientHeight){
+            rail.scrollTop=index*rail.clientHeight;
+            if(unread)chartScroll();
+            checkReading({target:face().querySelector('.eaReading')});
+          }
+        });
+        observer.observe(rail);observer.observe(caseText);
       }
       load(id||read('evc.feed.subject'),rank);
     }
     function unmount(){
       if(!controller)return;
-      controller.abort();observer?.disconnect();clearTimeout(settle);stop();owner.remove();
+      controller.abort();watcher?.disconnect();watcher=null;observer?.disconnect();clearTimeout(settle);stop();owner.remove();
       controller=observer=rail=owner=toolbar=session=pages=null;index=-1;
+      chart=caseText=seriesCase=null;unread=false;
       document.getElementById('vFeed')?.classList.remove('bfExam');
     }
     function tab(){

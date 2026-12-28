@@ -368,7 +368,8 @@ window.EvcAnnals = (() => {
     const input=!current.href?'':
       `<details class="wrDraft" ${draft?'open':''}><summary>Ma réponse</summary><textarea maxlength="5000" aria-label="Ma réponse · ${label}" placeholder="Écris les mots-clés de ta réponse…" rows="4">${esc(draft)}</textarea></details>`;
     return `${section}<article id="written-${t.id}" class="wrArticle" data-rank="${i+1}" tabindex="-1">
-      <div class="wrLabel">${current.adapted?label.replace(/Q(\d+)/,'Question $1'):label}</div>
+      <div class="wrLabel">${current.adapted?label.replace(/Q(\d+)/,'Question $1'):label}
+        ${current.adapted&&c.intro&&(!k||rank===i+1)?`<a class="wrStepLink" href="?mode=feed&amp;serie=${esc(current.id)}&amp;question=${i+1}" aria-label="Suivre ce cas pas à pas depuis la question ${k+1}">Cas pas à pas →</a>`:''}</div>
       ${context}${t.before?'<div class="wrNew">'+rich(t.before)+'</div>':''}
       <h2>${rich(t.q)}</h2>${figure(t)}
       ${input}
@@ -383,15 +384,32 @@ window.EvcAnnals = (() => {
     window.Agenda?.marked(id,marks[id]);
     return marks[id];
   }
-  function reviewPrompt(session,i){
+  // Le dossier est partagé par toutes les cartes du cas. Les événements
+  // ultérieurs et les corrigés ne font jamais partie des données du dossier.
+  function caseParts({c,k}){
+    if(!c.intro)return [];
+    const parts=[{key:-1,html:rich(c.intro)}];
+    for(let j=0;j<=k;j++){
+      const t=c.items[j];
+      if(t.before||t.document||t.img){
+        const body=t.before?'<div>'+rich(t.before)+'</div>':'';
+        parts.push({key:j,html:body+figure(t)});
+      }
+    }
+    return parts;
+  }
+
+
+  function reviewPrompt(session,i,questionOnly=false){
     const row=session.rows[i],{c,k,item:t}=row;
+    if(questionOnly&&c.intro)return '<h2>'+rich(t.q)+'</h2>';
     const context=k?caseHistory(c,k,session):c.intro?'<div class="wrCase">'+rich(c.intro)+'</div>':'';
     return `${context}${t.before?'<div class="wrNew">'+rich(t.before)+'</div>':''}
       <h2>${rich(t.q)}</h2>${figure(t)}`;
   }
   const feed={
     subjects:()=>[...sessions.values()],
-    prompt:reviewPrompt,
+    prompt:reviewPrompt,caseParts,
     correction:t=>solution(t),
     mark:toggleMark,
     label:rowLabel
