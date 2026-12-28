@@ -1784,93 +1784,202 @@ const BrainFeed = (() => {
       items.forEach(el=>watcher.observe(el));
     }
 
-    // Le même noeud reste en dehors du défilement des questions. Un aller-retour
-    // retire seulement les données qui n'étaient pas encore connues à cette étape.
-    let chart,caseText,seriesCase,unread=false;
-    const atEnd=el=>el.scrollHeight-el.scrollTop<=el.clientHeight+8;
-    function createChart(opt){
-      chart=document.createElement('aside');
-      chart.className='eaChart';chart.hidden=true;
-      chart.setAttribute('aria-label','Dossier clinique');
-      chart.innerHTML=`<div class="eaChartBar">
-        <strong></strong>
-        <button type="button" data-visit="start" aria-label="Revenir au début de l’énoncé">Énoncé ↑</button>
-        <button type="button" data-visit="recent" hidden></button>
-        <button type="button" data-visit="size" aria-pressed="false" aria-label="Agrandir l’énoncé">${icon('M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',17)}</button>
-       </div>
-       <div class="eaChartText" role="region" aria-label="Énoncé et données disponibles" tabindex="0"></div>
-       <div class="eaChartMeter" aria-hidden="true"></div>`;
-      owner.insertBefore(chart,rail);
-      caseText=chart.querySelector('.eaChartText');
-      chart.addEventListener('click',e=>{
-        const cmd=e.target.closest('button')?.dataset.visit;
-        if(!cmd)return;
-        if(cmd==='size'){
-          expandChart(!owner.classList.contains('eaWide'));
-          if(!reading)freeze();
-          if(rail.clientHeight)rail.scrollTop=index*rail.clientHeight;
-          chartScroll();
-          return;
+    // Vignettes originales, liées au lieu ou au motif annoncé. Aucun indice
+    // diagnostique n'est tiré du corrigé pour la présentation initiale.
+    const scenes={
+      visit:`<path fill="#fff" d="M37 27v-7q0-5 5-5h11q6 0 6 5v7h-5v-6H42v6Z"/>
+       <rect x="17" y="25" width="62" height="41" rx="8" fill="#41b5a7"/><path d="M24 28v35m47-35v35M18 45h60" opacity=".55"/>
+       <circle cx="47" cy="45" r="13" fill="#fff"/><path d="M47 39v12M41 45h12" stroke="#168f83" stroke-width="5"/>
+       <path fill="#fff" d="M72 55l5-8q4-6 10-2t1 11l-5 7z"/><path fill="#f3a274" d="M72 55l11 8-4 5q-5 6-10 2t-1-10Z"/>`,
+      urgent:`<path d="M23 27h39v-7H23Z" fill="#f6ad67"/><path d="M41 18v-6m-10 7-5-6m25 6 5-6" stroke="#cd6938" stroke-width="3"/>
+       <path fill="white" d="M14 28q0-4 5-4h39v8h14l13 16v14H14Z"/><path fill="#4ab7b4" d="M14 48h71v8H14Z"/>
+       <path d="M59 34V51M26 35h13m-6-6v13" stroke-width="4"/><path d="M64 37h7l8 9H64Z" fill="#c0e8f4"/>
+       <circle cx="28" cy="62" r="8" fill="#23465c"/><circle cx="70" cy="62" r="8" fill="#23465c"/><path d="M28 62h.1M70 62h.1" stroke="white" stroke-width="6"/>`,
+      home:`<path fill="#fff" d="M19 36v29h51V35L44 14Z"/><path fill="#f3a577" d="M12 37l31-26q2-2 4 0l31 26-5 6-28-24-28 24Z"/>
+       <path d="M28 64V44h15v20M52 43h10v10H52Z" fill="#80cfc4"/><path d="M12 66h76M38 54v1"/>
+       <path d="M79 54V65m-6-21q-4 12 6 13 12 0 7-14-6-15-13 1Z" fill="#60ba9b"/>`,
+      ward:`<path d="M13 68h74" stroke-width="3"/><path fill="#b0dfe1" d="M17 65V31h60v34"/><path fill="#fff" d="M30 67V14h34v53"/>
+       <path stroke-width="6" stroke="#148e81" d="M47 22v13M40 28h14"/><path d="M41 66V51h12v15M24 40v3m0 7v3m46-13v3m0 7v3" fill="#f4b16b" stroke-width="3"/>
+       <path d="M79 64V52m-7-7q-2 10 7 11 11 0 7-11-7-15-14 0Z" fill="#72caad"/>`,
+      consult:`<g transform="rotate(-8 42 39)"><rect x="19" y="12" width="46" height="58" rx="5" fill="#77c9c5"/><rect x="24" y="17" width="36" height="48" rx="3" fill="#fff"/>
+       <rect x="34" y="9" width="16" height="13" rx="4" fill="#ffc585"/><path d="M31 33h19m-19 9h23m-23 9h13"/></g>
+       <path d="M58 31v10a12 12 0 0 0 24 0V30M58 31h4m20-1h-4M70 54v4a9 9 0 0 1-18 0" stroke-width="3"/>
+       <circle cx="52" cy="54" r="6" fill="#ffc585"/>`,
+      heart:`<path fill="#f8a58d" d="M48 66C36 53 5 38 19 20q11-14 29 1 17-15 29-1C91 37 61 54 48 66Z"/>
+       <path d="M9 39h24l7-9 10 20 8-11h29" stroke="white" stroke-width="6"/><path d="M9 39h24l7-9 10 20 8-11h29" stroke-width="3"/>`
+    };
+    function vignette(row){
+      const setting={
+        'p2025-1-1':'urgent','p2025-2-1':'consult','p2025-3-1':'ward','p2025-4-1':'visit',
+        'p2024-1-1':'visit','p2024-2-1':'ward','p2023-1-1':'consult','p2023-2-1':'ward','p2023-3-1':'home',
+        'p2020-1-1':'visit','p2020-2-1':'ward','p2019-1-1':'urgent','p2018-1-1':'consult','p2018-2-1':'urgent',
+        'p2018-3-1':'urgent','p2018-4-1':'home','p2017-1-1':'consult','p2017-2-1':'ward','p2016-1-1':'home',
+        'p2015-1-1':'consult','p2014-1-1':'ward','p2013-1-1':'visit','p2012-1-1':'urgent','p2011-1-1':'urgent',
+        'p2010-1-1':'visit','p2009-1-1':'ward','q2016-1-1':'heart'
+      }[row.c.items[0].id];
+      return setting?`<svg aria-hidden="true" class="eaSketch" viewBox="0 0 98 80" fill="none" stroke="#213e57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="var(--ea-bg)" stroke="none" d="M9 47Q-2 20 35 9T88 28Q106 62 68 73T9 47"/><path d="M9 19h8m-4-4v8m64-9h7m-3-4v8" stroke="var(--ea-color)"/>${scenes[setting]}</svg>`:'';
+    }
+    const symbols={
+      history:'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l4 2',
+      pill:'M4 13l9-9a5 5 0 1 1 7 7l-9 9a5 5 0 0 1-7-7ZM8 9l7 7',
+      exam:'M2 12h5l3-7 4 14 3-7h5',
+      tests:'M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8',
+      time:'M4 6h16v15H4ZM8 3v6m8-6v6M4 11h16m-12 5h4',
+      clinical:'M6 4h12v17H6zM9 9h6m-6 4h6m-6 4h3'
+    };
+    function styleStory(block,first){
+      for(const strong of block.querySelectorAll('.eaSubhead')){
+        if(first&&block.firstElementChild===strong)continue;
+        const t=strong.textContent;
+        const key=/antécédents|terrain|histoire|pathologies/i.test(t)?'history':
+          /ordonnance|traitement|médicament/i.test(t)?'pill':/examen|clinique|évaluation/i.test(t)?'exam':
+          /bilan|biolog|résultat|prélèvement/i.test(t)?'tests':/J[0-9]|jours?|après|évolution/i.test(t)?'time':'clinical';
+        strong.insertAdjacentHTML('afterbegin',icon(symbols[key],18));
+      }
+      const walker=document.createTreeWalker(block,NodeFilter.SHOW_TEXT),lines=[];
+      while(walker.nextNode())lines.push(walker.currentNode);
+      for(const node of lines){
+        if(node.nodeValue.startsWith('• ')&&(!node.nextSibling||node.nextSibling.nodeName==='BR')){
+          const item=document.createElement('span');item.className='eaRx';
+          const dot=document.createElement('span');dot.className='eaDot';dot.textContent='• ';
+          item.append(dot,node.nodeValue.slice(2));
+          if(node.nextSibling?.nodeName==='BR')node.nextSibling.remove();
+          node.replaceWith(item);
         }
-        if(!reading)freeze();
-        const pos=cmd==='start'?0:caseText.lastElementChild.offsetTop-8;
-        caseText.scrollTo({top:pos,behavior:reduce()?'instant':'smooth'});
-      },opt);
-      caseText.addEventListener('scroll',chartScroll,{...opt,passive:true});
+      }
     }
-    function expandChart(on){
-      owner.classList.toggle('eaWide',on);
-      const b=chart.querySelector('[data-visit=size]');
-      b.setAttribute('aria-pressed',String(on));
-      b.setAttribute('aria-label',on?'Réduire l’énoncé':'Agrandir l’énoncé');
-      b.innerHTML=on?icon('M4 9H9V4M15 4V9H20M20 15H15V20M9 20V15H4',17):icon('M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',17);
+
+    // Lorsque chaque mesure de la ligne a une unité et un intervalle associé,
+    // les aligner sans calcul, interprétation ou perte des décimales du sujet.
+    function alignResults(block){
+      const walker=document.createTreeWalker(block,NodeFilter.SHOW_TEXT),lines=[];
+      while(walker.nextNode())lines.push(walker.currentNode);
+      for(const node of lines){
+        const raw=node.nodeValue,items=raw.split(/(?<=[.,])\s+(?=[A-Za-zÀ-ÿ])/);
+        if(items.length<2)continue;
+        const pairs=items.map(x=>x.match(/^([A-Za-zÀ-ÿ⁺⁻]+)\s+(\d[\d, ]*\s*(?:mmol\/L|µmol\/L|mg\/L|g\/L|T\/L|G\/L|%|fL))\s+(\([^)]+\))([,.]?)$/));
+        if(!pairs.every(Boolean))continue;
+        const rows=document.createElement('span');rows.className='eaMeasures';
+        for(const [,key,value,range,stop] of pairs){
+          const line=document.createElement('span');line.className='eaMeasure';
+          for(const [tag,str] of [['span',key+' '],['b',value+' '],['small',range]]){
+            const unit=document.createElement(tag);unit.textContent=str;line.append(unit);
+          }
+          if(stop){const punctuation=document.createElement('span');punctuation.hidden=true;punctuation.textContent=stop;line.append(punctuation)}
+          rows.append(line);
+        }
+        if(node.nextSibling?.nodeName==='BR')node.nextSibling.remove();
+        node.replaceWith(rows);
+      }
     }
-    function chartScroll(){
-      if(chart.hidden||!face())return;
-      const end=atEnd(caseText);
-      const ratio=(caseText.clientHeight+caseText.scrollTop)/Math.max(1,caseText.scrollHeight);
-      chart.style.setProperty('--read',Math.min(1,ratio)*100+'%');
-      if(unread&&end){
-        unread=false;
-        if(reading&&!waiting()){reading=false;start()}
-      }else if(!end&&!unread&&!reading&&started!=null)freeze();
+
+    // Un même texte clinique et un seul défilement pour toute la situation.
+    // Les ajouts n'existent dans la feuille qu'à partir de leur question.
+    let narrative,seriesCase,returnY=0,touch;
+    function articleText(markup){
+      const section=document.createElement('div');
+      section.innerHTML=markup;
+      // Sous-titres déjà présents dans l'énoncé, sans interpréter les résultats.
+      for(const strong of section.querySelectorAll('strong')){
+        const before=strong.previousSibling,after=strong.nextSibling;
+        if((!before||before.nodeName==='BR')&&after?.nodeName==='BR'){
+          strong.className='eaSubhead';
+          after.remove();
+        }
+      }
+      return section;
     }
-    function displayCase(row){
-      const parts=api().caseParts(row);
+    function insertNarrative(row,oldY,fromBack,direct){
+      const box=face().querySelector('.eaReading');
       const changed=seriesCase!==row.c;
-      const wasVisible=!chart.hidden;
       seriesCase=row.c;
       if(changed){
-        expandChart(false);caseText.replaceChildren();
-        chart.hidden=!parts.length;
-        owner.classList.toggle('eaWithCase',!chart.hidden);
-        chart.querySelector('strong').textContent='Dossier '+(row.d+1)+(session.cases.length>1?' / '+session.cases.length:'');
-        unread=false;
+        narrative=document.createElement('div');
+        narrative.className='eaStory';
       }
-      if(!parts.length)return wasVisible;
-      const last=parts.at(-1).key;
-      if(!changed&&Number(caseText.lastElementChild?.dataset.step)===last)return false;
-      while(caseText.children.length>parts.length)caseText.lastElementChild.remove();
-      const added=parts.slice(caseText.children.length);
-      for(const {key,html} of added){
-        const el=document.createElement('div');
-        el.dataset.step=key;
-        el.className=key<0?'eaInitial':'eaEvent';
-        el.innerHTML=(key<0?'':`<div class="eaMoment">Donnée de la question ${key+1}</div>`)+html;
-        caseText.append(el);
+      const parts=api().caseParts(row);
+      while(narrative.children.length>parts.length)narrative.lastElementChild.remove();
+      let addition;
+      for(const {key,html} of parts.slice(narrative.children.length)){
+        const block=articleText(html);
+        block.dataset.step=key;
+        if(key>=0){
+          block.insertAdjacentHTML('afterbegin',`<small class="eaMoment">Suite du cas · Q${key+1}</small>`);
+          addition=block;
+        }
+        styleStory(block,key<0);alignResults(block);
+        if(key<0)block.insertAdjacentHTML('afterbegin',vignette(row));
+        narrative.append(block);
       }
-      const latest=chart.querySelector('[data-visit=recent]');
-      latest.hidden=last<0;
-      latest.textContent=last<0?'':'Ajout Q'+(last+1)+' ↓';
-      if(changed)caseText.scrollTop=0;
-      else if(added.length)caseText.scrollTop=caseText.lastElementChild.offsetTop-8;
-      if(!reduce()&&added.length){
-        const block=changed?chart:caseText.lastElementChild;
-        block.animate?.([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:245,easing:'ease-out'});
+      box.prepend(narrative);
+      const ask=box.querySelector('.eaAsk');
+      // Le repère fait partie de la question elle-même, sous le dernier paragraphe.
+      const number=face().querySelector('.eaCount');
+      const lead=face().querySelector('.eaCue');
+      lead.insertAdjacentHTML('afterbegin',`<span class="eaOrdinal">Q${row.k+1}</span>`);
+      ask.prepend(lead);
+      number.outerHTML=`<div class="eaFolio"><b>Dossier ${row.d+1}${session.cases.length>1?' / '+session.cases.length:''}</b><span>Question ${row.k+1} sur ${row.c.items.length}</span></div>
+        <button type="button" class="eaGoTo" data-exam="jump" hidden></button>`;
+      // Si la question suivante est plus courte, la dernière ligne du dossier
+      // reste au même endroit. En quittant le corrigé, restaurer le point de lecture.
+      if(changed){
+        box.scrollTop=direct&&row.k?Math.max(0,box.scrollHeight-box.clientHeight):0;
+      }else if(addition){
+        box.scrollTop=Math.min(addition.offsetTop-22,box.scrollHeight-box.clientHeight);
+        if(!reduce())addition.animate?.([{opacity:.55,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
+      }else{
+        const y=fromBack?Math.min(oldY,Math.max(0,box.scrollHeight-box.clientHeight)):oldY;
+        const slack=y+box.clientHeight-box.scrollHeight;
+        if(slack>0&&slack<box.clientHeight*.5)ask.style.minHeight=(ask.offsetHeight+slack)+'px';
+        box.scrollTop=y;
       }
-      unread=!!added.length&&!atEnd(caseText);
-      chart.style.setProperty('--read',Math.min(1,(caseText.clientHeight+caseText.scrollTop)/Math.max(1,caseText.scrollHeight))*100+'%');
-      return changed;
+      returnY=box.scrollTop;
+    }
+    function inStory(){return !!session?.rows[index]?.c.intro}
+    function updateJump(){
+      if(!inStory())return;
+      const f=face(),box=f.querySelector('.eaReading'),jump=f.querySelector('.eaGoTo');
+      if(!jump)return;
+      const ask=box.querySelector('.eaAsk');
+      const top=box.scrollTop, end=top+box.clientHeight;
+      const y=ask.offsetTop,below=y+ask.offsetHeight>end+8&&y>top-12;
+      const above=y+ask.offsetHeight<top+32;
+      const action=f.querySelector('[data-exam=answer]');
+      const readingCase=!isSolved()&&below;
+      if(!isSolved()){
+        const label=readingCase?'Voir la question ↓':'Voir la réponse';
+        if(label!==action.textContent)action.textContent=label;
+      }
+      action.dataset.read=readingCase?'yes':'no';
+      jump.hidden=box.scrollHeight<=box.clientHeight+6||(readingCase&&top<22);
+      const target=above||below&&!readingCase?'Question':isSolved()&&end<box.querySelector('.eaSolution').offsetTop+25?'Corrigé':'Début';
+      const text=target+(target==='Question'&&below||target==='Corrigé'?' ↓':' ↑');
+      if(jump.textContent!==text)jump.textContent=text;
+      jump.dataset.to=target;
+    }
+    function travelTo(target){
+      const box=face().querySelector('.eaReading');
+      if(!reading)freeze();
+      const y=target==='Question'?box.querySelector('.eaAsk').offsetTop-30:
+        target==='Corrigé'?box.querySelector('.eaSolution').offsetTop-14:0;
+      box.scrollTo({top:Math.max(0,y),behavior:reduce()?'instant':'smooth'});
+    }
+    function storyGestures(opt){
+      // La verticale est toujours réservée à la lecture, même en bout de page.
+      rail.addEventListener('touchstart',e=>{
+        touch=null;
+        if(!inStory()||e.touches.length!==1||e.target.closest('button,input,select,a,summary'))return;
+        const {clientX:x,clientY:y}=e.touches[0];
+        if(x>22&&x<innerWidth-22)touch={x,y,index};
+      },{...opt,passive:true});
+      rail.addEventListener('touchcancel',()=>{touch=null},{...opt,passive:true});
+      rail.addEventListener('touchend',e=>{
+        const origin=touch;touch=null;
+        if(!origin||index!==origin.index||e.touches.length||!e.changedTouches.length||!inStory())return;
+        const {clientX,clientY}=e.changedTouches[0];
+        const dx=clientX-origin.x,dy=clientY-origin.y;
+        if(Math.abs(dx)>=Math.max(56,Math.abs(dy)*1.6)&&!window.getSelection()?.toString())go(index+(dx<0?1:-1));
+      },{...opt,passive:true});
     }
 
 
@@ -1943,10 +2052,15 @@ const BrainFeed = (() => {
     }
     function waiting(){
       const box=face().querySelector('.eaReading');
-      return duration()>0&&(unread||!atEnd(box));
+      return duration()>0 && box.scrollHeight-box.scrollTop>box.clientHeight+8;
     }
     function checkReading(e){
-      if(!face()||isSolved()||!e.target.classList?.contains('eaReading')||!face().contains(e.target))return;
+      if(!face()||!e.target.classList?.contains('eaReading')||!face().contains(e.target))return;
+      if(inStory()){
+        updateJump();
+        if(!reading&&started!=null&&waiting())freeze();
+      }
+      if(isSolved())return;
       if(reading && !waiting()){reading=false;start()}
     }
     function start(){
@@ -1960,9 +2074,10 @@ const BrainFeed = (() => {
       stop();watcher?.disconnect();spent=0;paused=false;
       f.classList.remove('eaSolved');
       f.querySelector('.eaSolution').replaceChildren();
-      if(!keepPlace)f.querySelector('.eaReading').scrollTop=0;
+      if(!keepPlace)f.querySelector('.eaReading').scrollTop=inStory()?returnY:0;
       reading=waiting();
       f.querySelector('[data-exam=answer]').textContent='Voir la réponse';
+      updateJump();
       start();
     }
     function announce(text){owner.querySelector('.eaLive').textContent=text}
@@ -1970,15 +2085,21 @@ const BrainFeed = (() => {
       const f=face();if(!f||isSolved())return;
       stop();
       const sol=f.querySelector('.eaSolution'),item=session.rows[index].item;
+      if(inStory())returnY=f.querySelector('.eaReading').scrollTop;
       // Le balisage complet est créé au dévoilement, jamais dans l'énoncé.
       const content=document.createElement('template');content.innerHTML=api().correction(item);
-      sol.innerHTML='<h3 tabindex="-1">'+(chart.hidden?'Corrigé pédagogique':'Corrigé · Q'+(session.rows[index].k+1))+'</h3>';
+      sol.innerHTML='<h3 tabindex="-1">Corrigé pédagogique</h3>';
       sol.append(content.content.querySelector('.wrBody'));
       assemble(sol,item);
       f.classList.remove('eaEnter');f.classList.add('eaSolved');
       f.querySelector('[data-exam=answer]').textContent='Revoir la question';
       const box=f.querySelector('.eaReading');
-      box.scrollTop=sol.offsetTop<box.clientHeight*.38?0:sol.offsetTop-8;
+      if(inStory()){
+        const ask=f.querySelector('.eaAsk');
+        // Conserver la question avec la réponse quand elles tiennent ensemble.
+        box.scrollTop=ask.offsetHeight<box.clientHeight*.44?Math.max(0,ask.offsetTop-22):sol.offsetTop-12;
+        updateJump();
+      }else box.scrollTop=sol.offsetTop<box.clientHeight*.38?0:sol.offsetTop-8;
       runLesson(sol);
       announce('Corrigé disponible. '+api().label(session,session.rows[index]));
     }
@@ -1986,28 +2107,37 @@ const BrainFeed = (() => {
       if(!pages?.[n]||n===index&&!force){start();return}
       stop();clearTimeout(settle);
       const old=face(),transfer=old?.contains(document.activeElement);
+      const oldY=isSolved()?returnY:old?.querySelector('.eaReading')?.scrollTop||0;
+      const back=n<index,direct=index===-1,wasCase=owner.classList.contains('eaWithCase');
       if(old){old.classList.remove('eaHere','eaSolved','eaEnter');old.inert=true;old.replaceChildren()}
       index=n;
-      decorate(n-1);decorate(n);decorate(n+1);
+      owner.classList.toggle('eaWithCase',inStory());
+      if(inStory())decorate(n);
+      else{decorate(n-1);decorate(n);decorate(n+1)}
       const f=face();f.inert=false;
       f.classList.toggle('eaQuiet',reduce());
       f.classList.add('eaHere','eaEnter');
-      if(displayCase(session.rows[n]))rail.scrollTop=n*rail.clientHeight;
+      if(inStory())insertNarrative(session.rows[n],oldY,back,direct);
+      else{
+        seriesCase=narrative=null;
+        if(wasCase)rail.scrollTop=n*rail.clientHeight;
+      }
       const counter=(index+1)+' / '+pages.length;
       owner.querySelector('.eaPosition').textContent=counter;
       owner.querySelector('.eaProgress').style.setProperty('--pos',(index+1)*100/pages.length+'%');
       save(bookmarks+session.id,String(index+1));save('evc.feed.subject',session.id);
       window.EvcPublic?.feedTab?.(false,session.id,index+1);
       announce(parts[session.code==='F'?0:1]+' '+session.year+' · '+api().label(session,session.rows[index])+'. '+counter);
-      reset();
+      reset(inStory());
       if(transfer)rail.focus({preventScroll:true});
     }
     function settleScroll(){
-      if(!rail?.clientHeight)return;
+      if(!rail?.clientHeight||inStory())return;
       const n=Math.max(0,Math.min(pages.length-1,Math.round(rail.scrollTop/rail.clientHeight)));
       activate(n);
     }
     function motion(){
+      if(inStory())return;
       stop();clearTimeout(settle);
       // Faire entrer la question pendant le geste, avant la fin de l'inertie.
       const offset=rail.scrollTop/Math.max(1,rail.clientHeight);
@@ -2027,12 +2157,14 @@ const BrainFeed = (() => {
       }
       stop();decorate(n);
       // Les flèches changent la carte dans le même événement que l'appui.
-      rail.scrollTop=n*rail.clientHeight;
+      if(!inStory()&&!session.rows[n].c.intro)rail.scrollTop=n*rail.clientHeight;
       activate(n);
     }
     function load(id,rank){
       stop();clearTimeout(settle);
       session=subjects.find(s=>s.id===id)||subjects[0];
+      seriesCase=narrative=touch=null;returnY=0;
+      owner.classList.remove('eaWithCase');
       watcher?.disconnect();
       owner.dataset.edition=(2025-session.year)%6;
       const idInput=toolbar.querySelector('select[data-subject]');
@@ -2067,23 +2199,36 @@ const BrainFeed = (() => {
         return;
       }
       switch(b.dataset.exam){
+        case 'jump':return travelTo(b.dataset.to);
         case 'prev':return go(index-1);
         case 'next':return go(index+1);
         case 'pause':
           if(reading){
-            const box=unread?caseText:face().querySelector('.eaReading');
+            const box=face().querySelector('.eaReading');
             box.scrollBy({top:box.clientHeight*.85,behavior:reduce()?'instant':'smooth'});
-            if(unread)chartScroll();else checkReading({target:box});
-            return;
+            checkReading({target:box});return;
           }
           if(paused){paused=false;start()}else freeze();return;
-        case 'answer':return isSolved()?reset():reveal();
+        case 'answer':
+          if(!isSolved()&&inStory()&&b.dataset.read==='yes')return travelTo('Question');
+          return isSolved()?reset():reveal();
       }
     }
     function keyboard(e){
       if(e.key==='Escape'){e.preventDefault();document.querySelector('#vFeed .bf-close-btn')?.click();return}
-      if(chart.contains(e.target))return;
       if(e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||e.target.closest?.('input,textarea,select,summary,a,button,[contenteditable=true]'))return;
+      if(inStory()&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End','ArrowLeft','ArrowRight'].includes(e.key)){
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+          e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1));return;
+        }
+        // La même feuille se parcourt au clavier et au toucher.
+        if(e.target.closest?.('.eaReading'))return;
+        e.preventDefault();
+        const box=face().querySelector('.eaReading');
+        if(e.key==='Home'||e.key==='End')box.scrollTop=e.key==='Home'?0:box.scrollHeight;
+        else box.scrollBy(0,(e.key.startsWith('Page')?box.clientHeight*.85:52)*(e.key.endsWith('Up')?-1:1));
+        return;
+      }
       if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();go(index+1)}
       else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(index-1)}
       else if(e.key===' '){e.preventDefault();face()?.querySelector('.eaClock').click()}
@@ -2113,7 +2258,7 @@ const BrainFeed = (() => {
         if(!isSolved())reset(true);
       },opt);
       toolbar.querySelector('[data-subject]').addEventListener('change',e=>load(e.target.value),opt);
-      createChart(opt);
+      storyGestures(opt);
       rail.addEventListener('scroll',checkReading,{...opt,passive:true,capture:true});
       rail.addEventListener('scroll',motion,{...opt,passive:true});
       rail.addEventListener('scrollend',settleScroll,opt);
@@ -2125,13 +2270,11 @@ const BrainFeed = (() => {
       window.addEventListener('pagehide',freeze,opt);
       if(typeof ResizeObserver==='function'){
         observer=new ResizeObserver(()=>{
-          if(rail&&face()&&rail.clientHeight){
-            rail.scrollTop=index*rail.clientHeight;
-            if(unread)chartScroll();
-            checkReading({target:face().querySelector('.eaReading')});
-          }
+          if(!rail||!face()||!rail.clientHeight)return;
+          if(inStory())checkReading({target:face().querySelector('.eaReading')});
+          else rail.scrollTop=index*rail.clientHeight;
         });
-        observer.observe(rail);observer.observe(caseText);
+        observer.observe(rail);
       }
       load(id||read('evc.feed.subject'),rank);
     }
@@ -2139,7 +2282,7 @@ const BrainFeed = (() => {
       if(!controller)return;
       controller.abort();watcher?.disconnect();watcher=null;observer?.disconnect();clearTimeout(settle);stop();owner.remove();
       controller=observer=rail=owner=toolbar=session=pages=null;index=-1;
-      chart=caseText=seriesCase=null;unread=false;
+      narrative=seriesCase=touch=null;returnY=0;
       document.getElementById('vFeed')?.classList.remove('bfExam');
     }
     function tab(){
