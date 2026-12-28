@@ -58,6 +58,9 @@ function annales(){
     EVCP:JSON.parse(read('tools/annales-pratiques.json'))
   };
   const source=vm.runInNewContext(read('annales-texte.js')+';ANNALES_TEXTE.collections',Object.create(null),{timeout:1000});
+  // Ces deux questions donnent dans le même paragraphe des résultats
+  // nécessaires à la question suivante. On les conserve dans le dossier.
+  const embedded=new Set(['q2019-2-7','q2011-1-7']);
   const collections={};
   for(const [key,paper] of Object.entries(papers)){
     collections[key]={sessions:source[key].sessions.map(({id,year,archive,cases,instruction,warning})=>{
@@ -71,7 +74,7 @@ function annales(){
         const questions=items.map(({id,a,tip,synthese,note,ref,label,img,before},i)=>{
           if(!Array.isArray(a)||!ref?.startsWith('https://')||!/^[a-z0-9-]+$/.test(id))throw Error(id);
           const item=c.items[i];
-          if(item.id!==id||!item.q?.trim()||/^Question [0-9]+$/.test(item.q)||!!item.before!==!!before||!!item.document!==!!img)throw Error('Vérifier la question · '+id);
+          if(item.id!==id||!item.q?.trim()||/^Question [0-9]+$/.test(item.q)||!!item.before!==(!!before||embedded.has(id))||!!item.document!==!!img)throw Error('Vérifier la question · '+id);
           return {id,q:item.q,before:item.before,document:item.document,a,tip,synthese,note,ref,label};
         });
         return {intro:c.intro,focus:c.focus,items:questions};
@@ -83,7 +86,7 @@ function annales(){
       }
       if(warning){
         if(id!=='evcf-2020')throw Error('Numérotation à vérifier · '+id);
-        session.warning='Le dossier 1 comporte deux questions numérotées 4 dans le sujet initial. Elles apparaissent ici dans leur ordre de lecture, aux numéros 4 et 5.';
+        session.warning='Le dossier 1 comporte deux questions numérotées 4 dans le sujet initial. La numérotation suit ici l’ordre de lecture, de 1 à 6.';
       }
       return session;
     })};

@@ -192,7 +192,8 @@ test('Pages affiche les 251 fondamentales et 187 pratiques, sans renvoi obligato
       const t=row.item,src=original.rows[i].item,card=cards[i];
       assert.equal(t.id,src.id);
       assert.equal(JSON.stringify(t.a),JSON.stringify(src.a));
-      assert.equal(Boolean(t.before),Boolean(src.before));
+      const bundled=['q2019-2-7','q2011-1-7'].includes(t.id);
+      assert.equal(Boolean(t.before),Boolean(src.before)||bundled);
       assert.equal(Boolean(t.document),Boolean(src.img));
       assert.equal(t.img,undefined);
       assert.ok(t.q.length>10&&!/^Question [0-9]+$/.test(t.q),t.id);
@@ -217,6 +218,11 @@ test('Pages affiche les 251 fondamentales et 187 pratiques, sans renvoi obligato
   assert.match(fourth,/116 mmol/);
   assert.match(fourth,/hydrochlorothiazide/);
   assert.doesNotMatch(fourth,/hémolysé|base droite/);
+  reader.mount({session:'evcf-2019'});
+  const last=sheet.innerHTML.split('id="written-q2019-2-8"')[1].split('class="wrAnswer"')[0];
+  assert.match(last,/62 kg/);
+  assert.match(last,/32 g\/L/);
+  assert.doesNotMatch(last,/dénutrition sévère/);
   reader.mount({session:'evcf-2021'});
   assert.match(sheet.innerHTML,/<option value="evcp-2021"[^>]*disabled/);
   reader.mount({session:'evcp-2024'});

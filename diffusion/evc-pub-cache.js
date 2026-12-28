@@ -4,7 +4,7 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="71a20fc60a99c82a";
+const version="43956812a7684d8c";
 const manifest={
   "brainfeed.js": "2bc917485d35e9076e99eca0b3128e97c96bf0632a889c9e246c770be2bd837b",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
@@ -68,7 +68,7 @@ const manifest={
   "diffusion/evc-med-vertebre.png": "6bf66926246446c68c474a548cfe40fd2a60b496a9c789e2e2a59bb5ed98e7ea",
   "diffusion/evc-med-volume-reduit.jpg": "73b459471114bda3ce993239c5fe04cfc910a52a39b34d4ce45f4ba6daf53e71",
   "diffusion/evc-med-volume-temoin.jpg": "ccd16755fb063bcb3cc54a1b64df7e9bbdf400df33874c7b686578ff0e07139d",
-  "diffusion/evc-pub-annales.js": "a8f1aef77fd2c15f2ae481cff08b3b2009a55b5820e46d9200616399f0e3a0e7",
+  "diffusion/evc-pub-annales.js": "868c971fa1efa586615a9af50cfe989592a20e051f9b81d9cca8bb82055f1c89",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
   "diffusion/evc-pub-application.js": "b7d84e8c8b9a8a20e45941d232f1e8f03e81d2993cbd7262edfb452133a6dada",
   "diffusion/evc-pub-base.js": "5d66a7e58ae1d8ed698daf3b6e41c15451736f1193e74d17042b818acd917818",
@@ -355,7 +355,7 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "efb3750062f9c1c7c93e6bd8cb0dfb35c4b69a1216c30653de672b1258549a6b",
+  "index.html": "7583c2e434e03146798f6d697fb145b17bd102bf3385d313df725997ae9f943a",
   "neurogarde/index.html": "a241390a585b3a99cbfeda98639e0729a4de9886872d1c02832c366232f44a63",
   "actualiser.html": "86986f85ba9c7c3d05c0d252f3975acddedd2abb1b9f511cac24330fdbd7e214"
 };

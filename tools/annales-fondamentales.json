@@ -626,7 +626,8 @@
       },
       {
         "id": "q2019-2-7",
-        "q": "Ce patient mesure 1,74 m et pèse habituellement 62 kg (IMC 20,5). Il a perdu 6 % de son poids en 6 mois. Son albuminémie est à 32 g/L, avec une CRP revenue à la normale. Quelle formule permet de calculer l’indice de masse corporelle (IMC) ?"
+        "q": "Quelle formule permet de calculer l’indice de masse corporelle (IMC) ?",
+        "before": "Ce patient mesure 1,74 m et pèse habituellement 62 kg (IMC 20,5). Il a perdu 6 % de son poids en 6 mois. Son albuminémie est à 32 g/L, avec une CRP revenue à la normale."
       },
       {
         "id": "q2019-2-8",
@@ -810,7 +811,7 @@
       },
       {
         "id": "q2017-1-8",
-        "q": "Quel suivi clinique et quels examens de surveillance prescrivez-vous une fois le patient rentré chez lui ?"
+        "q": "Pour ce patient dont la fraction d’éjection est à 35 %, quel suivi clinique et paraclinique prescrivez-vous à domicile ?"
       },
       {
         "id": "q2017-1-9",
@@ -1060,7 +1061,8 @@
       },
       {
         "id": "q2011-1-7",
-        "q": "Le diagnostic de maladie d’Alzheimer légère est retenu. Quel traitement médicamenteux spécifique prescrivez-vous ?"
+        "q": "Quel traitement médicamenteux spécifique prescrivez-vous ?",
+        "before": "Le diagnostic de maladie d’Alzheimer légère est retenu."
       },
       {
         "id": "q2011-1-8",
