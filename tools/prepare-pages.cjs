@@ -82,7 +82,9 @@ function annales(){
       const session={id,year,archive,adapted:true,cases:dossiers};
       if(instruction){
         if(!['evcf-2025','evcf-2023'].includes(id))throw Error('Consigne à vérifier · '+id);
-        session.instruction='Donnez exactement le nombre de réponses demandé. Une réponse en trop peut annuler la question.';
+        session.instruction=year===2023
+          ?'Donnez exactement le nombre de réponses demandé. Une réponse en trop entraîne un zéro à la question.'
+          :'Donnez exactement le nombre de réponses demandé. Une réponse en trop peut entraîner un zéro à la question.';
       }
       if(warning){
         if(id!=='evcf-2020')throw Error('Numérotation à vérifier · '+id);

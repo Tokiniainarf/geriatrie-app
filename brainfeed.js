@@ -1576,6 +1576,15 @@ const BrainFeed = (() => {
       const digit=['','','deux','trois','quatre','cinq','six','sept','huit','neuf','dix'][n];
       const count=n&&new RegExp('(?:^|(?<=\\s))('+n+'|'+digit+')(?:\\s+(?:grandes? |principales? |autres? )?[a-zéèêàâîôùûç-]+)?(?![a-z0-9])','iu');
       if(!n||!underline(q,count))underline(q,act);
+      const texts=document.createTreeWalker(el.querySelector('.eaAsk'),NodeFilter.SHOW_TEXT);
+      while(texts.nextNode())texts.currentNode.nodeValue=texts.currentNode.nodeValue.replace(/ (?=[?!:;])/g,'\u00a0');
+      const info=t.id==='q2020-1-6'?'Le sujet numérote aussi cette sixième question « 4 ».':
+        session.instruction&&t===session.rows[0].item?session.instruction:'';
+      if(info){
+        const note=document.createElement('p');
+        note.className='eaInstruction';note.textContent=info;
+        el.querySelector('.eaAsk').append(note);
+      }
     }
     // Petites scènes vectorielles originales. Le mouvement porte sur la fonction
     // illustrée, par exemple le ralentissement du transit ou la rétention.
@@ -1888,6 +1897,14 @@ const BrainFeed = (() => {
     function articleText(markup){
       const section=document.createElement('div');
       section.innerHTML=markup;
+      // Éviter les retours à la ligne au milieu d’un nombre ou avant l’unité.
+      const texts=document.createTreeWalker(section,NodeFilter.SHOW_TEXT);
+      while(texts.nextNode()){
+        const node=texts.currentNode;
+        if(!node.nodeValue.startsWith('• '))node.nodeValue=node.nodeValue
+          .replace(/ (?=[?!:;])/g,'\u00a0')
+          .replace(/(\d) (?=\d{3}(?!\d)|%|°C|mg\b|kg\b|mmHg\b)/g,'$1\u00a0');
+      }
       // Sous-titres déjà présents dans l'énoncé, sans interpréter les résultats.
       for(const strong of section.querySelectorAll('strong')){
         const before=strong.previousSibling,after=strong.nextSibling;
@@ -1953,13 +1970,21 @@ const BrainFeed = (() => {
       returnY=box.scrollTop;
     }
     function inStory(){return !!session?.rows[index]?.c.intro}
+    // Mesurer le bas naturel du texte. Une consigne qui accompagne la
+    // lecture est toujours le même nœud, sans copie ni défilement propre.
+    function unreadStory(box){
+      return box.scrollHeight-box.scrollTop-box.clientHeight-parseFloat(getComputedStyle(box).paddingBottom)>2;
+    }
     function updateJump(){
       if(!inStory())return;
       const f=face(),box=f.querySelector('.eaReading'),jump=f.querySelector('.eaGoTo');
       if(!jump)return;
       const ask=box.querySelector('.eaAsk');
       const top=box.scrollTop, end=top+box.clientHeight;
-      const y=ask.offsetTop,below=y+ask.offsetHeight>end+2;
+      const remains=!isSolved()&&unreadStory(box);
+      const pin=remains&&ask.offsetHeight<=Math.min(box.clientHeight*.42,box.clientHeight-206);
+      f.classList.toggle('eaPinned',pin);
+      const y=ask.offsetTop,below=isSolved()?y+ask.offsetHeight>end+2:remains&&!pin;
       const above=y+ask.offsetHeight<top+32;
       const action=f.querySelector('[data-exam=answer]');
       const readingCase=!isSolved()&&below;
@@ -1969,8 +1994,8 @@ const BrainFeed = (() => {
       }
       action.dataset.read=readingCase?'yes':'no';
       jump.hidden=box.scrollHeight<=box.clientHeight+6||(readingCase&&top<22);
-      const target=above||below&&!readingCase?'Question':isSolved()&&end<box.querySelector('.eaSolution').offsetTop+25?'Corrigé':'Début';
-      const text=target+(target==='Question'&&below||target==='Corrigé'?' ↓':' ↑');
+      const target=pin?'Fin du texte':above||below&&!readingCase?'Question':isSolved()&&end<box.querySelector('.eaSolution').offsetTop+25?'Corrigé':'Début';
+      const text=target+(pin||target==='Question'&&below||target==='Corrigé'?' ↓':' ↑');
       if(jump.textContent!==text)jump.textContent=text;
       jump.dataset.to=target;
     }
@@ -1980,7 +2005,7 @@ const BrainFeed = (() => {
       const ask=box.querySelector('.eaAsk');
       // En paysage, une question peut à elle seule dépasser la hauteur disponible.
       const inside=ask.offsetTop<=box.scrollTop+24&&ask.offsetTop+ask.offsetHeight>box.scrollTop+box.clientHeight;
-      const y=target==='Question'?(inside?box.scrollTop+box.clientHeight*.8:ask.offsetTop-12):
+      const y=target==='Fin du texte'?box.scrollHeight:target==='Question'?(inside?box.scrollTop+box.clientHeight*.8:ask.offsetTop-12):
         target==='Corrigé'?box.querySelector('.eaSolution').offsetTop-14:0;
       box.scrollTo({top:Math.max(0,y),behavior:reduce()?'instant':'smooth'});
     }
@@ -2072,9 +2097,7 @@ const BrainFeed = (() => {
     }
     function waiting(){
       const box=face().querySelector('.eaReading');
-      const ask=inStory()&&box.querySelector('.eaAsk');
-      const end=ask?ask.offsetTop+ask.offsetHeight:box.scrollHeight;
-      return duration()>0 && end-box.scrollTop>box.clientHeight+(ask?2:8);
+      return duration()>0 && (inStory()?unreadStory(box):box.scrollHeight-box.scrollTop>box.clientHeight+8);
     }
     function checkReading(e){
       if(!face()||!e.target.classList?.contains('eaReading')||!face().contains(e.target))return;
@@ -2117,6 +2140,7 @@ const BrainFeed = (() => {
       f.querySelector('[data-exam=answer]').textContent='Revoir la question';
       const box=f.querySelector('.eaReading');
       if(inStory()){
+        f.classList.remove('eaPinned');
         const ask=f.querySelector('.eaAsk');
         // Conserver la question avec la réponse quand elles tiennent ensemble.
         box.scrollTop=ask.offsetHeight<box.clientHeight*.44?Math.max(0,ask.offsetTop-22):sol.offsetTop-12;
@@ -2131,9 +2155,9 @@ const BrainFeed = (() => {
       const old=face(),transfer=old?.contains(document.activeElement);
       const oldBox=old?.querySelector('.eaReading');
       const oldY=isSolved()?returnY:oldBox?.scrollTop||0;
-      const atQuestion=oldBox&&(isSolved()||old?.querySelector('[data-exam=answer]')?.dataset.read==='no');
+      const atQuestion=oldBox&&(isSolved()||!unreadStory(oldBox));
       const back=n<index,direct=index===-1,wasCase=owner.classList.contains('eaWithCase');
-      if(old){old.classList.remove('eaHere','eaSolved','eaEnter');old.inert=true;old.replaceChildren()}
+      if(old){old.classList.remove('eaHere','eaSolved','eaEnter','eaPinned');old.inert=true;old.replaceChildren()}
       index=n;
       owner.classList.toggle('eaWithCase',inStory());
       if(inStory())decorate(n);

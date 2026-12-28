@@ -572,3 +572,28 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 @media(prefers-reduced-motion:no-preference){
  #vFeed .eaWithCase .eaPage.eaEnter:not(.eaQuiet) .eaAsk{animation-name:eaAskIn}
 }
+
+/* Une seule feuille. La question accompagne la lecture d’un récit long,
+   puis se pose après son dernier paragraphe. */
+#vFeed .eaWithCase .eaPage.eaPinned:not(.eaSolved) .eaAsk{
+ position:sticky;bottom:0;z-index:2;
+ box-shadow:0 0 0 8px white,0 10px 0 14px white,0 -10px 16px 3px #fff}
+#vFeed .eaWithCase .eaPage.eaPinned .eaReading{
+ scroll-padding-bottom:42%;background:white}
+#vFeed .eaWithCase .eaPage.eaPinned .eaGoTo{font-size:13px}
+#vFeed .eaWithCase .eaPinned .eaCue{color:var(--ea-color)}
+/* Même repère pour les questions indépendantes des fondamentales. */
+#vFeed .eaWrap:not(.eaWithCase) .eaAsk h2{
+ background:var(--ea-wash);border:1px solid var(--ea-high);border-left:4px solid var(--ea-color);
+ border-radius:15px;padding:clamp(14px,4vw,25px);color:#142f49}
+#vFeed .eaWrap:not(.eaWithCase) .eaPage:not(.eaSolved) .eaAsk>h2:only-child{
+ font-size:clamp(21px,5.75vw,30px);text-wrap:pretty;letter-spacing:-.018em}
+#vFeed .eaWrap:not(.eaWithCase) .eaAsk>h2:only-child::after{display:none}
+#vFeed .eaWrap:not(.eaWithCase) .eaAsk>h2:only-child::before{display:none}
+#vFeed .eaWrap:not(.eaWithCase) .eaSolved .eaAsk h2{padding:10px 13px;font-size:18px}
+
+
+#vFeed .eaPage .eaInstruction{font:500 14px/1.45 Lecture,system-ui,sans-serif;color:#465c70;margin:0 2px}
+#vFeed .eaWithCase .eaPage .eaInstruction{margin-top:7px}
+#vFeed .eaWrap:not(.eaWithCase) .eaPage:not(.eaSolved) .eaAsk:has(>h2+.eaInstruction){min-height:100%;align-content:center}
+#vFeed .eaWrap:not(.eaWithCase) .eaPage:not(.eaSolved) .eaAsk>h2:first-child{font-size:clamp(21px,5.75vw,30px);text-wrap:pretty;letter-spacing:-.018em}

@@ -61,9 +61,10 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
    assert.match(await dossier.innerText(),/Metformine/);
    assert.doesNotMatch(await dossier.innerText(),/Premier bilan|Examen respiratoire/);
    await dossier.evaluate(el=>window.initial=el.firstElementChild);
-   assert.match(await l(here+'[data-exam=answer]').innerText(),/Voir la question/);
-   await tap(here+'[data-exam=answer]');
-   await page.waitForFunction(()=>document.querySelector('.eaHere [data-exam=answer]').dataset.read==='no');
+   assert(await l('.eaHere.eaPinned .eaAsk').isVisible());
+   assert.match(await l(here+'[data-exam=answer]').innerText(),/Voir la réponse/);
+   await tap(here+'[data-exam=jump]');
+   await page.waitForFunction(()=>!document.querySelector('.eaHere.eaPinned'));
    assert.equal(await l(here+'.eaSolution .wrPlan').count(),0);
    await page.waitForFunction(()=>/^\d+$/.test(document.querySelector('.eaHere .eaClock b').textContent));
    const position=await reading.evaluate(el=>el.scrollTop);
@@ -114,6 +115,45 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
    assert.equal(await l(here+'.eaAsk').evaluate(el=>el.getAnimations().length),0);
    await page.keyboard.press('Enter');await l(here+'.edReceptor').waitFor();
    assert.equal(await l(here+'.eaSolution').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+   // Vérifier le lecteur sur chaque millésime et tous les débuts de dossiers.
+   const figures=await page.evaluate(()=>{
+     const picker=document.querySelector('[data-subject]'),sessions=EvcAnnals.feed.subjects();
+     const seen={P:0,F:0,dossiers:0,fixes:0,questions:0},problems=[];
+     for(const s of sessions){
+       localStorage.setItem('evc.feed.position.'+s.id,'1');
+       picker.value=s.id;picker.dispatchEvent(new Event('change'));
+       seen[s.code]++;
+       let prev=null;
+       for(const [i,row] of s.rows.entries()){
+         const current=document.querySelector('.eaHere');
+         const area=current.querySelector('.eaReading'),story=area.querySelector('.eaStory');
+         const title=area.querySelector('.eaAsk h2'),frame=story?title.parentElement:title;
+         const id=row.item.id;
+         if(+current.dataset.index!==i||!title||parseFloat(getComputedStyle(frame).borderLeftWidth)<3)problems.push(id+' cadre');
+         if(area.scrollWidth>area.clientWidth+2||area.querySelector('.wrBody'))problems.push(id+' largeur ou solution');
+         if(story){
+           if(!row.k)seen.dossiers++;
+           else if(prev!==story)problems.push(id+' nouveau récit');
+           const rect=area.getBoundingClientRect(),where=frame.getBoundingClientRect();
+           if(current.classList.contains('eaPinned'))seen.fixes++;
+           if((where.bottom>rect.bottom+3||where.top<rect.top-3)&&current.querySelector('[data-exam=answer]').dataset.read!=='yes')problems.push(id+' position');
+           if(frame.scrollHeight>frame.clientHeight+1||area.querySelectorAll('h2').length!==1)problems.push(id+' répétition');
+           prev=story;
+         }
+         seen.questions++;
+         if(i+1<s.rows.length)current.querySelector('[data-exam=next]').click();
+       }
+     }
+     return {seen,problems};
+   });
+   assert.deepEqual(figures.problems,[]);
+   assert.equal(figures.seen.P,15);
+   assert.equal(figures.seen.F,16);
+   assert.equal(figures.seen.questions,438);
+   assert.equal(figures.seen.dossiers,43);
+   assert(figures.seen.fixes>0);
+   console.log('Couverture des annales',figures.seen);
+
    assert.deepEqual(errors,[]);
    console.log('Feed · 31 épreuves, minuteur, énoncé long, progression, Laroxyl, hors ligne et clavier OK');
  }finally{await browser.close()}
