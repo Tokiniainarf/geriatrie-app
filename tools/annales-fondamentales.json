@@ -1,0 +1,1139 @@
+{
+  "q2025-1": {
+    "items": [
+      {
+        "id": "q2025-1-1",
+        "q": "À quels critères reconnaît-on un syndrome gériatrique ?"
+      },
+      {
+        "id": "q2025-1-2",
+        "q": "Énumérez les critères du phénotype de fragilité de Fried, puis indiquez comment interpréter le score obtenu."
+      },
+      {
+        "id": "q2025-1-3",
+        "q": "Décrivez, dans l’ordre, la démarche conduisant à décider d’une limitation des thérapeutiques actives."
+      },
+      {
+        "id": "q2025-1-4",
+        "q": "Après 65 ans, quelles vaccinations recommande-t-on ? Pour chacune, précisez le schéma pratique, le nombre de doses, leur espacement et les rappels."
+      },
+      {
+        "id": "q2025-1-5",
+        "q": "Un homme diabétique de 88 ans rentre chez lui sous furosémide après une hospitalisation pour décompensation cardiaque globale. Sa natrémie passe de 140 mmol/L à la sortie à 128 mmol/L au contrôle à J7. Décrivez votre démarche diagnostique."
+      },
+      {
+        "id": "q2025-1-6",
+        "q": "Selon la HAS (2017), quelles sont les 6 grandes causes de perte d’indépendance d’origine iatrogène pendant l’hospitalisation d’une personne âgée ?"
+      },
+      {
+        "id": "q2025-1-7",
+        "q": "Chez une femme de 85 ans dont la natrémie atteint 160 mmol/L, quelles données faut-il réunir pour calculer le déficit hydrique ?"
+      },
+      {
+        "id": "q2025-1-8",
+        "q": "Un homme de 85 ans souffre d’une prostatite aiguë à Enterococcus faecalis. Dans l’attente de l’antibiogramme, quel antibiotique prescrivez-vous à titre probabiliste ?"
+      },
+      {
+        "id": "q2025-1-9",
+        "q": "Face à une altération progressive des fonctions cognitives, quels sont les 4 signes cardinaux en faveur d’une maladie à corps de Lewy selon McKeith (2017) ?"
+      },
+      {
+        "id": "q2025-1-10",
+        "q": "Expliquez succinctement le déroulement et l’interprétation de deux épreuves, d’abord l’appui unipodal, puis le Timed Up and Go."
+      },
+      {
+        "id": "q2025-1-11",
+        "q": "Nommez 3 échelles comportementales permettant à un tiers d’évaluer la douleur d’une personne âgée qui ne communique pas. Précisez pour chacune le type de douleur concerné."
+      },
+      {
+        "id": "q2025-1-12",
+        "q": "Quel outil pouvez-vous utiliser pour identifier une douleur neuropathique ? Donnez un exemple."
+      },
+      {
+        "id": "q2025-1-13",
+        "q": "Chez une personne âgée qui vient de commencer un traitement morphinique, quels sont les 7 effets indésirables à surveiller les premiers jours ?"
+      },
+      {
+        "id": "q2025-1-14",
+        "q": "Chez le sujet âgé, quelle famille de médicaments privilégiez-vous en première ligne pour traiter un épisode dépressif caractérisé ?"
+      },
+      {
+        "id": "q2025-1-15",
+        "q": "Comment définit-on la sarcopénie ?"
+      },
+      {
+        "id": "q2025-1-16",
+        "q": "Une personne souffrant de maladie à corps de Lewy présente des hallucinations envahissantes. Malgré la mauvaise tolérance habituelle des neuroleptiques dans cette maladie, lequel peut-on envisager ?"
+      },
+      {
+        "id": "q2025-1-17",
+        "q": "Définissez le syndrome de Charles Bonnet."
+      },
+      {
+        "id": "q2025-1-18",
+        "q": "Quel traitement pharmacologique proposez-vous dans la forme exsudative, dite humide, de la DMLA ?"
+      },
+      {
+        "id": "q2025-1-19",
+        "q": "Expliquez comment dépister une hypotension orthostatique, puis précisez les critères permettant de la diagnostiquer."
+      },
+      {
+        "id": "q2025-1-20",
+        "q": "Décrivez les manifestations du syndrome de désadaptation psychomotrice survenant après une chute."
+      },
+      {
+        "id": "q2025-1-21",
+        "q": "Donnez un exemple d’échelle permettant d’estimer le risque d’escarre en gériatrie."
+      },
+      {
+        "id": "q2025-1-22",
+        "q": "Quelles conditions faut-il remplir pour bénéficier de l’allocation personnalisée d’autonomie (APA) ?"
+      },
+      {
+        "id": "q2025-1-23",
+        "q": "Énumérez les 3 missions principales d’un dispositif d’appui à la coordination (DAC)."
+      },
+      {
+        "id": "q2025-1-24",
+        "q": "Outre la personne majeure concernée, qui peut saisir le juge des contentieux de la protection, ancien juge des tutelles, pour demander une sauvegarde de justice ? Donnez 4 réponses."
+      },
+      {
+        "id": "q2025-1-25",
+        "q": "Selon le GRIO, quelles localisations d’une fracture ostéoporotique permettent de la classer parmi les fractures sévères ? Citez 5 sites."
+      },
+      {
+        "id": "q2025-1-26",
+        "q": "Décrivez le profil habituel des biomarqueurs du liquide cérébrospinal dans la maladie d’Alzheimer en indiquant le sens de chaque variation."
+      },
+      {
+        "id": "q2025-1-27",
+        "q": "Chez un sujet âgé resté longtemps à terre après une chute, énumérez 6 complications possibles."
+      },
+      {
+        "id": "q2025-1-28",
+        "q": "Identifiez la principale modification cardiovasculaire liée à l’âge. Expliquez son rôle dans la fréquence élevée de l’hypertension systolique en gériatrie."
+      },
+      {
+        "id": "q2025-1-29",
+        "q": "Chez une personne âgée ayant une anémie macrocytaire arégénérative avec un VGM supérieur à 105 fL, quelles sont les 3 étiologies principales ?"
+      },
+      {
+        "id": "q2025-1-30",
+        "q": "Distinguez les 4 formes cliniques d’incontinence urinaire de la femme âgée."
+      },
+      {
+        "id": "q2025-1-31",
+        "q": "Appliquez le modèle « 1 + 2 + 3 » de Bouchon à l’incontinence urinaire. Donnez 2 facteurs prédisposants liés à l’âge, 2 liés à une maladie chronique et 2 facteurs déclenchants."
+      },
+      {
+        "id": "q2025-1-32",
+        "q": "Quel retentissement l’incontinence urinaire peut-elle avoir sur la santé et sur les activités quotidiennes ?"
+      },
+      {
+        "id": "q2025-1-33",
+        "q": "Chez la femme âgée incontinente, quelles sont les principales possibilités de traitement ?"
+      },
+      {
+        "id": "q2025-1-34",
+        "q": "Quels sont les grands axes de la prise en charge du prurit sénile ?"
+      },
+      {
+        "id": "q2025-1-35",
+        "q": "Décrivez le tableau clinique typique du vertige positionnel paroxystique bénin."
+      }
+    ]
+  },
+  "q2024-1": {
+    "items": [
+      {
+        "id": "q2024-1-1",
+        "q": "Donnez 5 exemples de syndromes gériatriques."
+      },
+      {
+        "id": "q2024-1-2",
+        "q": "Des troubles cognitifs sévères empêchent un patient de comprendre la situation ou de faire connaître sa volonté. Quels sont les 3 éléments prévus par la loi à rechercher pour connaître sa position lorsqu’on ne peut pas recueillir directement son consentement ?"
+      },
+      {
+        "id": "q2024-1-3",
+        "q": "Répondez par oui ou non. En fin de vie, à la différence des sujets jeunes, le cancer ne prédomine pas chez les personnes âgées et les soins palliatifs concernent notamment les maladies neurodégénératives. Cette affirmation est-elle exacte ?"
+      },
+      {
+        "id": "q2024-1-4",
+        "q": "Répondez par oui ou non. Chez une personne âgée dysphagique incapable de comprendre ou d’exprimer son consentement, revient-il à la famille de décider d’instaurer ou de poursuivre une nutrition ou une hydratation artificielle ?"
+      },
+      {
+        "id": "q2024-1-5",
+        "q": "Nommez 2 outils validés pour évaluer la douleur chez une personne âgée qui communique difficilement par la parole."
+      },
+      {
+        "id": "q2024-1-6",
+        "q": "Vous remplacez un patch de fentanyl par du chlorhydrate de morphine intraveineux au pousse-seringue. Exposez les principes du calcul de dose, puis les modalités pratiques du relais."
+      },
+      {
+        "id": "q2024-1-7",
+        "q": "Énumérez 5 effets indésirables de l’amitriptyline (Laroxyl)."
+      },
+      {
+        "id": "q2024-1-8",
+        "q": "Quelle propriété pharmacologique de l’amitriptyline explique ces effets indésirables ?"
+      },
+      {
+        "id": "q2024-1-9",
+        "q": "Que désigne la dépendance iatrogène associée à un séjour hospitalier ?"
+      },
+      {
+        "id": "q2024-1-10",
+        "q": "Chez le patient âgé hospitalisé, énumérez les 6 principales causes de dépendance iatrogène."
+      },
+      {
+        "id": "q2024-1-11",
+        "q": "Quelles complications peut entraîner une contention physique passive ? Donnez 5 exemples."
+      },
+      {
+        "id": "q2024-1-12",
+        "q": "Comment définit-on un trouble neurocognitif majeur ?"
+      },
+      {
+        "id": "q2024-1-13",
+        "q": "Donnez 2 facteurs de risque non modifiables de maladie d’Alzheimer ou de maladie apparentée."
+      },
+      {
+        "id": "q2024-1-14",
+        "q": "Identifiez 5 facteurs de risque de trouble neurocognitif majeur sur lesquels il est possible d’agir."
+      },
+      {
+        "id": "q2024-1-15",
+        "q": "Comment définit-on le trouble neurocognitif léger, aussi appelé MCI (mild cognitive impairment) ?"
+      },
+      {
+        "id": "q2024-1-16",
+        "q": "Nommez les principaux biomarqueurs mesurés dans le liquide cérébrospinal pour la maladie d’Alzheimer et indiquez, pour chacun, si sa concentration augmente ou diminue."
+      },
+      {
+        "id": "q2024-1-17",
+        "q": "Énumérez les 4 manifestations cardinales de la maladie à corps de Lewy."
+      },
+      {
+        "id": "q2024-1-18",
+        "q": "Quel outil sert à dépister un syndrome confusionnel ? Citez ses 4 critères cliniques."
+      },
+      {
+        "id": "q2024-1-19",
+        "q": "Quels sont les 3 critères phénotypiques retenus pour diagnostiquer une dénutrition ?"
+      },
+      {
+        "id": "q2024-1-20",
+        "q": "Quels sont les 2 critères qui définissent une sarcopénie ?"
+      },
+      {
+        "id": "q2024-1-21",
+        "q": "Énumérez les 5 paramètres à suivre pour surveiller l’état nutritionnel."
+      },
+      {
+        "id": "q2024-1-22",
+        "q": "À quoi correspond une escarre de stade III ?"
+      },
+      {
+        "id": "q2024-1-23",
+        "q": "Sur quels critères posez-vous le diagnostic d’hypotension orthostatique ?"
+      }
+    ]
+  },
+  "q2023-1": {
+    "items": [
+      {
+        "id": "q2023-1-1",
+        "q": "Décrivez 3 modifications cardiovasculaires liées au vieillissement et associez à chacune ses conséquences cliniques possibles chez le sujet âgé."
+      },
+      {
+        "id": "q2023-1-2",
+        "q": "Parmi les critères de Fried, indiquez-en 4 qui participent à la définition de la fragilité."
+      },
+      {
+        "id": "q2023-1-3",
+        "q": "Identifiez 5 causes majeures de dépendance iatrogène."
+      },
+      {
+        "id": "q2023-1-4",
+        "q": "Lors du bilan d’un trouble neurocognitif, quelles sont les 4 activités de l’IADL à explorer en priorité du fait de leur atteinte précoce ?"
+      },
+      {
+        "id": "q2023-1-5",
+        "q": "Donnez 2 conditions d’accès à l’allocation personnalisée d’autonomie (APA)."
+      },
+      {
+        "id": "q2023-1-6",
+        "q": "Proposez 5 services ou aides techniques à inclure dans le plan personnalisé d’une personne âgée dépendante. Pour chacun, indiquez qui le finance principalement, l’Assurance maladie ou l’APA."
+      },
+      {
+        "id": "q2023-1-7",
+        "q": "Précisez 3 caractéristiques de la mesure de sauvegarde de justice."
+      },
+      {
+        "id": "q2023-1-8",
+        "q": "Dans l’ostéoporose, citez 4 localisations de fracture classées comme sévères par le GRIO."
+      },
+      {
+        "id": "q2023-1-9",
+        "q": "Chez une femme de 80 ans, sur quels sites peut-on mesurer la densité minérale osseuse ? Classez-les du plus au moins pertinent."
+      },
+      {
+        "id": "q2023-1-10",
+        "q": "Lors de l’instauration d’un morphinique chez le sujet âgé, quels sont les 6 effets indésirables potentiels à rechercher dès les premiers jours ?"
+      },
+      {
+        "id": "q2023-1-11",
+        "q": "D’après le DSM-5, sur quels 2 éléments repose la distinction entre trouble neurocognitif léger et trouble neurocognitif majeur ?"
+      },
+      {
+        "id": "q2023-1-12",
+        "q": "À l’examen neuropathologique du cerveau, quelles lésions histologiques caractérisent la maladie d’Alzheimer ? Citez-en 2 parmi les 3 principales."
+      },
+      {
+        "id": "q2023-1-13",
+        "q": "Un trouble neurocognitif confirmé touche surtout l’attention et les fonctions exécutives et visuospatiales. Quels sont les 4 signes cliniques cardinaux de maladie à corps de Lewy selon McKeith (2017) ?"
+      },
+      {
+        "id": "q2023-1-14",
+        "q": "Après ponction lombaire dans le cadre du bilan d’une maladie d’Alzheimer, quels biomarqueurs recherche-t-on dans le liquide cérébrospinal ? Indiquez leur profil habituel."
+      },
+      {
+        "id": "q2023-1-15",
+        "q": "Quels sont les 5 éléments qui définissent un syndrome confusionnel dans le DSM-5 ?"
+      },
+      {
+        "id": "q2023-1-16",
+        "q": "Donnez 2 diagnostics à discuter devant un tableau évoquant une confusion."
+      },
+      {
+        "id": "q2023-1-17",
+        "q": "Chez une personne âgée confuse, quels examens biologiques demandez-vous en première intention ? Justifiez chaque examen par l’anomalie recherchée."
+      },
+      {
+        "id": "q2023-1-18",
+        "q": "Donnez 2 situations justifiant un scanner cérébral d’emblée devant un syndrome confusionnel."
+      },
+      {
+        "id": "q2023-1-19",
+        "q": "Quels tests de dépistage du risque de chute peut-on réaliser en consultation ou au lit d’un patient âgé ? Nommez-en 2 et décrivez-les brièvement."
+      },
+      {
+        "id": "q2023-1-20",
+        "q": "Un patient est hospitalisé après une chute et un séjour prolongé au sol. Énumérez 5 complications liées au temps passé à terre."
+      },
+      {
+        "id": "q2023-1-21",
+        "q": "Chez un patient âgé hospitalisé après une chute, quelles sont les 6 familles de médicaments à repérer en priorité sur l’ordonnance pour identifier un facteur iatrogène prédisposant ou déclenchant ? Indiquez les classes uniquement."
+      },
+      {
+        "id": "q2023-1-22",
+        "q": "Précisez la procédure de recherche d’une hypotension orthostatique et les critères qui permettent de la retenir."
+      },
+      {
+        "id": "q2023-1-23",
+        "q": "Nommez 3 manifestations caractéristiques du syndrome post-chute."
+      },
+      {
+        "id": "q2023-1-24",
+        "q": "Indiquez 5 états pathologiques ou maladies chroniques qui prédisposent aux escarres. Excluez l’alitement prolongé et les facteurs précipitants."
+      },
+      {
+        "id": "q2023-1-25",
+        "q": "Après quelques jours d’alitement, une phlyctène apparaît sur une zone d’appui du talon. Peut-il s’agir d’une escarre ? Si oui, précisez le stade. Sinon, expliquez la nature de la phlyctène."
+      },
+      {
+        "id": "q2023-1-26",
+        "q": "Chez une personne âgée immobilisée, par exemple après un AVC, énoncez 4 grands axes de prévention des escarres."
+      },
+      {
+        "id": "q2023-1-27",
+        "q": "Chez un sujet âgé déjà diagnostiqué dénutri, quels critères permettent de qualifier la dénutrition de sévère ?"
+      },
+      {
+        "id": "q2023-1-28",
+        "q": "Quels objectifs d’apport énergétique et protéique par jour fixez-vous en cas de dénutrition de la personne âgée ?"
+      },
+      {
+        "id": "q2023-1-29",
+        "q": "Pour dépister la dénutrition, à quel rythme recommande-t-on de peser une personne âgée à domicile, en EHPAD, en court séjour, en SSR et en USLD ?"
+      },
+      {
+        "id": "q2023-1-30",
+        "q": "Pour un sujet âgé anémique, précisez les seuils de transfusion de concentrés de globules rouges et les cibles à atteindre selon les comorbidités."
+      },
+      {
+        "id": "q2023-1-31",
+        "q": "Quels sont les 2 grands axes du traitement d’une hyponatrémie liée à un SIADH ?"
+      },
+      {
+        "id": "q2023-1-32",
+        "q": "Donnez les 3 principales étiologies d’une hyponatrémie associée à une expansion du volume extracellulaire."
+      },
+      {
+        "id": "q2023-1-33",
+        "q": "Lors d’une décompensation cardiaque compliquée d’hyponatrémie de dilution, précisez l’état d’hydratation du compartiment intracellulaire puis du compartiment extracellulaire."
+      },
+      {
+        "id": "q2023-1-34",
+        "q": "Pour chacun de ces signes, indiquez s’il évoque classiquement une déshydratation intracellulaire (DIC) ou extracellulaire (DEC).\n1. Perte de poids\n2. Diminution de la pression artérielle\n3. Muqueuses sèches\n4. Augmentation de la fréquence cardiaque\n5. Somnolence"
+      },
+      {
+        "id": "q2023-1-35",
+        "q": "En gériatrie, quelles sont les 3 causes majeures d’anémie macrocytaire lorsque le VGM dépasse 105 fL ?"
+      }
+    ]
+  },
+  "q2021-1": {
+    "items": [
+      {
+        "id": "q2021-1-1",
+        "q": "Comment définit-on une hypotension orthostatique ?"
+      },
+      {
+        "id": "q2021-1-2",
+        "q": "Énumérez 5 manifestations d’un épisode dépressif caractérisé chez un sujet âgé."
+      },
+      {
+        "id": "q2021-1-3",
+        "q": "Donnez les 5 critères définissant la confusion dans le DSM-5."
+      },
+      {
+        "id": "q2021-1-4",
+        "q": "Une personne âgée diabétique chute à plusieurs reprises. Quels examens complémentaires prescrivez-vous ?"
+      },
+      {
+        "id": "q2021-1-5",
+        "q": "Identifiez 8 facteurs prédisposant aux chutes répétées chez la personne âgée."
+      },
+      {
+        "id": "q2021-1-6",
+        "q": "Dans l’épisode dépressif caractérisé du sujet âgé, quelle classe de médicaments choisissez-vous en première intention ?"
+      },
+      {
+        "id": "q2021-1-7",
+        "q": "Chez une personne âgée en fibrillation atriale, quels scores utilisez-vous pour estimer respectivement les risques hémorragique et ischémique ?"
+      },
+      {
+        "id": "q2021-1-8",
+        "q": "Chez un patient présentant un trouble neurocognitif majeur, donnez 3 critères majeurs en faveur d’une maladie à corps de Lewy."
+      },
+      {
+        "id": "q2021-1-9",
+        "q": "Nommez 4 tests d’appréciation du risque de chute en gériatrie."
+      },
+      {
+        "id": "q2021-1-10",
+        "q": "Chez un sujet âgé présentant une confusion, dans quelles circonstances demandez-vous un scanner cérébral ?"
+      },
+      {
+        "id": "q2021-1-11",
+        "q": "Énumérez 5 familles d’antihypertenseurs recommandées pour traiter une personne âgée."
+      },
+      {
+        "id": "q2021-1-12",
+        "q": "Donnez 3 critères pour diagnostiquer la dénutrition chez un sujet âgé en vous référant, au choix, à la définition HAS de 2007 ou à celle de 2021."
+      },
+      {
+        "id": "q2021-1-13",
+        "q": "Quelle échelle fait référence pour évaluer les manifestations psychocomportementales d’un trouble neurocognitif majeur chez la personne âgée ? Donnez 5 critères de cet outil."
+      },
+      {
+        "id": "q2021-1-14",
+        "q": "Nommez les 5 classes de traitement de l’insuffisance cardiaque à fraction d’éjection altérée."
+      },
+      {
+        "id": "q2021-1-15",
+        "q": "Décrivez les 4 stades d’une escarre."
+      },
+      {
+        "id": "q2021-1-16",
+        "q": "Quels sont les facteurs intrinsèques de risque d’escarre ? Donnez-en 6."
+      },
+      {
+        "id": "q2021-1-17",
+        "q": "Quels examens biologiques réalisez-vous d’emblée chez une personne âgée présentant un syndrome confusionnel ?"
+      },
+      {
+        "id": "q2021-1-18",
+        "q": "Énumérez 4 classes médicamenteuses utilisées dans le traitement de fond de l’insuffisance coronarienne."
+      },
+      {
+        "id": "q2021-1-19",
+        "q": "Donnez 3 exemples d’échelles d’évaluation de la douleur en gériatrie."
+      },
+      {
+        "id": "q2021-1-20",
+        "q": "Quels sont les caractères évocateurs d’une douleur neuropathique ? Citez-en 3."
+      },
+      {
+        "id": "q2021-1-21",
+        "q": "Quelle famille médicamenteuse faut-il éviter chez une personne atteinte de maladie à corps de Lewy ?"
+      },
+      {
+        "id": "q2021-1-22",
+        "q": "Parmi les critères de fragilité proposés par Fried, indiquez-en 3."
+      },
+      {
+        "id": "q2021-1-23",
+        "q": "Chez une personne sous anticoagulant oral direct, quels sont les 2 paramètres biologiques à surveiller ?"
+      }
+    ]
+  },
+  "q2020-1": {
+    "focus": "Femme de 80 ans, fracture du poignet droit après une chute sur le verglas.",
+    "intro": "Une femme de 80 ans a glissé sur un trottoir gelé par grand froid. Aux urgences, sa fracture de Pouteau-Colles à droite a été réduite et fixée par broche au bloc. Le service-porte l’adresse en gériatrie car l’impotence fonctionnelle compromet son retour chez elle. Elle vivait seule, en toute indépendance, et ne désigne aucun proche à prévenir.\n**Antécédents et traitements**\nHTA essentielle sous lisinopril (IEC) 20 mg/j. Maladie de Horton traitée depuis un an par prednisone, initialement 40 mg/j et actuellement 7,5 mg/j. Chaque soir, elle prend un comprimé de zopiclone à 7,5 mg.\n**Examen**\nTempérature normale. PA 130/72 mmHg, sans hypotension orthostatique. Poids 37 kg. Taille mesurée 1,50 m, contre 1,58 m sur sa pièce d’identité.\n**Biologie**\nGlycémie 5,2 mmol/L, sodium 139 mmol/L, potassium 4,2 mmol/L, créatinine 65 µmol/L, calcium 2,4 mmol/L et CRP < 5 mg/L. Transaminases et gamma-GT normales, phosphatases alcalines à la limite supérieure de la normale. Leucocytes 7 000/mm³ dont 55 % de neutrophiles, hémoglobine 11 g/dL, VGM 103 fL, plaquettes 200 000/mm³.",
+    "items": [
+      {
+        "id": "q2020-1-1",
+        "q": "Quelle affection osseuse suspectez-vous ? Détaillez tous les arguments cliniques qui étayent votre diagnostic."
+      },
+      {
+        "id": "q2020-1-2",
+        "q": "Relevez dans le dossier les facteurs de risque de cette affection, puis indiquez ceux qu’il reste à rechercher."
+      },
+      {
+        "id": "q2020-1-3",
+        "q": "Quels examens complémentaires de première intention demandez-vous pour explorer cette ostéopathie ? Justifiez chaque choix. Quels traitements proposez-vous initialement ?"
+      },
+      {
+        "id": "q2020-1-4",
+        "q": "Un complément d’exploration est-il nécessaire ?",
+        "before": "**Consultation à trois mois**\nUne auxiliaire de vie et le portage des repas ont été organisés à domicile. Une voisine a accepté de passer voir la patiente et de s’assurer que tout va bien. À la sortie, la patiente a reçu son ordonnance, une lettre pour son médecin traitant et un rendez-vous de suivi en orthopédie.\nLe traitement de sortie a été suivi sans changement. La fracture est consolidée. Le bilan prescrit est normal, sans déficit vitaminique. La fonction du membre supérieur est satisfaisante et la patiente est à nouveau indépendante dans les activités quotidiennes. PA 140/85 mmHg."
+      },
+      {
+        "id": "q2020-1-5",
+        "q": "Quelles mesures non médicamenteuses mettez-vous en place ?"
+      },
+      {
+        "id": "q2020-1-6",
+        "q": "Y a-t-il lieu d’ajouter des traitements de la maladie osseuse ? Argumentez votre réponse."
+      }
+    ]
+  },
+  "q2020-2": {
+    "focus": "Femme de 81 ans, douleurs trochantériennes droites depuis deux ans.",
+    "intro": "Une femme de 81 ans vous consulte pour une douleur de la région du grand trochanter droit, présente depuis deux ans sans facteur déclenchant identifié. Lors d’un précédent passage aux urgences, une radiographie a conduit à lui annoncer une coxarthrose droite. On lui a prescrit du paracétamol à 500 mg à prendre en cas de douleur.",
+    "items": [
+      {
+        "id": "q2020-2-1",
+        "q": "Décrivez la douleur typique d’une coxarthrose."
+      },
+      {
+        "id": "q2020-2-2",
+        "q": "Quels éléments de l’examen physique de cette femme appuieraient le diagnostic de coxarthrose ?"
+      },
+      {
+        "id": "q2020-2-3",
+        "q": "Comment mesurez-vous l’intensité douloureuse ?"
+      },
+      {
+        "id": "q2020-2-4",
+        "q": "Outre la douleur, quel retentissement médical et social de la coxarthrose recherchez-vous ?"
+      },
+      {
+        "id": "q2020-2-5",
+        "q": "Sur les clichés de hanche, quels signes orientent vers une coxarthrose ?"
+      },
+      {
+        "id": "q2020-2-6",
+        "q": "Proposez 2 autres étiologies de douleur de hanche. Pour chacune, précisez les principaux éléments qui la distinguent d’une coxarthrose."
+      },
+      {
+        "id": "q2020-2-7",
+        "q": "Quelles interventions non médicamenteuses proposez-vous à cette patiente ?"
+      },
+      {
+        "id": "q2020-2-8",
+        "q": "Quel traitement médicamenteux instaurez-vous en première intention chez elle ?"
+      },
+      {
+        "id": "q2020-2-9",
+        "q": "Malgré dix mois de traitement et le respect de vos conseils, la douleur reste forte et la marche très limitée. Quelles options thérapeutiques envisagez-vous ? Justifiez vos choix."
+      }
+    ]
+  },
+  "q2019-1": {
+    "focus": "Femme de 82 ans admise pour chute, quatre chutes en six mois.",
+    "intro": "Une femme de 82 ans entre en gériatrie aiguë après une chute. On ignore combien de temps elle est restée à terre. Son dossier fait état de 4 chutes au cours des 6 derniers mois.",
+    "items": [
+      {
+        "id": "q2019-1-1",
+        "q": "À partir de quels critères parle-t-on de chutes répétées ?"
+      },
+      {
+        "id": "q2019-1-2",
+        "q": "Si la patiente est restée longtemps au sol, quelles complications devez-vous rechercher ?"
+      },
+      {
+        "id": "q2019-1-3",
+        "q": "Comment se manifeste un syndrome post-chute ?"
+      },
+      {
+        "id": "q2019-1-4",
+        "q": "Indiquez 3 grandes familles thérapeutiques qui augmentent le risque de chute. Donnez pour chacune un exemple de sous-classe."
+      },
+      {
+        "id": "q2019-1-5",
+        "q": "Lors d’une épreuve d’orthostatisme, quels critères définissent une hypotension orthostatique ?"
+      },
+      {
+        "id": "q2019-1-6",
+        "q": "Pour explorer des chutes répétées, quels examens complémentaires prescrivez-vous en fonction du contexte ?"
+      },
+      {
+        "id": "q2019-1-7",
+        "q": "Quels examens complémentaires n’ont pas leur place en routine dans le bilan de chutes répétées ?"
+      },
+      {
+        "id": "q2019-1-8",
+        "q": "En consultation pour chutes, quels sont les 2 tests cliniques spécifiques que vous pouvez utiliser pour examiner l’équilibre et la marche ?"
+      },
+      {
+        "id": "q2019-1-9",
+        "q": "Quels sont les grands principes de prise en charge communs à toute personne qui chute à répétition ?"
+      }
+    ]
+  },
+  "q2019-2": {
+    "focus": "Homme de 90 ans, baisse de l’appétit et somnolence depuis quelques jours.",
+    "intro": "Un homme de 90 ans vivant seul, qui refuse toute aide chez lui, est adressé aux urgences pour une dégradation de l’état général, une anorexie et une somnolence évoluant depuis quelques jours.\n**Examen**\nPli cutané sous la clavicule, muqueuse buccale sèche, langue rouge et douloureuse. Abdomen tendu et météorisé. Température 38,2 °C, fréquence cardiaque 91/min, PA 90/72 mmHg.\n**Prélèvement initial**\nSodium 160 mmol/L, potassium 3,2 mmol/L, urée 12 mmol/L, créatinine 180 µmol/L.",
+    "items": [
+      {
+        "id": "q2019-2-1",
+        "q": "À quel diagnostic aboutissez-vous en rapprochant les données cliniques et biologiques ?"
+      },
+      {
+        "id": "q2019-2-2",
+        "q": "Quels sont les 2 mécanismes physiopathologiques à l’origine de ces manifestations cliniques et biologiques ?"
+      },
+      {
+        "id": "q2019-2-3",
+        "q": "Recherchez 2 complications de cette antibiothérapie pouvant expliquer les signes cliniques et les résultats biologiques.",
+        "before": "L’interrogatoire révèle qu’il a reçu des antibiotiques pour une pneumopathie 15 jours avant son admission."
+      },
+      {
+        "id": "q2019-2-4",
+        "q": "Quels sont les 4 mécanismes locaux qui favorisent la formation d’une escarre ?",
+        "before": "Au terme d’une semaine d’hospitalisation, des escarres apparaissent au talon droit et au sacrum."
+      },
+      {
+        "id": "q2019-2-5",
+        "q": "Nommez une échelle permettant d’estimer le risque d’escarre."
+      },
+      {
+        "id": "q2019-2-6",
+        "q": "Indiquez 3 mesures essentielles pour prévenir la formation d’escarres."
+      },
+      {
+        "id": "q2019-2-7",
+        "q": "Ce patient mesure 1,74 m et pèse habituellement 62 kg (IMC 20,5). Il a perdu 6 % de son poids en 6 mois. Son albuminémie est à 32 g/L, avec une CRP revenue à la normale. Quelle formule permet de calculer l’indice de masse corporelle (IMC) ?"
+      },
+      {
+        "id": "q2019-2-8",
+        "q": "Comment caractérisez-vous l’état nutritionnel de cet homme ?"
+      }
+    ]
+  },
+  "q2018-1": {
+    "focus": "Femme de 86 ans, asthénie intense et anomalies de l’ionogramme.",
+    "intro": "Une femme de 86 ans se présente aux urgences pour une asthénie majeure. Son bilan sanguin indique un sodium à 116 mmol/L, un potassium à 5 mmol/L, une urée à 13 mmol/L et une créatinine à 100 µmol/L.",
+    "items": [
+      {
+        "id": "q2018-1-1",
+        "q": "Identifiez les anomalies hydroélectrolytiques de ce bilan."
+      },
+      {
+        "id": "q2018-1-2",
+        "q": "Quelle urgence endocrinienne devez-vous éliminer sans délai ?"
+      },
+      {
+        "id": "q2018-1-3",
+        "q": "Quel bilan biologique minimal ajoutez-vous pour comprendre les anomalies constatées ? Limitez-vous à 4 examens."
+      },
+      {
+        "id": "q2018-1-4",
+        "q": "Lesquels de ces traitements pourraient expliquer un trouble de la natrémie ?",
+        "before": "**Traitement en cours**\nDiazépam, citalopram, irbésartan, hydrochlorothiazide, colchicine et oméprazole."
+      },
+      {
+        "id": "q2018-1-5",
+        "q": "Quels produits de cette ordonnance sont susceptibles de provoquer une hypokaliémie ?"
+      },
+      {
+        "id": "q2018-1-6",
+        "q": "Quels traitements figurant sur cette ordonnance peuvent provoquer une hyperkaliémie ?"
+      },
+      {
+        "id": "q2018-1-7",
+        "q": "À quel mécanisme attribuez-vous la dysnatrémie dans ce contexte ?",
+        "before": "Le premier échantillon était hémolysé. Sur un nouveau prélèvement sans garrot, la natrémie est inchangée et la kaliémie est à 4 mmol/L. Le cliché thoracique révèle un foyer systématisé de la base droite."
+      },
+      {
+        "id": "q2018-1-8",
+        "q": "L’hypothèse formulée à la question 7 se confirme. Quelles mesures prenez-vous pour ramener la natrémie à la normale ?"
+      }
+    ]
+  },
+  "q2018-2": {
+    "focus": "Homme de 92 ans, altération récente de l’état général.",
+    "intro": "Un homme de 92 ans présente une dégradation récente de son état général. L’hémogramme demandé en première intention par son médecin traitant montre 10 000 leucocytes/mm³ dont 8 200 neutrophiles/mm³, une hémoglobine à 7,8 g/dL, un VGM à 73 fL et 525 000 plaquettes/mm³.",
+    "items": [
+      {
+        "id": "q2018-2-1",
+        "q": "Relevez les anomalies de cette numération sanguine."
+      },
+      {
+        "id": "q2018-2-2",
+        "q": "Quel déficit suspectez-vous en premier lieu ?"
+      },
+      {
+        "id": "q2018-2-3",
+        "q": "Quel dosage biologique vous permet de confirmer cette carence ? Une seule réponse est attendue."
+      },
+      {
+        "id": "q2018-2-4",
+        "q": "Quelles anomalies de la NFS pouvez-vous attribuer à ce déficit ?",
+        "before": "La carence suspectée vient d’être confirmée."
+      },
+      {
+        "id": "q2018-2-5",
+        "q": "Quelles anomalies de l’hémogramme peuvent être en rapport avec ce résultat ?",
+        "before": "Le bilan complémentaire montre une CRP à 90 mg/L pour une normale inférieure à 5 mg/L."
+      },
+      {
+        "id": "q2018-2-6",
+        "q": "Quelle hypothèse diagnostique privilégiez-vous pour expliquer à la fois la carence et l’augmentation de la CRP ?"
+      }
+    ]
+  },
+  "q2018-3": {
+    "focus": "Femme de 78 ans, agitation récente avec désorientation.",
+    "intro": "Une femme de 78 ans est hospitalisée pour agitation. Selon sa famille, elle vit seule et gérait sans aide toutes ses activités quotidiennes jusqu’à la semaine dernière. Elle apparaît anxieuse, désorientée dans le temps et l’espace, et son discours est incohérent. Le reste de l’examen neurologique est normal.\n**Traitement habituel**\nAmlodipine, aspirine, pravastatine, tramadol et fluoxétine.",
+    "items": [
+      {
+        "id": "q2018-3-1",
+        "q": "Quel terme utilisez-vous pour décrire ce tableau neurologique ?"
+      },
+      {
+        "id": "q2018-3-2",
+        "q": "Parmi les médicaments pris habituellement, lesquels peuvent être responsables de ces signes neurologiques ?"
+      },
+      {
+        "id": "q2018-3-3",
+        "q": "En urgence, quelle imagerie prescrivez-vous en première intention ?"
+      },
+      {
+        "id": "q2018-3-4",
+        "q": "Quelles perturbations métaboliques pourraient être en cause ? Donnez 4 réponses au maximum."
+      },
+      {
+        "id": "q2018-3-5",
+        "q": "Lequel de ses traitements expose le plus cette patiente à une rétention aiguë d’urines ?",
+        "before": "La patiente s’apaise. Vous trouvez une matité sus-pubienne et le bladder scan confirme un globe vésical de 600 mL. Vous proposez un sondage."
+      },
+      {
+        "id": "q2018-3-6",
+        "q": "Quelles sont les 2 principales causes non médicamenteuses de rétention aiguë d’urines à envisager chez elle ?"
+      },
+      {
+        "id": "q2018-3-7",
+        "q": "Prévoyez-vous une consultation de contrôle à distance ? Si oui, dans quel objectif ?",
+        "before": "Les troubles neurologiques aigus ont disparu."
+      }
+    ]
+  },
+  "q2018-4": {
+    "focus": "Femme de 86 ans hospitalisée pour œdème aigu pulmonaire et fibrillation atriale rapide.",
+    "intro": "Une femme de 86 ans, sans antécédent notable ni traitement habituel, est admise pour un œdème aigu du poumon. Le seul facteur de décompensation cardiaque identifié est une arythmie complète sur fibrillation atriale rapide.",
+    "items": [
+      {
+        "id": "q2018-4-1",
+        "q": "Quels éléments entrent dans le calcul du score CHA₂DS₂-VASc ?"
+      },
+      {
+        "id": "q2018-4-2",
+        "q": "Calculez le CHA₂DS₂-VASc de cette patiente."
+      },
+      {
+        "id": "q2018-4-3",
+        "q": "Une anticoagulation à dose efficace est-elle indiquée chez elle ? Justifiez."
+      },
+      {
+        "id": "q2018-4-4",
+        "q": "Quelle donnée biologique faut-il contrôler avant de débuter ce traitement ?",
+        "before": "Vous envisagez de prescrire de l’apixaban, un anticoagulant oral direct."
+      },
+      {
+        "id": "q2018-4-5",
+        "q": "Quel est le nom de la loi sur les droits des malades et la fin de vie ?",
+        "before": "**Quinze jours après le retour chez elle**\nLa patiente chute de sa hauteur et perd rapidement connaissance. Le scanner cérébral sans injection montre un hématome sous-dural compressif avec effet de masse. Au moment où vous envisagez le transfert en neurochirurgie, son mari s’oppose à tout « acharnement thérapeutique ». Il présente un écrit manuscrit, daté et signé de son épouse, qui précise ses dernières volontés en matière de soins."
+      },
+      {
+        "id": "q2018-4-6",
+        "q": "Comment cette loi qualifie-t-elle l’écrit laissé par la patiente ?"
+      },
+      {
+        "id": "q2018-4-7",
+        "q": "Au sens de cette loi, quel rôle la patiente a-t-elle confié à son mari ?"
+      }
+    ]
+  },
+  "q2017-1": {
+    "items": [
+      {
+        "id": "q2017-1-1",
+        "q": "Quels symptômes peut rapporter une personne souffrant d’insuffisance cardiaque ?"
+      },
+      {
+        "id": "q2017-1-2",
+        "q": "Quels signes d’insuffisance cardiaque recherchez-vous à l’examen clinique ?"
+      },
+      {
+        "id": "q2017-1-3",
+        "q": "Quelles sont les principales causes d’insuffisance cardiaque ?"
+      },
+      {
+        "id": "q2017-1-4",
+        "q": "Quels sont les principaux facteurs susceptibles de déclencher une décompensation cardiaque ?"
+      },
+      {
+        "id": "q2017-1-5",
+        "q": "En cas de poussée d’insuffisance cardiaque, quels examens complémentaires demandez-vous ?"
+      },
+      {
+        "id": "q2017-1-6",
+        "q": "Exposez le traitement de l’insuffisance cardiaque en phase aiguë."
+      },
+      {
+        "id": "q2017-1-7",
+        "q": "La fraction d’éjection mesurée à l’échocardiographie est de 35 %. Décrivez le traitement que vous mettez en place chez ce patient."
+      },
+      {
+        "id": "q2017-1-8",
+        "q": "Quel suivi clinique et quels examens de surveillance prescrivez-vous une fois le patient rentré chez lui ?"
+      },
+      {
+        "id": "q2017-1-9",
+        "q": "Indiquez les mesures de prévention de l’insuffisance cardiaque."
+      }
+    ]
+  },
+  "q2017-2": {
+    "focus": "Plainte de mémoire et découverte d’un syndrome parkinsonien.",
+    "intro": "M. M. est reçu en consultation mémoire en raison de difficultés mnésiques. L’examen met en évidence un syndrome parkinsonien.",
+    "items": [
+      {
+        "id": "q2017-2-1",
+        "q": "Comment le DSM-5 définit-il un trouble neurocognitif majeur ?"
+      },
+      {
+        "id": "q2017-2-2",
+        "q": "Nommez les 3 signes cardinaux du syndrome extrapyramidal."
+      },
+      {
+        "id": "q2017-2-3",
+        "q": "Quels éléments recherchez-vous lors de l’examen clinique d’un syndrome extrapyramidal ?"
+      },
+      {
+        "id": "q2017-2-4",
+        "q": "Quelles hypothèses diagnostiques faut-il envisager devant l’association d’un syndrome parkinsonien et de troubles cognitifs ?"
+      },
+      {
+        "id": "q2017-2-5",
+        "q": "Décrivez les particularités de la paralysie supranucléaire progressive."
+      },
+      {
+        "id": "q2017-2-6",
+        "q": "Exposez les critères diagnostiques actualisés de la démence à corps de Lewy."
+      },
+      {
+        "id": "q2017-2-7",
+        "q": "Une démence à corps de Lewy est finalement diagnostiquée. Quelle prise en charge médicamenteuse puis non médicamenteuse proposez-vous ?"
+      }
+    ]
+  },
+  "q2016-1": {
+    "focus": "Femme de 87 ans, décompensation cardiaque avec orthopnée et œdèmes.",
+    "intro": "Une femme de 87 ans entre à l’hôpital pour une orthopnée, des œdèmes des membres inférieurs et une turgescence des jugulaires. Le diagnostic retenu est une décompensation d’insuffisance cardiaque.",
+    "items": [
+      {
+        "id": "q2016-1-1",
+        "q": "Quels autres signes cliniques, peu spécifiques, peuvent révéler une insuffisance cardiaque chez le sujet âgé ?"
+      },
+      {
+        "id": "q2016-1-2",
+        "q": "Quelles affections peuvent donner un tableau comparable à celui d’une insuffisance cardiaque ?"
+      },
+      {
+        "id": "q2016-1-3",
+        "q": "Énumérez les facteurs qui précipitent le plus souvent une décompensation cardiaque."
+      },
+      {
+        "id": "q2016-1-4",
+        "q": "Pour cette patiente, quels examens complémentaires demandez-vous ? Donnez une justification brève pour chacun."
+      },
+      {
+        "id": "q2016-1-5",
+        "q": "Comment traitez-vous la poussée aiguë d’insuffisance cardiaque ?"
+      },
+      {
+        "id": "q2016-1-6",
+        "q": "Une fois l’état de la patiente stabilisé, quels traitements et quelle surveillance organisez-vous à long terme ?"
+      }
+    ]
+  },
+  "q2015-1": {
+    "focus": "Résidente d’EHPAD de 92 ans hospitalisée pour pneumonie.",
+    "intro": "Une résidente d’EHPAD âgée de 92 ans est admise à l’hôpital pour une pneumonie bactérienne aiguë.",
+    "items": [
+      {
+        "id": "q2015-1-1",
+        "q": "Chez cette patiente, quels agents infectieux sont le plus souvent en cause ?"
+      },
+      {
+        "id": "q2015-1-2",
+        "q": "Quels éléments cliniques ont permis de retenir le diagnostic ? Donnez 3 signes."
+      },
+      {
+        "id": "q2015-1-3",
+        "q": "Énumérez 5 signes de gravité repérables à l’examen clinique."
+      },
+      {
+        "id": "q2015-1-4",
+        "q": "Quelles anomalies biologiques contribuent au diagnostic ?"
+      },
+      {
+        "id": "q2015-1-5",
+        "q": "Quelle exploration bactériologique prescrivez-vous ?"
+      },
+      {
+        "id": "q2015-1-6",
+        "q": "En l’absence de critère de gravité, quels antibiotiques sont recommandés dans cette situation ? Indiquez les doses."
+      },
+      {
+        "id": "q2015-1-7",
+        "q": "Quels autres traitements médicamenteux pouvez-vous proposer à cette patiente ?"
+      },
+      {
+        "id": "q2015-1-8",
+        "q": "Quelles interventions non médicamenteuses prévoyez-vous ?"
+      },
+      {
+        "id": "q2015-1-9",
+        "q": "Citez 5 facteurs liés au terrain qui influencent le pronostic d’une pneumonie chez un sujet âgé."
+      },
+      {
+        "id": "q2015-1-10",
+        "q": "Comment prévenir les pneumonies chez les personnes vivant en institution ?"
+      }
+    ]
+  },
+  "q2014-1": {
+    "focus": "Femme de 88 ans, agitation sans notion de traumatisme.",
+    "intro": "Le médecin traitant d’une femme de 88 ans l’envoie aux urgences en raison d’une agitation apparue en dehors de tout traumatisme. Vous suspectez un syndrome confusionnel.",
+    "items": [
+      {
+        "id": "q2014-1-1",
+        "q": "Quels signes neurocognitifs orientent vers une confusion ?"
+      },
+      {
+        "id": "q2014-1-2",
+        "q": "Quelles manifestations psychologiques ou comportementales peut-on observer au cours d’une confusion ?"
+      },
+      {
+        "id": "q2014-1-3",
+        "q": "Quels sont les 3 traits caractéristiques de l’évolution d’un syndrome confusionnel ?"
+      },
+      {
+        "id": "q2014-1-4",
+        "q": "Lors de l’examen neurologique, quels sont les 2 signes physiques à rechercher systématiquement car ils peuvent conduire à demander des examens complémentaires ?"
+      },
+      {
+        "id": "q2014-1-5",
+        "q": "Énumérez les facteurs qui prédisposent à un syndrome confusionnel."
+      },
+      {
+        "id": "q2014-1-6",
+        "q": "Quelles causes médicamenteuses de confusion recherchez-vous en priorité ?"
+      },
+      {
+        "id": "q2014-1-7",
+        "q": "Quels autres facteurs déclenchants ou causes de confusion recherchez-vous ?"
+      },
+      {
+        "id": "q2014-1-8",
+        "q": "Indiquez les complications majeures d’un épisode confusionnel."
+      },
+      {
+        "id": "q2014-1-9",
+        "q": "Pour rechercher la cause, quels examens complémentaires demandez-vous systématiquement en première intention ?"
+      },
+      {
+        "id": "q2014-1-10",
+        "q": "Exposez les grands principes du traitement de la confusion."
+      }
+    ]
+  },
+  "q2013-1": {
+    "focus": "Femme de 89 ans en soins de suite après chirurgie du col fémoral.",
+    "intro": "À 89 ans, une patiente rejoint un service de soins de suite après traitement chirurgical d’une fracture du col du fémur.",
+    "items": [
+      {
+        "id": "q2013-1-1",
+        "q": "Quels facteurs de risque d’ostéoporose recherchez-vous ?"
+      },
+      {
+        "id": "q2013-1-2",
+        "q": "La NFS indique une hémoglobine à 10,1 g/dL, un VGM à 86 fL, des plaquettes à 400 000/mm³ et des leucocytes à 10 000/mm³ avec une formule normale.\na) Caractérisez l’anomalie observée.\nb) Proposez les causes possibles."
+      },
+      {
+        "id": "q2013-1-3",
+        "q": "Sur quels critères cliniques et biologiques le diagnostic de dénutrition repose-t-il ?"
+      },
+      {
+        "id": "q2013-1-4",
+        "q": "Quelles complications liées au décubitus devez-vous anticiper ?"
+      },
+      {
+        "id": "q2013-1-5",
+        "q": "a) Quelles mesures prenez-vous pour prévenir les escarres ?\nb) Classez et décrivez les 4 stades de l’escarre."
+      },
+      {
+        "id": "q2013-1-6",
+        "q": "Quelles règles devez-vous respecter pour rédiger une ordonnance de morphinique par voie orale ?"
+      }
+    ]
+  },
+  "q2012-1": {
+    "focus": "Femme de 86 ans restée au sol plusieurs heures après une chute à domicile.",
+    "intro": "Mme B., 86 ans, est tombée chez elle. Son aide ménagère l’a retrouvée à terre après plusieurs heures. Les pompiers la conduisent aux urgences.",
+    "items": [
+      {
+        "id": "q2012-1-1",
+        "q": "Quelles complications de la chute devez-vous rechercher immédiatement ?"
+      },
+      {
+        "id": "q2012-1-2",
+        "q": "Parmi les causes fréquentes de chute, lesquelles recherchez-vous chez cette patiente ?"
+      },
+      {
+        "id": "q2012-1-3",
+        "q": "Quels examens complémentaires réalisez-vous en première intention, puis en deuxième intention ?"
+      },
+      {
+        "id": "q2012-1-4",
+        "q": "Quels éléments permettent de prévoir le risque de récidive de chute ?"
+      },
+      {
+        "id": "q2012-1-5",
+        "q": "Décrivez les différentes composantes du syndrome post-chute."
+      }
+    ]
+  },
+  "q2011-1": {
+    "focus": "Consultation pour suspicion de maladie d’Alzheimer à un stade précoce.",
+    "intro": "Vous recevez en consultation une personne âgée dans le contexte d’une maladie d’Alzheimer débutante.",
+    "items": [
+      {
+        "id": "q2011-1-1",
+        "q": "Selon le DSM-IV, sur quels critères diagnostique-t-on une démence de type Alzheimer ?"
+      },
+      {
+        "id": "q2011-1-2",
+        "q": "Lors de l’entretien avec le patient, quelles informations recherchez-vous sur ses fonctions cognitives puis sur les autres éléments organiques ?"
+      },
+      {
+        "id": "q2011-1-3",
+        "q": "Quel est l’intérêt d’interroger aussi l’aidant après ce premier échange ?"
+      },
+      {
+        "id": "q2011-1-4",
+        "q": "Quels éléments explorez-vous à l’examen physique et pour quelles raisons ?"
+      },
+      {
+        "id": "q2011-1-5",
+        "q": "Nommez, sans les détailler, les tests de dépistage que vous réalisez pendant l’entretien."
+      },
+      {
+        "id": "q2011-1-6",
+        "q": "Quelles explorations complémentaires demandez-vous pour étayer le diagnostic ? Qu’attendez-vous de leurs résultats ?"
+      },
+      {
+        "id": "q2011-1-7",
+        "q": "Le diagnostic de maladie d’Alzheimer légère est retenu. Quel traitement médicamenteux spécifique prescrivez-vous ?"
+      },
+      {
+        "id": "q2011-1-8",
+        "q": "Quels paramètres surveillez-vous sous ce traitement ?"
+      },
+      {
+        "id": "q2011-1-9",
+        "q": "Quelles mesures complémentaires envisagez-vous pour les comorbidités et l’organisation de la vie quotidienne du patient ?"
+      },
+      {
+        "id": "q2011-1-10",
+        "q": "Énumérez, sans les décrire, les manifestations psychocomportementales possibles au cours de la maladie d’Alzheimer."
+      }
+    ]
+  },
+  "q2010-1": {
+    "focus": "Confusion aiguë en service de gériatrie.",
+    "intro": "En gériatrie, vous prenez en charge une personne âgée présentant une confusion aiguë.",
+    "items": [
+      {
+        "id": "q2010-1-1",
+        "q": "Quels sont les principaux critères cliniques qui permettent de diagnostiquer un syndrome confusionnel ?"
+      },
+      {
+        "id": "q2010-1-2",
+        "q": "Quels sont les principaux facteurs qui prédisposent à cette confusion ?"
+      },
+      {
+        "id": "q2010-1-3",
+        "q": "Quels sont les principaux facteurs pouvant déclencher l’épisode ?"
+      },
+      {
+        "id": "q2010-1-4",
+        "q": "Quels examens complémentaires demandez-vous en première intention ?"
+      },
+      {
+        "id": "q2010-1-5",
+        "q": "Dans quelles situations prescrivez-vous systématiquement un scanner cérébral dès le bilan initial ?"
+      },
+      {
+        "id": "q2010-1-6",
+        "q": "Si le bilan initial est négatif, quels examens supplémentaires envisagez-vous ? Justifiez vos choix."
+      },
+      {
+        "id": "q2010-1-7",
+        "q": "Quels sont les principes généraux de prise en charge, en laissant de côté le traitement médicamenteux de l’agitation ?"
+      },
+      {
+        "id": "q2010-1-8",
+        "q": "Quels médicaments proposez-vous pour contrôler l’agitation ? Détaillez leurs indications et votre stratégie thérapeutique."
+      }
+    ]
+  },
+  "q2009-1": {
+    "focus": "Accident vasculaire cérébral après 80 ans, dans les 48 premières heures.",
+    "intro": "Vous prenez en charge une personne de plus de 80 ans victime d’un accident vasculaire cérébral. Les questions portent sur les 48 premières heures.",
+    "items": [
+      {
+        "id": "q2009-1-1",
+        "q": "Décrivez votre évaluation clinique initiale."
+      },
+      {
+        "id": "q2009-1-2",
+        "q": "Quelles explorations complémentaires demandez-vous ?"
+      },
+      {
+        "id": "q2009-1-3",
+        "q": "Pour le bilan étiologique, précisez les facteurs de risque associés aux différents mécanismes d’AVC."
+      },
+      {
+        "id": "q2009-1-4",
+        "q": "Détaillez la conduite thérapeutique à tenir."
+      }
+    ]
+  }
+}

@@ -161,7 +161,7 @@ test('Le quiz et les sujets internes utilisent la même correction après mélan
   }
 });
 
-test('Pages affiche les 187 questions pratiques dans leur dossier, sans renvoi obligatoire ni correction anticipée',()=>{
+test('Pages affiche les 251 fondamentales et 187 pratiques, sans renvoi obligatoire ni correction anticipée',()=>{
   const sheet={};
   const page=vm.createContext({
     window:{},URL,EvcPublic:{},document:{getElementById:()=>sheet},
@@ -170,16 +170,25 @@ test('Pages affiche les 187 questions pratiques dans leur dossier, sans renvoi o
   for(const name of ['diffusion/evc-pub-annales','evc-series','evc-annales'])
     vm.runInContext(read(name+'.js'),page);
   const reader=page.window.EvcAnnals;
-  let cases=0,questions=0,documents=0;
-  for(const original of sessions.filter(s=>s.code==='P')){
-    const practical=reader.resolve(original.id);
+  const counters={F:[],P:[]};
+  let documents=0;
+  assert.equal(reader.catalogue().length,438);
+  assert.equal(reader.resolve('evcf-2022'),undefined);
+  for(const original of sessions){
+    const published=reader.resolve(original.id);
     reader.mount({session:original.id});
-    assert.equal(practical.rows.length,original.rows.length);
-    assert.equal(practical.cases.length,original.cases.length);
+    counters[original.code].push([published.year,published.rows.length]);
+    assert.equal(published.rows.length,original.rows.length);
+    assert.ok(sheet.innerHTML.includes('Annales '+(published.code==='F'?'fondamentales':'pratiques')+' · '+published.year));
+    assert.ok(sheet.innerHTML.includes(published.rows.length+' questions ·'));
+    assert.equal(Boolean(published.warning),Boolean(original.warning));
+    assert.equal(Boolean(published.instruction),Boolean(original.instruction));
+    if(original.code==='F')assert.doesNotMatch(sheet.innerHTML,/<option value="2021"[^>]*disabled/);
+    assert.equal(published.cases.length,original.cases.length);
     assert.doesNotMatch(sheet.innerHTML,/publicArchive|Ouvrir le sujet du CNG|Document à consulter/);
     const cards=sheet.innerHTML.split('<article id="written-').slice(1);
     assert.equal(cards.length,original.rows.length);
-    for(const [i,row] of practical.rows.entries()){
+    for(const [i,row] of published.rows.entries()){
       const t=row.item,src=original.rows[i].item,card=cards[i];
       assert.equal(t.id,src.id);
       assert.equal(JSON.stringify(t.a),JSON.stringify(src.a));
@@ -187,18 +196,29 @@ test('Pages affiche les 187 questions pratiques dans leur dossier, sans renvoi o
       assert.equal(Boolean(t.document),Boolean(src.img));
       assert.equal(t.img,undefined);
       assert.ok(t.q.length>10&&!/^Question [0-9]+$/.test(t.q),t.id);
-      assert.ok(row.c.intro&&row.c.focus);
+      assert.equal(t.repere,undefined);
+      assert.equal(Boolean(row.c.intro),Boolean(original.rows[i].c.intro));
+      assert.equal(Boolean(row.c.focus),Boolean(row.c.intro));
       assert.ok(card.startsWith(t.id+'"'));
       assert.match(card,/<h2>.+<\/h2>/);
       assert.match(card,/<details class="wrAnswer">/);
       assert.ok(card.indexOf('<h2>')<card.indexOf('<details class="wrAnswer">'));
-      if(row.k)assert.match(card,/Relire l’énoncé/);
-      else {cases++;assert.match(card,/class="wrCase"/)}
+      if(!row.c.intro)assert.doesNotMatch(card,/wrCase|wrHistory|wrSynopsis/);
+      else if(row.k)assert.match(card,/Relire l’énoncé/);
+      else assert.match(card,/class="wrCase"/);
       if(t.document)documents++;
-      questions++;
     }
   }
-  assert.deepEqual([cases,questions,documents],[26,187,6]);
+  assert.deepEqual(counters.F,[[2025,35],[2024,23],[2023,35],[2021,23],[2020,15],[2019,17],[2018,28],[2017,16],[2016,6],[2015,10],[2014,10],[2013,6],[2012,5],[2011,10],[2010,8],[2009,4]]);
+  assert.deepEqual(counters.P,[[2025,25],[2024,18],[2023,20],[2020,9],[2019,10],[2018,27],[2017,18],[2016,7],[2015,7],[2014,9],[2013,9],[2012,5],[2011,10],[2010,8],[2009,5]]);
+  assert.equal(documents,6);
+  reader.mount({session:'evcf-2018'});
+  const fourth=sheet.innerHTML.split('id="written-q2018-1-4"')[1].split('class="wrAnswer"')[0];
+  assert.match(fourth,/116 mmol/);
+  assert.match(fourth,/hydrochlorothiazide/);
+  assert.doesNotMatch(fourth,/hémolysé|base droite/);
+  reader.mount({session:'evcf-2021'});
+  assert.match(sheet.innerHTML,/<option value="evcp-2021"[^>]*disabled/);
   reader.mount({session:'evcp-2024'});
   const six=sheet.innerHTML.split('id="written-p2024-1-6"')[1].split('</article>')[0];
   assert.match(six,/CRP 75/);

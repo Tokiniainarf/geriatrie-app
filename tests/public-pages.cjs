@@ -55,7 +55,10 @@ async function test(browser){
  assert.equal(await loc('#paperList select[data-select=jump]').inputValue(),'55');
  await tap('[data-practice=annales]');
  await loc('#vAnnales .wrArticle').first().waitFor();
- assert.match(await loc('.publicArchive a').getAttribute('href'),/^https:\/\/www\.cng\.sante\.fr\//);
+ assert.equal(await loc('#vAnnales .publicArchive').count(),0);
+ assert.equal(await loc('#vAnnales .wrArticle h2').count(),35);
+ assert.match(await loc('#written-q2025-1-1 h2').innerText(),/syndrome gériatrique/);
+ assert.equal(await loc('#vAnnales .wrAnswer[open]').count(),0);
  assert.equal(await loc('#vAnnales .wrArticle img').count(),0);
  await loc('#vAnnales .wrAnswer summary').first().tap();
  await loc('#vAnnales .wrAnswer').first().locator('.wrBody').waitFor({state:'visible'});

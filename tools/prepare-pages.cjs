@@ -53,27 +53,41 @@ const fingerprint=f=>hash(fs.readFileSync(f)).slice(0,12);
 function annales(){
   // Keep the original identifiers for drafts. The public cases have their
   // own wording and document descriptions, separate from the source scans.
-  const practice=JSON.parse(read('tools/annales-pratiques.json'));
+  const papers={
+    EVCF:JSON.parse(read('tools/annales-fondamentales.json')),
+    EVCP:JSON.parse(read('tools/annales-pratiques.json'))
+  };
   const source=vm.runInNewContext(read('annales-texte.js')+';ANNALES_TEXTE.collections',Object.create(null),{timeout:1000});
   const collections={};
-  for(const key of ['EVCF','EVCP']){
-    collections[key]={sessions:source[key].sessions.map(({id,year,archive,cases})=>{
+  for(const [key,paper] of Object.entries(papers)){
+    collections[key]={sessions:source[key].sessions.map(({id,year,archive,cases,instruction,warning})=>{
       if(!/^https:\/\/www\.cng\.sante\.fr\//.test(archive)||!/^evc[fp]-\d{4}$/.test(id))throw Error(id);
-      const adapted=key==='EVCP';
-      const dossiers=cases.map(({items},d)=>{
-        const c=adapted?practice['p'+year+'-'+(d+1)]:null;
-        if(adapted&&(!c?.intro||!c.focus||c.items.length!==items.length))throw Error('Dossier incomplet · '+id);
+      const dossiers=cases.map(({intro,items},d)=>{
+        const caseId=(key==='EVCF'?'q':'p')+year+'-'+(d+1);
+        const c=paper[caseId];
+        if(!c||!!intro!==!!c.intro?.trim()||!!intro!==!!c.focus?.trim()||c.items.length!==items.length)
+          throw Error('Dossier incomplet · '+caseId);
+        delete paper[caseId];
         const questions=items.map(({id,a,tip,synthese,note,ref,label,img,before},i)=>{
           if(!Array.isArray(a)||!ref?.startsWith('https://')||!/^[a-z0-9-]+$/.test(id))throw Error(id);
-          if(!adapted)return {id,repere:true,q:'Question '+(i+1)+(img?' · Document à consulter dans le sujet CNG.':''),a,tip,synthese,note,ref,label};
           const item=c.items[i];
-          if(item.id!==id||!item.q?.trim()||!!item.before!==!!before||!!item.document!==!!img)throw Error('Vérifier la question · '+id);
+          if(item.id!==id||!item.q?.trim()||/^Question [0-9]+$/.test(item.q)||!!item.before!==!!before||!!item.document!==!!img)throw Error('Vérifier la question · '+id);
           return {id,q:item.q,before:item.before,document:item.document,a,tip,synthese,note,ref,label};
         });
-        return {intro:c?.intro,focus:c?.focus,items:questions};
+        return {intro:c.intro,focus:c.focus,items:questions};
       });
-      return {id,year,archive,adapted,cases:dossiers};
+      const session={id,year,archive,adapted:true,cases:dossiers};
+      if(instruction){
+        if(!['evcf-2025','evcf-2023'].includes(id))throw Error('Consigne à vérifier · '+id);
+        session.instruction='Donnez exactement le nombre de réponses demandé. Une réponse en trop peut annuler la question.';
+      }
+      if(warning){
+        if(id!=='evcf-2020')throw Error('Numérotation à vérifier · '+id);
+        session.warning='Le dossier 1 comporte deux questions numérotées 4 dans le sujet initial. Elles apparaissent ici dans leur ordre de lecture, aux numéros 4 et 5.';
+      }
+      return session;
     })};
+    if(Object.keys(paper).length)throw Error('Dossier sans correspondance · '+Object.keys(paper).join(', '));
   }
   write(dir+'annales.js','/* Dossiers reformulés et corrigés pédagogiques non officiels. */\nconst ANNALES_TEXTE='+JSON.stringify({collections}).replaceAll('{"id":"', '\n{"id":"')+';\n');
 }

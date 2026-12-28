@@ -154,7 +154,7 @@ window.EvcAnnals = (() => {
     return prefix+'Q'+(k+1);
   }
   function caseHistory(c,k){
-    if(!current.adapted||!k)return '';
+    if(!current.adapted||!k||!c.intro)return '';
     const previous=c.items.slice(0,k).map((t,j)=>t.before||t.document?
       '<p><strong>Avant la question '+(j+1)+'</strong><br>'+[t.before,t.document].filter(Boolean).map(rich).join('<br>')+'</p>':'').join('');
     return '<div class="wrSynopsis">'+rich(c.focus)+'</div><details class="wrHistory"><summary>Relire l’énoncé'+
@@ -170,9 +170,9 @@ window.EvcAnnals = (() => {
     const input=
       `<details class="wrDraft" ${draft?'open':''}><summary>Ma réponse</summary><textarea maxlength="5000" aria-label="Ma réponse · ${label}" placeholder="Écris les mots-clés de ta réponse…" rows="4">${esc(draft)}</textarea></details>`;
     return `${section}<article id="written-${t.id}" class="wrArticle" data-rank="${i+1}" tabindex="-1">
-      <div class="wrLabel">${t.repere||current.adapted?label.replace(/Q(\d+)/,'Question $1'):label}</div>
+      <div class="wrLabel">${current.adapted?label.replace(/Q(\d+)/,'Question $1'):label}</div>
       ${context}${t.before?'<div class="wrNew">'+rich(t.before)+'</div>':''}
-      ${t.repere?(t.q.includes(' · ')?'<p class="wrPrompt">'+rich(t.q.split(' · ').slice(1).join(' · '))+'</p>':''):'<h2>'+rich(t.q)+'</h2>'}${figure(t)}
+      <h2>${rich(t.q)}</h2>${figure(t)}
       ${input}
       ${solution(t)}
     </article>`;
@@ -184,7 +184,7 @@ window.EvcAnnals = (() => {
   function settings(s){
     if(s.href)return select('session','Entraînement',documents.map(p=>[p.id,p.title+' · '+p.rows.length+' questions']),s.id);
     const years=ANNALES_TEXTE.collections.EVCF.sessions.map(y=>{
-      const missing=s.adapted&&!sessions.has('evcp-'+y.year);
+      const missing=s.code==='P'&&!sessions.has('evcp-'+y.year);
       return [y.year,missing?y.year+' · Pratique indisponible':y.year,missing];
     });
     const choices=['F','P'].map(code=>{
@@ -194,8 +194,7 @@ window.EvcAnnals = (() => {
     return select('year','Année',years,s.year)+select('session','Épreuve',choices,s.id);
   }
   function info(s){
-    if(s.adapted)return '';
-    if(globalThis.EvcPublic)return s.href?'':`<div class="wrInfo publicArchive"><a href="${esc(s.archive)}" target="_blank" rel="noopener noreferrer">Ouvrir le sujet du CNG · ${s.year}${s.archive.endsWith('.zip')?' (ZIP)':''} ↗</a><span>Énoncé et documents sur le site du CNG. Les réponses et le bilan restent sur cet appareil.</span></div>`;
+    if(globalThis.EvcPublic||s.adapted)return '';
     if(s.href)return `<footer class="wrInfo"><a href="${s.href}" target="_blank" rel="noopener">PDF d’origine${s.id.startsWith('blanc')?'':' des trois séries'}</a></footer>`;
     const label=s.archive.includes('.pdf')?'Sujet CNG':'Archive CNG'+(s.archive.endsWith('.zip')?' (ZIP)':'');
     return `<footer class="wrInfo"><a target="_blank" rel="noopener noreferrer" href="${esc(s.archive)}">${label}</a>
@@ -210,9 +209,9 @@ window.EvcAnnals = (() => {
   function render(){
     const el=host(),s=current,rows=s.rows,total=rows.length;
     const prompt=[s.warning,s.instruction].filter(Boolean).map(x=>'<p class="wrHint">'+esc(x)+'</p>').join('');
-    el.innerHTML=`<h1>${s.href?'Entraînements 2026':s.adapted?'Annales pratiques · '+s.year:'Annales officielles CNG'}</h1>
-      <p class="wrHint">${s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':s.adapted?'D’après les sujets du CNG · Énoncés reformulés et corrigés pédagogiques non officiels.':globalThis.EvcPublic?'Feuille de travail · Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
-      <div class="wrSettings">${settings(s)}</div>${globalThis.EvcPublic?info(s):''}
+    el.innerHTML=`<h1>${s.href?'Entraînements 2026':s.adapted?(s.code==='F'?'Annales fondamentales · ':'Annales pratiques · ')+s.year:'Annales officielles CNG'}</h1>
+      <p class="wrHint">${s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':s.adapted?total+' questions · Énoncés reformulés d’après le CNG. Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
+      <div class="wrSettings">${settings(s)}</div>
       <div class="wrTools">
         ${select('jump','Aller à la question',jumpOptions(),rank)}
         <button data-do="summary">Bilan</button>
@@ -222,7 +221,7 @@ window.EvcAnnals = (() => {
       ${prompt}
       <div class="wrSheet">${rows.map(article).join('')}</div>
       <div class="wrNav"><button data-do="top">Haut du sujet ↑</button><button data-do="summary">Mon bilan</button></div>
-      <div class="wrReport" hidden></div>${globalThis.EvcPublic?'':info(s)}`;
+      <div class="wrReport" hidden></div>${info(s)}`;
     el.onclick=handleAction;el.onchange=handleSelect;el.oninput=saveDraft;
   }
   // La numérotation suit le défilement sans déplacer le focus ni écraser le brouillon.
