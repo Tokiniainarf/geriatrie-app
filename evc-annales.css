@@ -428,7 +428,7 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 #vFeed .eaWithCase .eaPage header.eaBanner{
  display:flex;align-items:center;gap:12px;
  background:#fff;background-image:none;border:0;border-bottom:1px solid #e6ecf1;
- padding:6px clamp(16px,3vw,32px);min-height:48px}
+ padding:6px clamp(16px,3vw,32px);min-height:49px}
 #vFeed .eaWithCase .eaBanner::after{display:none}
 #vFeed .eaWithCase .eaFolio{display:flex;align-items:center;gap:8px;font:620 14px/1.3 var(--display);color:var(--text2);margin-right:auto;white-space:nowrap}
 #vFeed .eaWithCase .eaFolio b{font-weight:730;color:var(--ea-color)}
@@ -440,20 +440,23 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 #vFeed .eaWithCase .eaGoTo{background:transparent;color:var(--ea-color);border:0;border-radius:8px;padding:4px 2px;font:670 14px/1.2 var(--display);min-height:36px;white-space:nowrap}
 #vFeed .eaWithCase .eaGoTo:active{background:var(--ea-wash)}
 #vFeed .eaWithCase .eaReading{
- --pad:clamp(18px,4.2vw,40px);padding:clamp(18px,3vw,30px) var(--pad) 22px;
+ --pad:clamp(18px,4.2vw,40px);--end:18px;padding:clamp(16px,2.4vw,25px) var(--pad) calc(var(--end) + var(--ea-end,0px));
  scroll-padding-block:18px;touch-action:pan-y pinch-zoom;overscroll-behavior:contain}
 #vFeed .eaStory{font:460 clamp(16px,2.1vw,18px)/1.57 Lecture,system-ui,sans-serif;color:#203a52;letter-spacing:0}
-#vFeed .eaStory .eaSubhead{display:block;color:#193a54;font:710 1.03em/1.36 var(--display);margin:1em 0 .24em;letter-spacing:-.01em}
+#vFeed .eaStory .eaSubhead{display:block;color:#193a54;font:710 1.03em/1.36 var(--display);margin:.8em 0 .18em;letter-spacing:-.01em}
 #vFeed .eaStory div>.eaSubhead:first-child{margin-top:0}
 #vFeed .eaStory>div:first-child>.eaSubhead:first-child{font:740 clamp(22px,4.8vw,29px)/1.2 var(--display);letter-spacing:-.025em;margin:0 0 .5em;color:#142f49;text-wrap:pretty}
 #vFeed .eaStory .wrNew{margin:8px 0 0;padding:0;background:transparent;font:inherit;border:0}
 #vFeed .eaStory .wrFig img{max-width:100%;height:auto}
-#vFeed .eaStory .eaMoment{display:flex;align-items:center;gap:9px;font:690 13px/1.4 var(--display);color:var(--ea-color);margin:22px 0 9px}
+#vFeed .eaStory .eaMoment{display:flex;align-items:center;gap:9px;font:690 13px/1.4 var(--display);color:var(--ea-color);margin:14px 0 6px}
 #vFeed .eaStory .eaMoment:after{content:'';flex:1;background:var(--glass-border);height:1px}
-#vFeed .eaWithCase .eaPage .eaAsk{display:block;margin:24px 0 0;position:relative}
+#vFeed .eaWithCase .eaPage .eaAsk{display:block;position:relative;clear:both;
+ margin:19px -5px 0;padding:16px 19px 17px;
+ border:1px solid var(--ea-high);border-left:4px solid var(--ea-color);border-radius:15px;
+ background:var(--ea-wash)}
 #vFeed .eaWithCase .eaPage .eaCue{display:flex;gap:9px;justify-content:flex-start;align-items:center;line-height:1.26;font-size:15px;text-align:left;color:var(--ea-color);margin:0 0 9px}
 #vFeed .eaWithCase .eaCue strong{font-weight:650}
-#vFeed .eaWithCase .eaCue span.eaOrdinal{display:inline-flex;align-items:center;background:var(--ea-bg);border-radius:8px;padding:5px 8px;line-height:1;font-weight:740;white-space:nowrap;flex-shrink:0}
+#vFeed .eaWithCase .eaCue span.eaOrdinal{display:inline-flex;align-items:center;background:var(--ea-color);color:white;border-radius:7px;padding:5px 8px;line-height:1;font-weight:740;white-space:nowrap;flex-shrink:0}
 #vFeed .eaWithCase .eaCue span[aria-hidden]{display:none}
 #vFeed .eaWithCase .eaPage .eaAsk h2{color:#102d47;font:720 clamp(20px,3.8vw,25px)/1.34 var(--display);letter-spacing:-.017em;text-wrap:pretty}
 #vFeed .eaWithCase .eaPage .eaSolution{margin-top:19px;padding-top:12px;border-top:1px solid var(--glass-border)}
@@ -467,7 +470,7 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
  #vFeed .eaWithCase .eaPage header.eaBanner{padding:3px 17px;gap:9px;min-height:44px}
  #vFeed .eaWithCase .eaFolio{font-size:13px;gap:5px}
  #vFeed .eaWithCase .eaFolio span:before{margin-right:5px}
- #vFeed .eaWithCase .eaPage .eaReading{padding-left:20px;padding-right:20px}
+ #vFeed .eaWithCase .eaPage .eaReading{--end:12px;padding:13px 17px calc(var(--end) + var(--ea-end,0px))}
  #vFeed .eaWithCase .eaGoTo{font-size:13px}
  #vFeed .eaWithCase .eaFoot{padding:9px 16px}
 }
@@ -486,11 +489,11 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 }
 @media(max-height:500px){
  #vFeed .eaWithCase .eaPage{padding-block:3px}
- #vFeed .eaWithCase .eaPage header.eaBanner{min-height:36px;padding-block:0}
+ #vFeed .eaWithCase .eaPage header.eaBanner{min-height:37px;padding-block:0}
  #vFeed .eaWithCase .eaClock{height:36px;width:36px}
  #vFeed .eaWithCase .eaFoot{padding-block:4px}
  #vFeed .eaWithCase .eaFoot button{min-height:39px}
- #vFeed .eaWithCase .eaPage .eaReading{padding-block:14px}
+ #vFeed .eaWithCase .eaPage .eaReading{padding-top:12px;--end:10px}
 }
 
 #vFeed .edTest button:before{display:inline-block;width:1em}
@@ -515,7 +518,7 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 #vFeed .eaStory .eaRx{display:block;text-indent:-.93em;margin-left:.93em;margin-bottom:4px}
 #vFeed .eaStory .eaRx .eaDot{color:var(--ea-color);font-weight:bold}
 #vFeed .eaStory .eaMeasures{display:block;width:100%;margin:0 auto}
-#vFeed .eaStory .eaMeasure{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:baseline;text-align:right;font-size:clamp(14px,3.8vw,16px);font-variant-numeric:tabular-nums;line-height:1.28;padding-block:6px;gap:4px;border-bottom:1px solid #e8ecf1}
+#vFeed .eaStory .eaMeasure{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:baseline;text-align:right;font-size:clamp(14px,3.8vw,16px);font-variant-numeric:tabular-nums;line-height:1.28;padding-block:5px;gap:4px;border-bottom:1px solid #e8ecf1}
 #vFeed .eaStory .eaMeasure span{text-align:left}#vFeed .eaStory .eaMeasure span:first-child::first-letter{text-transform:uppercase}
 #vFeed .eaStory .eaMeasure b{color:#183859;font-weight:720}
 #vFeed .eaStory .eaMeasure small{font-size:.94em;color:#4a6680}
@@ -526,9 +529,9 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 #vFeed .eaWithCase .eaPage .eaReading{background:linear-gradient(to bottom,#fff0,#fff 120px)}
 #vFeed .eaWithCase .eaPage .eaFoot [data-read=yes]{color:var(--ea-color);background:var(--ea-bg)}
 #vFeed .eaWithCase .eaPage .eaFolio span{color:#394f68}
-#vFeed .eaWithCase .eaPage .eaBanner{min-height:54px}
+#vFeed .eaWithCase .eaPage header.eaBanner{min-height:55px}
 @media(max-width:600px){
- #vFeed .eaWithCase .eaPage .eaBanner{min-height:48px}
+ #vFeed .eaWithCase .eaPage header.eaBanner{min-height:49px}
  #vFeed .eaStory .eaMeasure{font-size:clamp(13px,3.82vw,15px)}
 }
 @media(max-width:358px){
@@ -536,5 +539,36 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
  #vFeed .eaStory .eaMeasure{font-size:12.5px}
 }
 @media(max-height:500px){
- #vFeed .eaWithCase .eaPage .eaBanner{min-height:36px}
+ #vFeed .eaWithCase .eaPage header.eaBanner{min-height:37px}
+}
+
+
+/* Une ligne par prescription, les doses dans la même colonne. */
+#vFeed .eaStory .eaRx.eaDose{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;gap:8px;
+ margin:0;padding:1.5px 0;text-indent:0;font-variant-numeric:tabular-nums;max-width:440px}
+#vFeed .eaStory .eaDose span:nth-child(2){font-weight:620;text-align:right}
+#vFeed .eaStory .eaDose>span:last-child{color:#405a74}
+#vFeed .eaWithCase .eaSolved .eaReading{--ea-end:0px!important}
+@media(max-width:600px){
+ #vFeed .eaWithCase .eaStory{line-height:1.43}
+ #vFeed .eaStory .eaSubhead{margin:.65em 0 .14em}
+ #vFeed .eaStory>div:first-child>.eaSketch+.eaSubhead{font-size:21px;margin-bottom:.37em}
+ #vFeed .eaWithCase .eaStory .eaSketch{width:60px;margin:-2px 0 2px 8px}
+ #vFeed .eaStory .eaRx{font-size:15px;line-height:1.38;margin-bottom:3px}
+ #vFeed .eaStory .eaMeasure{padding-block:3.5px}
+ #vFeed .eaWithCase .eaPage .eaAsk{margin:13px -4px 0;padding:10px 12px 12px;border-radius:13px}
+ #vFeed .eaWithCase .eaPage .eaAsk h2{font-size:clamp(18px,5.1vw,21px);line-height:1.27}
+ #vFeed .eaWithCase .eaPage .eaCue{margin:0 0 6px;font-size:14px;gap:8px}
+ #vFeed .eaWithCase .eaFoot{padding:7px 14px}
+}
+@media(max-width:358px){
+ #vFeed .eaStory .eaRx.eaDose{font-size:14px;gap:4px}
+}
+
+
+/* Le mouvement reste à l’intérieur de la marge de lecture, pour ne jamais
+   élargir le défilement pendant le calcul de la position de la question. */
+@keyframes eaAskIn{from{transform:translateY(7px);opacity:.45}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ #vFeed .eaWithCase .eaPage.eaEnter:not(.eaQuiet) .eaAsk{animation-name:eaAskIn}
 }

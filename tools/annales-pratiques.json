@@ -1,32 +1,32 @@
 {
   "p2024-1": {
     "focus": "Patiente de 87 ans · Perte d’autonomie et fièvre à 39 °C. HTA et diabète de type 2.",
-    "intro": "**Avis de l’équipe mobile de gériatrie**\nIl y a deux jours, une femme de 87 ans vivant à domicile a été admise pour une perte d’autonomie avec une température de 39 °C. Faute de lit en médecine, elle est hébergée en chirurgie. Vous intervenez à la demande du service.\n**Antécédents**\nHypertension artérielle et diabète de type 2. Aucune allergie connue.\n**Ordonnance habituelle**\n• Metformine 1 000 mg deux fois par jour\n• Amlodipine 10 mg, escitalopram 10 mg et ésoméprazole 20 mg, une prise par jour de chaque médicament\n• Atorvastatine 20 mg et aspirine 100 mg, une prise par jour de chaque médicament",
+    "intro": "**Avis de l’équipe mobile de gériatrie**\nVous êtes sollicité pour une femme de 87 ans, venue de son domicile aux urgences pour perte d’autonomie et fièvre à 39 °C. Faute de place en médecine, elle est hospitalisée en chirurgie depuis deux jours.\n**Antécédents**\nHypertension artérielle et diabète de type 2. Aucune allergie connue.\n**Traitement habituel**\n• Metformine 1 000 mg · 2 fois/j\n• Amlodipine 10 mg · 1 fois/j\n• Escitalopram 10 mg · 1 fois/j\n• Ésoméprazole 20 mg · 1 fois/j\n• Atorvastatine 20 mg · 1 fois/j\n• Aspirine 100 mg · 1 fois/j",
     "items": [
       {
         "id": "p2024-1-1",
-        "q": "Quelle précaution devez-vous prendre avant de poursuivre la metformine ?"
+        "q": "Quelle précaution impose la prescription de metformine ?"
       },
       {
         "id": "p2024-1-2",
-        "q": "Comment jugez-vous le maintien de l’ésoméprazole chez cette patiente ?"
+        "q": "Commentez la prescription d’ésoméprazole chez cette patiente."
       },
       {
         "id": "p2024-1-3",
-        "q": "Quelles informations recherchez-vous pour préciser la nature de l’élévation de la créatinine ?",
-        "before": "**Premier bilan biologique**\nNa⁺ 148 mmol/L (133–143), K⁺ 4,5 mmol/L (3,4–4,6), Cl⁻ 102 mmol/L (98–107).\nGlycémie 15,7 mmol/L (4,30–6,40). Créatinine 108 µmol/L (45–84), urée 10,9 mmol/L (2,5–6,4). Protéines 71 g/L (67–85), CRP 75 mg/L (< 3,2).\nHématies 4,4 T/L (4,2–5,1), Hb 125 g/L (120–160), hématocrite 46 % (37–48), VGM 92 fL (85–95), leucocytes 14,2 G/L (4–10), plaquettes 480 G/L (150–440)."
+        "q": "Que recherchez-vous pour caractériser la hausse de la créatininémie ?",
+        "before": "**Premier bilan biologique**\nNa⁺ 148 mmol/L (133–143), K⁺ 4,5 mmol/L (3,4–4,6), Cl⁻ 102 mmol/L (98–107).\nGlycémie 15,7 mmol/L (4,30–6,40). Créatinine 108 µmol/L (45–84), urée 10,9 mmol/L (2,5–6,4). Protéines 71 g/L (67–85), CRP 75 mg/L (< 3,2).\nHématies 4,4 T/L (4,2–5,1), Hb 125 g/L (120–160), hématocrite 46 % (37–48), VGM 92 µm³ (85–95), leucocytes 14,2 G/L (4–10), plaquettes 480 G/L (150–440)."
       },
       {
         "id": "p2024-1-4",
-        "q": "Comment expliquez-vous la natrémie à 148 mmol/L au vu du reste du bilan ?"
+        "q": "Comment interprétez-vous cette hypernatrémie ?"
       },
       {
         "id": "p2024-1-5",
-        "q": "Quelle signification donnez-vous à la CRP à 75 mg/L en tenant compte de la clinique et des autres résultats ?"
+        "q": "Comment interprétez-vous la hausse de la CRP au vu des données cliniques et biologiques ?"
       },
       {
         "id": "p2024-1-6",
-        "q": "Quels examens complémentaires demandez-vous à ce stade ?",
+        "q": "Quels examens complémentaires prescrivez-vous à ce stade ?",
         "before": "**Examen respiratoire**\nLa patiente tousse. Sa fréquence respiratoire est de **26/min** et sa SpO₂ de **89 % en air ambiant**. À l’auscultation, vous entendez des crépitants à la base droite."
       },
       {
@@ -36,24 +36,24 @@
       {
         "id": "p2024-1-8",
         "q": "Quel diagnostic évoquez-vous devant ce changement de comportement ? Justifiez-le.",
-        "before": "**Nouvel appel à J3**\nLa fièvre a cédé et le bilan s’est normalisé. La patiente devient agressive, refuse les soins et tient des propos incohérents. L’agitation prédomine l’après-midi et en début de nuit. Elle a failli quitter le service à deux reprises.\nLes soignants ont décidé de l’enfermer dans sa chambre et de l’attacher au lit la nuit par une ceinture abdominale. L’interne a prescrit de l’halopéridol, 10 gouttes trois fois par jour et jusqu’à deux prises supplémentaires si nécessaire. L’équipe dit ne plus pouvoir l’accueillir et le service demande un transfert en EHPAD.\nSa fille décrit une femme habituellement aimable qui vivait seule, sans aide. Elle signale toutefois des appels répétés pour confirmer ses visites, attribués à l’anxiété, et un besoin d’aide récent pour la déclaration d’impôts."
+        "before": "**Nouvel appel à J3**\nLa fièvre a cédé et le bilan s’est normalisé. La patiente devient agressive, refuse les soins et tient des propos incohérents. L’agitation prédomine l’après-midi et en début de nuit. Elle a failli quitter le service à deux reprises.\nLes soignants ont décidé de l’enfermer dans sa chambre et de l’attacher au lit la nuit par une ceinture abdominale. L’interne a prescrit de l’Haldol (halopéridol), 10 gouttes trois fois par jour et jusqu’à deux prises supplémentaires si nécessaire. L’équipe dit ne plus pouvoir l’accueillir et le service demande un transfert en EHPAD.\nSa fille décrit une femme habituellement aimable qui vivait seule, sans aide. Elle ne reconnaît plus sa mère. Elle attribuait à l’anxiété ses appels répétés pour confirmer ses visites. Cette année, elle a dû l’aider à remplir sa déclaration d’impôts."
       },
       {
         "id": "p2024-1-9",
-        "q": "Quels facteurs déclenchants retrouvez-vous déjà dans ce dossier ?"
+        "q": "Quels facteurs précipitants repérez-vous dans cette situation ?"
       },
       {
         "id": "p2024-1-10",
-        "q": "Citez deux autres facteurs déclenchants fréquents chez la personne âgée à rechercher ici."
+        "q": "Citez deux autres facteurs précipitants très fréquents en gériatrie à rechercher ici."
       },
       {
         "id": "p2024-1-11",
-        "q": "Que proposez-vous pour traiter cet épisode et adapter les soins ?"
+        "q": "Quelle conduite thérapeutique proposez-vous ?"
       },
       {
         "id": "p2024-1-12",
         "q": "Quelle hypothèse diagnostique privilégiez-vous désormais ? Donnez vos arguments.",
-        "before": "**Consultation six mois après la sortie**\nLes psychotropes ont tous été arrêtés. Vous observez une akinésie et une marche à petits pas. La fille rapporte trois chutes au cours du dernier mois. Sa mère décrit des chats dans la cuisine et la chambre, alors qu’elle ne possède pas d’animaux. Elle fait des cauchemars et dit être tombée du lit."
+        "before": "**Consultation six mois après la sortie**\nLes psychotropes ont tous été arrêtés. Vous observez une akinésie et une marche à petits pas. La fille rapporte trois chutes au cours du dernier mois. Sa mère l’a appelée parce qu’elle voyait des chats dans la cuisine et la chambre, alors qu’elle n’a pas d’animaux. Elle fait des cauchemars et dit être tombée du lit."
       }
     ]
   },
@@ -68,7 +68,7 @@
       {
         "id": "p2024-2-2",
         "q": "Son médecin exclut une dénutrition en raison d’un IMC supérieur à 29. Êtes-vous d’accord ? Justifiez.",
-        "before": "**Évaluation au fauteuil**\nPour 1,65 m, la résidente pèse 80 kg (IMC 29,4 kg/m²). Depuis une pneumopathie il y a deux semaines, elle a perdu 6 kg. En salle à manger, attachée au fauteuil, elle ne prend que la moitié de son repas. Elle présente des troubles de déglutition et reçoit 500 mL de glucose à 5 % par voie sous-cutanée.\nL’examen montre une fonte musculaire des mains et des cuisses, une rougeur sacrée sans effraction de la peau et une impossibilité de se lever du fauteuil."
+        "before": "**Évaluation au fauteuil**\nPour 165 cm, la résidente pèse 80 kg (IMC 29,4 kg/m²). Depuis une pneumopathie il y a deux semaines, elle a perdu 6 kg. En salle à manger, attachée au fauteuil, elle ne prend que la moitié de son repas. Elle présente des troubles de déglutition et reçoit 500 mL de glucose à 5 % par voie sous-cutanée.\nL’examen montre une fonte musculaire des mains et des cuisses, une rougeur sacrée sans effraction de la peau et une impossibilité de se lever du fauteuil."
       },
       {
         "id": "p2024-2-3",
@@ -82,7 +82,7 @@
       {
         "id": "p2024-2-5",
         "q": "Quelle prise en charge d’ensemble proposez-vous à la suite de ces observations ?",
-        "before": "Une ceinture pelvienne la retient au fauteuil. Elle glisse vers l’avant et risque de tomber. À trois reprises, vous la voyez tenter de se réinstaller en fronçant les sourcils et le front, tout en gémissant."
+        "before": "Une ceinture pelvienne la retient au fauteuil. Elle glisse sans cesse vers l’avant et risque de tomber. À trois reprises, vous la voyez tenter de se réinstaller en fronçant les sourcils et le front, tout en gémissant."
       },
       {
         "id": "p2024-2-6",
@@ -197,7 +197,7 @@
   },
   "p2025-4": {
     "focus": "Femme de 84 ans · Chute nocturne à domicile et alternance inhabituelle d’agitation et de somnolence.",
-    "intro": "**Motif de la prise en charge**\nCette patiente célibataire de 84 ans est admise en gériatrie aiguë. L’auxiliaire de vie l’a trouvée au sol après un lever nocturne pour uriner. Le déroulement de la chute reste flou pour la patiente. Petite plaie à l’arcade sourcilière gauche.\n**Avant la chute**\nElle vit seule, reçoit une aide trois fois par semaine et utilise une canne à l’intérieur. On rapporte deux chutes en un an, des vertiges et un mauvais sommeil. Son appétit baisse depuis six mois. Elle est passée de 60 à 52 kg pour 1,62 m.\nHTA, ostéoporose, gonarthrose invalidante, diabète de type 2 sans insuline. Des troubles neurocognitifs légers avaient été diagnostiqués il y a deux ans (MMS 26/30).\n**Médicaments**\nAmlodipine 10 mg/j, metformine 850 mg deux fois/j, zolpidem 10 mg au coucher, calcium et vitamine D. Tramadol 50 mg trois fois/j depuis six mois pour douleurs chroniques. Sa fille signale la prise quotidienne d’ibuprofène 400 mg depuis deux semaines.\n**Bilan aux urgences**\nPA 105/60 mmHg, pouls 98/min, 37,8 °C, FR 20/min, SpO₂ 95 % à l’air, glycémie capillaire 1,4 g/L. Présence d’un pli cutané. Elle ne se situe pas à l’hôpital, répond à côté et passe de l’agitation à la somnolence. Ses proches la trouvent très différente de son état habituel.\nCRP 6 mg/L, sodium 133 mmol/L, créatinine 67 µmol/L (0,76 mg/dL), DFG CKD-EPI 77 mL/min, Hb 11,2 g/dL et albumine 29 g/L.\nPas de fracture visible à la radiographie du bassin. La TDM cérébrale montre une atrophie cortico-sous-corticale diffuse sans hémorragie ni signe d’ischémie.",
+    "intro": "**Motif de la prise en charge**\nCette patiente célibataire de 84 ans est admise en gériatrie aiguë. L’auxiliaire de vie l’a trouvée au sol après un lever nocturne pour uriner. Le déroulement de la chute reste flou pour la patiente. Petite plaie à l’arcade sourcilière gauche.\n**Avant la chute**\nElle vit seule, reçoit une aide trois fois par semaine et utilise une canne à l’intérieur. On rapporte deux chutes en un an, des vertiges et un mauvais sommeil. En six mois, son appétit a diminué et elle a perdu 8 kg, passant de 60 à 52 kg pour 1,62 m.\nHTA, ostéoporose, gonarthrose invalidante, diabète de type 2 sans insuline. Des troubles neurocognitifs légers avaient été diagnostiqués il y a deux ans (MMS 26/30).\n**Médicaments**\nAmlodipine 10 mg/j, metformine 850 mg deux fois/j, zolpidem 10 mg au coucher, calcium et vitamine D. Tramadol 50 mg trois fois/j depuis six mois pour douleurs chroniques. Sa fille signale la prise quotidienne d’ibuprofène 400 mg depuis deux semaines.\n**Bilan aux urgences**\nPA 105/60 mmHg, pouls 98/min, 37,8 °C, FR 20/min, SpO₂ 95 % à l’air, glycémie capillaire 1,4 g/L. Présence d’un pli cutané. Elle ne se situe pas à l’hôpital, répond à côté et passe de l’agitation à la somnolence. Ses proches la trouvent très différente de son état habituel.\nCRP 6 mg/L, sodium 133 mmol/L, créatinine 67 µmol/L (0,76 mg/dL), DFG CKD-EPI 77 mL/min, Hb 11,2 g/dL et albumine 29 g/L.\nPas de fracture visible à la radiographie du bassin. La TDM cérébrale montre une atrophie cortico-sous-corticale diffuse sans hémorragie ni signe d’ischémie.",
     "items": [
       {
         "id": "p2025-4-1",
@@ -341,7 +341,7 @@
       {
         "id": "p2020-1-2",
         "q": "Quels diagnostics retenez-vous après le bilan ? Donnez les arguments pour chacun.",
-        "before": "**Biologie urgente**\nSodium 153 mmol/L, potassium 4,4 mmol/L, urée 16,6 mmol/L, créatinine 115 µmol/L, glycémie 6 mmol/L. Protéines 63 g/L, Hb 14 g/dL, leucocytes 11 500/mm³, CRP 250 mg/L. RT-PCR SARS-CoV-2 négative."
+        "before": "**Biologie urgente**\nSodium 153 mmol/L, potassium 4,4 mmol/L, urée 16,6 mmol/L (1 g/L), créatinine 115 µmol/L, glycémie 6 mmol/L. Protéines 63 g/L, Hb 14 g/dL, leucocytes 11 500/mm³, CRP 250 mg/L. RT-PCR SARS-CoV-2 négative.\n**Note de lecture**\nLe sujet indique aussi 22,6 mg/L de créatinine et 1,2 g/L de glucose. Ces conversions ne concordent pas avec les valeurs en µmol/L et mmol/L."
       },
       {
         "id": "p2020-1-3",
@@ -438,7 +438,7 @@
   },
   "p2018-1": {
     "focus": "Patiente de 76 ans · Asthénie, diarrhée et perte de 5 kg en six mois. Poids actuel 42 kg pour 1,58 m.",
-    "intro": "**Consultation pour fatigue**\nUne patiente de 76 ans a maigri de 5 kg en six mois. Elle décrit des selles diarrhéiques sans glaires ni sang et des douleurs autour de l’ombilic. Veuve depuis six mois, elle habite seule au premier étage. ADL 6/6, IADL 3/8.\n**Terrain et ordonnance**\nCardiomyopathie hypertensive, dyslipidémie et gonarthrose bilatérale. Ramipril 2,5 mg/j, aténolol 1,25 mg/j (valeur inhabituelle indiquée dans le dossier), simvastatine 20 mg/j, tramadol 50 mg trois fois/j, paracétamol 2 g/j et kétoprofène 100 mg/j.\n**Examen**\nPoids 42 kg, taille 1,58 m, PA 120/80 mmHg. Peau et muqueuses pâles. La palpation péri-ombilicale reproduit la douleur, sans défense ni contracture.\n**Bilan**\nHb 9,1 g/dL, VGM 79 fL, hématocrite 23 %, leucocytes 7,7 G/L, plaquettes 207 G/L, réticulocytes 70 000/mm³. CRP < 5 mg/L. Urée 3,4 mmol/L, créatinine 61 µmol/L, Na⁺ 136 et K⁺ 4,1 mmol/L, protéines 54 g/L. ASAT 24, ALAT 25 et GGT 35 UI/L. Glycémie à jeun 5 mmol/L.",
+    "intro": "**Consultation pour fatigue**\nUne patiente de 76 ans a maigri de 5 kg en six mois. Elle décrit des selles diarrhéiques sans glaires ni sang et des douleurs autour de l’ombilic. Veuve depuis six mois, elle habite seule au premier étage. ADL 6/6, IADL 3/8.\n**Terrain et ordonnance**\nCardiomyopathie hypertensive, dyslipidémie et gonarthrose bilatérale. Ramipril 2,5 mg/j, aténolol 1,25 mg/j (valeur inhabituelle indiquée dans le dossier), simvastatine 20 mg/j, tramadol 50 mg trois fois/j, paracétamol 2 g/j et kétoprofène 100 mg/j.\n**Examen**\nPoids 42 kg, taille 1,58 m, PA 120/80 mmHg. Peau et muqueuses pâles. La palpation péri-ombilicale reproduit la douleur, sans défense ni contracture.\n**Bilan**\nHb 9,1 g/dL, VGM 79 fL, hématocrite 23 %, leucocytes 7,7 G/L, plaquettes 207 000/mm³, réticulocytes 70 000/mm³. CRP < 5 mg/L. Urée 3,4 mmol/L, créatinine 61 µmol/L, Na⁺ 136 et K⁺ 4,1 mmol/L, protéines 54 g/L. ASAT 24, ALAT 25 et GGT 35 UI/L. Glycémie à jeun 5 mmol/L.",
     "items": [
       {
         "id": "p2018-1-1",
@@ -675,7 +675,7 @@
       {
         "id": "p2016-1-2",
         "q": "Quels examens biologiques ajoutez-vous en première intention ?",
-        "before": "**Aux urgences**\nNa⁺ 150 mmol/L, K⁺ 4,4 mmol/L, urée 16,6 mmol/L, créatinine 200 µmol/L, glycémie 6 mmol/L, protides 70 g/L, Hb 11 g/dL, leucocytes 11,5 G/L."
+        "before": "**Aux urgences**\nNa⁺ 150 mmol/L, K⁺ 4,4 mmol/L, urée 16,6 mmol/L (1 g/L), créatinine 200 µmol/L (22,6 mg/L), glycémie 6 mmol/L, protides 70 g/L, Hb 11 g/dL, leucocytes 11,5 G/L.\n**Note de lecture**\nLe sujet indique aussi 1,2 g/L pour la glycémie. Cette conversion ne concorde pas avec les 6 mmol/L indiqués."
       },
       {
         "id": "p2016-1-3",

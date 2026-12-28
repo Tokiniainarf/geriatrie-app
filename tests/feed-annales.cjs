@@ -43,6 +43,20 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
    await time.selectOption('30');
    const dossier=l(here+'.eaStory'),reading=l(here+'.eaReading');
    assert.equal(await l(here+'.eaReading .eaStory + .eaAsk').count(),1);
+   await page.evaluate(()=>document.fonts.ready);
+   assert.equal(await dossier.locator('.eaDose').count(),6);
+   assert.match(await l(here+'.eaAsk h2').innerText(),/prescription de metformine/);
+   assert.match(await l(here+'.eaFolio').innerText(),/Adapté du CNG/);
+   assert(await reading.evaluate(el=>{
+     const ask=el.querySelector('.eaAsk');
+     return !el.scrollTop&&el.scrollHeight<=el.clientHeight&&parseFloat(getComputedStyle(ask).borderLeftWidth)>=3;
+   }),'Q1 et l’ordonnance tiennent sur 360 × 800');
+   await tap(here+'[data-exam=next]');
+   await l('.eaHere[data-index="1"]').waitFor();
+   assert(await reading.evaluate(el=>!el.scrollTop&&el.scrollHeight<=el.clientHeight));
+   await page.setViewportSize({width:340,height:640});
+   await tap(here+'[data-exam=prev]');
+   await l('.eaHere[data-index="0"]').waitFor();
    assert.equal(await l(here+'.eaClock b').innerText(),'Lire');
    assert.match(await dossier.innerText(),/Metformine/);
    assert.doesNotMatch(await dossier.innerText(),/Premier bilan|Examen respiratoire/);
@@ -57,11 +71,13 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
    await tap(here+'[data-exam=next]');
    await l('.eaHere[data-index="1"]').waitFor();
    assert(await dossier.evaluate(el=>el.firstElementChild===window.initial));
-   assert.equal(await reading.evaluate(el=>el.scrollTop),position);
+   const second=await reading.evaluate(el=>el.scrollTop);
+   assert(second>=position&&second<=position+32);
+   assert.equal(await l(here+'[data-exam=answer]').getAttribute('data-read'),'no');
    await tap(here+'[data-exam=answer]');
    assert.equal(await l(here+'.wrPlan').count(),1);
    await tap(here+'[data-exam=answer]');
-   assert.equal(await reading.evaluate(el=>el.scrollTop),position);
+   assert.equal(await reading.evaluate(el=>el.scrollTop),second);
    await tap(here+'[data-exam=next]');
    assert.match(await dossier.innerText(),/Premier bilan/);
    assert.equal(await dossier.locator('.eaMeasure').count(),14);
@@ -70,6 +86,7 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
    await page.keyboard.press('ArrowLeft');
    assert.doesNotMatch(await dossier.innerText(),/Premier bilan/);
    await tap('[data-session=mix]');assert.equal(await l('.eaWrap').count(),0);
+   await page.setViewportSize({width:360,height:800});
    await page.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:150000});
    await ctx.setOffline(true);
    await go('sujet=evcf-2025&question=1');

@@ -1387,10 +1387,10 @@ const BrainFeed = (() => {
       'p2025-4-3':'Facteurs et gravité',
       'p2025-4-4':'Critères et contexte',
       'p2025-4-5':'Tests puis bilan',
-      'p2024-1-1':'Avant de poursuivre',
-      'p2024-1-2':'Garder ou arrêter ?',
-      'p2024-1-3':'Créatinine et contexte',
-      'p2024-1-4':'Expliquer le sodium',
+      'p2024-1-1':'Précaution de prescription',
+      'p2024-1-2':'Analyse de prescription',
+      'p2024-1-3':'Créatininémie',
+      'p2024-1-4':'Hypernatrémie',
       'p2024-1-5':'Interpréter la CRP',
       'p2024-1-6':'Bilan à ce stade',
       'p2024-1-7':'Premières 24 h',
@@ -1842,7 +1842,16 @@ const BrainFeed = (() => {
         if(node.nodeValue.startsWith('• ')&&(!node.nextSibling||node.nextSibling.nodeName==='BR')){
           const item=document.createElement('span');item.className='eaRx';
           const dot=document.createElement('span');dot.className='eaDot';dot.textContent='• ';
-          item.append(dot,node.nodeValue.slice(2));
+          const dose=node.nodeValue.slice(2).match(/^(.+?) (\d[\d ]* mg) (· \d+ fois\/j)$/);
+          if(dose){
+            item.classList.add('eaDose');
+            for(const word of dose.slice(1)){
+              const cell=document.createElement('span');
+              cell.textContent=word;
+              if(!item.firstChild)cell.prepend(dot);else item.append(' ');
+              item.append(cell);
+            }
+          }else item.append(dot,node.nodeValue.slice(2));
           if(node.nextSibling?.nodeName==='BR')node.nextSibling.remove();
           node.replaceWith(item);
         }
@@ -1857,7 +1866,7 @@ const BrainFeed = (() => {
       for(const node of lines){
         const raw=node.nodeValue,items=raw.split(/(?<=[.,])\s+(?=[A-Za-zÀ-ÿ])/);
         if(items.length<2)continue;
-        const pairs=items.map(x=>x.match(/^([A-Za-zÀ-ÿ⁺⁻]+)\s+(\d[\d, ]*\s*(?:mmol\/L|µmol\/L|mg\/L|g\/L|T\/L|G\/L|%|fL))\s+(\([^)]+\))([,.]?)$/));
+        const pairs=items.map(x=>x.match(/^([A-Za-zÀ-ÿ⁺⁻]+)\s+(\d[\d, ]*\s*(?:mmol\/L|µmol\/L|mg\/L|g\/L|T\/L|G\/L|%|fL|µm³))\s+(\([^)]+\))([,.]?)$/));
         if(!pairs.every(Boolean))continue;
         const rows=document.createElement('span');rows.className='eaMeasures';
         for(const [,key,value,range,stop] of pairs){
@@ -1889,7 +1898,7 @@ const BrainFeed = (() => {
       }
       return section;
     }
-    function insertNarrative(row,oldY,fromBack,direct){
+    function insertNarrative(row,oldY,fromBack,direct,atQuestion){
       const box=face().querySelector('.eaReading');
       const changed=seriesCase!==row.c;
       seriesCase=row.c;
@@ -1916,21 +1925,29 @@ const BrainFeed = (() => {
       // Le repère fait partie de la question elle-même, sous le dernier paragraphe.
       const number=face().querySelector('.eaCount');
       const lead=face().querySelector('.eaCue');
-      lead.insertAdjacentHTML('afterbegin',`<span class="eaOrdinal">Q${row.k+1}</span>`);
+      lead.insertAdjacentHTML('afterbegin',`<span class="eaOrdinal">Q${row.k+1}/${row.c.items.length}</span>`);
       ask.prepend(lead);
-      number.outerHTML=`<div class="eaFolio"><b>Dossier ${row.d+1}${session.cases.length>1?' / '+session.cases.length:''}</b><span>Question ${row.k+1} sur ${row.c.items.length}</span></div>
+      number.outerHTML=`<div class="eaFolio"><b>Dossier ${row.d+1}${session.cases.length>1?' / '+session.cases.length:''}</b>${session.adapted?'<span>Adapté du CNG</span>':''}</div>
         <button type="button" class="eaGoTo" data-exam="jump" hidden></button>`;
       // Si la question suivante est plus courte, la dernière ligne du dossier
       // reste au même endroit. En quittant le corrigé, restaurer le point de lecture.
       if(changed){
         box.scrollTop=direct&&row.k?Math.max(0,box.scrollHeight-box.clientHeight):0;
       }else if(addition){
-        box.scrollTop=Math.min(addition.offsetTop-22,box.scrollHeight-box.clientHeight);
+        const edge=addition.offsetTop-14,maxY=box.scrollHeight-box.clientHeight;
+        // Éviter de montrer un fragment isolé du paragraphe précédent.
+        if(maxY>0&&edge>maxY&&edge-maxY<box.clientHeight*.18)
+          box.style.setProperty('--ea-end',(edge-maxY)+'px');
+        box.scrollTop=edge;
         if(!reduce())addition.animate?.([{opacity:.55,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
       }else{
-        const y=fromBack?Math.min(oldY,Math.max(0,box.scrollHeight-box.clientHeight)):oldY;
-        const slack=y+box.clientHeight-box.scrollHeight;
-        if(slack>0&&slack<box.clientHeight*.5)ask.style.minHeight=(ask.offsetHeight+slack)+'px';
+        const maxY=Math.max(0,box.scrollHeight-box.clientHeight);
+        // Une consigne plus longue reste entièrement lisible. Si l’utilisateur
+        // relit un passage plus haut, conserver sa position dans le texte.
+        const y=atQuestion?Math.max(oldY,Math.min(maxY,ask.offsetTop-12)):oldY;
+        const slack=y-maxY;
+        if(!fromBack&&slack>0&&slack<box.clientHeight*.35&&maxY>0)
+          box.style.setProperty('--ea-end',slack+'px');
         box.scrollTop=y;
       }
       returnY=box.scrollTop;
@@ -1942,12 +1959,12 @@ const BrainFeed = (() => {
       if(!jump)return;
       const ask=box.querySelector('.eaAsk');
       const top=box.scrollTop, end=top+box.clientHeight;
-      const y=ask.offsetTop,below=y+ask.offsetHeight>end+8&&y>top-12;
+      const y=ask.offsetTop,below=y+ask.offsetHeight>end+2;
       const above=y+ask.offsetHeight<top+32;
       const action=f.querySelector('[data-exam=answer]');
       const readingCase=!isSolved()&&below;
       if(!isSolved()){
-        const label=readingCase?'Voir la question ↓':'Voir la réponse';
+        const label=!readingCase?'Voir la réponse':y<=top+24?'Suite de la question ↓':'Voir la question ↓';
         if(label!==action.textContent)action.textContent=label;
       }
       action.dataset.read=readingCase?'yes':'no';
@@ -1960,7 +1977,10 @@ const BrainFeed = (() => {
     function travelTo(target){
       const box=face().querySelector('.eaReading');
       if(!reading)freeze();
-      const y=target==='Question'?box.querySelector('.eaAsk').offsetTop-30:
+      const ask=box.querySelector('.eaAsk');
+      // En paysage, une question peut à elle seule dépasser la hauteur disponible.
+      const inside=ask.offsetTop<=box.scrollTop+24&&ask.offsetTop+ask.offsetHeight>box.scrollTop+box.clientHeight;
+      const y=target==='Question'?(inside?box.scrollTop+box.clientHeight*.8:ask.offsetTop-12):
         target==='Corrigé'?box.querySelector('.eaSolution').offsetTop-14:0;
       box.scrollTo({top:Math.max(0,y),behavior:reduce()?'instant':'smooth'});
     }
@@ -2052,7 +2072,9 @@ const BrainFeed = (() => {
     }
     function waiting(){
       const box=face().querySelector('.eaReading');
-      return duration()>0 && box.scrollHeight-box.scrollTop>box.clientHeight+8;
+      const ask=inStory()&&box.querySelector('.eaAsk');
+      const end=ask?ask.offsetTop+ask.offsetHeight:box.scrollHeight;
+      return duration()>0 && end-box.scrollTop>box.clientHeight+(ask?2:8);
     }
     function checkReading(e){
       if(!face()||!e.target.classList?.contains('eaReading')||!face().contains(e.target))return;
@@ -2107,7 +2129,9 @@ const BrainFeed = (() => {
       if(!pages?.[n]||n===index&&!force){start();return}
       stop();clearTimeout(settle);
       const old=face(),transfer=old?.contains(document.activeElement);
-      const oldY=isSolved()?returnY:old?.querySelector('.eaReading')?.scrollTop||0;
+      const oldBox=old?.querySelector('.eaReading');
+      const oldY=isSolved()?returnY:oldBox?.scrollTop||0;
+      const atQuestion=oldBox&&(isSolved()||old?.querySelector('[data-exam=answer]')?.dataset.read==='no');
       const back=n<index,direct=index===-1,wasCase=owner.classList.contains('eaWithCase');
       if(old){old.classList.remove('eaHere','eaSolved','eaEnter');old.inert=true;old.replaceChildren()}
       index=n;
@@ -2117,7 +2141,7 @@ const BrainFeed = (() => {
       const f=face();f.inert=false;
       f.classList.toggle('eaQuiet',reduce());
       f.classList.add('eaHere','eaEnter');
-      if(inStory())insertNarrative(session.rows[n],oldY,back,direct);
+      if(inStory())insertNarrative(session.rows[n],oldY,back,direct,atQuestion);
       else{
         seriesCase=narrative=null;
         if(wasCase)rail.scrollTop=n*rail.clientHeight;
