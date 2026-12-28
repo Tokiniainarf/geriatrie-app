@@ -55,7 +55,9 @@ test('Les entraînements sont intégrés, séparés des annales et accessibles p
     assert.deepEqual(host.opened,{view:'sujets',paper:id,index:7});
   }
   api.papers('blanc-2-p',4);
-  assert.match(host.innerHTML,/value="39" selected/);
+  assert.match(host.innerHTML,/<progress [^>]*value="39" max="55"/);
+  assert.doesNotMatch(host.innerHTML,/data-select="jump"/);
+  assert.match(host.innerHTML,/Bilan et accès par numéro/);
   assert.match(host.innerHTML,/ecg-blanc-2.png/);
   assert.match(host.innerHTML,/href="\?fiche=11"/);
   assert.match(host.innerHTML,/href="\?fiche=14"/);

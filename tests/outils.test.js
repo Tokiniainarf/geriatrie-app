@@ -122,3 +122,30 @@ test('Le SOFA calcule lui-même le Glasgow et les mesures rapides interprètent 
  assert.match(run('poids',60,54).explanation,/seuil de 10 % est atteint/);
  assert.match(run('imc',54,160).explanation,/critère phénotypique/);
 });
+
+test('Éléments consultables séparément pour les scores, les échelles et les mesures',()=>{
+ for(const d of lib){
+   const rows=d.elements();
+   assert(d.reading&&rows.length,d.id);
+   if(d.automatic)assert.equal(rows.length,d.fields.length,d.id);
+   for(const row of rows){
+     assert(row.title&&!row.title.includes('?'),d.id);
+     assert(!/undefined|réussites? réussite|NaN/.test(JSON.stringify(row)),d.id);
+     if(row.grades)assert(row.grades.every(([value,text])=>String(value)&&text),d.id);
+   }
+ }
+ const grades=(id,i)=>Array.from(get(id).elements()[i].grades,([v])=>String(v));
+ assert.deepEqual(grades('braden',5),['1','2','3']);
+ assert.deepEqual(grades('gds15',0),['1','0']);
+ assert.deepEqual(grades('four_at',0),['0','4']);
+ assert.deepEqual(grades('aggir',0),['A','B','C']);
+ assert.deepEqual(grades('nyha',0),['I','II','III','IV']);
+ assert.deepEqual(grades('mna_sf',5),['0','1','2','3','0','3']);
+ assert.deepEqual(grades('moca',6),['0','1','2','2','3','3']);
+ assert.equal(grades('glasgow',0).at(-1),'NT');
+ assert.equal(grades('nihss',6).at(-1),'NT');
+ assert.equal(get('mna_complet').elements()[11].grades,undefined);
+ assert.match(get('mna_complet').elements()[10].note,/0,5/);
+ assert.equal(get('cam').elements()[1].title,'Inattention');
+ assert.match(get('cam').reading,/1 et 2.*3 ou le 4/);
+});

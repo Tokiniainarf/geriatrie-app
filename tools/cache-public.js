@@ -8,10 +8,14 @@ const cacheName=prefix+version;
 const address=f=>new URL(f,scope).href;
 const canonical=p=>p.replace(/^(neurogarde\/)?(index)?$/,'$1index.html');
 const unavailable=()=>new Response('Ressource indisponible sur cet appareil.',{status:404,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
+const reader=['diffusion/evc-pub-annales.js','evc-annales.js','diffusion/evc-pub-scores.js'].map(f=>manifest[f].slice(0,12)).join(':');
 async function fetchVerified(f){
   const u=new URL(f,scope);
   u.searchParams.set('edition',manifest[f].slice(0,12));
   const response=await fetch(u,{cache:'reload',redirect:'error',credentials:'omit'});
+  return verified(f,response);
+}
+async function verified(f,response){
   if(!response.ok)throw Error('Absent · '+f);
   const bytes=await response.arrayBuffer();
   const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -22,11 +26,22 @@ async function fetchVerified(f){
 }
 async function install(){
   const target=await caches.open(cacheName);
+  // Only reuse a file from this public edition after checking it against
+  // the NEW digest. Personal downloads are never candidates.
+  const prior=(await caches.keys()).filter(k=>k!==cacheName&&k.startsWith(prefix)&&/^[a-f0-9]{16}$/.test(k.slice(prefix.length))).pop();
+  const previous=prior&&await caches.open(prior);
   const files=Object.keys(manifest);
   await Promise.all(Array.from({length:6},async()=>{
     while(files.length){
       const f=files.pop();
-      await target.put(address(f),await fetchVerified(f));
+      let reuse;
+      if(previous){
+        try{
+          const saved=await previous.match(address(f));
+          if(saved)reuse=await verified(f,saved);
+        }catch{/* Corrupt or outdated. Fetch and check a new copy below. */}
+      }
+      await target.put(address(f),reuse||await fetchVerified(f));
     }
   }));
   await self.skipWaiting();
@@ -49,7 +64,7 @@ async function existingEdition(){
 }
 self.addEventListener('message',e=>{
   if(e.data?.type==='SKIP_WAITING')return e.waitUntil(self.skipWaiting());
-  if(e.data?.type==='edition')e.waitUntil(existingEdition().then(c=>e.ports[0]?.postMessage({version,personal:!!c})));
+  if(e.data?.type==='edition')e.waitUntil(existingEdition().then(c=>e.ports[0]?.postMessage({version,reader,personal:!!c})));
 });
 async function localEdition(file){
   // Read only. No fallback to a network, no copy into the public cache.

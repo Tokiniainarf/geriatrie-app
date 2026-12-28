@@ -10,12 +10,12 @@
 @media(max-width:760px){#practiceNav{margin:0 10px 0;gap:1px}}
 #vSujets,#vAnnales{max-width:820px;margin-inline:auto;padding-bottom:100px}
 :is(#vAnnales,#vSujets) h1{font:700 clamp(22px,4vw,30px)/1.2 var(--display);margin:2px 0 8px;letter-spacing:-.03em;color:var(--text)}
-:is(#vAnnales,#vSujets) :is(.wrTools,.wrLabel,.wrNav,.wrMark,.wrSettings){display:flex;align-items:center;justify-content:space-between;gap:8px}
+:is(#vAnnales,#vSujets) :is(.wrLabel,.wrNav,.wrMark,.wrSettings){display:flex;align-items:center;justify-content:space-between;gap:8px}
 :is(#vAnnales,#vSujets) :is(.wrInfo a,.wrRef,.wrFig){
   color:var(--inkblue);font-size:14px;font-weight:750;text-decoration:underline;text-underline-offset:3px
 }
 :is(#vAnnales,#vSujets) .wrInfo{display:flex;align-items:center;justify-content:space-between;gap:6px 15px;flex-wrap:wrap}
-:is(#annalesAuthentiquesContent,#paperList),:is(#vAnnales,#vSujets) .wrTools,:is(#vAnnales,#vSujets) .wrArticle{scroll-margin:calc(var(--topbar,60px) + 18px);overflow-wrap:anywhere}
+:is(#annalesAuthentiquesContent,#paperList),:is(#vAnnales,#vSujets) .wrArticle{scroll-margin:calc(var(--topbar,60px) + 18px);overflow-wrap:anywhere}
 :is(#annalesAuthentiquesContent,#paperList) :is(button,select,textarea),#evcReviewQueue button{
   margin:0;padding:8px 13px;border:1px solid var(--glass-border-strong);background:var(--bg-base);
   color:var(--text);min-height:43px;min-width:0;font:740 15px/1.35 Lecture,system-ui,sans-serif;
@@ -23,11 +23,8 @@
 }
 :is(#vAnnales,#vSujets) .wrSettings{font-size:14px;color:var(--text2);font-weight:700}
 :is(#vAnnales,#vSujets) .wrSettings select{flex:1 1 36%;font:600 16px var(--display)}
-:is(#vAnnales,#vSujets) .wrSettings select:last-child{flex-basis:64%}
-:is(#vAnnales,#vSujets) .wrTools{margin:8px 0 10px}
-:is(#vAnnales,#vSujets) .wrTools select{flex:1;min-width:0}
-:is(#vAnnales,#vSujets) .wrTools button{background:transparent;border-color:transparent;font-size:14px;color:var(--accent);padding-inline:10px}
-:is(#vAnnales,#vSujets) progress{display:block;width:100%;height:4px;appearance:none;border:0;border-radius:6px;overflow:hidden;background:var(--glass-border);accent-color:var(--accent);margin-bottom:14px}
+:is(#vAnnales,#vSujets) .wrSettings select:last-of-type{flex-basis:64%}
+:is(#vAnnales,#vSujets) progress{display:block;width:100%;height:4px;appearance:none;border:0;border-radius:6px;overflow:hidden;background:var(--glass-border);accent-color:var(--accent);margin:12px 0 14px}
 :is(#vAnnales,#vSujets) progress::-webkit-progress-bar{background:var(--glass-border)}
 :is(#vAnnales,#vSujets) progress::-webkit-progress-value{background:var(--accent)}
 :is(#vAnnales,#vSujets) .wrHint,:is(#vAnnales,#vSujets) .wrInfo{font-size:14px;line-height:1.49;color:var(--text2);margin:0 0 12px}
@@ -63,14 +60,11 @@
 :is(#vAnnales,#vSujets) .wrMark [aria-pressed=true],:is(#vAnnales,#vSujets) .wrNav button:last-child{background:var(--hard);color:white;border-color:var(--hard)}
 :is(#vAnnales,#vSujets) .wrNav button:disabled{opacity:.5;cursor:default}
 :is(#vAnnales,#vSujets) .wrNav{font-size:14px;font-weight:740;color:var(--text2);margin:0 0 17px}
-:is(#vAnnales,#vSujets) .wrReport button{margin:4px}
 #evcReviewQueue:not(:empty){margin:12px 0 26px}
 #evcReviewQueue h2{font-size:20px;margin:8px 0}
 #evcReviewQueue button{display:block;width:100%;text-align:left;margin-bottom:6px}
 @media(max-width:500px){
   :is(#vAnnales,#vSujets) .wrSettings select{font-size:15px}
-  :is(#vAnnales,#vSujets) .wrTools{gap:3px;margin:5px 0 7px}
-  :is(#vAnnales,#vSujets) .wrTools :is(button,select),:is(#vAnnales,#vSujets) .wrNav button{font-size:14px;padding-inline:8px}
   :is(#vAnnales,#vSujets) .wrArticle{font-size:16px;line-height:1.5;padding:14px}
   :is(#vAnnales,#vSujets) .wrBody{padding:0 13px 13px}
   :is(#vAnnales,#vSujets) .wrHint{font-size:13px}
@@ -78,17 +72,14 @@
   :is(#vAnnales,#vSujets) .wrCase{font-size:15px}
 }
 @media print{
-  :is(#vAnnales,#vSujets) :is(.wrTools,.wrMark,.wrDraft,.wrNav,progress),#practiceNav{display:none!important}
+  :is(#vAnnales,#vSujets) :is(.wrMark,.wrDraft,.wrNav,progress),#practiceNav{display:none!important}
   :is(#vAnnales,#vSujets) .wrArticle{break-inside:avoid;box-shadow:none}
 }
 
 #practiceNav svg{display:none}
-:is(#vAnnales,#vSujets) .wrTools button{min-width:44px}
 
 #practiceNav button{overflow-wrap:anywhere}
 .wrSettings select{width:100%}
-.wrTools{position:sticky;top:var(--topbar,68px);background:var(--bg-base);padding:5px 0;z-index:5}
-:is(#vAnnales,#vSujets) .wrArticle{scroll-margin-top:66px}
 .wrPart{font:700 20px/1.4 var(--display);margin:18px 0 10px;color:var(--text)}
 .wrReport{scroll-margin-block:135px 100px}
 .wrSheet summary,.wrSheet textarea{scroll-margin-block:70px 100px}
@@ -100,3 +91,21 @@ body:has(:is(#vAnnales,#vSujets).active) :is(#fab,#scrollTopBtn){display:none!im
 #vAnnales .wrHistory summary{font-size:15px;color:var(--inkblue);padding-block:10px}
 #vAnnales .wrHistory[open] .wrCase{margin-top:0;padding:0 0 12px;border-bottom:1px solid var(--glass-border)}
 #vAnnales .wrArticle .wrNew{margin-top:4px}
+
+:is(#vAnnales,#vSujets) :is(.wrSettings,.wrArticle,.wrArticle h2){scroll-margin-top:16px}
+:is(#vAnnales,#vSujets) .wrUpdate{display:block;color:var(--accent);padding:10px 0;text-decoration:underline}
+:is(#vAnnales,#vSujets) .wrAccess{color:var(--accent);border-color:transparent;background:var(--accent-soft);flex:none}
+:is(#vAnnales,#vSujets) .wrAccess[aria-expanded=true]{background:var(--hard);color:white}
+:is(#vAnnales,#vSujets) .wrReport{margin-top:12px}
+.wrReport h3,.wrReport h4{margin:0 0 8px}
+.wrReport p{margin:0 0 12px;color:var(--text2);font-size:15px}
+.wrNumbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;margin:6px 0 14px}
+:is(#vAnnales,#vSujets) .wrNumbers button{padding:6px;min-height:44px}
+.wrNumbers button[aria-current]{outline:2px solid var(--accent);outline-offset:1px}
+:is(#vAnnales,#vSujets) .wrNumbers button[data-eval="Acquis"]{background:var(--accent-soft);color:var(--accent)}
+:is(#vAnnales,#vSujets) .wrNumbers button[data-eval="À revoir"]{background:#ffedc7;color:#764000}
+@media(max-width:500px){
+ :is(#vAnnales,#vSujets) .wrSettings{gap:5px}
+ :is(#vAnnales,#vSujets) .wrSettings :is(select,button){padding-inline:7px}
+ :is(#vAnnales,#vSujets) .wrSettings select[data-select="year"]{flex:0 0 78px}
+}

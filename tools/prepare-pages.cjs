@@ -147,7 +147,8 @@ function compile(){
   write(dir+'outils.js',require('./scores-pages.cjs')());
   annales();pharmacy();accueil();
   page('jeu',read('neurogarde/index.html').replace(/(game\.js|style\.css)\?v=\d+/g,(_,f)=>f+'?v='+fingerprint('neurogarde/'+f)));
-  page('maj',read('tools/maj-public.html'));
+  page('maj',read('tools/maj-public.html').replace('READER_DIGEST',
+    [dir+'annales.js','evc-annales.js',dir+'scores.js'].map(fingerprint).join(':')));
   const files=Object.fromEntries(staticFiles.map(f=>[f,hash(fs.readFileSync(f))]));
   for(const [key,file] of Object.entries(routes)){
     if(key!=='cache')files[file]=hash(read(dir+key+'.html').split('\n').slice(4).join('\n'));

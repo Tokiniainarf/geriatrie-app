@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{display:grid;place-items:center;min-height:100dvh;background:#f2f7f6;color:#142e42;font:17px/1.5 system-ui;margin:0;padding:20px}
 main{width:min(440px,100%);background:white;box-shadow:0 10px 32px #19467214;border-radius:22px;padding:26px}strong{color:#087361}h1{font-size:1.55rem;line-height:1.18}
-a{display:inline-block;text-decoration:none;padding:12px 17px;border-radius:14px;color:#fff;font-weight:700;background:#007869}
+a[hidden]{display:none}a{display:inline-block;text-decoration:none;padding:12px 17px;border-radius:14px;color:#fff;font-weight:700;background:#007869}
 </style></head>
 <body><main><strong>Gériatrie · EVC</strong><h1>Retrouver mes révisions</h1>
 <p id="info" role="status">Vérification de la dernière édition…</p>
@@ -22,18 +22,19 @@ a{display:inline-block;text-decoration:none;padding:12px 17px;border-radius:14px
  const link=document.getElementById('go');link.href=target.href;
  if(!navigator.serviceWorker||!isSecureContext){status.textContent='Ce navigateur ne gère pas le téléchargement hors ligne.';return}
  try{
+   link.hidden=true;
    const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
    await reg.update();
    const w=reg.installing||reg.waiting||reg.active;
    if(!w)throw Error();
    if(w.state!=='activated')await new Promise((ok,fail)=>{
      w.addEventListener('statechange',()=>{if(w.state==='activated')ok();if(w.state==='redundant')fail()});
-     setTimeout(fail,40000);
+     setTimeout(fail,120000);
    });
    const channel=new MessageChannel();
-   const receipt=new Promise((ok,fail)=>{channel.port1.onmessage=e=>e.data?.version?ok():fail();setTimeout(fail,4500)});
+   const receipt=new Promise((ok,fail)=>{channel.port1.onmessage=e=>e.data?.reader==='READER_DIGEST'?ok():fail();setTimeout(fail,4500)});
    w.postMessage({type:'edition'},[channel.port2]);await receipt;
    location.replace(target.href);
- }catch{status.textContent='Mise à jour non confirmée. Tu peux reprendre la version disponible et réessayer en ligne.'}
+ }catch{link.hidden=false;status.textContent='Mise à jour non confirmée. Tu peux reprendre la version disponible et réessayer en ligne.'}
 })();
 </script></body></html>

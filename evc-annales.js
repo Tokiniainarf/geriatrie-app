@@ -125,6 +125,17 @@ window.EvcAnnals = (() => {
     'b2P-2-4':[14,'Dénutrition à partir de 70 ans'],
     'b3F-1-19':[15,'Incontinence urinaire']
   };
+  // Liens dans le corrigé seulement, sans dévoiler l’échelle dans la question.
+  const scales={
+    'q2025-1-10':[['tug','Timed Up and Go']],
+    'q2025-1-11':[['algoplus','ALGOPLUS'],['doloplus','DOLOPLUS-2'],['ecpa','ECPA']],
+    'q2025-1-12':[['dn4','DN4']],
+    'q2025-1-15':[['sarcopenie','Sarcopénie · EWGSOP2']],
+    'q2025-1-19':[['pression','Pression au lever']],
+    'q2025-1-21':[['braden','Braden']],
+    'q2025-1-22':[['aggir','AGGIR']],
+    'b1F-1-6':[['adl','ADL · Katz']]
+  };
   function solution(t){
     const lesson=lessons[t.id];
     return `<details class="wrAnswer">
@@ -135,6 +146,8 @@ window.EvcAnnals = (() => {
         ${t.synthese?'<p class="wrConclusion">'+rich(t.synthese)+'</p>':''}
         ${t.note?'<p class="wrNote"><b>À retenir</b> '+rich(t.note)+'</p>':''}
         ${source(t)}
+        ${t.id==='q2025-1-4'?source({ref:'https://www.has-sante.fr/jcms/p_4606429/fr/vaccination-contre-les-infections-invasives-a-pneumocoques-place-du-vaccin-capvaxive-recommandation',label:'HAS · Pneumocoque, actualisation 2026'}):''}
+        ${(scales[t.id]||[]).map(([id,name])=>`<a class="wrRef wrLesson" href="?mode=scores&amp;score=${id}&amp;vue=elements" target="_blank" rel="noopener">Éléments et cotation · ${esc(name)}</a>`).join('')}
         ${lesson?`<a class="wrRef wrLesson" href="?fiche=${lesson[0]}" target="_blank" rel="noopener">Revoir la fiche · ${esc(lesson[1])}</a>`:''}
         <div class="wrMark" role="group" aria-label="Autoévaluation">
           <button data-mark="retry" aria-pressed="${marks[t.id]==='retry'}">À revoir</button>
@@ -200,28 +213,18 @@ window.EvcAnnals = (() => {
     return `<footer class="wrInfo"><a target="_blank" rel="noopener noreferrer" href="${esc(s.archive)}">${label}</a>
       <span>Énoncé transcrit · corrigé non officiel</span></footer>`;
   }
-  function jumpOptions(){
-    return current.rows.map(({item:t},i)=>{
-      const part=rowLabel(current,current.rows[i]);
-      return [i+1,part+(status(t.id)?' · '+status(t.id):'')];
-    });
-  }
   function render(){
     const el=host(),s=current,rows=s.rows,total=rows.length;
     const prompt=[s.warning,s.instruction].filter(Boolean).map(x=>'<p class="wrHint">'+esc(x)+'</p>').join('');
     el.innerHTML=`<h1>${s.href?'Entraînements 2026':s.adapted?(s.code==='F'?'Annales fondamentales · ':'Annales pratiques · ')+s.year:'Annales officielles CNG'}</h1>
       <p class="wrHint">${s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':s.adapted?total+' questions · Énoncés reformulés d’après le CNG. Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
-      <div class="wrSettings">${settings(s)}</div>
-      <div class="wrTools">
-        ${select('jump','Aller à la question',jumpOptions(),rank)}
-        <button data-do="summary">Bilan</button>
-        <button data-do="top" aria-label="Haut du sujet">↑</button>
-      </div>
+      <div class="wrSettings">${settings(s)}<button type="button" class="wrAccess" data-do="summary" aria-label="Bilan et accès par numéro" aria-expanded="false">Bilan</button></div>
+      <div class="wrReport" hidden></div>
       <progress aria-label="Position dans le sujet" value="${rank}" max="${total}"></progress>
       ${prompt}
       <div class="wrSheet">${rows.map(article).join('')}</div>
       <div class="wrNav"><button data-do="top">Haut du sujet ↑</button><button data-do="summary">Mon bilan</button></div>
-      <div class="wrReport" hidden></div>${info(s)}`;
+      ${info(s)}`;
     el.onclick=handleAction;el.onchange=handleSelect;el.oninput=saveDraft;
   }
   // La numérotation suit le défilement sans déplacer le focus ni écraser le brouillon.
@@ -233,12 +236,10 @@ window.EvcAnnals = (() => {
       pending=false;
       const el=host();
       if(!el.closest('.active'))return;
-      const tools=el.querySelector('.wrTools');
-      const offset=tools.getBoundingClientRect().bottom+44;
+      const offset=(parseFloat(getComputedStyle(el).scrollMarginTop)||0)+44;
       const cards=el.querySelectorAll('.wrArticle');
       let i=window.scrollY+innerHeight>=document.documentElement.scrollHeight-1?cards.length-1:0;
       while(i+1<cards.length&&cards[i+1].getBoundingClientRect().top<=offset)i++;
-      el.querySelector('[data-select="jump"]').value=i+1;
       el.querySelector('progress').value=i+1;
     });
   },{passive:true});
@@ -247,16 +248,9 @@ window.EvcAnnals = (() => {
     remember(n);
     const el=host(),card=el.querySelector('[data-rank="'+n+'"]');
     card.focus({preventScroll:true});
-    if(current.adapted)return belowTools(card);
     card.scrollIntoView({block:'start',behavior:'instant'});
   }
-  function belowTools(node){
-    const tools=host().querySelector('.wrTools');
-    const top=(parseFloat(getComputedStyle(tools).top)||0)+tools.offsetHeight+10;
-    window.scrollBy({top:node.getBoundingClientRect().top-top,behavior:'instant'});
-  }
   function remember(n){
-    host().querySelector('[data-select="jump"]').value=n;
     host().querySelector('progress').value=n;
     if(rank===n)return;
     rank=n;
@@ -273,20 +267,34 @@ window.EvcAnnals = (() => {
   function handleSelect({target}){
     const kind=target.dataset.select;
     if(!kind)return;
-    if(kind==='jump')return go(Number(target.value));
     if(kind==='year'){
       const id='evc'+current.code.toLowerCase()+'-'+target.value;
       return mount({session:sessions.has(id)?id:'evcf-'+target.value});
     }
     if(kind==='session')mount({session:target.value});
   }
+  function showReport(open){
+    host().querySelector('.wrReport').hidden=!open;
+    host().querySelector('.wrAccess').setAttribute('aria-expanded',String(open));
+  }
   function report(){
     const box=host().querySelector('.wrReport'),rows=current.rows;
     const counts=mode=>rows.filter(({item})=>marks[item.id]===mode).length;
     const ok=counts('ok'),retry=counts('retry');
-    box.hidden=false;
-    box.innerHTML=`<h3>Mon bilan</h3><p>${ok} acquis · ${retry} à revoir · ${rows.length-ok-retry} sans évaluation</p>`+
-      rows.map(({item},i)=>marks[item.id]==='ok'?'':`<button data-go="${i+1}">${rowLabel(current,rows[i])} · ${status(item.id)||'À évaluer'}</button>`).join('');
+    const active=Number(host().querySelector('progress').value);
+    let list='';
+    rows.forEach((row,i)=>{
+      if(!row.k){
+        if(i)list+='</div>';
+        const part=row.code==='F'?'Fondamentales':row.code==='P'||current.cases.length>1?'Dossier '+(row.d+1):'';
+        list+=(part?'<h4>'+part+'</h4>':'')+'<div class="wrNumbers">';
+      }
+      const m=status(row.item.id);
+      const label=rowLabel(current,row).replace(/Q(\d+)/,'Question $1')+' · '+(m||'À évaluer');
+      list+=`<button data-go="${i+1}" aria-label="${esc(label)}" title="${esc(label)}" data-eval="${m}" ${active===i+1?'aria-current="step"':''}>${row.k+1}</button>`;
+    });
+    box.innerHTML=`<h3>Accès par numéro</h3><p>${ok} acquis · ${retry} à revoir · ${rows.length-ok-retry} sans évaluation</p>${list}</div>`;
+    showReport(true);
   }
   function handleAction(event){
     const article=event.target.closest('[data-rank]');
@@ -295,7 +303,7 @@ window.EvcAnnals = (() => {
       const answer=article.querySelector('.wrAnswer');
       requestAnimationFrame(()=>{
         if(answer.isConnected&&answer.open&&answer.getBoundingClientRect().top>innerHeight*.48)
-          belowTools(article.querySelector('h2'));
+          article.querySelector('h2').scrollIntoView({block:'start',behavior:'instant'});
       });
     }
     const b=event.target.closest('button');
@@ -306,10 +314,19 @@ window.EvcAnnals = (() => {
       if(marks[id]===b.dataset.mark)delete marks[id];else marks[id]=b.dataset.mark;
       write(key,JSON.stringify(marks));
       card.querySelectorAll('[data-mark]').forEach(x=>x.setAttribute('aria-pressed',String(marks[id]===x.dataset.mark)));
-      host().querySelector('[data-select="jump"]').options[n-1].textContent=jumpOptions()[n-1][1];
       if(!host().querySelector('.wrReport').hidden)report();
-    }else if(b.dataset.go)go(Number(b.dataset.go));
-    else if(what==='summary'){report();host().querySelector('.wrReport').scrollIntoView({block:'nearest'})}
+    }else if(b.dataset.go){
+      showReport(false);
+      go(Number(b.dataset.go));
+    }else if(what==='summary'){
+      const box=host().querySelector('.wrReport');
+      if(!box.hidden&&b.classList.contains('wrAccess'))return showReport(false);
+      report();
+      if(!b.classList.contains('wrAccess')){
+        host().querySelector('.wrAccess').focus({preventScroll:true});
+        host().querySelector('.wrSettings').scrollIntoView({block:'start',behavior:'instant'});
+      }
+    }
     else if(what==='top'){remember(1);window.scrollTo({top:0,behavior:'instant'})}
   }
   function journal(){

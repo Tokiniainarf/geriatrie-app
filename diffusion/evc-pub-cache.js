@@ -4,7 +4,7 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="43956812a7684d8c";
+const version="437a64732dab4090";
 const manifest={
   "brainfeed.js": "2bc917485d35e9076e99eca0b3128e97c96bf0632a889c9e246c770be2bd837b",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
@@ -68,9 +68,9 @@ const manifest={
   "diffusion/evc-med-vertebre.png": "6bf66926246446c68c474a548cfe40fd2a60b496a9c789e2e2a59bb5ed98e7ea",
   "diffusion/evc-med-volume-reduit.jpg": "73b459471114bda3ce993239c5fe04cfc910a52a39b34d4ce45f4ba6daf53e71",
   "diffusion/evc-med-volume-temoin.jpg": "ccd16755fb063bcb3cc54a1b64df7e9bbdf400df33874c7b686578ff0e07139d",
-  "diffusion/evc-pub-annales.js": "868c971fa1efa586615a9af50cfe989592a20e051f9b81d9cca8bb82055f1c89",
+  "diffusion/evc-pub-annales.js": "c1fbc1bd52470ee5f6fc88085b40f0b0340c8e7b1825d7d8f798b35319fa3adf",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
-  "diffusion/evc-pub-application.js": "b7d84e8c8b9a8a20e45941d232f1e8f03e81d2993cbd7262edfb452133a6dada",
+  "diffusion/evc-pub-application.js": "46452d137c3dbd89315e8f9c3d301289d1606d754fd753d0305ba4c419403542",
   "diffusion/evc-pub-base.js": "5d66a7e58ae1d8ed698daf3b6e41c15451736f1193e74d17042b818acd917818",
   "diffusion/evc-pub-cartes.js": "da3c82476a71c9eba26df68148acef3aea9ee82ae76911f8e7818831e57e97d5",
   "diffusion/evc-pub-cognition.js": "f831f3eceaa1fa60fedc6424dc10d1e42f89ab99928da2cd2de0ebb1d8d210fa",
@@ -91,9 +91,9 @@ const manifest={
   "diffusion/evc-pub-pptxgen.js": "ed06ddba7c1827b41f272e62a9430390a6c2e3e0559c2cfbd7625c3916e15f89",
   "diffusion/evc-pub-references.js": "3dca2f30e229f6fa4af45c6a9453ab837d3febbe7a60154247db065e12ffcccb",
   "diffusion/evc-pub-reperes.js": "03af4640a8f3ad5eddcaafa7707da7eb6ee221a74f9188e61536be9ccf90bef8",
-  "diffusion/evc-pub-scores.js": "5cf6b4d22f1931bfa40e2ee6809a06753fcdbb7541c41fbe2e2d53d06a2651fe",
+  "diffusion/evc-pub-scores.js": "caea764653c2a60e6c386ffb4de597309cb1925bcf87a4aae34257db311bdc36",
   "diffusion/evc-pub-soins.js": "5e0d76d14be58d71297e3207d6518c3d95c55e0575dd388798bcb461afbbe987",
-  "diffusion/evc-pub-studio.css": "e9e3ae8ceb11e782b05b1fe55f22eaf034aa0cdf3c02827e8a3195ed7578cdfc",
+  "diffusion/evc-pub-studio.css": "2a561369c924f4d5d4c3c87df7e70b3d4ab324f6ee47c7102c8586c87cb435d3",
   "diffusion/evc-pub-supports.css": "3d342e3ee6f75d179e89d7a685ae83c19fcb36e8f72ca469eaa45937f6cfa554",
   "diffusion/evc-pub-supports.js": "848d0398fdef8eb7a736e9ca8a13545b951ba19969cd989cf2c63c77bc112cfc",
   "diffusion/evc-pub-talon-0.webp": "9fc971b27b94c65e7648f531453342d9240e4286f440ebe60fddb18bc21089d2",
@@ -102,8 +102,8 @@ const manifest={
   "essentiels-b.js": "1e43fbc4a8ef5ba41d96554166b8b5495c0cd8a5aa4323b9db86966c72874b1b",
   "essentiels-c.js": "d2468c89a2e2fba5c78602e725b5c5e56de079cb167f90968efd619d61d87eec",
   "essentiels.css": "ac4915ce47c9b68d93ae215e0078a4947064e4af3c4ae4ed0e256503de91756b",
-  "evc-annales.css": "fda9f5b7195875c3c3c9c7b7780dcc6c7c94e1152046f2e78e582773dc963911",
-  "evc-annales.js": "bb54163231a2edb959b37369ea65a4aaf28fede65bea909cacb0354d73ea81ff",
+  "evc-annales.css": "f4d1da58f4a076a0d87f8f18a762a6e3d30cdb5da4a7fe5832e335af971c913e",
+  "evc-annales.js": "1f0dea73c7e8635aa281bd391b3999d54bdb97859d892a81e0ed06684b3defc1",
   "evc-series.js": "82d9d4cababc6205dd1c3a3ce0130b0820573af7911cd90729e9c6700c955545",
   "fiches.js": "856715ce92a3a92e50fcb9e64e47eac80595a18cb649a9ce46700d4cfb7beb31",
   "manuel-evc.css": "ef2504bce78e3dc9543d785a22326ffa13a7c14e4b7a8210e810a4bc6b2b0192",
@@ -355,9 +355,9 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "7583c2e434e03146798f6d697fb145b17bd102bf3385d313df725997ae9f943a",
+  "index.html": "12a4278098bc527e79e6b15ca42a238ae8b6c9232a5b7263e8b35deab818a5a2",
   "neurogarde/index.html": "a241390a585b3a99cbfeda98639e0729a4de9886872d1c02832c366232f44a63",
-  "actualiser.html": "86986f85ba9c7c3d05c0d252f3975acddedd2abb1b9f511cac24330fdbd7e214"
+  "actualiser.html": "4b0462426316ac74267753e197f54256b314cad37c644b9ab5a16e34a9d8109b"
 };
 const scope=self.registration.scope;
 const prefix='geriatrie-public-'+new URL(scope).pathname+'-';
@@ -365,10 +365,14 @@ const cacheName=prefix+version;
 const address=f=>new URL(f,scope).href;
 const canonical=p=>p.replace(/^(neurogarde\/)?(index)?$/,'$1index.html');
 const unavailable=()=>new Response('Ressource indisponible sur cet appareil.',{status:404,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
+const reader=['diffusion/evc-pub-annales.js','evc-annales.js','diffusion/evc-pub-scores.js'].map(f=>manifest[f].slice(0,12)).join(':');
 async function fetchVerified(f){
   const u=new URL(f,scope);
   u.searchParams.set('edition',manifest[f].slice(0,12));
   const response=await fetch(u,{cache:'reload',redirect:'error',credentials:'omit'});
+  return verified(f,response);
+}
+async function verified(f,response){
   if(!response.ok)throw Error('Absent · '+f);
   const bytes=await response.arrayBuffer();
   const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -379,11 +383,22 @@ async function fetchVerified(f){
 }
 async function install(){
   const target=await caches.open(cacheName);
+  // Only reuse a file from this public edition after checking it against
+  // the NEW digest. Personal downloads are never candidates.
+  const prior=(await caches.keys()).filter(k=>k!==cacheName&&k.startsWith(prefix)&&/^[a-f0-9]{16}$/.test(k.slice(prefix.length))).pop();
+  const previous=prior&&await caches.open(prior);
   const files=Object.keys(manifest);
   await Promise.all(Array.from({length:6},async()=>{
     while(files.length){
       const f=files.pop();
-      await target.put(address(f),await fetchVerified(f));
+      let reuse;
+      if(previous){
+        try{
+          const saved=await previous.match(address(f));
+          if(saved)reuse=await verified(f,saved);
+        }catch{/* Corrupt or outdated. Fetch and check a new copy below. */}
+      }
+      await target.put(address(f),reuse||await fetchVerified(f));
     }
   }));
   await self.skipWaiting();
@@ -406,7 +421,7 @@ async function existingEdition(){
 }
 self.addEventListener('message',e=>{
   if(e.data?.type==='SKIP_WAITING')return e.waitUntil(self.skipWaiting());
-  if(e.data?.type==='edition')e.waitUntil(existingEdition().then(c=>e.ports[0]?.postMessage({version,personal:!!c})));
+  if(e.data?.type==='edition')e.waitUntil(existingEdition().then(c=>e.ports[0]?.postMessage({version,reader,personal:!!c})));
 });
 async function localEdition(file){
   // Read only. No fallback to a network, no copy into the public cache.

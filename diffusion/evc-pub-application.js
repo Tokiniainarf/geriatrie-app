@@ -885,7 +885,29 @@ async function edition(){
     const worker=navigator.serviceWorker.controller;
     if(!worker)return;
     const channel=new MessageChannel();
-    channel.port1.onmessage=e=>{personal=e.data.personal;displayPersonal();channel.port1.close()};
+    channel.port1.onmessage=e=>{
+      personal=e.data.personal;displayPersonal();channel.port1.close();
+      // Only refresh a reader at rest. Leave drafts, the game and other tabs alone.
+      if(S.view!=='annales'||!e.data.reader||worker!==navigator.serviceWorker.controller)return;
+      const loaded=['diffusion/evc-pub-annales.js','evc-annales.js','diffusion/evc-pub-scores.js'].map(f=>{
+        const script=document.querySelector('script[src^="'+f+'?v="]');
+        return script?new URL(script.src).searchParams.get('v'):'';
+      }).join(':');
+      if(e.data.reader===loaded)return;
+      const view=byId('vAnnales');
+      if(!view||view.querySelector('.wrUpdate'))return;
+      try{
+        if(!document.hidden&&!view.querySelector('details[open]')&&!document.activeElement?.matches('textarea,input,select')&&sessionStorage.getItem('evc.lecteur.actualise')!==e.data.reader){
+          sessionStorage.setItem('evc.lecteur.actualise',e.data.reader);
+          location.reload();return;
+        }
+      }catch{/* Storage may be disabled. Keep a manual link. */}
+      const a=document.createElement('a');
+      a.className='wrUpdate';a.textContent='Actualiser ce sujet';
+      a.href='actualiser.html'+location.search;
+      a.onclick=()=>{a.href='actualiser.html'+location.search};
+      view.prepend(a);
+    };
     worker.postMessage({type:'edition'},[channel.port2]);
   };
   navigator.serviceWorker.addEventListener('controllerchange',requestInfo);

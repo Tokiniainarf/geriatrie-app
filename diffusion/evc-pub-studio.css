@@ -249,3 +249,26 @@
  #vScores #clinicalScoreReturn{position:static;height:auto}
  #vScores #clinicalScoreReturn + .scDetail .scMeter{top:var(--scTop)}
 }
+
+/* Chaque outil conserve son formulaire pendant la consultation des critères. */
+#vScores .scModes{display:grid;grid-template-columns:1fr 1.15fr;gap:4px;padding:4px;background:var(--bg-base);border:var(--hair);border-radius:16px;margin:16px 0}
+#vScores .scModes button{border-radius:12px;padding:8px 4px;line-height:1.2;font-size:clamp(14px,3.8vw,16px);min-height:44px;color:var(--text2);font-weight:680}
+#vScores .scModes [aria-pressed=true]{background:var(--accent);color:var(--bg-base)}
+#vScores .scGuide{line-height:1.48;overflow-wrap:anywhere}
+#vScores .scGuide h2{font:700 19px/1.3 var(--display);margin:18px 0 10px}
+#vScores .scReading{background:var(--accent-soft);padding:16px 18px;border-radius:16px;margin-block:16px}
+#vScores .scReading h2{margin:0 0 6px;color:var(--accent)}
+#vScores .scGuide p{margin:0;font-size:16px}
+#vScores .scGuide .scOutline{margin-top:16px;line-height:1.55;font-weight:600}
+#vScores .scItems{display:grid;padding:0;gap:10px;list-style:none;margin:0 0 16px}
+#vScores .scItems li{border:var(--hair);border-radius:16px;padding:15px 17px;background:var(--bg-base)}
+#vScores .scItems h3{display:flex;align-items:baseline;gap:10px;margin:0;font-size:17px;font-weight:700;line-height:1.3}
+#vScores .scItems h3 span{min-width:24px;color:var(--accent);font-variant-numeric:tabular-nums}
+#vScores .scItems p{color:var(--text2);margin-top:7px}
+#vScores .scItems dl{margin:10px 0 0;display:grid;gap:7px}
+#vScores .scItems dl div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-top:var(--hair);padding-top:7px}
+#vScores .scItems dd{order:-1;min-width:33px;text-align:center;margin:0;font-weight:700;font-variant-numeric:tabular-nums;background:var(--accent-soft);color:var(--accent);padding:1px 5px;border-radius:6px}
+#vScores .scItems dt{flex:1}
+#vScores .scItems .scInline{display:flex;gap:10px 20px;flex-wrap:wrap}
+#vScores .scItems .scInline div{border:0;padding:0}
+#vScores .scItems .scInline dd{order:1}
