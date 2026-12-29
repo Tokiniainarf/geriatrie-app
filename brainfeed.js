@@ -1589,6 +1589,8 @@ const BrainFeed = (() => {
     // Petites scènes vectorielles originales. Le mouvement porte sur la fonction
     // illustrée, par exemple le ralentissement du transit ou la rétention.
     const drawings={
+     artere:`<path d="M5 8h54v48H5" fill="#edb7ab" stroke="none"/><path d="M5 20h54v24H5" fill="#fff2ed" stroke="none"/><path d="M5 8h54M5 20h54M5 44h54M5 56h54"/><path class="edPath" d="M10 32h42m-8-7 8 7-8 7" pathLength="1" stroke="#ad493c" stroke-width="4"/>`,
+     reflexe:`<circle cx="18" cy="10" r="6" fill="#fad399"/><path d="M12 19h12l3 18h-3l-2 21h-8l-2-21H9Z" fill="#8ad4c4"/><g class="edDown"><path d="M45 10v37m-9-10 9 10 9-10" stroke="#ac5531" stroke-width="4"/></g><path d="M34 57h22"/>`,
      salive:`<path fill="#f1aaa1" d="M5 31Q21 19 26 21L32 24Q39 17 45 22L59 31Q49 48 32 48T5 31Z"/><path d="M6 31Q32 37 58 31"/><path class="edDry" fill="#60c5ea" d="M43 40q-12 15 0 16 11-2 0-16Z"/><path class="edShow" d="M22 35l2 5-2 4m15-9-2 6 2 6"/>`,
      bowel:`<path d="M13 44V20Q13 11 22 13H46Q53 13 52 21V42Q52 48 45 48H34V57" stroke="#984c47" stroke-width="12"/><path d="M13 44V20Q13 11 22 13H46Q53 13 52 21V42Q52 48 45 48H34V57" stroke="#f5af99" stroke-width="8"/><path d="M23 27h13q8 0 3 6H25q-6 4 0 8h12" stroke="#cd7d64" stroke-width="5"/><path d="M7 25h5m-5 9h5m13-27v6m12-6v6m15 17h6m-7 9h6"/><circle class="edSlow" cx="32" cy="13" r="4" fill="#824437"/>`,
      bladder:`<path d="M13 6q0 12 9 18M51 6q0 12-9 18M29 46v13m6-13v13"/><path class="edFill" d="M11 28C11 9 53 9 53 28Q53 48 32 50Q11 48 11 28" fill="#edb866"/><path d="M15 27q15 4 34 0" opacity=".6"/><path class="edShow" stroke="#b53f3e" stroke-width="4" d="M25 54h14"/>`,
@@ -1622,6 +1624,7 @@ const BrainFeed = (() => {
       down:`<path d="M9 15h46" stroke="#90b0ca" stroke-dasharray="3 4"/><g stroke="#126d86" stroke-width="5" class="edLower"><path d="M32 16v36M19 39l13 13 13-13"/></g>`
     });
     const selected={
+      'q2023-1-1':'artere heart reflexe',
       'q2025-1-26':'down up up','q2024-1-16':'down up up','q2023-1-14':'down up up',
       'q2024-1-7':'salive bowel bladder focus thought',
       'q2025-1-2':'scale energy muscle walking grip','q2023-1-2':'scale energy walking grip','q2021-1-22':'scale energy walking',
@@ -1763,9 +1766,10 @@ const BrainFeed = (() => {
         if(level||drawing){
           const svg=level?wound(+level):mini(drawing);
           const num=li.querySelector('.wrNo');
-          if(num)num.remove();
           li.classList.add('edPicture');
-          li.insertAdjacentHTML('afterbegin',svg);
+          // Une illustration complète le numéro, elle ne le remplace jamais.
+          if(num)num.insertAdjacentHTML('afterend',svg);
+          else li.insertAdjacentHTML('afterbegin',svg);
         }
         // Souligner le seuil exact sans le recomposer ni modifier les unités.
         if(!underline(value,measurement)&&!li.querySelector('.wrCaption,strong')){

@@ -597,3 +597,36 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 #vFeed .eaWithCase .eaPage .eaInstruction{margin-top:7px}
 #vFeed .eaWrap:not(.eaWithCase) .eaPage:not(.eaSolved) .eaAsk:has(>h2+.eaInstruction){min-height:100%;align-content:center}
 #vFeed .eaWrap:not(.eaWithCase) .eaPage:not(.eaSolved) .eaAsk>h2:first-child{font-size:clamp(21px,5.75vw,30px);text-wrap:pretty;letter-spacing:-.018em}
+
+/* Les numéros restent alignés quand seules certaines réponses ont une image. */
+#vFeed .eaSolution .wrCounted .wrNo{color:#fff;background:var(--ea-color);width:25px;height:25px}
+#vFeed .eaSolution .wrCounted .edPicture{gap:9px}
+#vFeed .eaSolution .wrCounted .edMini{order:2;width:41px;height:41px;border-radius:12px}
+#vFeed .eaSolution .wrCounted .wrText strong{color:var(--ea-color)}
+@media(max-width:420px){
+ #vFeed .eaSolution .wrCounted .edMini{width:32px;height:32px;padding:2px}
+ #vFeed .eaSolution .wrCounted .edPicture{gap:7px}
+}
+
+/* Une variante indépendante du compte attendu. */
+:is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther{
+  display:flow-root;max-width:100%;width:fit-content;margin:6px 0 11px;
+  padding:4px 10px 4px 4px;border:0;border-radius:16px;
+  background:color-mix(in srgb,var(--accent) 6%,transparent);
+  color:var(--text2);font-size:14px;line-height:1.45
+}
+:is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther:not([open]){padding-right:4px}
+:is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther>summary{
+  display:inline-flex;align-items:center;gap:7px;cursor:pointer;list-style:none;
+  padding:4px 9px;margin:0;min-height:32px;border-radius:13px;
+  background:color-mix(in srgb,var(--accent) 9%,transparent);
+  font:700 14px/1.2 var(--display,system-ui);color:var(--accent)
+}
+:is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther[open]>summary{float:left;margin-right:10px}
+:is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther>summary::-webkit-details-marker{display:none}
+:is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther>summary::after{
+  content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-2px) rotate(45deg)
+}
+:is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+:is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther>span{display:block;overflow:hidden;padding-block:5px}
+:is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther a{display:inline-block;min-width:24px;text-align:center;color:var(--accent);text-decoration:none;font-weight:650}

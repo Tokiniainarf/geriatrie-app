@@ -286,14 +286,20 @@ window.EvcAnnals = (() => {
     if(!row)return lead?'<p><strong>'+rich(t.a[0])+'</strong></p>'+answerHTML(t.a.slice(1)):answerHTML(t.a);
     const lines=t.a.slice(lead?1:0),labels=captions[t.id]?.split('|');
     const words=normalize(t.q);
-    const kind=labels?'repere':lines.length===1?'direct':
+    // Garder les trois couples mécanisme / conséquence sur la même ligne de réponse.
+    const pairs=t.id==='q2023-1-1'&&lines.length===3&&lines.every(v=>v.includes(' favorisant '));
+    const kind=pairs?'liste':labels?'repere':lines.length===1?'direct':
       /dans l.ordre|etapes|chronologi|successi|deroulement|procedure|conduite a tenir|premieres mesures/.test(words)?'ordre':
       /calcul|formule|seuil|chiffr|resultat|analysez le bilan|interpretez/.test(words)?'calcul':
-      /enumer|citez|nommez|liste|donnez|identifiez|relevez|decrivez les [0-9]/.test(words)?'liste':'analyse';
-    const action=({repere:'Repères',direct:'Réponse',ordre:'Étapes',calcul:'Interprétation',liste:'À citer',analyse:'Raisonnement'})[kind];
+      /enumer|citez|nommez|liste|donnez|identifiez|relevez|decrivez (?:les )?[0-9]/.test(words)?'liste':'analyse';
+    const action=pairs?'3 associations':({repere:'Repères',direct:'Réponse',ordre:'Étapes',calcul:'Interprétation',liste:'À citer',analyse:'Raisonnement'})[kind];
     const intro=lead?`<p class="wrLead">${rich(t.a[0])}</p>`:'';
     const numbers=!labels&&['ordre','liste'].includes(kind)&&!lines.some(value=>/^(?:\d+[.)]|[a-z][.)]|Stade \d)/i.test(value));
     function formatted(value){
+      if(pairs){
+        const k=value.indexOf(' favorisant ');
+        return '<strong>'+rich(value.slice(0,k))+'</strong> '+rich(value.slice(k+1));
+      }
       // Emphase après échappement, sans remplacer de caractères numériques.
       if(lines.length===1&&/^1\. .+ 2\. /.test(value))return rich(value).replace(/ (?=\d+\. )/g,'<br>');
       const pieces=value.match(/^((?:[^.\n]{2,36}[.] |[a-z]\) |Stade [1-4], |\d\. [^—]+ — ))(.{26,})$/i);
@@ -308,6 +314,91 @@ window.EvcAnnals = (() => {
       <div class="wrSubject"><span>${esc(row.title)}</span><small>${action}</small></div>
       ${intro}<ul class="wrLines${numbers?' wrCounted':''}">${items}</ul></div>`;
   }
+  // Variante à substituer à un élément de la liste, jamais à compter en plus.
+  const lecturesAutres={
+    "cog": "https://pubmed.ncbi.nlm.nih.gov/11113982/",
+    "apa": "https://www.pour-les-personnes-agees.gouv.fr/vivre-a-domicile/aides-financieres/l-apa-a-domicile",
+    "pac": "https://recospilf.infectiologie.com/pathologie/respiratoires-basses/pneumonies-aigues-communautaires-de-ladulte/",
+    "ic": "https://www.ameli.fr/assure/sante/themes/insuffisance-cardiaque/symptomes-diagnotic-evolution",
+    "op": "https://pubmed.ncbi.nlm.nih.gov/32016284/",
+    "cox": "https://www.lecofer.org/item-cours-1-21-0.php",
+    "lewy": "https://pubmed.ncbi.nlm.nih.gov/28592453/",
+    "npi": "https://www.has-sante.fr/upload/docs/application/pdf/2014-09/apathie_npi-es.pdf",
+    "denut": "https://www.has-sante.fr/jcms/p_3165944/fr/diagnostic-de-la-denutrition-de-la-personne-de-70-ans-et-plus",
+    "en": "https://www.sfetd-douleur.org/outils-auto-evaluation/",
+    "morphine": "https://base-donnees-publique.medicaments.gouv.fr/medicament/60762795/extrait",
+    "syndromes": "https://pubmed.ncbi.nlm.nih.gov/17493201/",
+    "pes": "https://academic.oup.com/eurheartj/article/41/4/543/5556136",
+    "mtev": "https://www.ameli.fr/assure/sante/urgence/pathologies/embolie-pulmonaire",
+    "gly": "https://www.msdmanuals.com/fr/professional/troubles-endocriniens-et-m%C3%A9taboliques/diab%C3%A8te-sucr%C3%A9-et-hypoglyc%C3%A9mie/complications-aigu%C3%ABs-du-diab%C3%A8te-sucr%C3%A9",
+    "chrono": "https://pubmed.ncbi.nlm.nih.gov/18483165/",
+    "fried": "https://pubmed.ncbi.nlm.nih.gov/11253156/",
+    "iatro": "https://has-sante.fr/jcms/c_2801190/fr/prevenir-la-dependance-iatrogene-liee-a-l-hospitalisation-chez-les-personnes-agees",
+    "grio": "https://www.grio.org/fiches-du-grio-details.php?id=18",
+    "chute": "https://www.has-sante.fr/jcms/c_793371/fr/prevention-des-chutes-accidentelles-chez-la-personne-agee",
+    "delirium": "https://has-sante.fr/jcms/c_819557/fr/confusion-aigue-chez-la-personne-agee-prise-en-charge-initiale-de-l-agitation",
+    "douleur": "https://www.sfetd-douleur.org/outils-dhetero-evaluation/",
+    "laroxyl": "https://m.base-donnees-publique.medicaments.gouv.fr/rcp-68969066-9%23%21rcp-69847791-4",
+    "nutrition": "https://www.has-sante.fr/jcms/c_546549/fr/strategie-de-prise-en-charge-en-cas-de-denutrition-proteino-energetique-chez-la-personne-agee",
+    "dn4": "https://www.sfetd-douleur.org/wp-content/uploads/2019/08/dn4ok.pdf",
+    "tnc": "https://www.who.int/fr/news-room/fact-sheets/detail/dementia",
+    "depression": "https://www.ameli.fr/medecin/sante-prevention/pathologies/episode-depressif-caracterise-adulte"
+  };
+  const autres={
+    'p2009-1-3':["Mini-Cog, rappel de trois mots et dessin de l’horloge.", "cog"],
+    'q2010-1-3':["Contention physique récente.", "delirium"],
+    'p2010-1-8':["Aide à l’habillage si besoin, selon le plan d’aide.", "apa"],
+    'q2011-1-5':["Mini-Cog.", "cog"],
+    'q2012-1-4':["Syndrome dépressif.", "chute"],
+    'p2012-1-5':["Téléassistance au domicile, finançable dans le plan d’APA.", "apa"],
+    'q2013-1-4':["Incontinence fonctionnelle par difficulté d’accès aux toilettes.", "iatro"],
+    'q2014-1-7':["Intoxication au monoxyde de carbone si exposition possible.", "delirium"],
+    'q2015-1-9':["Insuffisance rénale chronique sévère.", "pac"],
+    'p2015-1-7':["Téléassistance si elle le souhaite et peut l’utiliser.", "apa"],
+    'q2016-1-1':["Toux nocturne en position allongée.", "ic"],
+    'p2016-1-7':["Portage des repas si la préparation devient difficile.", "apa"],
+    'q2017-1-1':["Toux en décubitus, surtout la nuit.", "ic"],
+    'q2018-3-4':["Hyperglycémie sévère avec hyperosmolarité.", "gly"],
+    'p2018-2-2':["Changement récent de médicament ou de dose.", "delirium"],
+    'q2019-1-4':["Antalgiques, notamment opioïdes.", "op"],
+    'q2020-2-6':["Ostéonécrose de la tête fémorale. Une IRM peut révéler la lésion avant les signes radiographiques.", "cox"],
+    'p2020-2-1':["Remettre lunettes et aides auditives si elle en porte.", "delirium"],
+    'q2021-1-8':["Syndrome parkinsonien spontané.", "lewy"],
+    'q2021-1-12':["Pour remplacer un critère phénotypique de 2021, sarcopénie confirmée par une force et une masse musculaires réduites.", "denut"],
+    'q2021-1-13':["Anxiété.", "npi"],
+    'q2021-1-19':["Échelle numérique de 0 à 10 si l’autoévaluation est possible.", "en"],
+    'q2023-1-5':["Résider en France de façon stable et régulière.", "apa"],
+    'q2023-1-6':["Portage des repas, selon le plan d’APA.", "apa"],
+    'q2023-1-10':["Prurit sous morphine.", "morphine"],
+    'p2023-1-5':["Proposer une téléassistance adaptée à ses capacités.", "apa"],
+    'q2024-1-1':["Escarres.", "syndromes"],
+    'p2024-1-10':["Douleur aiguë non soulagée.", "delirium"],
+    'q2025-1-27':["Thrombose veineuse profonde si l’immobilisation se prolonge.", "mtev"],
+    'p2025-2-7':["Pour le score, PESI original au lieu du sPESI.", "pes"],
+
+    'q2023-1-1':['Baisse de la fréquence cardiaque maximale à l’effort → capacité d’effort réduite.','chrono'],
+    'q2023-1-2':['Faible activité physique.','fried'],
+    'q2021-1-22':['Faible force de préhension.','fried'],
+    'q2023-1-3':['Effets indésirables des médicaments.','iatro'],
+    'q2023-1-8':['Extrémité distale du fémur.','grio'],
+    'q2025-1-25':['Extrémité proximale du tibia.','grio'],
+    'q2023-1-20':['Pneumopathie d’inhalation.','chute'],
+    'q2021-1-5':['Arthrose des membres inférieurs.','chute'],
+    'q2023-1-18':['Suspicion d’hémorragie méningée.','delirium'],
+    'q2024-1-5':['ECPA, avant et pendant les soins.','douleur'],
+    'q2024-1-7':['Hypotension orthostatique.','laroxyl'],
+    'p2018-1-7':['Régime alimentaire restrictif.','nutrition'],
+    'p2018-1-10':['Réévaluer les régimes et lever les restrictions inutiles.','nutrition'],
+    'q2021-1-20':['Fourmillements dans le territoire douloureux.','dn4'],
+    'q2024-1-14':['Obésité, notamment à l’âge moyen.','tnc'],
+    'q2021-1-2':['Difficultés de concentration.','depression']
+  };
+  function alternative(t){
+    if(!Object.hasOwn(autres,t.id))return '';
+    const [text,ref]=autres[t.id],hint='Autre réponse possible, en remplacement d’un élément de la liste';
+    return '<details class="wrOther" open><summary aria-label="'+hint+'" title="'+hint+'">Autre</summary>'+
+      '<span>'+esc(text)+' <a href="'+esc(lecturesAutres[ref])+'" target="_blank" rel="noopener noreferrer" aria-label="Source de cette autre réponse" title="Source de cette autre réponse"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></details>';
+  }
   function solution(t){
     const lesson=lessons[t.id];
     // Distinguer le nom de l’outil des critères à énumérer.
@@ -316,6 +407,7 @@ window.EvcAnnals = (() => {
       <summary><span class="wrClosed">Voir le corrigé</span><span class="wrOpen">Corrigé pédagogique</span></summary>
       <div class="wrBody">
         ${answerPlan(t,lead)}
+        ${alternative(t)}
         ${t.tip?'<p class="wrNote"><b>Astuce EVC</b> '+rich(t.tip)+'</p>':''}
         ${t.synthese?'<p class="wrConclusion">'+rich(t.synthese)+'</p>':''}
         ${t.note?'<p class="wrNote"><b>À retenir</b> '+rich(t.note)+'</p>':''}

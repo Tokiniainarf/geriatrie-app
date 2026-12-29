@@ -118,7 +118,8 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
    // Vérifier le lecteur sur chaque millésime et tous les débuts de dossiers.
    const figures=await page.evaluate(()=>{
      const picker=document.querySelector('[data-subject]'),sessions=EvcAnnals.feed.subjects();
-     const seen={P:0,F:0,dossiers:0,fixes:0,questions:0},problems=[];
+     const annees=new Set(),cols=new Set();
+     const seen={P:0,F:0,dossiers:0,fixes:0,questions:0,autres:0},problems=[];
      for(const s of sessions){
        localStorage.setItem('evc.feed.position.'+s.id,'1');
        picker.value=s.id;picker.dispatchEvent(new Event('change'));
@@ -140,11 +141,22 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
            if(frame.scrollHeight>frame.clientHeight+1||area.querySelectorAll('h2').length!==1)problems.push(id+' répétition');
            prev=story;
          }
+         const correction=document.createElement('template');
+         correction.innerHTML=EvcAnnals.feed.correction(row.item);
+         const inner=correction.content,alt=inner.querySelector('.wrOther');
+         if(alt){
+           seen.autres++;annees.add(id.slice(1,5));cols.add(id[0]);
+           if(!alt.open||alt.closest('.wrLines')||!alt.querySelector('a[href^="https:"]')||alt.querySelector('summary').textContent!=='Autre')problems.push(id+' variante');
+           const lead=['q2021-1-13','p2025-2-7'].includes(id);
+           if(lead&&inner.querySelector('.wrLead')?.textContent!==row.item.a[0])problems.push(id+' nom de l’outil');
+           if(inner.querySelectorAll('.wrText').length!==row.item.a.length-Number(lead))problems.push(id+' nombre attendu');
+         }
+         if(id==='q2023-1-1'&&[...inner.querySelectorAll('.wrNo')].map(e=>e.textContent).join()!=='1,2,3')problems.push(id+' numérotation');
          seen.questions++;
          if(i+1<s.rows.length)current.querySelector('[data-exam=next]').click();
        }
      }
-     return {seen,problems};
+     return {seen,problems,annees:[...annees].sort(),collections:[...cols].sort()};
    });
    assert.deepEqual(figures.problems,[]);
    assert.equal(figures.seen.P,15);
@@ -152,6 +164,9 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
    assert.equal(figures.seen.questions,438);
    assert.equal(figures.seen.dossiers,43);
    assert(figures.seen.fixes>0);
+   assert.equal(figures.seen.autres,46);
+   assert.equal(figures.annees.length,16);
+   assert.deepEqual(figures.collections,['p','q']);
    console.log('Couverture des annales',figures.seen);
 
    assert.deepEqual(errors,[]);
