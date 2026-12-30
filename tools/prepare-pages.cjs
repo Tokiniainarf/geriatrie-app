@@ -41,7 +41,7 @@ const shared=['style.css','game.js','scene.jpg','outfit.woff2','nunito.woff2','o
 // Inventaire fermé des fichiers audio et maillages. Aucun fichier de travail,
 // aucune ressource d'une autre édition ne peut entrer par découverte automatique.
 const pack3D=Object.entries(require('./ressources-3d.json')).map(([name,digest])=>{
- if(!/^neurogarde\/(?:marcel\.bin|patiente\.glb|son\/(?:repliques\.json|(?:r\d{3}|beep|click|drawer|fabric|packet|place|service|shut)\.mp3|stetho\/(?:NOTICE\.txt|sources\.json|[A-Z0-9_]+\.mp3)))$/.test(name)||
+ if(!/^neurogarde\/(?:marcel\.bin|patiente\.glb|tripo\/(?:patient|soignante|medecin|elise|aidante|chariot|lit|chevet|moniteur|paravent|fenetre|porte|deambulateur|fauteuil|tablette|tete)\.glb|son\/(?:repliques\.json|(?:r\d{3}|beep|click|drawer|fabric|packet|place|service|shut|battant|pas-a|pas-b|poignee|rail|roule|tissu|verrou)\.mp3|stetho\/(?:NOTICE\.txt|sources\.json|[A-Z0-9_]+\.mp3)))$/.test(name)||
     createHash('sha256').update(fs.readFileSync(name)).digest('hex')!==digest)throw Error('Ressource 3D à contrôler · '+name);
  return name;
 });

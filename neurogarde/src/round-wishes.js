@@ -49,7 +49,7 @@ export const wishesRounds={
    'Un score Algoplus de 3/5 dépasse le seuil usuel de 2/5 en faveur d’une douleur aiguë. Adapter le soin et le soulagement puis réévaluer avec la même échelle dans les mêmes conditions et contrôler la tolérance.',
    'Le repos et le mouvement sont deux situations différentes. Le score de dépistage n’est ni une note d’intensité sur dix ni une consigne automatique de dose.',
    'L’observation au repos ne suffit pas à juger la douleur liée au soin.','La moyenne masquerait une douleur provoquée par un geste précis.',
-   {duration:3270,play:'Comparaison des deux soins',pain:[1,3,1]}),
+   {indice:'soin',duration:3270,play:'Comparaison des deux soins',pain:[1,3,1]}),
  R('kine/ide','Rééducation avec l’accord de l’équipe opératoire','L’appui est autorisé. Le confort est vérifié et Jeanne accepte de se lever avec aide. Sa fille craint qu’elle ne marche trop tôt.',
    'Quelle première étape proposer dans cette situation ?',
    'Essai de transfert accompagné avec le kinésithérapeute, en surveillant douleur et tolérance|Premier lever sans accompagnement afin de mesurer l’autonomie réelle|Repos au lit jusqu’à disparition de toute inquiétude de l’entourage',
@@ -88,5 +88,5 @@ export const wishesRounds={
    'Un sédatif ne remplace pas un antalgique. Identifier la douleur, adapter l’analgésie, l’installation et les gestes. Surveiller séparément confort, dyspnée, vigilance, respiration et effets indésirables.',
    'Une moindre expression de la douleur ne garantit pas son soulagement. Une majoration automatique de la sédation risquerait de reproduire la mauvaise tolérance.',
    'Un score de vigilance ne mesure pas la douleur.','Le mouvement peut révéler une douleur qui demande une prise en charge propre.',
-   {values:['Douleur · dyspnée','Vigilance · respiration','Objectif de Léon']}))
+   {indice:'visage',values:['Douleur · dyspnée','Vigilance · respiration','Objectif de Léon']}))
 };

@@ -255,13 +255,15 @@ export function createRoundScene(deps){
    const aspect=(camera.view?.fullWidth||1)/(camera.view?.fullHeight||1);
    const kit=bedsideTools.includes(role),high=seated?2.036:2.495;
    const bodyMove=full?p.rise:0;
-   const x=full?.491:focus?side-.195*(1-move):role==='p'?.018:0;
-   const y=full?1.45+.131*bodyMove:focus?2.192:kit?high-.312:role==='p'?high-.36:high-.608;
+   // Sur tablette, préserver les deux visages. Le téléphone cadre le locuteur.
+   const duet=.459*ease((aspect-1.24)/.438);
+   const x=full?.491:focus?side-.195*(1-move)-duet:role==='p'?.018:0;
+   const y=full?1.45+.131*bodyMove:focus?2.181:kit?high-.312:role==='p'?high-.36:high-.608;
    const z=full?.94:focus?human.root.position.z:seated?.83:.698;
    const spin=full?-.881+.288*bodyMove:focus?-.344+.195*move:.32-.159*move;
    const elevation=full?.146:focus?.141:kit?.295:.196;
-   const h=full?4.33:focus?3.341-.656*move:kit?3.949:role==='p'?3.192-.506*move:3.978-.265*move;
-   const d=max(h/span,(full?3.64:kit?3.8:focus?2.45:2.59)/(span*aspect));
+   const h=full?4.33:focus?2.497-.537*move:kit?3.949:role==='p'?3.192-.506*move:3.978-.265*move;
+   const d=max(h/span,(full?3.64:kit?3.8:focus?1.756:2.59)/(span*aspect));
    camera.position.set(x+d*sin(spin)*cos(elevation),y+d*sin(elevation),z+d*cos(spin)*cos(elevation));
    camera.lookAt(x,y,z);camera.updateMatrixWorld();
    if(role==='renfort'){

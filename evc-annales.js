@@ -60,6 +60,29 @@ window.EvcAnnals = (() => {
       sessions.set(s.id,{...s,code,title:names[code]+' '+s.year,rows});
     }
   }
+  // Un seul catalogue et un seul lecteur animé, même depuis l'accueil.
+  const pathToFeed=(s,index,from)=>'index.html?mode=feed&serie='+s.id+'&question='+index+'&depuis='+from;
+  const play='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.7"/><path d="M10 7.5 17 12l-7 4.5Z" fill="currentColor"/></svg>';
+  function animatedHome(){
+    const el=document.getElementById('evcAnimatedHome');
+    if(!el)return;
+    const all=[...sessions.values()],last=read('evc.reprise.sujet')||read('evc.feed.subject');
+    const card=code=>{
+      const s=[last,read('evc.feed.recent.'+code),read('evc.ecrits.annale')].map(id=>sessions.get(id))
+        .find(v=>v?.code===code)||all.filter(v=>v.code===code).sort((a,b)=>b.year-a.year)[0];
+      if(!s)return '';
+      const pos=position(s);
+      const n=Number.isInteger(pos)&&pos>0&&pos<=s.rows.length?pos:1;
+      const title=code==='F'?'Fondamentales':'Pratiques';
+      return '<a data-animate="'+code+'" href="'+pathToFeed(s,n,'accueil')+'">'+
+        '<b>'+title+'</b><span>'+s.year+' · '+(n>1?'Q'+n+' / '+s.rows.length:s.rows.length+' questions')+'</span>'+play+
+        '<i aria-hidden="true" style="--pct:'+100*(n-1)/s.rows.length+'%"></i></a>';
+    };
+    el.innerHTML='<section class="evMotion" aria-label="Annales animées"><div><strong>Annales animées</strong>'+
+     '<span>'+all.reduce((total,s)=>total+s.rows.length,0)+' questions · Corrigés au clic</span></div>'+
+     card('F')+card('P')+'</section>';
+  }
+  window.addEventListener?.('pageshow',animatedHome);
   function resolve(id){
     // Identifiants historiques des deux extraits reclassés à partir des originaux.
     if(id==='evcf-non-date-24')id='evcf-2020';
@@ -92,12 +115,27 @@ window.EvcAnnals = (() => {
     }
     sw('annales',{session:s.id,index:index||1});
   }
+  // Réunir les signets sans écraser une ancienne position de lecture.
+  function position(s){
+    const fromFeed=read('evc.feed.position.'+s.id),fromPaper=read('evc.ecrits.position.'+s.id);
+    for(const v of [read('evc.reprise.position.'+s.id),fromFeed,fromPaper]){
+      const n=Number(v);
+      if(Number.isInteger(n)&&n>=1&&n<=s.rows.length)return n;
+    }
+    return 1;
+  }
+  function bookmark(){
+    if(current.href)return;
+    write('evc.reprise.sujet',current.id);
+    write('evc.reprise.position.'+current.id,String(rank));
+    write('evc.feed.recent.'+current.code,current.id);
+  }
   function mount(opts={}){
-    current=resolve(opts.session)||sessions.get(read('evc.ecrits.annale'))||sessions.values().next().value;
+    current=resolve(opts.session)||sessions.get(read('evc.reprise.sujet'))||sessions.get(read('evc.feed.subject'))||sessions.get(read('evc.ecrits.annale'))||sessions.values().next().value;
     write(current.href?'evc.ecrits.paper':'evc.ecrits.annale',current.id);
-    const n=opts.index||Number(read('evc.ecrits.position.'+current.id));
+    const n=opts.index||position(current);
     rank=Number.isInteger(n)&&n>=1&&n<=current.rows.length?n:1;
-    render();
+    bookmark();render();
     globalThis.EvcPublic?.paper?.(current.id,rank);
     if(opts.index)write('evc.ecrits.position.'+current.id,String(rank));
     if(rank>1&&host().querySelector)go(rank);
@@ -461,7 +499,7 @@ window.EvcAnnals = (() => {
       `<details class="wrDraft" ${draft?'open':''}><summary>Ma réponse</summary><textarea maxlength="5000" aria-label="Ma réponse · ${label}" placeholder="Écris les mots-clés de ta réponse…" rows="4">${esc(draft)}</textarea></details>`;
     return `${section}<article id="written-${t.id}" class="wrArticle" data-rank="${i+1}" tabindex="-1">
       <div class="wrLabel">${current.adapted?label.replace(/Q(\d+)/,'Question $1'):label}
-        ${current.adapted&&c.intro&&(!k||rank===i+1)?`<a class="wrStepLink" href="?mode=feed&amp;serie=${esc(current.id)}&amp;question=${i+1}" aria-label="Suivre ce cas pas à pas depuis la question ${k+1}">Cas pas à pas →</a>`:''}</div>
+        ${!current.href&&i>0?`<a class="wrStepLink" href="${pathToFeed(current,i+1,'annales')}" aria-label="Réviser cette question en mode animé · ${esc(label)}">${play} Mode animé</a>`:''}</div>
       ${context}${t.before?'<div class="wrNew">'+rich(t.before)+'</div>':''}
       <h2>${rich(t.q)}</h2>${figure(t)}
       ${input}
@@ -524,6 +562,7 @@ window.EvcAnnals = (() => {
     return select('year','Année',years,s.year)+select('session','Épreuve',choices,s.id);
   }
   function info(s){
+    if(s.adapted&&!s.href&&/^https:\/\/(?:www\.)?cng\.sante\.fr\//.test(s.archive))return `<footer class="wrInfo"><a href="${esc(s.archive)}" target="_blank" rel="noopener noreferrer">Source du sujet · CNG ${s.year} ↗</a></footer>`;
     if(globalThis.EvcPublic||s.adapted)return '';
     if(s.href)return `<footer class="wrInfo"><a href="${s.href}" target="_blank" rel="noopener">PDF d’origine${s.id.startsWith('blanc')?'':' des trois séries'}</a></footer>`;
     const label=s.archive.includes('.pdf')?'Sujet CNG':'Archive CNG'+(s.archive.endsWith('.zip')?' (ZIP)':'');
@@ -536,6 +575,7 @@ window.EvcAnnals = (() => {
     el.innerHTML=`<h1>${s.href?'Entraînements 2026':s.adapted?(s.code==='F'?'Annales fondamentales · ':'Annales pratiques · ')+s.year:'Annales officielles CNG'}</h1>
       <p class="wrHint">${s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':s.adapted?total+' questions · Énoncés reformulés d’après le CNG. Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
       <div class="wrSettings">${settings(s)}<button type="button" class="wrAccess" data-do="summary" aria-label="Bilan et accès par numéro" aria-expanded="false">Bilan</button></div>
+      ${s.href?'':`<a class="evMotionGo" href="${pathToFeed(s,rank,'annales')}">${play} <b>Annales animées</b><span>${s.year} · Q${rank}/${total} →</span></a>`}
       <div class="wrReport" hidden></div>
       <progress aria-label="Position dans le sujet" value="${rank}" max="${total}"></progress>
       ${prompt}
@@ -570,7 +610,12 @@ window.EvcAnnals = (() => {
   function remember(n){
     host().querySelector('progress').value=n;
     if(rank===n)return;
-    rank=n;
+    rank=n;bookmark();
+    const entry=host().querySelector('.evMotionGo');
+    if(entry){
+      entry.href=pathToFeed(current,n,'annales');
+      entry.querySelector('span').textContent=current.year+' · Q'+n+'/'+current.rows.length+' →';
+    }
     globalThis.EvcPublic?.paper?.(current.id,rank);
     write('evc.ecrits.position.'+current.id,String(n));
   }
@@ -656,5 +701,5 @@ window.EvcAnnals = (() => {
       if(b)open(b.dataset.session,Number(b.dataset.n));
     };
   }
-  return {mount,open,resolve,answerHTML,scales,feed,catalogue,trainingCatalogue:()=>catalogue(training),journal,papers,paperFor,documents};
+  return {mount,open,animatedHome,resolve,answerHTML,scales,feed,catalogue,trainingCatalogue:()=>catalogue(training),journal,papers,paperFor,documents};
 })();

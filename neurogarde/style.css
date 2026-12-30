@@ -1281,3 +1281,86 @@ dialog.academy.labMode[open]{animation:none}
 .ear .earExplain{background:#fff5e3;border-radius:14px;padding:12px;margin:8px 0}.earExplain b{display:block;color:#734609}.ear .earExplain p{margin:5px 0;line-height:1.24}
 .ear details{font-size:13px;margin:7px 3px}.ear summary{cursor:pointer;padding:7px 0;font-weight:800}.ear a{color:#105688}.earFast{margin:5px 0}
 @media(max-height:735px){.earMap{width:min(100%,265px)}.ear .earHint{font-size:13px}.earWave svg{height:28px}.eDialog:has(.ear) .mBody{padding:8px 13px}.eDialog:has(.ear) .mHead{padding:7px 13px}}
+
+/* Les exercices de pharmacologie sont accessibles hors garde. */
+.trainBar,.rxLaunch{display:flex;align-items:center;text-align:left;background:white;color:var(--ink);box-shadow:0 2px 6px #19395708;border:1px solid #d5e4ec;border-radius:17px}
+.trainBar{width:100%;margin:16px 0 0;padding:14px 18px;gap:14px;color:#0b635f}
+.trainBar span{flex:1}
+.trainBar small,.rxLaunch small{display:block;margin-top:3px}
+.rxGames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+.rxGames .rxLaunch{padding:16px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:9px}
+.rxLaunch i{display:grid;place-items:center;height:38px;width:38px;border-radius:12px;background:#d9f6ec;color:#066354}
+.rxLaunch:nth-child(-n+2) i{background:#e8e4ff;color:#5843a7}
+.rxLaunch:nth-child(n+5) i{color:#954117;background:#ffead8}
+.rxLaunch:nth-child(n+7) i{color:#195b96;background:#deeeff}
+.rxLaunch b,.trainBar b{font:700 1.08rem/1.14 Outfit,sans-serif}
+.rxLaunch span{display:block;min-width:0}
+.rxMore,.rxFoot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 15px;margin:9px 0}
+.rxMore :is(button,a),.rxFoot button,.rxReading a{display:inline-flex;align-items:center;color:#07695e;font:770 .94rem/1.24 Nunito,sans-serif;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.rxLab{max-width:660px;margin:0 auto 30px;overflow-wrap:anywhere}
+.rxLab select,.rxLab input{background:#fff;font:700 1rem Nunito;color:var(--ink);width:100%;min-width:0;min-height:46px;padding:8px 11px;border:1px solid #bacfdd;border-radius:12px;text-overflow:ellipsis}
+.rxLab select:focus-visible{outline:3px solid #277bc6;outline-offset:2px}
+.rxHeading,.rxMeter,.rxPager,.rxFoot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rxHeading{flex-wrap:wrap;margin:2px 0 16px}
+.rxHeading span,.rxEyebrow,.rxPager span{font:720 .89rem/1.25 Nunito;color:#17675d}
+.rxPick{display:grid;grid-template-columns:2fr 3fr;gap:9px}
+.rxTabs,.rxGrade{display:flex;align-items:stretch;gap:5px;margin:12px 0}
+.rxTabs{border-radius:15px;background:#deebeF;padding:4px}
+.rxTabs button,.rxGrade button{flex:1;padding:9px 4px;min-width:0;min-height:44px;border-radius:11px;font:680 .94rem Outfit;color:#28485a}
+.rxTabs button[aria-pressed=true],.rxGrade button:last-child,#rxInput button{background:#086d63;color:white}
+.rxGrade button:first-child{color:#903f12;background:#ffebdb}
+.rxCard,.rxSheet{display:block;width:100%;background:#fff;border-radius:22px;border:1px solid #d7e4ea;box-shadow:0 6px 21px #1e45530b;min-height:12rem;text-align:left;padding:22px}
+.rxCard{background:linear-gradient(125deg,#133353,#135763);color:white;position:relative;font-size:1rem;font-weight:580}
+.rxCard .rxEyebrow{color:#adf2de;display:block}
+.rxCard strong{display:block;font:690 1.72rem/1.2 Outfit;margin:7px 0 10px}
+.rxRule{display:block;border-top:1px solid #ffffff47;margin:17px 0}
+.rxCard b{font:630 1.1rem Outfit;display:block}
+.rxTurn,.rxReveal{display:block;color:#a6f3df;margin:16px 0 0;font-weight:770}
+.rxReveal{color:#104c44;background:#e2fff4;border-radius:12px;padding:13px;font-size:1.04rem;line-height:1.36;animation:openRx .19s ease-out}
+.rxPager{margin-top:13px}.rxPager button{background:white;border:1px solid var(--edge);min-width:58px;min-height:44px;font-size:1.3rem}
+.sprint .rxNote{font-size:.92rem;color:#436077;margin:10px 0 13px}
+.rxQuestion{font:670 1.26rem/1.25 Outfit,sans-serif;display:block}
+#rxInput{display:flex;align-items:flex-end;gap:10px;margin-top:20px}
+#rxInput label{font-size:.89rem;font-weight:800;min-width:0;flex:1}
+#rxInput input{display:block;margin-top:6px}
+#rxInput button{min-height:46px;padding:8px 22px}
+.rxPieces,.rxOptions{display:grid;gap:8px;margin:12px 0 0}
+.rxPieces{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rxPieces button,.rxOptions button{padding:12px 15px;text-align:left;justify-content:flex-start;color:#224563;background:#f2f7ff;border:1px solid #cfe0ee;min-height:46px;font-size:.98rem}
+.rxOptions button:disabled{opacity:.57}
+.rxPieces button{padding:10px 12px;animation:openRx .2s ease-out}
+.rxResult,.rxPrompt{padding:12px 14px;border-radius:14px;background:#def6eb;color:#125441;margin:13px 0;animation:openRx .22s ease-out}
+.rxResult p{margin:5px 0 0}.rxPrompt{font-weight:770;font-size:.97rem}
+.rxLab .retry{background:#fff0dd;color:#7a3310}
+.rxReading{padding:12px 16px;border:1px solid #d7e4ea;background:#fff;border-radius:15px}
+.rxReading summary{cursor:pointer;font:680 1.04rem Outfit;color:#135e59;padding:5px 0}
+.rxReading p{font-size:.97rem}
+.rxLine{list-style:none;padding:0;margin:6px 0}
+.rxLine li{display:grid;grid-template-columns:42fr 58fr;align-items:center;gap:10px;border-bottom:1px solid var(--edge);padding:9px 6px;font-size:.94rem}
+.rxLine li[aria-current=step]{background:#e5f4fb;color:#17577a;border-radius:8px;font-weight:790}
+.rxMeter{margin-top:16px;border-radius:15px 15px 0 0;background:#113956;color:white;padding:13px 16px;font-weight:720;font-size:.94rem}
+.rxMeter strong{font:700 1.52rem Outfit;color:#adf9dc;white-space:nowrap}
+.rxGraph{display:flex;background:#e9f2f7;margin-bottom:16px;border-radius:0 0 15px 15px;align-items:flex-end;gap:6px;height:137px;padding:10px}
+.rxBar{display:flex;flex-direction:column;flex:1;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.rxBar i{width:min(44px,80%);height:6px;background:#bbceda;border-radius:7px 7px 2px 2px;transform-origin:bottom}
+.rxBar.taken i{height:calc(var(--level) * .61);background:linear-gradient(#19a68e,#0c655f)}
+.rxBar.taken:not(:has(+.taken)) i{animation:raiseRx .33s ease-out}
+.rxBar b{font:730 .96rem Outfit;color:#095b54}
+.sprint .rxBar small{font-size:.79rem}
+@keyframes openRx{from{transform:translateY(4px);opacity:.62}}
+@keyframes raiseRx{from{transform:scaleY(.08)}}
+@media(hover:hover){.rxLaunch:hover,.rxOptions button:hover,.rxPieces button:hover,.trainBar:hover{border-color:#07806a;background:#edfdf6}}
+@media(max-width:770px){
+ .rxGames{grid-template-columns:1fr 1fr;gap:8px}
+ .rxGames .rxLaunch{padding:13px;gap:7px}
+ .rxLaunch b{font-size:1.01rem}.sprint .rxLaunch small{font-size:.805rem}
+ .rxLaunch i{width:29px;height:29px;border-radius:9px}.rxLaunch i svg{width:18px;height:18px}
+ .rxSheet,.rxCard{padding:16px}.rxTabs{gap:1px}.rxTabs button{font-size:.87rem}
+ .rxHeading{gap:6px}.rxHeading span{font-size:.81rem}
+ .rxQuestion{font-size:1.12rem}.rxLine li{font-size:.89rem}
+}
+@media(max-width:510px){
+ .rxPick{grid-template-columns:100%;gap:6px}.rxMore{gap:3px 13px}
+ .rxGames .rxLaunch{padding:11px}.rxLab .rxFoot button{font-size:.84rem}
+}
+@media(prefers-reduced-motion:reduce){.rxLab *{transition:none!important;animation:none!important}}

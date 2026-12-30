@@ -107,7 +107,7 @@ export function arrows({db,save,B,glyph,mixup,page,all,tag,mainBtn,secondary}){
    selected=null;paint();$('#pairCount').textContent=locked.size+' / 4';
    help.textContent='Bien vu ! '+m.brand+' · '+m.dci+' · '+m.risk+'.';
    if(locked.size===4){
-    const next=$('#pairNext');next.innerHTML=mainBtn('nextArrows',level===2?'Ma feuille de garde':'Manche suivante','check');
+    const next=$('#pairNext');next.innerHTML=mainBtn('nextArrows',level===2?'Voir mon résultat':'Manche suivante','check');
     const btn=next.querySelector('button');btn.onclick=e=>{e.stopPropagation();obs.disconnect();if(++level<3)render();else recap()};
     btn.scrollIntoView({block:'nearest'});
    }
@@ -121,15 +121,15 @@ export function arrows({db,save,B,glyph,mixup,page,all,tag,mainBtn,secondary}){
   page('Psychotropes',`<section class="arrows">
    ${tag('Jeu des flèches · '+trained+' / 49 sans erreur sur la dernière série')}
    <h1>${first} / 12 du premier coup</h1>
-   <p>${errors.size?errors.size+' carte(s) à reprendre en priorité.':'Toutes les associations sont justes.'} Passe à la décision clinique ou révise une carte.</p>
-   ${clinical?mainBtn('play:'+caseFor(clinical).id,'Décider en situation · '+caseFor(clinical).title):''}
+   <p>${errors.size?errors.size+' carte(s) à reprendre en priorité.':'Toutes les associations sont justes.'} Retourne une carte pour revoir ses repères.</p>
+   ${mainBtn('match','Nouvelle série','target')}
    ${hand.map(m=>`<details class="eFold"><summary>${errors.has(m.id)?'↻ ':''}${m.brand} · ${m.dci}</summary><b>${familyOf(m)}</b>
     <p>${m.ind}</p><p>${m.effect}</p><p class="trap"><b>Surveille</b> ${m.risk}.</p>
     <b>${m.form}</b><p>${m.dose||''} ${m.detail}</p>${m.warn?`<p>${m.warn}</p>`:''}
-    ${secondary('drug:'+m.id,'Fiche et notice officielle','book')}${secondary('calc:'+m.id,'Préparer une dose fictive','rx')}
+    ${secondary('posologie:'+m.id,'Retenir la posologie','target')}${secondary('drug:'+m.id,'Fiche et notice officielle','book')}${secondary('calc:'+m.id,'Préparer une dose fictive','rx')}
     ${caseFor(m)?secondary('play:'+caseFor(m).id,'Décider en situation','play'):''}
    </details>`).join('')}
-   ${mainBtn('match','Nouvelle série','target')}${secondary('topic:psy','Retour aux psychotropes','pill')}
+   ${clinical?secondary('play:'+caseFor(clinical).id,'Décider en situation · '+caseFor(clinical).title):''}${secondary('topic:psy','Retour aux psychotropes','pill')}
    </section>`,'topic:psy')
  }
  render()

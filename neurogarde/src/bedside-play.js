@@ -169,7 +169,12 @@ export function createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,portr
  knob.addEventListener('click',e=>{if(e.detail===0)(items.find(i=>!i.el.classList.contains('done'))||items[0])?.el.click()});
  knob.addEventListener('lostpointercapture',reset);
  knob.addEventListener('pointercancel',reset);
- function frame(ms,w,h){
+ function frame(ms,w,h,examiningRoom=false){
+   if(examiningRoom){
+     tools.visible=contact.visible=false;items=[];trail.hidden=knob.hidden=true;
+     flight=null;return
+   }
+   if(task?.tool&&!tools.visible){tools.visible=true;knob.hidden=false}
    if(!task&&!hit&&!flight)return;
    const t=reduced.matches?0:ms*.001,ease=reduced.matches?1:clamp((ms-began)/330,0,1);
    const size=clamp(Math.min(h*.121,w*.096),22,42);

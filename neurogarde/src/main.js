@@ -8,7 +8,8 @@ import {examPlayer} from './exam-film.js';
 import {visibleTime} from './screen-time.js';
 import {alignPack} from './shelf-target.js';
 import {start,bedside,markers,setState,cameraAction} from './ward.js';
-import {book,drills,families,sources} from './data.js';
+import {memoryQuestion} from './questions-memoire.js';
+import {book,families,sources} from './data.js';
 import {cases,chapters,interim} from './cases.js';
 import {actions,diagram} from './targets.js';
 import {I} from './icons.js';
@@ -328,22 +329,7 @@ function train(progress=false){
  let challenges=`<div class="caseGrid">${modes.filter(([a])=>a!=='errors'||items.length).map(([a,ic,t,txt])=>button('quiz:'+a,`<i class="tile">${I(ic,23)}</i><span><b>${t}</b><small>${txt}</small></span>`,'opt')).join('')}</div>`;
  show(progress?'Ma progression':'Révision EVC',metrics()+`<div class="beginLine">${button('school',I('book',18)+academy.score()+'/20 leçons')}${button('lablist',I('target',18)+Object.keys(db.labs).length+'/13 missions')}</div>`+(progress?journal+challenges:challenges+journal)+`<div class="bottomBtns">${button('cases','Choisir un cas','secondary')}${button('close','Reprendre la garde','primary')}</div><p class="caption">${storageOk?'Progression enregistrée dans ce navigateur.':'Stockage indisponible. Progression limitée à cette session.'} Chaque cas rapporte jusqu’à 30 XP, chaque bonne réponse aux défis rapporte 5 XP.</p>`,'wide','train')
 }
-function createQuestion(k,id){
- let m=book[id],others=shuffle(all.filter(o=>o.id!==id)),a,desc,kind='',why='';
- if(k==='number'){
- let [desc,num,unit,why]=drills[id];return {id,k,desc,kind:'Doses de mémoire',why,unit,correct:num,choices:[],key:k+'_'+id}
- }
- if(k==='names'||k==='brand'){
- let b=k==='brand';desc=b?'Quelle spécialité contient la molécule « '+m.dci+' » ?':'Quelle est la DCI de '+m.brand+' ?';
- a=[m,...others.slice(0,3)].map(x=>b?x.brand:x.dci);kind='Marques et DCI';why=m.brand+' correspond à la DCI '+m.dci.toLowerCase()+'. '+m.family+' · '+m.form+'.'
- }else if(k==='targets'){
- let groups={block:'Antagonisme D2',multi:'Profil multiple dont D4',alpha:'Antagonisme α2 présynaptique',sert:'Inhibition de SERT',gaba:'Renforcement du GABA-A',lith:'Plusieurs voies intracellulaires',sodium:'Canaux sodiques activés'};
- let target=groups[actions[id][0]];a=[target,...shuffle(Object.values(groups).filter(v=>v!==target)).slice(0,3)];desc='Quel mécanisme est illustré pour '+m.dci.toLowerCase()+' ?';kind='Cibles et mécanismes';why=actions[id][4];
- }else{
- desc=m.brand+' · '+m.ind+' '+m.q;a=m.answers;why=m.dose+'. '+(id==='ris'||id==='lit'||id==='lam'||id==='esc'||id==='oxa'||id==='zol'||id==='lor'?m.detail:m.warn);kind='Posologies et pièges'
- }
- return {id,k,desc,kind,why,choices:shuffle(a),correct:a[0],key:k+'_'+id}
-}
+const createQuestion=(k,id)=>memoryQuestion(k,id,shuffle);
 function startQuiz(type,single=null){
  const ids=shuffle(all.map(m=>m.id));let list=single?[createQuestion(single.k,single.id)]:ids.slice(0,type==='mix'?10:12).map((id,i)=>createQuestion(type==='mix'?['targets','names','brand','safety','number'][i%5]:type==='names'&&i%2?'brand':type,id));
  quiz={list,i:0,correct:0,type,selected:null,failed:[]};renderQuiz()

@@ -36,15 +36,15 @@ export function sequence(c,s){
    const n=i+2,observation=equipment(c,s,n),shot=examShot(c,s,n);
    const time=id==='walk'||id==='frail'?gaitSeconds[c.id]:null;
    const length=shot?.spot==='scan'?3720:id==='sip'&&i===1?6130:id==='p11'?4770:time?(time+1.86)*1000:
-     id==='stroke'&&i===1?2900:id==='grip'?1940:Math.min(3900,Math.max(2230,observation.detail.length*38));
-   const delay=shot?.spot==='scan'?1.85:id==='sip'&&i===1?5.07:time||(id==='p11'?3.77:id==='stroke'&&i===1?1.49:.62);
+     id==='stroke'?(i===1?4240:3430):id==='grip'?1940:Math.min(3900,Math.max(2230,observation.detail.length*38));
+   const delay=shot?.spot==='scan'?1.85:id==='sip'&&i===1?5.07:time||(id==='p11'?3.77:id==='stroke'?(i===1?2.16:1.04):.62);
    return {n,delay,time,title:titles?.[i]||'Examen clinique',image:observation.image,detail:observation.detail,shot,length};
  })
 }
 
 // Le lecteur ne détient aucune référence à la base de progression. Une
 // relecture, une interruption ou le retour au menu n'accordent aucun point.
-export function examPlayer(frames,{show,blocked,done,reveal,progress},clock=visibleTime){
+export function examPlayer(frames,{show,blocked,done,reveal,progress,rendered},clock=visibleTime){
  let index=0,held=false,timer,stopped=false,previous,remaining,began,seen;
  function run(){
    if(stopped)return;
@@ -62,7 +62,10 @@ export function examPlayer(frames,{show,blocked,done,reveal,progress},clock=visi
    // Même si le navigateur n'a calculé que quelques images, il faut
    // avoir vu le geste avant d'annoncer le constat. La commande « Garder
    // cette vue » maintient ce plan et laisse le geste aller à son terme.
-   if(!seen&&!waiting&&now-began>=frame.delay*1000){
+   // Attendre le plan effectivement dessiné si l'appareil est lent. Ne
+   // jamais bloquer la version accessible sans rendu ni le bouton Passer.
+   const painted=!rendered||rendered(frame)||now-began>=frame.length+2200;
+   if(!seen&&!waiting&&painted&&now-began>=frame.delay*1000){
      seen=true;reveal(frame,index);
      remaining=Math.max(remaining,Math.min(2200,Math.max(1000,frame.detail.length*24)))
    }

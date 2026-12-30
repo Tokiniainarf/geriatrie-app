@@ -97,7 +97,7 @@ export const careVisits={
    'Suspecter un syndrome sérotoninergique. Arrêter les agents sérotoninergiques suspects, appeler les secours, évaluer température, conscience et fonctions vitales et organiser la prise en charge hospitalière.',
    'Les signes neuromusculaires et végétatifs apparus après modification du traitement imposent une évaluation urgente. D’autres causes doivent aussi être envisagées.',
    'La réexposition avant évaluation peut aggraver une toxicité médicamenteuse.','Le clonus et l’hyperréflexie dépassent le tableau d’une anxiété isolée.',
-   {mood:'sick'})
+   {indice:'sueur',mood:'sick'})
  },
  pump:{
   4:R('lit/doc','Préparation en unité spécialisée','Léon accepte une sédation proportionnée. L’équipe envisage un relais par pousse-seringue électrique après titration. Le dispositif est à l’arrêt.',

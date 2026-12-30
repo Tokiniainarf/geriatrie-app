@@ -1,11 +1,13 @@
 export const sources={
 13:[
+ ['NPIAP · Stades et lésions non classables','https://npiap.com/resource/resmgr/online_store/npiap_pressure_injury_stages.pdf'],
  ['EPUAP, NPIAP, PPPIA · Classification des lésions de pression','https://www.internationalguideline.com/classification'],
  ['International Guideline · Décharge du talon','https://www.internationalguideline.com/heels'],
  ['NICE CG179 · Prévention et traitement, dont choix du pansement','https://www.nice.org.uk/guidance/cg179/chapter/recommendations'],
  ['Assurance Maladie · Familles de pansements','https://www.ameli.fr/assure/sante/bons-gestes/soins/pansements-complexes']
 ],
 6:[
+ ['Microarchitecture osseuse · Travées et connectivité','https://pmc.ncbi.nlm.nih.gov/articles/PMC11973039/'],
  ['Collège français des enseignants en rhumatologie · Ostéopathies fragilisantes','https://www.lecofer.org/item-cours-1-7-0.php'],
  ['Inserm · Ostéoporose et résistance de l’os','https://www.inserm.fr/dossier/osteoporose/'],
  ['Assurance Maladie · Fractures du col et du trochanter','https://www.ameli.fr/assure/sante/themes/fracture-col-femur/definition-causes'],
@@ -84,7 +86,7 @@ Object.assign(books,{
  ['Plus tard','Elle reprend le contact','Une amélioration transitoire ne suffit pas à écarter la confusion. Comparer les observations, les horaires et le récit des proches.','Début','Fin']
  ],key:'Changement aigu ou fluctuant, inattention et vigilance modifiée font rechercher une confusion, même en présence d’un trouble neurocognitif chronique. Évaluer sans délai la gravité et les causes. Le regard seul ne fait pas le diagnostic.'}
 ]},
-12:{title:'Pourquoi le lever peut déstabiliser',anchor:'chute-pression',part:5,steps:[
+12:{title:'Du lever à la marche',anchor:'chute-pression',part:5,steps:[
  {title:'Lever',name:'Que devient le retour veineux ?',model:'veins',variants:[
  ['Adaptation','La gravité déplace le sang','Au lever, une partie du sang se redistribue vers les territoires déclives. Le retour veineux baisse transitoirement. Les réflexes cardiovasculaires contribuent au maintien de la pression.','Couché','Debout'],
  ['Compensation insuffisante','Risque de malaise','Si la compensation est insuffisante, la pression peut baisser durablement. Il peut exister des symptômes ou aucune plainte. Sécuriser le lever.','Couché','Debout']
@@ -200,3 +202,29 @@ books.vision={fiches:[5],label:'Vision centrale et périphérique',title:'Du reg
   ['Périphérie','Le cadran reste lisible mais un obstacle échappe au regard','Un glaucome chronique peut longtemps passer inaperçu. Une atteinte étendue du champ visuel peut compliquer les déplacements. Le diagnostic nécessite un examen ophtalmologique.','Repères','Champ réduit']
  ],key:'Ces caches illustrent des zones d’information manquante, sans reproduire ce qu’une personne voit. Ni la forme ni le degré du déficit ne constituent un test de dépistage.'}
 ]};
+
+// Rester dans la fiche et ses commandes habituelles. Ces vignettes ne sont
+// jamais des étapes nécessaires à la résolution d’un cas urgent.
+sources[12].push(
+ ['Collège des enseignants de neurologie · Sémiologie de la marche','https://www.cen-neurologie.fr/premier-cycle/semiologie-analytique/semiologies-des-ataxies-des-troubles-de-la-marche-et-des-dysarthries'],
+ ['Assurance Maladie · Déficit brutal et appel immédiat','https://www.ameli.fr/assure/sante/urgence/pathologies/avc'],
+ ['Assurance Maladie · Réagir après une chute','https://www.ameli.fr/assure/sante/bons-gestes/seniors/reagir-cas-chute-age']
+);
+books[12].steps.push(
+ {title:'Marche',model:'gait',name:'Comparer les pas et le mouvement des bras',variants:[
+   ['Référence','Les bras accompagnent les pas','Regarde le pied droit. Quand il avance, le bras gauche avance aussi. La ligne dorée suit la chaussure droite. Tourne le modèle pour regarder de face.','Départ','Arrêt'],
+   ['Parkinsonienne','Petits pas et réduction du ballant','Ici le tronc est fléchi et les pas sont courts. Le balancement des bras est réduit. Il peut être diminué d’un seul côté au début. Une marche à petits pas est à elle seule insuffisante pour poser le diagnostic.','Initiation','Petits pas'],
+   ['Fauchage','Une jambe décrit un arc','Exemple de séquelle motrice droite. La jambe droite reste relativement raide, le pied avance par le côté et le coude droit reste fléchi. Ce tableau ne résume pas toutes les hémiparésies.','Appui','Trajectoire']
+ ],key:'Observer le démarrage, la longueur et la symétrie des pas, les bras et le demi-tour. Devant un déficit brutal, appeler immédiatement le 15 ou le 112. Ne pas faire marcher la personne pour la tester.'},
+ {title:'Transfert',model:'transfers',name:'Repérer le déplacement du poids du corps',variants:[
+   ['Lever de chaise','Le tronc avance avant que le bassin monte','Les pieds sont en appui. Le tronc s’incline, le bassin quitte le siège, les hanches et les genoux s’étendent. En situation réelle, assurer la sécurité et adapter les appuis aux capacités de la personne.','Assis','Debout'],
+   ['Chute latérale','Le bassin se déplace au-delà des appuis','Exemple au ralenti, sans pas de rattrapage efficace. La scène s’arrête au contact. La trajectoire seule ne permet pas de diagnostiquer une fracture.','Déséquilibre','Contact']
+ ],key:'Après une chute, apprécier la conscience et la respiration, rechercher une lésion et les signes de gravité avant toute mobilisation. En cas de fracture suspectée, ne pas relever et alerter les secours.'}
+);
+sources[13].push(['International Guideline · Choix de la position et tolérance','https://www.internationalguideline.com/repositioning']);
+books[13].steps.push({title:'Position au lit',model:'relief',name:'Déplacer les appuis sans traîner sur le drap',variants:[
+ ['Décubitus incliné','Éviter l’appui direct sur le sacrum et le trochanter','Exemple de position latérale inclinée à environ 30° si elle est tolérée. La cale soutient le dos. Dégager l’épaule, protéger les genoux et les chevilles, contrôler la peau et le confort. La scène illustre les positions et non la technique de manutention.','Sur le dos','Sur le côté']
+],key:'Vérifier que la zone à protéger est effectivement libre. Individualiser le rythme, les aides techniques et la position selon la clinique et les préférences.'});
+for(const option of books[13].steps[1].variants)option.push('Surface','Coupe');
+books[13].steps[3].variants[2].push('Surface','Coupe');
+books[6].steps[2].variants[2]=['Trochanter','Exemple de fracture trochantérienne','Le trait traverse la région entre grand et petit trochanters. Compare sa position avec celle du trait cervical, situé plus près de la tête fémorale. Les traits sont schématiques.','Repères','Trait trochantérien'];

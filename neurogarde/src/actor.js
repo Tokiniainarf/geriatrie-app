@@ -8,8 +8,9 @@ const v=(...p)=>new T.Vector3(...p),Q=()=>new T.Quaternion(),Y=v(0,1,0),Z=v(0,0,
 const group=p=>{const o=new T.Group();p.add(o);return o};
 const ad=(s,type)=>new type(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
 let data;
-export async function skinData(){
- const res=await fetch('marcel.bin');
+export async function skinData(url='marcel.bin'){
+ if(data)return;
+ const res=await fetch(url);
  if(!res.ok)throw Error('Maillage absent');
  const buffer=await res.arrayBuffer();
  const {n,indices,bytes}=man.skin;
@@ -71,7 +72,10 @@ function tailoring(lady,skin,color,slippers){
    shoe=mix(shoe,vec3(.04,.04,.055),1.-smoothstep(.013,.029,abs(shoeY-.19)));
    float lace=mod(z+.043,.228)-.114;
    shoe=mix(shoe,silk,.87*step(.813,z)*step(z,1.52)*step(.427,shoeY)*(1.-smoothstep(.013,.029,abs(lace))));
-   ${slippers?`
+   ${slippers==='socks'?`
+   shoe=vec3(.39,.62,.65)*(.94+.047*cos(51.*x+7.*z));
+   shoe*=.72+.28*smoothstep(.04,.08,abs(shoeY-.94));
+   `:slippers?`
    // Chausson sans contrefort. Chaussette visible sur tout l'arrière-pied.
    float frontEdge=z-.309-.42*shoeY;
    vec3 sock=vec3(.612,.729,.712)*(.93+.061*cos(64.*x+9.*z));
@@ -134,9 +138,20 @@ export function actor(scene,lady,appearance){
   for(let j=0;j<m.length;++j)m[j]=data.morph[Math.floor(j/3)*9+k*3+j%3]/860;
   return new T.BufferAttribute(m,3)
  });
+ // Face au patient, son côté droit est à gauche à l’écran. La déformation
+ // reste limitée au territoire facial inférieur, sans modifier les yeux.
+ const deficit=new Float32Array(data.xyz.length);
+ for(let k=0;k<data.xyz.length;k+=3){
+  const x=data.xyz[k],y=data.xyz[k+1],z=data.xyz[k+2];
+  if(y<6.45||y>7.72||z<.86)continue;
+  const cheek=Math.exp(-(((Math.abs(x)-.27)/.192)**2+((y-7.03)/.213)**2))*smooth(z,.86,1.22);
+  deficit[k+1]=Math.tanh(12*x)*.103*cheek;
+  deficit[k]=.036*cheek
+ }
+ epidermis.morphAttributes.position.push(new T.BufferAttribute(deficit,3));
  const clothed=mount(garment,tailoring(lady,skin,coat,appearance.slippers)),bare=mount(epidermis,material);
  const face=group(map.head);face.position.copy(P.head).negate();
- const portraitRig=portrait(face,{skin,hair,glasses,index,bare,material,form,map});
+ const portraitRig=portrait(face,{skin,hair,glasses,index,bare,material,form,map,wideShot:appearance.wideShot});
  // Body axes of the two forearms are learned from the wrist and metacarpals.
  // No handedness flip is applied to either mesh.
  const pos=(n)=>P[n].clone(),dir=(n,to)=>pos(to).sub(pos(n));
@@ -150,11 +165,13 @@ export function actor(scene,lady,appearance){
    const upper=v(s*(.229+.038*raised),-.982+raised*.147,-.053+.241*raised+dz).normalize();
    if(exam>0){
      // Supination bilatérale à la demande. L'angle provient des épaules du scénario.
-     const u=.743+.719*exam;const supported=.325-.148*exam;
+     const u=.033+1.435*exam;const supported=.32-.201*exam;
      upper.set(.091*s,-cos(u),sin(u)).normalize();
      forward.set(-s*.045,-cos(u+supported),sin(u+supported)).normalize();
    }
    // Preserving the natural elbow plane prevents the sleeve from inverting.
+   map['clavicle'+post].rotation.z=s*.102*max(exam,raised*.77);
+   map['clavicle'+post].rotation.y=-s*.12*max(exam,raised*.77);
    const qU=aim(oldUp,oldLo,upper,v(-s*(.085+.059*raised),0,1));
    solve(sh,qU);
    let bend=qU.clone(),before=oldLo.clone().applyQuaternion(bend);
@@ -244,5 +261,15 @@ export function actor(scene,lady,appearance){
      arm(s,lift,.048+lift*1.39,0,t,Math.max(.002,lift))
    }
  }
- return {pose,root,form,skel,clothed,bare,map,portraitRig,face,armsOnRequest}
+ // Angles de marche des vues cliniques. Le même solveur est utilisé
+ // pour la prono-supination et la flexion des doigts dans les cas.
+ function armDrive(s,reach,twist,dz,t,flex=0){
+   arm(s,reach,twist,dz,t);
+   const end=s>0?'.L':'.R';
+   if(flex){
+     map['lowerarm01'+end].rotation.x-=flex;
+     map['wrist'+end].rotation.x+=.12*flex;
+   }
+ }
+ return {pose,root,form,skel,clothed,bare,map,portraitRig,face,armsOnRequest,armDrive}
 }

@@ -23,7 +23,7 @@ function lines(mat,body){
  };
  mat.customProgramCacheKey=()=>body.slice(0,64);
 }
-function scalp(root,color,index){
+function scalp(root,color,index,wideShot){
  const {n,m,center,radius}=man.scalp,raw=new Uint16Array(Uint8Array.from(atob(radius),s=>s.charCodeAt(0)).buffer);
  const theta=2*PI;
  const get=(i,j)=>raw[min(m-1,j)*n+(i+n)%n]/10000;
@@ -31,7 +31,7 @@ function scalp(root,color,index){
   const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;
   return (1-v)*((1-u)*get(i,j)+u*get(i+1,j))+v*((1-u)*get(i,j+1)+u*get(i+1,j+1))
  };
- const wide=176,high=46,p=[],col=[],f=[];
+ const wide=wideShot?72:176,high=wideShot?23:46,p=[],col=[],f=[];
  const tone=mix(color,0x8a8380,.42);
  for(let j=0;j<=high;j++){
   let h=j/high;
@@ -79,7 +79,7 @@ function glassesFrame(face){
  all.push(path([[-.13,7.944,1.654],[0,7.991,1.702],[.13,7.944,1.654]],.018));
  return wire(face,all,0x52403c)
 }
-function eye(face,s,index){
+function eye(face,s,index,wideShot){
  const iris=new T.MeshBasicMaterial();
  const gaze=new T.Vector2(),light=new T.Vector2(1,0);
  iris.onBeforeCompile=shader=>{
@@ -105,7 +105,7 @@ function eye(face,s,index){
     diffuseColor.rgb=eye;
   `)
  };
- const eye=attach(face,new T.SphereGeometry(1,32,22),iris);
+ const eye=attach(face,new T.SphereGeometry(1,wideShot?14:32,wideShot?10:22),iris);
  eye.scale.set(.217,.221,.205);eye.position.set(s*.388,7.927,1.271);eye.castShadow=false;
  return (blink,dx,dy,pt)=>{
   const j=s<0?0:1;
@@ -114,9 +114,9 @@ function eye(face,s,index){
   gaze.set(dx-.043*s,dy);eye.position.z=1.271-.019*blink;eye.visible=blink<.984
  }
 }
-function brows(face,s,hair){
+function brows(face,s,hair,wideShot){
  const all=[];
- for(let j=0;j<16;j++){
+ for(let j=0;j<16;j+=wideShot?3:1){
   const t=j/15,q=[];
   for(let k=0;k<=16;k++){
    const u=k/16;let x=.155+.541*u+.026*t+.008*sin(j*1.9);
@@ -124,7 +124,7 @@ function brows(face,s,hair){
    let z=1.639-.077*x-.45*x*x+.017*sin(1.2*u*PI)+.008*cos(j*3+u);
    q.push([s*x,y,z])
   }
-  all.push(path(q,.009+.009*sin(t*PI),18))
+  all.push(path(q,(wideShot?.016:.009)+.009*sin(t*PI),wideShot?9:18))
  }
  const m=wire(face,all,mix(hair,0x413336,.69));return m
 }
@@ -138,9 +138,9 @@ function oxygenLines(face){
  lines.push(path([[0,6.097,1.286],[-.163,5.791,1.323],[-.684,5.383,1.462],[-1.621,4.84,1.61],[-2.137,4.3,1.267],[-2.783,3.512,1.159],[-3.135,2.674,1.332],[-3.544,1.336,1.252],[-3.885,-.19,.873],[-4.167,-1.343,.216]],.033,52));
  return wire(face,lines,0x89e1dc)
 }
-export function portrait(face,{skin,hair,glasses,index,bare,material,map}){
- const hairdo=scalp(face,hair,index);
- const eyes=[eye(face,-1,index),eye(face,1,index)],brow=[brows(face,-1,hair),brows(face,1,hair)];
+export function portrait(face,{skin,hair,glasses,index,bare,material,map,wideShot=false}){
+ const hairdo=scalp(face,hair,index,wideShot);
+ const eyes=[eye(face,-1,index,wideShot),eye(face,1,index,wideShot)],brow=[brows(face,-1,hair,wideShot),brows(face,1,hair,wideShot)];
  const oxygen=index===11?oxygenLines(face):null;if(oxygen)oxygen.visible=false;
  const specs=glasses?glassesFrame(face):null;
  // Pore and crease modulation is stable in the rest mesh when the face animates.

@@ -1,3 +1,6 @@
+import {tripo} from './modeles-tripo.js';
+import {nouveauVisage} from './soignante.js';
+import {levels} from './detail.js';
 // Une seule doublure articulée pour chaque rôle visible, partagée entre les
 // décors. Les squelettes de jeu restent responsables des gestes et des cibles.
 import * as T from 'three';
@@ -21,7 +24,7 @@ function textile(src,ide,portrait){
     vec3 tex=diffuseColor.rgb;
     float x=original.x,y=original.y,z=original.z,u=abs(x);
     float hand=smoothstep(.187,.232,u)*(1.-smoothstep(.625,.652,y));
-    float face=smoothstep(.959,.972,y);
+    float face=smoothstep(.942,.959,y);
     float hair=face*(1.-smoothstep(.022,.137,tex.r-tex.g));
     hair*=max(smoothstep(1.05,1.093,y),max(1.-smoothstep(-.037,-.002,z),smoothstep(.052,.067,u)));
     vec3 locks=vec3(${ide?'.045,.025,.02':'.118,.044,.024'})*(.3+2.7*tex.g);
@@ -56,8 +59,8 @@ function textile(src,ide,portrait){
     legs=mix(vec3(.73,.85,.86)*(.69+.56*tex.r),legs,smoothstep(.079,.092,y));
     float nick=y-.892-u*1.35;
     float neck=smoothstep(-.002,.002,nick);
-    vec3 throat=skinTint*vec3(.573,.278,.145);
-    skin=mix(throat,skin,max(smoothstep(.931,.962,y),hand));
+    vec3 throat=vec3(.443,.133,.067);
+    skin=mix(throat,skin,max(smoothstep(.983,.993,y),hand));
     blouse=mix(blouse,base*.56,(1.-smoothstep(.002,.005,abs(nick+.002)))*front);
     vec3 dressed=mix(legs,blouse,top);
     diffuseColor.rgb=mix(dressed,skin,max(max(face,hand),neck));
@@ -65,7 +68,7 @@ function textile(src,ide,portrait){
  };
  return m
 }
-function accessories(bones,ide,portrait){
+function accessories(bones,ide,portrait,service=false){
  if(!ide){frames(bones.Head);return}
  // Badge sur la poitrine et stéthoscope porté autour du cou.
  const group=new T.Group();bones.Chest.add(group);
@@ -75,11 +78,12 @@ function accessories(bones,ide,portrait){
  };
  const wire=(points,r,c)=>make(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a))),26,r,7,false),c);
  const drop=portrait?.015:-.045;
+ if(service)wire([[-.036,.14,.012],[-.052,.124,-.027],[0,.117,-.059],[.056,.12,-.023],[.042,.136,.021]],.0042,0x112f53);
  wire([[-.036,.14,.012],[-.068,.11,.053],[-.078,.092,.076],[-.081,.045,.113],[-.072,drop+.011,.132],[-.049,drop,.132],[.007,portrait?.04:.014,.134],[.049,.081,.098],[.054,.116,.048],[.042,.136,.021]],.0042,0x112f53);
  wire([[-.036,.14,.012],[-.065,.105,.054],[-.061,.066,.094],[-.047,.044,.114]],.0026,0xc0d4da);
  const chestpiece=make(new T.CylinderGeometry(.016,.016,.009,30),0xc8d7dc,-.048,.043,.121);chestpiece.rotation.x=Math.PI/2;
  make(new T.SphereGeometry(.012,18,12),0x14394a,-.048,.043,.126).scale.z=.45;
- if(portrait)return;
+ if(portrait)return group;
  const badge=make(new T.BoxGeometry(.058,.034,.004),0xf3ffff,.064,-.018,.123);
  badge.rotation.y=.264;
  function stripe(c,x,y,w,h){const strip=make(new T.BoxGeometry(w,h,.001),c);badge.add(strip);strip.position.set(x,y,.0028)}
@@ -116,8 +120,11 @@ function rig(role,portrait){
    skin.updateMorphTargets();
   }
  });
+ const level=levels(skin.geometry,ide);
+ level(portrait);
+ const expression=ide?nouveauVisage(bones.Head):null;
  accessories(bones,ide,portrait);
- const scale=portrait?5.18:2.31;
+ const scale=portrait?5.05:2.31;
  const mix=new T.AnimationMixer(root);
  // Le mélangeur ne réécrit pas les pistes immobiles. Les gestes sont
  // toujours appliqués à la pose de la piste, même après une longue pause.
@@ -137,7 +144,15 @@ function rig(role,portrait){
    b.Chest.scale.z=1+(still?0:.009*sin(t*2));
    b.Neck.rotation.set(-.04,0,0);
    b.Head.rotation.set(head.x*.72-(speaking&&!still?.026*sin(t*6.4):0),clamp(head.y,-.65,.65),.37*head.z);
-   b.Head.scale.set(ide?.958:1.02,ide?1.014:.98,1.);
+   b.Head.scale.set(ide?1.054:1.02,ide?1.047:.98,1.);
+   const show=still?0:Math.min(1,Math.max(0,1.23-(p.arms?.[0]?.rotation.x??1.23)));
+   expression?.(t,speaking,still,show);
+   if(!still){
+     b.Head.rotation.x+=.028*Math.sin(t*2.39)+.037*show;
+     b.Neck.rotation.y+=.038*Math.sin(t*1.6);
+     b.Spine.rotation.y-=.056*show;
+     b.Chest.rotation.y-=.042*show
+   }
    skin.morphTargetInfluences[0]=speaking?.075:.21;
    skin.morphTargetInfluences[1]=speaking&&!still?.61+.24*sin(t*16.4)+.14*sin(t*27):0;
    for(const [j,end] of ['R','L'].entries()){
@@ -156,6 +171,17 @@ function rig(role,portrait){
      upper.rotation.y+=.21*arm.rotation.y;
      elbow.rotation.x-=.73*reach;
      elbow.rotation.y+=.53*arm.rotation.y;
+     const side=j?1:-1;
+     b['Clavicle'+end].rotation.z+=side*.074*reach;
+     b['Clavicle'+end].rotation.y-=side*.09*reach;
+     b['Twist'+end].rotation.y+=side*.38*reach;
+     b['Wrist'+end].rotation.x-=.16*reach;
+     if(!p.floor){
+       b['Wrist'+end].rotation.z+=side*.139*reach;
+       for(const digit of ['Index','Middle','Ring','Little']){
+         b[digit+'2'+end].rotation.z+=side*.17*reach
+       }
+     }
    }
    const mobile=p.telephone?.();
    if(mobile?.visible){
@@ -176,15 +202,30 @@ function visible(obj){
 export function renderEquipe(canvas,t,still,render){
  if(!model)return render();
  const used=[],saved=[];
+ delete canvas.dataset.tripoIde;delete canvas.dataset.ideTriangles;delete canvas.dataset.arrive;delete canvas.dataset.tripoFamille;delete canvas.dataset.tripoMedecin;
  for(const p of places){
    if(!visible(p.root))continue;
    const role=p.role(),key=role+(p.screen?' écran':'');
-   let body=pool.get(key);
+   const soignante=role==='Soignante',famille=role==='Proche';
+   const imported=tripo(soignante?'soignante':famille?'aidante':'medecin',!!p.screen);
+   if(!imported&&(p.consult||p.arrive))continue;
+   let body=imported||pool.get(key);
+   if(imported){
+     const component=p.screen?'portrait':'service';
+     if(soignante)canvas.dataset.tripoIde=component;
+     else if(famille)canvas.dataset.tripoFamille=component;
+     else canvas.dataset.tripoMedecin=component;
+     if(!body.uniform&&soignante){
+       body.uniform=accessories(body.bones,true,!!p.screen,true);
+       body.uniform.scale.set(.78,.79,.711);
+       body.uniform.position.set(0,-.004,-.004)
+     }
+   }
    if(!body){body=rig(role,p.screen);pool.set(key,body)}
    if(body.root.parent)continue;
    const replaced=p.replace||p.root.children.slice();
    for(const m of replaced)if(m.visible&&m!==p.telephone?.()){m.visible=false;saved.push(m)}
-   body.set(p,t,still);
+   body.set(p,t,still,sound.speaker===role||(!sound.speaker&&p.talking?.()),canvas);
    p.root.add(body.root);used.push([p,body,key]);
  }
  canvas.dataset.equipe=used.map(u=>u[2]).join(',');

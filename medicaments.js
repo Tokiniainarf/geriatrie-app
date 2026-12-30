@@ -177,7 +177,7 @@ Propranolol|Propranolol Accord|65135519|Bêtabloquant|Bradycardie, hypotension e
  index();
  // Les compléments du module spécialisé sont des données locales, y compris hors connexion.
  const ready=Promise.all([import('./neurogarde/src/armoire.js'),import('./neurogarde/src/paliers.js')]).then(([{cabinet},{dosage}])=>{
-   for(const m of cabinet)records.push({dci:m.dci,brand:m.brand,family:classes[m.f],f:m.f,url:m.url,form:m.form,use:dosage[m.id][0],risk:m.risk,watch:dosage[m.id][4],details:dosage[m.id].slice(1,4),warning:m.warn});
+   for(const m of cabinet)records.push({key:m.id,dci:m.dci,brand:m.brand,family:classes[m.f],f:m.f,url:m.url,form:m.form,use:dosage[m.id][0],risk:m.risk,watch:dosage[m.id][4],details:dosage[m.id].slice(1,4),warning:m.warn});
    index();loaded=true;
  }).catch(()=>{failed=true});
  const field=(title,text)=>text?`<div><dt>${e(title)}</dt><dd>${g(text)}</dd></div>`:'';
@@ -186,6 +186,7 @@ Propranolol|Propranolol Accord|65135519|Bêtabloquant|Bradycardie, hypotension e
    return `<article class="drugBody"><dl>${field('Utilisation · exemple',m.use)}${field('Risque à retenir',m.risk)}${field('À vérifier',m.watch)}</dl>
    ${links?`<aside class="noteTrap"><b>Interactions à connaître · exemples</b><ul>${links}</ul></aside>`:''}
    ${m.details?`<details class="readDetail"><summary>Repères de dose pour cette indication</summary><dl>${field('Présentation',m.form)}${field('Départ',m.details[0])}${field('Évolution',m.details[1])}${field('Limites',m.details[2])}${field('Précautions',m.warning)}</dl></details>`:''}
+   ${m.dci==='Morphine'?'<a class="rxLink" href="neurogarde/index.html#morphine">Visualiser la titration de la morphine →</a>':m.key?`<a class="rxLink" href="neurogarde/index.html#posologie:${m.key}">Travailler la posologie de ${e(m.brand)} →</a>`:''}
    ${window.EvcReperes?.medLinks(m.dci)||''}
    <div class="drugLink"><span>Vérifier la forme, l’indication et la dose pour le patient dans le RCP de la spécialité.</span>
    <a target="_blank" rel="noopener" href="${e(m.url)}">${supplements[m.dci]?'RCP · exemple oral':'Fiche officielle · présentation de référence'} ↗</a>
@@ -197,7 +198,11 @@ Propranolol|Propranolol Accord|65135519|Bêtabloquant|Bradycardie, hypotension e
   if(!target||!sel)return;
   const filter=sel.value,words=query.split(' ');
   const practice=document.querySelector('#vMeds .rxPractice');
-  if(practice)practice.hidden=filter!=='psy';
+  if(practice){
+   practice.hidden=false;
+   practice.textContent='Psychotropes · Cartes, défis et préparations →';
+   practice.href='neurogarde/index.html#topic:psy';
+  }
   const matches=records.filter(m=>(!filter||filter===m.family||filter==='urgent'&&m.acute||filter==='psy'&&m.f<5)&&words.every(w=>m.keys.includes(w)));
   const rank=m=>simplify(m.dci)===query?0:m.names.startsWith(query)?1:m.names.includes(query)?2:3;
   if(query)matches.sort((a,b)=>rank(a)-rank(b));

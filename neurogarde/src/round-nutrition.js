@@ -158,7 +158,7 @@ export const nutritionRounds={
    'Mesurer immédiatement la glycémie capillaire. Après insuline-glucose IV, poursuivre les contrôles rapprochés pendant au moins six heures selon le protocole et les prolonger si besoin, notamment en cas d’hypoglycémie.',
    'La perfusion de glucose initiale n’élimine pas le risque d’hypoglycémie retardée après insuline, particulièrement lors d’une insuffisance rénale.',
    'Les sueurs sont apparues après une intervention pouvant faire chuter la glycémie.','La diurèse n’explique pas à elle seule les sueurs soudaines.',
-   {duration:2960,play:'Lecture de la glycémie',value:'0,52',mood:'sick'}),
+   {indice:'sueur',duration:2960,play:'Lecture de la glycémie',value:'0,52',mood:'sick'}),
  R('lit/obs','Au même moment','Glycémie 0,52 g/L. Louis respire mais est trop somnolent pour avaler. L’équipe d’urgence est présente et la voie veineuse fonctionne.',
    'Comment corriger cette hypoglycémie en sécurité ?',
    'Glucose IV selon protocole, surveillance vitale puis contrôle glycémique rapide|Faire avaler un jus sucré à la paille|Réinjecter de l’insuline avant le contrôle',

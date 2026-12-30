@@ -36,7 +36,7 @@ a[hidden]{display:none}a{display:inline-block;text-decoration:none;padding:12px 
      setTimeout(fail,120000);
    });
    const channel=new MessageChannel();
-   const receipt=new Promise((ok,fail)=>{channel.port1.onmessage=e=>e.data?.reader==='2384f9ef0373:c7dc0db0c4b1:e3efa17ea908'?ok():fail();setTimeout(fail,4500)});
+   const receipt=new Promise((ok,fail)=>{channel.port1.onmessage=e=>e.data?.reader==='2384f9ef0373:c060cfdc8c91:e3efa17ea908'?ok():fail();setTimeout(fail,4500)});
    w.postMessage({type:'edition'},[channel.port2]);await receipt;
    location.replace(target.href);
  }catch{link.hidden=false;status.textContent='Mise à jour non confirmée. Tu peux reprendre la version disponible et réessayer en ligne.'}

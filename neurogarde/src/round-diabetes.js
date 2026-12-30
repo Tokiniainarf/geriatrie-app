@@ -88,7 +88,7 @@ export const diabetesRounds={
    'Mesurer sans délai la glycémie capillaire lors des symptômes et contrôler les fonctions vitales. Une valeur de 0,49 g/L avec ces signes impose une correction immédiate et une alerte médicale.',
    'Une glycémie normale le matin n’exclut pas un épisode ultérieur. Une HbA1c ne renseigne pas sur la valeur au moment des symptômes.',
    'Ce marqueur décrit plusieurs semaines passées.','Les signes actuels nécessitent une évaluation immédiate.',
-   {duration:2960,play:'Lecture au lit de Mireille',mood:'sick',value:'0,49'}),
+   {indice:'sueur',duration:2960,play:'Lecture au lit de Mireille',mood:'sick',value:'0,49'}),
  R('lit/mesure','Après le resucrage oral et l’alerte','Contrôle à 15 minutes à 0,87 g/L. Les sueurs ont cessé. La prise accidentelle de gliclazide à libération modifiée est confirmée.',
    'Quelle conduite malgré l’amélioration ?',
    'Avis médical urgent et surveillance prolongée en milieu adapté pour risque de récidive|Arrêt des contrôles jusqu’au lendemain|Réintroduire le gliclazide au coucher',

@@ -3,6 +3,10 @@
 const appViews=new Map([...document.querySelectorAll('main .view')].map(v=>[v.id.slice(1).toLowerCase(),v]));
 let navigating=false,personal=false,previousFocus=null,liveVoice=null;
 function putRoute(params={},replace=false){
+  if(params.serie&&params.mode==='feed'){
+   const from=new URL(location.href).searchParams.get('depuis');
+   if(['annales','accueil'].includes(from))params.depuis=from;
+  }
   if(navigating)return;
   const url=new URL(location.href);url.search='';url.hash='';
   for(const [k,v] of Object.entries(params))if(v!=null&&v!=='')url.searchParams.set(k,v);
@@ -111,12 +115,29 @@ function showCh(id,locationInChapter){
  sw('ch',{chapter:n,locationInChapter});
 }
 function goBack(){
+ const args=new URLSearchParams(location.search);
+ if(S.view==='feed'&&args.get('depuis')==='annales'){
+  const s=EvcAnnals.resolve(args.get('serie')),index=Number(args.get('question'));
+  if(s&&!s.href)return sw('annales',{session:s.id,index:Number.isInteger(index)&&s.rows[index-1]?index:1,replace:true});
+ }
+ if(S.view==='feed'&&args.get('depuis')==='accueil')return sw('home',{replace:true});
  if(history.state?.evcDepth>0)return history.back();
  if(S.view==='synth'&&Fiches.current)return Fiches.back();
  sw(S.view==='ch'?'library':'home',{replace:true});
 }
+function trainingStrip(){
+ return `<nav class="rxDirect" aria-label="Entraînement aux médicaments">
+  <a href="neurogarde/index.html#match"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h3c6 0 6 14 12 14h3m-3-3 3 3-3 3M3 19h3c6 0 6-14 12-14h3m-3-3 3 3-3 3"/></svg>Jeu des flèches</a>
+  <a href="neurogarde/index.html#posologie"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 8 8 8M4 13l9-9a5 5 0 0 1 7 7l-9 9a5 5 0 0 1-7-7Z"/></svg>Posologies</a>
+  <a href="neurogarde/index.html#prescription"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H5v18h14V3h-3M8 2h8v4H8zM9 11h6m-6 5h6"/></svg>Prescription</a>
+  <a href="neurogarde/index.html#morphine"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19h6v-5h6V9h6V4M15 4h6v6"/></svg>Morphine</a>
+ </nav>`;
+}
 function renderHome(){
  WorkspaceUI.renderHome();
+ const parent=document.querySelector('#vHome .ws-welcome');
+ if(parent&&!document.getElementById('evcAnimatedHome'))parent.insertAdjacentHTML('afterend','<div id="evcAnimatedHome"></div>');
+ window.EvcAnnals?.animatedHome?.();
  const id=getValue('g_last_chapter');
  if(!APP_DATA.chapters.some(ch=>ch.id===id))return;
  const mark=storedChapterPlace(+id.slice(2));
@@ -814,7 +835,7 @@ function practice(view,number){
  const prompt=active&&detail?detail.consigne:Fiches.cards[n-1][6];
  const answer=active&&detail?detail.correction:[Fiches.cards[n-1][7]];
  showPanel(view,active?'Exercices par chapitre':'Cartes de révision',
- `<select id="practiceSelect" aria-label="Choisir le chapitre" onchange="practice('${view}',+this.value)">${GuideEVC.map(([name],i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>${i+1} · ${esc(name)}</option>`).join('')}</select>
+ `${active?trainingStrip():''}<select id="practiceSelect" aria-label="Choisir le chapitre" onchange="practice('${view}',+this.value)">${GuideEVC.map(([name],i)=>`<option value="${i+1}" ${i+1===n?'selected':''}>${i+1} · ${esc(name)}</option>`).join('')}</select>
  <article class="guideQuiz"><small>${active?'Question type EVC':'Chapitre '+n} · ${esc(g[0])}</small>
  ${active&&detail?'<p>'+esc(detail.situation)+'</p>':''}
  <h2>${esc(prompt)}</h2>
@@ -932,6 +953,10 @@ function boot(){
   const button=nav[i+1],icon=document.querySelector('[data-workspace-view="'+view+'"] svg').cloneNode(true);
   button.dataset.v=view;button.onclick=()=>sw(view);button.querySelector('span').textContent=name;button.querySelector('svg').replaceWith(icon);
  });
+ const meds=document.querySelector('#vMeds .rxTools');
+ meds.insertAdjacentHTML('beforebegin',trainingStrip());
+ const play=document.querySelector('#vHome .ng');
+ play.insertAdjacentHTML('afterend','<div class="rxHome"><a href="neurogarde/index.html#topic:psy">Psychotropes et doses <span>Tous les jeux →</span></a>'+trainingStrip()+'</div>');
  // Les autres raccourcis sont déjà dans la barre du bas sur mobile.
  const media=document.querySelector('#vHome .directMedia');
  media.replaceChildren(...[['feed','Feed'],['podcasts','Podcasts'],['presentations','Présentations'],['scores','Scores']].map(([view,label])=>{

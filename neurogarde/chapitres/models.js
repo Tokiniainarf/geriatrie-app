@@ -1,3 +1,4 @@
+import {lattice} from './trabecules.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -187,6 +188,27 @@ function tissues(root,kind,index){
     pins=[set('Bourgeonnement',0,.03,.591),set('Berge',.714,.62,.593)]
    }else pins=[set('Muscle exposé',0,-.389,.641),set('Berge',.705,.59,.63)];
  }
+ // Le curseur inspecte le contour du même exemple, sans transformer un stade en un autre.
+ if(kind==='layers'){
+   const tip=group(root);
+   const edge=new T.Mesh(new T.TorusGeometry(.078,.022,10,32),new T.MeshBasicMaterial({color:0x102d45}));
+   const ring=new T.Mesh(new T.TorusGeometry(.078,.012,10,32),new T.MeshBasicMaterial({color:0xf2fffd}));
+   ring.position.z=.021;tip.add(edge,ring);
+   const probe={label:'Tissu au repère',min:'Berge gauche',max:'Berge droite',start:50,read(t){
+     const x=(t-.5)*2.48,mask=stage===4&&abs(x)<.79;
+     const py=mask?.697:cut(x,F);
+     tip.position.set(x,py,F+.097);
+     if(mask)return 'Fond masqué · non classable';
+     if(stage===0&&abs(x)<.583)return 'Rougeur sur peau intacte';
+     if(py>=.675)return 'Peau intacte';
+     if(py>levels[3])return 'Bord épidermique';
+     if(py>=levels[2])return 'Derme exposé';
+     if(py>=levels[1])return 'Graisse visible';
+     return 'Muscle exposé';
+   }};
+   probe.read(.5);
+   return {pins,move,pitch,h,w,up,yaw:-.188,probe}
+ }
  return {pins,move,pitch,h,w,up,yaw:press?-.159:-.288};
 }
 
@@ -210,82 +232,10 @@ function heel(root,index){
  };
  return{pins,move,yaw:-.203,pitch:.169,up:.116,w:4.91,h:3.776}
 }
-function lattice(p,mode,fr){
- const beams=group(p),shell=group(p),grid=[];
- let seed=873,rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- for(let y=0;y<6;y++){
-   grid[y]=[];
-   for(let z=0;z<3;z++){
-    grid[y][z]=[];
-    for(let i=0;i<8;i++){
-     const x=-1.21+2.42*i/7;
-     grid[y][z][i]=[x+(i>0&&i<7?(rand()-.5)*.24:0),-1+y*.4+((y&&y<5)?(rand()-.5)*.243:0),-.557+.515*z+(rand()-.5)*.152]
-    }
-   }
- }
- const nodes=[],struts=[],edges=new Map();
- function link(a,b,main=false){
-   const loss=rand(),r=(main?.068:.052)*(.66+rand()*.63);
-   const bone=rod(beams,main?0xffdda1:0xe9a866,a,b,r,.73+rand()*.49);
-   const strength=main?.116:.48;
-   struts.push([bone,loss,strength,a,b]);for(const pt of [a,b]){let es=edges.get(pt)||[];es.push(bone);edges.set(pt,es)}
- }
- for(let y=0;y<6;y++)for(let z=0;z<3;z++)for(let x=0;x<8;x++){
-   const a=grid[y][z][x];
-   if(y!==5)link(a,grid[y+1][z][x],true);
-   if(x<7&&rand()>.154)link(a,grid[y][z][x+1]);
-   if(z<2&&rand()>.176)link(a,grid[y][z+1][x]);
-   if(x<7&&y<5&&rand()>.628)link(a,grid[y+1][z][x+1]);
-   if(z<2&&y<5&&rand()>.736)link(a,grid[y+1][z+1][x]);
-   const radius=.061+.022*rand(),node=ball(beams,0xfada9d,...a,radius,radius*1.16,radius,9);
-   nodes.push([node,radius,a]);
- }
- const walls=[];
- for(const s of [-1,1]){
-  const side=box(shell,0xffe6bc,s*1.298,0,-.093,.24,2.088,1.489,.039);
-  const lip=box(shell,0xe8c08f,s*1.425,0,-.093,.036,2.086,1.49,.018);
-  walls.push({s,side,lip});
- }
- const back=box(shell,0xdeab71,0,0,-.743,2.492,2.075,.199,.026);
- const outside=box(shell,0xfae3b4,0,0,-.856,2.83,2.09,.05,.024);
- const edge=box(shell,0xd1a66e,0,-1.035,-.074,2.78,.057,1.441,.022);
- shell.visible=fr||mode!==2;beams.visible=fr||mode!==1;
- const pins=[];
- if(shell.visible)pins.push(set('Corticale',1.301,.32,.599));
- if(beams.visible)pins.push(set('Travées',...grid[3][2][2]));
- if(fr&&mode===1)pins.push(set('Connexion perdue',.18,-.32,.405));
- const move=t=>{
-   const a=fr&&mode===1?t:0;
-   const thick=1-a*.644;
-   for(const {s,side,lip} of walls){
-     side.scale.x=thick;side.position.x=s*(1.412-.12*thick);
-   }
-   back.scale.z=thick;back.position.z=-.843+thick*.1;
-   for(let [o,r] of nodes)o.scale.setScalar(r*(1-.574*a));
-   for(let [b,l,strength] of struts){
-     let r=(1-.543*a)*(1-smooth(a,l/strength*.835,l/strength*.835+.128));
-     b.visible=r>.051;b.scale.set(r,1,r)
-   }
-   // Suppress entirely disconnected floating pieces when bridges disappear.
-   let linked=new Set([...(grid[0].flat()),...(grid[5].flat())]);
-   grid.forEach(r=>r.forEach(row=>{linked.add(row[0]);linked.add(row[7])}));
-   for(let prior=-1;linked.size!==prior;){
-     prior=linked.size;
-     for(let [b,l,strength,start,end] of struts)if(b.visible&&(linked.has(start)||linked.has(end))){linked.add(start);linked.add(end)}
-   }
-   for(let [b,l,strength,a] of struts)if(!linked.has(a))b.visible=false;
-   for(const [node,r,a] of nodes)node.visible=linked.has(a)&&edges.get(a)?.some(o=>o.visible);if(fr&&mode)pins[2].hide=a<.917;
- };
- if(fr&&mode===1){
-  const best=struts.filter(([o,l,s])=>l<s*.85&&o.position.z>.273).sort(([a],[b])=>a.position.distanceTo(v(.4,-.314,.444))-b.position.distanceTo(v(.4,-.314,.444)))[0][0];
-  pins[2].at=best.position.toArray();
- }
- return{pins,move,yaw:-.397,pitch:.322,w:4.224,h:3.828,up:-.061};
-}
 function femur(root,mode){
  const bone=anatomy(T);root.add(bone);
- const axis=v(.789,-.563,-.155).normalize(),u=axis.clone().cross(v(0,0,-1)).normalize(),z=axis.clone().cross(u).normalize();
- const base=v(-.353,.374,.134),ray=new T.Raycaster(),trace=[];
+ const axis=(mode===2?v(.597,-.798,-.016):v(.789,-.563,-.155)).normalize(),u=axis.clone().cross(v(0,0,-1)).normalize(),z=axis.clone().cross(u).normalize();
+ const base=mode===2?v(.477,-.195,.017).addScaledVector(axis,-.46):v(-.353,.374,.134),ray=new T.Raycaster(),trace=[];
  for(let i=0;i<=72;i++){
   const t=i*PI/36,depth=.46+.034*cos(t)+.008*sin(6*t)+.005*sin(11*t);
   const out=u.clone().multiplyScalar(cos(t)).addScaledVector(z,sin(t));
@@ -293,12 +243,12 @@ function femur(root,mode){
   const hit=ray.intersectObject(bone,false)[0];
   if(hit)trace.push(hit.point.addScaledVector(out,.007).toArray())
  }
- const line=pipe(root,0xe2413f,trace,.016,96,7);line.visible=mode===1;
+ const line=pipe(root,0xe2413f,trace,.016,96,7);line.visible=mode!==0;
  const pins=[set('Tête',-.402,.458,.444),set(mode===1?'Trait cervical':'Col',-.056,.025,.31),set('Grand trochanter',.699,.195,.136)];
  if(mode===2){
-   const c=ring(root,0xff9556,.698,.174,.26,.245,.014);c.scale.x=.892;c.scale.y=1.09;
+   pins[2].at=trace.reduce((p,q)=>p[2]>q[2]?p:q);
  }
- const move=t=>{line.geometry.setDrawRange(0,42*Math.round(96*t));if(mode===1)pins[1].caption=t>.55?'Trait cervical':'Col'};
+ const move=t=>{line.geometry.setDrawRange(0,42*Math.round(96*t));if(mode===1)pins[1].caption=t>.55?'Trait cervical':'Col';if(mode===2)pins[2].caption=t>.35?'Trait trochantérien':'Trochanter'};
  return{pins,move,pitch:.064,yaw:-.21,w:2.779,h:3.038,up:-.385};
 }
 export function create(root,model,opt,n){

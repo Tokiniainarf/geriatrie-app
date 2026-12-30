@@ -1,3 +1,9 @@
+import {sound} from './dialogues.js';
+import {acoustique} from './acoustique.js';
+import {service} from './chambre.js';
+import {comparaison} from './indices.js';
+const parts={};let decorService;
+import {planPatient} from './modeles-tripo.js';
 import {personnage,renderEquipe} from './equipe.js';
 import {readyPatient,paint as renderPatient} from './patients.js';
 import {anatomicalFoot,addFinding} from './foot-model.js';
@@ -105,24 +111,25 @@ function setTime(id,step){
 }
 function surroundings(p){
  room.background=new T.Color(0xc9eeff);room.fog=new T.Fog(0xd9f4ff,10,26);
- box(p,0xc1dbdd,0,-.11,1,34,.2,28);for(let i=-6;i<8;i++){box(p,0xcde3e5,i*1.25,0,2,.009,.006,15);box(p,0xcde3e5,0,0,i*1.25,23,.006,.009)}
+ box(p,0xd3c4b2,0,-.11,1,34,.2,28);for(let i=-6;i<8;i++){box(p,0xc8bcac,i*1.25,0,2,.009,.006,15);box(p,0xc8bcac,0,0,i*1.25,23,.006,.009)}
  let z=-2.24;
- for(const [a,w,y,h] of [[4.5,12,4,10],[-8.75,6,4,10],[-3.625,4.25,.57,1.14],[-3.625,4.25,6,3]]){
- box(p,0xe8f5f7,a,y,z,w,h,.22)}
- for(let [a,w] of [[4.5,12],[-8.75,6]]){
- box(p,0x92d6d2,a,.8,z+.118,w,1.6,.02);box(p,0x7ababf,a,1.58,z+.16,w,.055,.08);box(p,white,a,1.65,z+.168,w,.085,.1,.02)}
- box(p,0x9bd5d3,-3.625,.565,z+.119,4.25,1.13,.03);box(p,0x6199a7,0,.08,z+.157,25,.16,.12);
+ for(const [a,w,y,h] of [[.79,4.58,4,10],[7.665,5.67,4,10],[3.955,1.75,6.905,6.35],[-8.75,6,4,10],[-3.625,4.25,.57,1.14],[-3.625,4.25,6,3]]){
+ box(p,0xefe9df,a,y,z,w,h,.22)}
+ for(let [a,w] of [[.79,4.58],[7.665,5.67],[-8.75,6]]){
+ box(p,0x92b7b4,a,.8,z+.118,w,1.6,.02);box(p,0x886445,a,1.58,z+.16,w,.055,.08);box(p,white,a,1.65,z+.168,w,.085,.1,.02)}
+ box(p,0x92b7b4,-3.625,.565,z+.119,4.25,1.13,.03);box(p,0x536e71,-4.71,.08,z+.157,15.46,.16,.12);box(p,0x536e71,8.765,.08,z+.157,7.77,.16,.12);
  // Window and the trees beyond it
- const window=group(p,-3.625,2.80,z+.15);
+ const paysage=parts.paysage=group(p);
+ const window=parts.window=group(p,-3.625,2.80,z+.15);
  for(let i of [-1,0,1])box(window,white,i*2.12,0,0,.09,3.55,.19,.015);
  for(let i of [-1,1])box(window,white,0,i*1.69,0,4.38,.13,.2,.02);
  box(window,white,0,.64,0,4.3,.07,.07);box(window,ivory,0,-1.69,.09,4.75,.12,.52,.034);
  let sk=paint(32,512,(g,w,h)=>{let l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,'#52beef');l.addColorStop(.66,'#c7f5ff');l.addColorStop(1,'#fdffff');g.fillStyle=l;g.fillRect(0,0,w,h)});
- plane(p,sk,-6,2,-10,28,12);
- for(let i=0;i<21;i++){let x=-13+i*.65, h=1+rand()*2.2;box(p,[0xadd7eb,0xe9f7fe,0x88cce4][i%3],x,h*.5,-7,.6,h,.6,.025);for(let j=0;j<3;j++)box(p,0x91c5da,x,h-.18-j*.29,-6.69,.35,.1,.02)}
- for(let i=0;i<55;i++){let r=.38+rand()*.6;ball(p,[0x72c886,0x88d984,0x57bc9a,0xbce988][i%4],-9+rand()*8,rand()*1.55,-4-rand()*1.4,r,r*1.2,r,12)}
- for(let i=0;i<2;i++){let c=group(p,i?-1.57:-5.72,0,z+.46);
- for(let j=0;j<6;j++){let obj=box(c,j%2?0x67c9cd:0x84dddc,(j-2.5)*.136,2.66,.08*cos(pi*j),.21,4.23,.19,.094);obj.castShadow=false}
+ plane(paysage,sk,-6,2,-10,28,12);
+ for(let i=0;i<21;i++){let x=-13+i*.65, h=1+rand()*2.2;box(paysage,[0xadd7eb,0xe9f7fe,0x88cce4][i%3],x,h*.5,-7,.6,h,.6,.025);for(let j=0;j<3;j++)box(paysage,0x91c5da,x,h-.18-j*.29,-6.69,.35,.1,.02)}
+ for(let i=0;i<55;i++){let r=.38+rand()*.6;ball(paysage,[0x72c886,0x88d984,0x57bc9a,0xbce988][i%4],-9+rand()*8,rand()*1.55,-4-rand()*1.4,r,r*1.2,r,12)}
+ for(let i=0;i<2;i++){let c=group(paysage,i?-1.64:-5.72,0,z+.46);
+ for(let j=0;j<6;j++){let obj=box(c,j%2?0x618f96:0x77a5a9,(j-2.5)*.136,2.66,.08*cos(pi*j),.21,4.23,.19,.094);obj.castShadow=false}
  box(c,0x4caeb7,0,1.98,.02,.94,.18,.39,.07)}
  garden(p,-3.24,1.18,-1.96,.89);
  // Artwork
@@ -137,17 +144,18 @@ function surroundings(p){
  rod(minuteHand,navy,[0,0,.114],[0,.266,.114],.014);
  ball(cl,0xfd845e,0,0,.131,.036);setTime('',0);
  // oxygen, call station and service rail
- let cab=group(p,0,2.21,z+.25);
+ let cab=parts.cab=group(p,0,2.21,z+.25);
  box(cab,0x9cbacb,0,0,0,2.8,.4,.08,.04);box(cab,white,0,.033,.055,2.82,.38,.105,.04);
  box(cab,0xacc5cf,0,-.094,.12,2.73,.019,.02);
  for(let i=0;i<6;i++){let x=-1.16+i*.455;box(cab,0xe1ecf3,x,.065,.114,.252,.214,.044,.02);cyl(cab,[0xf1ad4f,0x2db5a8,navy,white,white,0xf48276][i],x,.066,.148,.081,.05).rotation.x=pi/2;ball(cab,0x728498,x,.065,.18,.035,.035,.009)}
  box(p,0xc7dce5,0,3.08,-2,2.09,.15,.28,.05);box(p,0xfffcde,0,3.025,-1.935,2.04,.071,.21,.03);
  for(let x of [-1.79,1.81]){
- let table=group(p,x,.03,x<0?-.18:-.52);if(x>0)sideTable=table;
+ let table=group(p,x,.03,x<0?-.18:-.52);if(x>0)sideTable=table;else parts.support=table;
+ const cupboard=group(table);if(x>0)parts.side=cupboard;
  shade(table,0,0,0,2,1.5,.57);
- for(let k of [-1,1])for(let t of [-1,1]){cyl(table,0x395575,.4*k,.125,t*.306,.105,.093).rotation.z=pi/2;box(table,metal,.4*k,.216,t*.306,.07,.1,.1)}
- box(table,0xe4f1f8,0,.755,0,.98,1.06,.806,.077);box(table,wood,0,1.31,0,1.07,.116,.893,.04);
- for(let i=0;i<3;i++){box(table,i===2?0x6ac4ca:white,0,.427+i*.335,.417,.895,.296,.067,.028);box(table,i===2?white:0x9eb7c9,0,.464+i*.335,.476,.32,.045,.055,.019)}
+ for(let k of [-1,1])for(let t of [-1,1]){cyl(cupboard,0x395575,.4*k,.125,t*.306,.105,.093).rotation.z=pi/2;box(cupboard,metal,.4*k,.216,t*.306,.07,.1,.1)}
+ box(cupboard,0xe4f1f8,0,.755,0,.98,1.06,.806,.077);box(cupboard,wood,0,1.31,0,1.07,.116,.893,.04);
+ for(let i=0;i<3;i++){box(cupboard,i===2?0x6ac4ca:white,0,.427+i*.335,.417,.895,.296,.067,.028);box(cupboard,i===2?white:0x9eb7c9,0,.464+i*.335,.476,.32,.045,.055,.019)}
  if(x>0){garden(table,.16,1.373,-.107,1.05);cyl(table,0x50c4c7,-.242,1.49,.126,.112,.23);cyl(table,ivory,-.242,1.608,.126,.11,.013);ring(table,0x50c4c7,-.35,1.51,.126,.069,.021)}
  }
  let iv=infusion=group(p,1.38,0,-.56);cyl(iv,metal,0,1.72,0,.028,3.38);cyl(iv,0x638d9a,0,1.18,0,.041,1.86);cyl(iv,teal,0,2.13,0,.054,.14);
@@ -158,52 +166,57 @@ function surroundings(p){
 }
 function cross(p,x,y,z,w,c){box(p,c,x,y,z,w,w*.32,.017,.007);box(p,c,x,y,z+.001,w*.32,w,.017,.007)}
 function makeMonitor(p){
- let m=monitor=group(p,-1.812,1.405,-.07);m.rotation.y=.52;
- shade(m,0,0,0,1.25,.65,.56);box(m,0x476581,0,.01,0,.63,.1,.32,.04);box(m,gray,0,.16,0,.173,.33,.2,.03);
- box(m,0x46647a,0,.654,0,1.31,.989,.271,.098);box(m,white,0,.669,.046,1.34,1,.234,.081);box(m,0x25394f,0,.693,.14,1.263,.84,.098,.053);
- screenTex=paint(480,298,(g)=>screenMap=g);plane(m,screenTex,0,.69,.191,1.149,.714);
- for(let i=0;i<4;i++){ball(m,[aqua,0x48a8d1,0xfdaa5b,0xb6cbd7][i],-.47+i*.109,.218,.153,.033,.024,.021)}
- cyl(m,0x89a6b0,.5,.217,.165,.04,.028).rotation.x=pi/2;
- pipe(m,0x597686,[[.63,.536,0],[.77,.385,0],[.807,-.02,.16],[1.019,-.2,.268],[1.28,-.04,.51]],.017);
+ let m=monitor=group(p,-1.812,1.405,-.07);m.rotation.y=.52;const old=parts.scope=group(m);
+ shade(old,0,0,0,1.25,.65,.56);box(old,0x476581,0,.01,0,.63,.1,.32,.04);box(old,gray,0,.16,0,.173,.33,.2,.03);
+ box(old,0x46647a,0,.654,0,1.31,.989,.271,.098);box(old,white,0,.669,.046,1.34,1,.234,.081);box(old,0x25394f,0,.693,.14,1.263,.84,.098,.053);
+ screenTex=paint(960,596,(g)=>{g.scale(2,2);screenMap=g});screenTex.map.generateMipmaps=false;screenTex.map.minFilter=T.LinearFilter;parts.screen=plane(m,screenTex,0,.69,.191,1.149,.714);
+ for(let i=0;i<4;i++){ball(old,[aqua,0x48a8d1,0xfdaa5b,0xb6cbd7][i],-.47+i*.109,.218,.153,.033,.024,.021)}
+ cyl(old,0x89a6b0,.5,.217,.165,.04,.028).rotation.x=pi/2;
+ pipe(old,0x597686,[[.63,.536,0],[.77,.385,0],[.807,-.02,.16],[1.019,-.2,.268],[1.28,-.04,.51]],.017);
 }
 function monitorUpdate(t){
- let g=screenMap;g.fillStyle='#12263a';g.fillRect(0,0,480,298);
- g.lineWidth=1;g.strokeStyle='#193449';g.beginPath();for(let x=0;x<480;x+=20){g.moveTo(x,0);g.lineTo(x,298)}for(let i=0;i<298;i+=20){g.moveTo(0,i);g.lineTo(480,i)}g.stroke();
- for(let i=0;i<3;i++){
- let color=['#66fcae','#5adeff','#ffc86e'][i];g.fillStyle=g.strokeStyle=color;let y=i*96;
- g.font='bold 20px Arial';g.fillText(['ECG','SpO₂','PA'][i],14,y+23);g.font='bold '+(i===2?43:68)+'px Arial';g.fillText([vitals[0],vitals[3],vitals[1]+'/'+vitals[2]][i],321,y+74,150);
- g.beginPath();g.lineWidth=4;g.lineJoin='round';
- for(let j=0;j<298;j++){let k=(j*.024-t*vitals[0]/60+9999)%1;
- let v=i===0?-.12*Math.exp(-((k-.23)**2)*400)+.22*Math.exp(-((k-.35)**2)*1800)-Math.exp(-((k-.414)**2)*1300)+.4*Math.exp(-((k-.47)**2)*1000)-.216*Math.exp(-((k-.75)**2)*110):i===1?.4*sin(k*2*pi)+.2*cos(k*4*pi):.24*sin(k*2*pi);
- g.lineTo(j+11,y+60+v*42)}g.stroke()}
- screenTex.map.needsUpdate=true;
+ scope??=monitorView({T,monitor,screenMap,screenTex,webgl:engine?.isWebGLRenderer});
+ // Le cinquième nombre du scénario est une température, jamais une PAM.
+ scope.pouls(t,vitals.slice(0,4))
 }
 function makeBed(p){
- let b=group(p,0,0,0);shade(b,0,.01,1.26,3.95,6,.63);shade(b,0,.013,1.2,2.7,4.2,.36);
- box(b,0x8ca8ba,0,.405,1.35,1.96,.19,3.51,.09);
- for(let i of [-1,1]){for(let j of [-.235,2.91]){let wh=group(b,i*.881,.22,j);cyl(wh,0x283349,0,0,0,.166,.11).rotation.z=pi/2;cyl(wh,gray,0,0,0,.102,.127).rotation.z=pi/2;box(wh,white,0,.11,0,.203,.18,.124,.045);shade(wh,0,-.204,0,.42,.67,.75)}
- box(b,white,0,.622,1.55,1.31,.35,.256,.07).rotation.x=.5}
- box(b,0x4e758b,0,.823,1.43,2.45,.203,4.22,.102);box(b,white,0,.924,1.43,2.49,.193,4.26,.096);
- box(b,0xe6f4ff,0,1.102,1.43,2.347,.284,4.23,.136);
- box(b,0x88b6c4,0,1.55,-.682,2.46,1.61,.153,.08);box(b,white,0,1.55,-.627,2.45,1.61,.168,.08);
- box(b,0x53b5c3,0,1.678,-.527,2.18,1.06,.052,.034);
+ let b=group(p,0,0,0),frame=parts.bed=group(b),linen=parts.linen=group(b);shade(b,0,.01,1.26,3.95,6,.63);shade(b,0,.013,1.2,2.7,4.2,.36);
+ box(frame,0x8ca8ba,0,.405,1.35,1.96,.19,3.51,.09);
+ for(let i of [-1,1]){for(let j of [-.235,2.91]){let wh=group(frame,i*.881,.22,j);cyl(wh,0x283349,0,0,0,.166,.11).rotation.z=pi/2;cyl(wh,gray,0,0,0,.102,.127).rotation.z=pi/2;box(wh,white,0,.11,0,.203,.18,.124,.045);shade(wh,0,-.204,0,.42,.67,.75)}
+ box(frame,white,0,.622,1.55,1.31,.35,.256,.07).rotation.x=.5}
+ box(frame,0x4e758b,0,.823,1.43,2.45,.203,4.22,.102);box(frame,white,0,.924,1.43,2.49,.193,4.26,.096);
+ box(frame,0xe6f4ff,0,1.102,1.43,2.347,.284,4.23,.136);
+ box(frame,0x88b6c4,0,1.55,-.682,2.46,1.61,.153,.08);box(frame,white,0,1.55,-.627,2.45,1.61,.168,.08);
+ box(frame,0x53b5c3,0,1.678,-.527,2.18,1.06,.052,.034);
  for(let i of [-1,1]){
- let pillow=box(b,0xf9fcff,.404*i,1.891,-.265,1.111,1.383,.532,.245);pillow.rotation.x=-.265;pillow.rotation.z=-i*.112;
+ let pillow=box(linen,0xf9fcff,.36*i,1.866,-.234,.956,1.338,.502,.185);pillow.rotation.x=-.265;pillow.rotation.z=-i*.112;
  shade(b,.312*i,1.947,.127,.991,1.28,.27,true);
- let rail=group(b,i*1.198,0,.584);
+ let rail=group(frame,i*1.198,0,.584);
  box(rail,0x739ab0,0,1.06,.12,.151,.093,1.979,.04);box(rail,white,0,1.46,.1,.148,.158,1.964,.066);
  for(let j of [-.772,.006,.854])box(rail,white,0,1.245,j,.117,.436,.152,.04).rotation.x=.176;
  box(rail,0x56babe,.001,1.53,.1,.154,.061,1.693,.028);
  }
  // duvet follows the flexed knees
- const bedcloth=group(b,0,1.155,.692);
- function duvet(y,z,l,w,h,c){let g=new RoundedBoxGeometry(w,h,l,compact?3:5,.188);let attr=g.attributes.position;
- for(let i=0;i<attr.count;i++){let x=attr.getX(i),t=attr.getZ(i)+z;let fall=.15*Math.exp(-((t-.97)**2)*3)+.056*Math.exp(-((t-2.23)**2)*20);attr.setY(i,attr.getY(i)+fall+.03*cos(7*x+t)*cos(t*3)-.146*Math.pow(x,4)-.036*t)}
- g.computeVertexNormals();return mesh(bedcloth,g,c,0,y,z)}
- duvet(.113,1.403,2.84,2.257,.454,0x739eee);duvet(.153,.263,.54,2.284,.479,0x95bdff);duvet(.148,.452,.076,2.299,.521,0xd6e8ff);
+ // Les plis suivent les cuisses, le creux des tibias et les pieds.
+ const cover=new T.PlaneGeometry(1,1,compact?42:66,80),pos=cover.attributes.position;
+ const colors=[],h=T.MathUtils.smoothstep,teinte=new T.Color();
+ for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i)*1.927,r=Math.abs(x),v=.5-pos.getY(i);
+   const z=.324+.045*r*r+2.572*v;
+   const limb=(.358-.082*h(z,.86,1.312)+.083*h(z,1.31,1.61))*(1-h(z,1.67,2.273));
+   const along=1-h(r,.337,.82),tuck=h(v,0,.045);
+   const folds=.024*Math.sin(16*x+2*z)*Math.sin(4*z-.5)*(.13+.87*h(r,.21,.6))+.011*cos(30*r-4*z)*h(r,.38,.67);
+   const y=1.285+(limb*along+folds+.02*sin(5*z))*tuck-.14*h(r,.829,.971)-.13*h(z,2.68,2.96);
+   pos.setXYZ(i,x,y,z);
+   teinte.setHex(v<.127?0x9ec4d2:v<.147?0xf9f3df:v<.165?0x9ec4d2:0x557c9c);
+   colors.push(teinte.r,teinte.g,teinte.b)
+ }
+ cover.setAttribute('color',new T.Float32BufferAttribute(colors,3));cover.computeVertexNormals();
+ const duvet=new T.Mesh(cover,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+ duvet.receiveShadow=true;linen.add(duvet);
  shade(b,0,1.31,.539,1.63,.84,.52);
- box(b,white,0,1.158,3.55,2.48,.823,.151,.075);box(b,0x72b5c8,0,1.18,3.615,2.21,.538,.054,.024);
- let board=group(b,.456,1.19,3.674);box(board,0x315e84,0,0,0,.602,.736,.061,.025);box(board,white,0,-.021,.034,.53,.626,.015,.007);box(board,metal,0,.293,.059,.272,.125,.043,.015);cross(board,0,.137,.05,.135,aqua);for(let j=0;j<4;j++)box(board,0x9bb7c8,0,.011-j*.069,.056,.39,.02,.006)
+ box(frame,white,0,1.158,3.55,2.48,.823,.151,.075);box(frame,0x72b5c8,0,1.18,3.615,2.21,.538,.054,.024);
+ let board=group(linen,.398,1.185,3.274);board.scale.setScalar(.741);box(board,0x315e84,0,0,0,.602,.736,.061,.025);box(board,white,0,-.021,.034,.53,.626,.015,.007);box(board,metal,0,.293,.059,.272,.125,.043,.015);cross(board,0,.137,.05,.135,aqua);for(let j=0;j<4;j++)box(board,0x9bb7c8,0,.011-j*.069,.056,.39,.02,.006)
 }
 const looks=[
  [1,0xf5b48a,0xe3e1de,0x33b8ae,1],[0,0x935539,0xd4cad0,0x5680d5,0],[1,0xc98253,0xbab4b8,0x7962c1,0],[0,0xf6b589,0xdbdadb,0x3599ba,1],
@@ -239,8 +252,14 @@ function patient(idx,staff=null,relative=false){
  ball(dental,0x522736,0,0,0,.155,.095,.028);
  ball(dental,0xbd5c62,0,-.051,.019,.117,.034,.014);
  for(let j=0;j<6;j++)box(dental,ivory,(j-2.5)*.032,.041+.003*Math.abs(2.5-j),.021,.031,.043,.027,.01);
- ball(dental,0xe68b7c,.012,-.039,.028,.113,.02,.018);
- ball(dental,0xaa2f3d,.069,-.051,.045,.026,.015,.006);
+ // Crête gingivale au contact de l'appareil, dans l'axe du gros plan.
+ pipe(dental,0xe39285,[[-.112,-.039,.021],[-.059,-.049,.029],[0,-.054,.031],[.06,-.051,.029],[.111,-.037,.018]],.019);
+ for(let j=0;j<6;j++){
+   const k=j-2.5;
+   box(dental,0xffeee0,k*.03,-.031+.002*k*k,.024-.0008*k*k,.029,.026,.018,.006)
+ }
+ ball(dental,0xbc4d48,.069,-.053,.046,.023,.011,.003);
+ ball(dental,0xf5c1a8,.068,-.054,.049,.014,.006,.002);
  dental.visible=false;batch(dental);
  const build=builds[idx%builds.length];
  body.scale.x=build;head.scale.x=1/build;
@@ -375,7 +394,7 @@ function patient(idx,staff=null,relative=false){
  const lesion=addFinding(legs[0].bare,'sole');
  for(const leg of legs){
   leg.thigh.position.x*=build;leg.thigh.scale.x=build;
-  batch(leg.knee,leg.ankle,leg.swelling,red,lesion,leg.shoe,leg.foot)
+  batch(leg.knee,leg.ankle,leg.swelling,red,lesion,leg.shoe,leg.foot,leg.trousers,leg.cuff)
  }
  // Conserver les pivots et chaque signe clinique animé ou activable.
  for(let i=0;i<2;i++){
@@ -395,17 +414,49 @@ function patient(idx,staff=null,relative=false){
 let compareView=false,examPart=0;
 const restingTint=new T.MeshLambertMaterial({vertexColors:true});
 const pressureTint=new T.MeshLambertMaterial({vertexColors:true,color:0xfff1ee});
-const seatedCases=['fluid','pe','footDM','sugar','fragileDM','wardfall','strength','fear','stand','frail','home','heel','knee'];
+const seatedCases=['comfort','fluid','pe','footDM','sugar','fragileDM','wardfall','strength','fear','stand','frail','home','heel','knee'];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let fallWrap,steadyHands,propsExam,tissue,salon,cane,bedSet,props,chair,mat,plate,water,papers,contact,instruments,story='',sceneStart=0,examStart=0,visibleExam=0,procedure='',examMode='',lastScene='',storyStep=0;
 const clamp1=x=>clamp(x,0,1),smooth=x=>{x=clamp1(x);return x*x*(3-2*x)};
+// Comparaison des deux genoux découverts. Le relief de la rotule se
+// confond progressivement avec le récessus supérieur du côté gonflé.
+function examenGenou(leg,visible,skin){
+ const {thigh,trouserTop,trousers,cuff,swelling,side}=leg;
+ if(!swelling||swelling.visible===visible)return;
+ const e=side>0?1:0;
+ if(visible&&!leg.distal){
+   const distal=leg.distal=group(thigh);
+   const id=e?'volume':'temoin';
+   const nu=new T.Color(skin);
+   const ton=nu.clone().lerp(new T.Color(0xc97b6c),.16*e).getHex();
+   shape(distal,'ourlet',0x344c6b,[[-.399,.143,.152],[-.387,.156,.168],[-.361,.157,.171],[-.346,.146,.159]],28);
+   shape(distal,'susrotulien-'+id,ton,[[-.66,.038,.06],[-.609,.098+.015*e,.118+.011*e],
+    [-.56,.116+.02*e,.127+.016*e],[-.51,.115+.022*e,.119+.023*e],[-.461,.122+.013*e,.124+.018*e],
+    [-.40,.134,.144],[-.365,.143,.15],[-.335,.14,.146]],36);
+   shape(swelling,'genou-'+id,ton,[[-.5,.057,.058],[-.451,.069,.074],[-.364,.079,.084,-.006],
+    [-.296,.092,.102,-.017],[-.23,.106,.114,-.021],[-.179,.103,.111,-.013],[-.135,.098,.103],
+    [-.096,.098+.008*e,.106+.007*e],[-.061,.108+.014*e,.114+.014*e],[-.021,.12+.026*e,.118+.023*e],
+    [.019,.119+.029*e,.119+.024*e],[.055,.111+.031*e,.106+.033*e,-.005],[.082,.098+.031*e,.094+.03*e,-.012],
+    [.104,.076+.034*e,.08+.029*e,-.024],[.121,.054+.026*e,.061+.02*e,-.042],[.135+.01*e,.011,.014,-.063]],40,
+    (x,y,z,a)=>{
+      const front=Math.max(0,cos(a));
+      const patella=Math.exp(-((x/.057)**2)-((y-.002)/.062)**2);
+      const ligne=Math.exp(-((y+.058)**2)/.000072);
+      return [x,y,z+front*(patella*(.024-.017*e)-.0037*ligne+.003*sin(5*a)*Math.exp(-((y/.14)**2)))]
+    });
+ }
+ if(leg.distal)leg.distal.visible=visible;
+ trouserTop.scale.y=visible?.60:1;
+ cuff.visible=trousers.visible=!visible;
+ swelling.visible=visible
+}
 function limbs(root,gown,skin,shodOnly=false){
  const pair=[];
  for(const side of [-1,1]){
   const thigh=group(root,side*.178,0,0),knee=group(thigh,0,-.578,0);
-  shape(thigh,'thigh',navy,[[-.639,.116,.127],[-.57,.137,.144],[-.445,.143,.152],[-.184,.174,.181],[-.046,.18,.194],[.051,.15,.152],[.09,.024,.024]]);
-  shape(knee,'trouser',navy,[[-.431,.104,.112],[-.363,.11,.119],[-.205,.139,.148],[-.077,.129,.135],[.006,.138,.15],[.085,.106,.125],[.119,.024,.024]]);
-  cyl(knee,0x304b70,0,-.406,0,.12,.064,.115);
+  const trouserTop=shape(thigh,'thigh',navy,[[-.639,.116,.127],[-.57,.137,.144],[-.445,.143,.152],[-.184,.174,.181],[-.046,.18,.194],[.051,.15,.152],[.09,.024,.024]]);
+  const trousers=shape(knee,'trouser',navy,[[-.431,.104,.112],[-.363,.11,.119],[-.205,.139,.148],[-.077,.129,.135],[.006,.138,.15],[.085,.106,.125],[.119,.024,.024]]);
+  const cuff=cyl(knee,0x304b70,0,-.406,0,.12,.064,.115);
   const shoe=group(knee,0,0,0),foot=group(knee,0,0,0);
   cyl(shoe,ivory,0,-.461,0,.094,.095,.092);
   shape(shoe,'slipper',gown,[[-.62,0,0,.065],[-.62,.107,.194,.065],[-.597,.119,.22,.07],[-.554,.121,.211,.066],[-.522,.116,.184,.044],[-.471,.102,.136,.011],[-.457,.093,.092],[-.453,.036,.034]]);
@@ -420,8 +471,8 @@ function limbs(root,gown,skin,shodOnly=false){
   const ankle=group(knee,0,0,0);
   shape(ankle,'ankle',0x375273,[[-.465,.099,.108],[-.434,.128,.129],[-.392,.149,.153],[-.305,.158,.165],[-.211,.148,.157],[-.103,.121,.137],[-.087,.098,.112]]);
   const mark=ball(ankle,0x203651,0,-.336,.164,.043,.039,.007);
-  const swelling=ball(knee,0xc17b72,0,.002,.078,.199,.204,.155);swelling.visible=false;
-  pair.push({thigh,knee,side,ankle,mark,swelling,shoe,foot,bare})
+  const swelling=group(knee);swelling.visible=false;
+  pair.push({thigh,knee,side,ankle,mark,swelling,shoe,foot,bare,trouserTop,trousers,cuff})
  }
  return pair
 }
@@ -446,16 +497,16 @@ function decor(){
  rod(cane,wood,[-.6,0,0],[.6,0,0],.035);
  pipe(cane,navy,[[-.55,0,0],[-.65,0,0],[-.71,0,.08],[-.61,0,.23]],.053);
  ball(cane,navy,.6,0,0,.06,.055,.057);
- chair=group(props,0,0,.56);
+ chair=group(props,0,0,.56);const seat=parts.seat=group(chair);
  for(const side of [-1,1]){
-  for(const z of [-.35,.35]){cyl(chair,wood,side*.5,.261,z,.048,.486);cyl(chair,teal,side*.5,.04,z,.062,.074)}
-  box(chair,wood,side*.69,.92,0,.129,.11,1.1,.045);
-  box(chair,metal,side*.69,.7,.41,.062,.43,.062,.02)
+  for(const z of [-.35,.35]){cyl(seat,wood,side*.5,.261,z,.048,.486);cyl(seat,teal,side*.5,.04,z,.062,.074)}
+  box(seat,wood,side*.69,.92,0,.129,.11,1.1,.045);
+  box(seat,metal,side*.69,.7,.41,.062,.43,.062,.02)
  }
- box(chair,0x247582,0,.53,0,1.36,.196,1.14,.085);
- box(chair,0x39949a,0,1.14,-.477,1.4,1.36,.246,.112);
+ box(seat,0x247582,0,.53,0,1.36,.196,1.14,.085);
+ box(seat,0x39949a,0,1.14,-.477,1.4,1.36,.246,.112);
  plate=group(props,-.04,1.66,1.8);
- box(plate,wood,0,0,0,1.81,.078,.87,.037);cyl(plate,ivory,-.1,.079,0,.401,.076,.307);
+ parts.tray=box(plate,wood,0,0,0,1.81,.078,.87,.037);cyl(plate,ivory,-.1,.079,0,.401,.076,.307);
  const food=group(plate,0,0,0);
  for(let i=0;i<8;i++)ball(food,[0xeb8c45,0x5dab66,ivory][i%3],-.14+.186*cos(i*2.35),.148,.163*sin(i*2.35),.089,.066,.087);
  box(plate,gray,.515,.067,0,.056,.028,.54,.014);ball(plate,gray,.515,.067,-.23,.108,.024,.126);
@@ -542,7 +593,10 @@ function closeUp(now,human){
    if(onBack&&engine.isWebGLRenderer&&['floor','fracture'].includes(story)&&!remote){
     center=fromBody(0,1.115,.119);height=spoken?1.39:1.04;width=spoken?1.22:.97
    }
-   if(mouth&&story==='plate'){center=atFace(0,-.29,.43);height=.558;width=.559;angle=.064+.29*sweep;elevation=.168}
+   if(mouth&&story==='plate'){
+     center=pt.dental.localToWorld(vec(0,-.018,.032));
+     height=.242;width=.302;angle=.056+.172*sweep;elevation=.053;
+   }
  }else if(around==='section'){
    center=tissue.root.localToWorld(vec(0,-.091,-.041));
    height=1.311;width=1.665;angle=.065+.47*sweep;elevation=.386+.226*k;
@@ -598,10 +652,13 @@ function closeUp(now,human){
    center=pt.legs[0].knee.localToWorld(vec(0,knee?0:-.364,.135)).lerp(
     pt.legs[1].knee.localToWorld(vec(0,knee?0:-.364,.135)),.5);
    height=knee?1.5:1.26;width=1.49;elevation=onBack?-.37:.26;angle=.18+.49*sweep;
+   if(knee&&story==='knee'){
+     center.y+=.018;height=.722;width=.849;elevation=.47+.12*k;angle=.05+.29*sweep;
+   }
    if(one){angle=-.32+.35*sweep;elevation=.07}
    if(story==='footDM'&&around==='foot'){
     center=pt.legs[0].knee.localToWorld(vec(0,-.571,.134));
-    height=.793;width=.776;elevation=-.333;angle=-.12+.27*sweep;
+    height=.653;width=.632;elevation=-.279;angle=-.12+.27*sweep;
    }
    if(story==='footDM'&&around==='knee')center.y-=.276;
  }else if(around==='hip'&&story==='footDM'){
@@ -638,10 +695,21 @@ function closeUp(now,human){
   if(['head','talk','pupils'].includes(around)){
     const eyes=around==='pupils';
     center=human.eye.clone();
+    // Voir les deux commissures sous le même angle lors de l'épreuve du sourire.
+    if(human.front&&story==='stroke'&&!spoken)angle=Math.atan2(human.front.x,human.front.z)+.036*sweep;
     center.y+=eyes?.012:spoken?-.022:.005;
-    height=eyes?.275:spoken?1.02:.761;
-    width=eyes?.297:spoken?.867:.686;
+    height=eyes?.275:spoken?1.02:story==='stroke'?.62:.761;
+    width=eyes?.297:spoken?.867:story==='stroke'?.556:.686;
     elevation=eyes?.006:spoken?.017:.017+.061*k;
+  }else if(around==='skin'&&['p12','sugar'].includes(story)){
+    const mains=story==='sugar'?(still?1:smooth((t-1.6)/1.21)):0;
+    center=human.eye.clone();center.y-=.03+.428*mains;
+    height=.828+1.062*mains;width=.712+.856*mains;
+    angle=-.127+.18*sweep;elevation=.144+.061*mains;
+  }else if(around==='arms'&&story==='comfort'){
+    center=fromBody(.011,.78,.28);height=1.849;width=1.57;elevation=.121;angle=.09+.16*sweep;
+  }else if(around==='hip'&&story==='agitation'){
+    center=fromBody(.026,.846,.279);height=2.233;width=1.64;elevation=.169;angle=.189+.082*sweep;
   }else if(around==='foot'&&story==='wardfall'){
     center=fromBody(0,-.611,.652);height=.826;width=1.137;
     elevation=.212;angle=.762+.381*sweep;
@@ -650,6 +718,8 @@ function closeUp(now,human){
     center=fromBody(.004,.623,.205).lerp(human.wrist,track*.85);
     height=1.491-.605*track;width=1.441-.469*track;
     angle=-.22-.187*track;elevation=.224+.273*track;
+  }else if(around==='arms'&&story==='stroke'){
+    center=fromBody(.01,.676,.386);height=1.95;width=1.935;elevation=.179;angle=.196+.135*sweep;
   }else if(around==='arms'&&story==='trauma'){
     center=fromBody(0,.711,.525);height=1.899;width=1.697;elevation=.418;angle=.31+.221*sweep;
   }
@@ -674,12 +744,14 @@ function closeUp(now,human){
  camera.updateMatrixWorld();
 }
 export function showCare(config){
+ acoustique.cut();
  if(!cart)cart=createCareTray({T,actor:patient,group,box,ball,cyl,pipe,ring,rod,mesh,label,plane,paint,batch,shade,canvas,overlay,reduced,fire:listen});
  activity?.enter(null);prepareShot(null);scene=film=pdown=round=null;roundScene?.enter(null);pins=[];
  cart.enter({...config,skin:looks[config.avatar%looks.length][1]});requestResize();
 }
 export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  cart?.exit();motionStart=visibleTime.now();
+ if(id!==story||step!==storyStep)acoustique.cut();
  if(task?.shot&&!task.shot.spoken){
   const alt={dressing:{hip:'section',skin:'gauze'},kidney:{pulse:'chart'},mixed:{mouth:'sips'},footDM:{hip:'shoe'},murmur:{head:'neck'},loss:{belly:'chart'},heat:{mouth:'talk'}};
   const actual=alt[id]?.[focus];
@@ -698,7 +770,8 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  infusion.visible=!scene;
  film=task?.player||null;lastShadow=-Infinity;
  round=task?.round;
- if(round){scope??=monitorView({T,monitor,screenMap,screenTex});scope.reset()}
+ if(!round)scope?.invalidate();
+ if(round){scope??=monitorView({T,monitor,screenMap,screenTex,webgl:engine?.isWebGLRenderer});scope.reset()}
  else lastTrace=-1;
  if(round&&!roundScene)roundScene=createRoundScene({T,mesh,props,actor:patient,chair,contact,bedSet,instruments,label,group,box,ball,cyl,pipe,plane,paint,shade,batch,ring,rod,garden});
  if(round)round.onFloor=id==='fracture'&&step<2;
@@ -776,7 +849,7 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
  if(round){
   actUntil=0;sideTable.visible=infusion.visible=plate.visible=water.visible=papers.visible=false;instruments.visible=bladderScan();
   for(const leg of pt.legs){
-    leg.shoe.visible=!lying;leg.foot.visible=lying;leg.ankle.visible=leg.swelling.visible=false;
+    leg.shoe.visible=!lying;leg.foot.visible=lying;leg.ankle.visible=false;examenGenou(leg,false,pt.skin);
     leg.knee.scale.set(1,1,1);leg.thigh.position.y=0
   }
   pt.patches.forEach(o=>o.visible=false);
@@ -788,6 +861,8 @@ export function bedside(id,step,mode,focus,button,n=0,atHome=false,task=null){
 }
 function zone(spot){
  const active=spot||(shot?.protocol&&shot.spot)||procedure;
+ if(story==='p1'&&!storyStep&&!examMode&&active==='talk')return pt.root.localToWorld(vec(.108,.622,.254));
+ if(story==='p1'&&!storyStep&&!examMode&&active==='pulse'&&monitor.userData.centre)return monitor.localToWorld(monitor.userData.centre.clone());
  const pos={
   head:engine.isWebGLRenderer&&onFloor()?[0,1.17,.155]:[0,1.403,.29],talk:[-.296,1.187,.243],mouth:[0,1.058,.237],skin:[-.49,.55,.18],
   breath:[.17,.617,.355],ecg:[-.19,.636,.33],belly:[0,.16,.381],balance:[.49,.21,.23],
@@ -853,7 +928,7 @@ function motion(t,ms,frame){
    const flexion=!up&&['footDM','heel','knee'].includes(story)?1.431:1.52;
    thigh.position.y=0;thigh.rotation.set(-flexion*(1-up),0,0);
    knee.rotation.x=flexion*(1-up);
-   if(i===1&&['heel','knee'].includes(story))knee.rotation.x-=.4;
+   if(i===1&&story==='heel')knee.rotation.x-=.4;
    if(story==='heel'&&i===1&&shot?.spot==='heel')knee.rotation.x-=.91*(reduced.matches?1:smooth(elapsed*1.72));
    if(story==='footDM'&&i===0&&procedure==='foot')knee.rotation.x-=1.1*(reduced.matches?1:smooth(elapsed*1.28));
    arms[i].rotation.set(.114-.35*recoil,side*.35,0)
@@ -932,7 +1007,7 @@ function clinicalMotion(t,ms){
  const observed=examMode==='observed',light=observed&&procedure==='pupils';
  const danger=story==='trauma'&&storyStep>=4;
  const temp=Number(vitals[4])||37;
- const sweating=(story==='sugar'&&storyStep<6&&mood!=='well')||story==='low'&&storyStep<4||story==='p12'||story==='resist'&&storyStep===7;
+ const sweating=(story==='sugar'&&storyStep<6&&mood!=='well')||story==='low'&&storyStep<=1||story==='p12'&&storyStep<=4;
  pt.sweat.forEach((g,j)=>{
   g.visible=sweating;if(!sweating)return;
   const f=slow?.42:((elapsed*.55+j*.27)%1);
@@ -980,7 +1055,7 @@ function clinicalMotion(t,ms){
   }
   if(story==='trauma'&&procedure==='head'&&observed)pt.eyelids[j].scale.y=danger?(slow?.42:.08+.69*Math.max(0,sin(elapsed*2))):1;
   const leg=pt.legs[j];
-  leg.swelling.visible=story==='knee'&&j===1;
+  examenGenou(leg,story==='knee'&&observed&&['knee','foot'].includes(procedure),pt.skin);
   if(observed&&['sodium','heat','sepsis','mixed','quiet'].includes(story)&&['head','talk'].includes(procedure)){
    const alert=slow?.42:Math.exp(-elapsed*.88);
    pt.eyelids[j].scale.y=.14+.85*alert;
@@ -1074,13 +1149,20 @@ function changePatient(i){if(pt){room.remove(pt.root);pt.root.traverse(m=>{if(m.
 let pins=[],overlay=document.querySelector('#pins');
 function point(x,y,z){let a=vec(x,y,z).project(camera);return [(a.x+1)*canvas.clientWidth/2,(1-a.y)*canvas.clientHeight/2]}
 let cameraSize,drawnFilm,drawnFrame,lastShadow=-Infinity;
-let motionStart=0,paintedRest=false,pixels=1;
+let motionStart=0,paintedRest=false,pixels=1,shadowScene='';
 const targetRatio=renderBudget();
 const fixedViews=new Set(['reins','diurese','collecteur','tiroir','lot','bonExamen','doseNote','gcsNote','portion','bpDiff']);
 function resolution(t,moving,restart){
  if(!engine.isWebGLRenderer)return;
  const normal=clamp(window.devicePixelRatio,1,compact?1.4:1.55);
- const desired=targetRatio(t,moving,pixels,normal,restart);
+ const ratio=targetRatio(t,moving,pixels,normal,restart);
+ const level=moving?targetRatio.niveau():0;
+ // Pendant les films de signes, préserver le niveau anatomique du
+ // maillage. Seule la surface rasterisée peut baisser sur un GPU lent.
+ // Garder les instruments, les textes et la lecture à pleine résolution.
+ const clinical=!!(shot||round||activity?.active||cart?.active||decorService?.observing||film&&!film.playing);
+ const desired=clinical?Math.max(1,ratio):ratio;
+ if(canvas.dataset.qualite!==String(level))canvas.dataset.qualite=level;
  if(engine.getPixelRatio()!==desired)engine.setPixelRatio(desired)
 }
 let sizePending=true;
@@ -1106,7 +1188,10 @@ function tick(tms){
  if(cart?.active){
    if(cart.frame(tms,requested,engine.isWebGLRenderer)){
      resolution(tms,cart.moving,requested);
-     engine.render(cart.scene,cart.camera)
+     const patches=cart.scene.getObjectByName('controle-patchs')?.dossierPatient;
+     const render=()=>engine.render(cart.scene,cart.camera);
+     if(patches&&patches.root.parent?.visible)planPatient(patches,true,tms*.001,reduced.matches,false,render);
+     else render()
    }
    return
  }
@@ -1114,10 +1199,11 @@ function tick(tms){
  const chasing=Math.abs(aim-angle)+Math.abs(aimY-tilt)+Math.abs(zoom-scale)+Math.abs(focus-look)>.001;
  const age=visibleTime.now(tms)-motionStart;
  const reading=round&&!round.playing&&(round.still||!round.answered&&fixedViews.has(round.role));
- const examining=shot&&tms-sweepBegan<2350;
+ const examining=shot&&tms-sweepBegan<(comparaison(story,storyStep,procedure)?3970:2350);
  // La dernière image est nette et reste composée pendant la lecture. Ne
  // jamais l'effacer sans peindre celle qui la remplace (rotation, retour).
- const atRest=!direct&&!!(reading||!activity?.active&&(
+ const parole=!reduced.matches&&sound.speaking;
+ const atRest=!parole&&!direct&&!decorService?.moving&&!!(reading||!activity?.active&&(
    film?!film.playing&&film===drawnFilm&&drawnFrame===film.fraction:
    !chasing&&!round?.playing&&(
      reduced.matches||scene&&!examining&&age>(storyStep===5?640:3430)||
@@ -1125,15 +1211,19 @@ function tick(tms){
    )
  ));
  if(!requested&&atRest&&paintedRest)return;
- const active=!atRest&&(activity?.active||examMode||tms<actUntil||chasing||age<1800||!!scene);
- const interval=direct?15:engine.isWebGLRenderer?(active?25:58):65;
+ const active=!atRest&&(parole||film?.playing||decorService?.moving||activity?.active||examMode||tms<actUntil||chasing||age<1800||!!scene);
+ const interval=direct?14:engine.isWebGLRenderer?(active?15:48):65;
  if(!requested&&!atRest&&tms-lastDraw<interval)return;
  paintedRest=atRest;
  resolution(tms,!atRest&&!reduced.matches,requested);
  if(engine.isWebGLRenderer){
    // The patient stays at rest in this story. Redraw contact shadows on a
    // change of scene or action, rather than recalculating the entire set per frame.
-   if(lastShadow<examStart||!scene&&(tms-lastShadow>220||film&&!film.playing)){
+   const quality=Number(canvas.dataset.qualite);
+   const signature=[story,storyStep,round?.role,procedure,quality].join('/');
+   if(lastShadow<examStart||signature!==shadowScene||!scene&&quality<2&&
+       (tms-lastShadow>(quality===1?415:decorService?.moving?61:220)||film&&!film.playing)){
+     shadowScene=signature;
      engine.shadowMap.needsUpdate=true;lastShadow=tms;
    }
  }
@@ -1193,18 +1283,30 @@ function tick(tms){
    const gait=track.frame(pt,camera,story,u);
    readTrack?.(duration*u,gait.step/1.8);
  }else if(shot)closeUp(tms);
- if(!round&&bedSet.visible&&(tms-lastTrace>85||lastTrace<0||film&&!film.playing)){monitorUpdate(poseTime);lastTrace=tms}
+ if(!round&&bedSet.visible&&(tms-lastTrace>32||lastTrace<0||film&&!film.playing)){monitorUpdate(poseTime);lastTrace=tms}
  if(overlay.firstElementChild?.classList.contains('talkList')){
    const width=canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0);
    overlay.firstElementChild.style.width=Math.min(648,width-20)+'px';
    overlay.firstElementChild.style.left=width/2+'px';
  }
- if(overlay.firstElementChild?.dataset.spot){
+ if(engine.isWebGLRenderer){
+   decorService?.frame({story,step:storyStep,round,shot,still:reduced.matches,ms:visibleTime.now(tms),camera,drag:direct&&dragged||film||scene||walking,mode:examMode});
+ }
+ const inspecting=!!decorService?.observing;
+ if(overlay.dataset.observing!==String(inspecting)){
+   overlay.dataset.observing=String(inspecting);
+   overlay.style.visibility=inspecting?'hidden':''
+ }
+ const calme=decorService?.cinema&&!overlay.contains(document.activeElement)&&!overlay.matches(':hover');
+ overlay.style.opacity=calme?'.27':'';
+ if(!inspecting&&overlay.firstElementChild?.dataset.spot){
   const w=canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth:0);
   const placed=[];
   for(const [j,el] of [...overlay.children].entries()){
-   const [x,y]=point(...zone(el.dataset.spot).toArray());
-   const dx=(j%2?1:-1)*Math.min(56,w*.16);
+   let [x,y]=point(...zone(el.dataset.spot).toArray());
+
+   const chambre=story==='p1'&&!storyStep;
+   const dx=chambre&&j===1&&w<460?0:(chambre?1:(j%2?1:-1))*Math.min(chambre?64:56,w*.16);
    let a=clamp(x+dx,25,w-25),b=clamp(y,54,canvas.clientHeight-25);
    for(const [ox,oy] of [[dx,0],[dx,47],[dx,-47],[-dx,0],[-dx,47],[-dx,-47],[dx,94],[dx,-94]]){
      const u=clamp(x+ox,25,w-25),v=clamp(y+oy,54,canvas.clientHeight-25);
@@ -1236,16 +1338,57 @@ function tick(tms){
     pin.style.transform='translate3d('+Math.round(a)+'px,'+Math.round(b)+'px,0) translate(-50%,-50%)'
   }
  }
- activity?.frame(tms,canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0),canvas.clientHeight);
+ activity?.frame(tms,canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0),canvas.clientHeight,inspecting||decorService?.cinema);
  if(scene)fallSet.frame(tms,camera);
  const draw=()=>{
    if(scene)fallSet.align(canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0),canvas.clientHeight);
-   engine.render(room,camera)
+   // Sur un appareil en difficulté, seuls les objets fixes participent à
+   // l'ombre de la pièce. Les appuis au sol suivent encore les personnages.
+   const hidden=[];
+   if(engine.isWebGLRenderer&&engine.shadowMap.needsUpdate&&canvas.dataset.qualite==='2'){
+     room.traverseVisible(m=>{
+       if(m.castShadow&&(m.isSkinnedMesh||m.userData.part&&m.userData.part!=='fixe')){
+         hidden.push(m);m.castShadow=false
+       }
+     })
+   }
+   acoustique.listen(camera,decorService?.ecran);
+   try{engine.render(room,camera)}finally{for(const m of hidden)m.castShadow=true}
  };
  if(engine.isWebGLRenderer){
-   const when=film?poseTime:Math.max(0,(examStamp-examStart)/1000);
-   renderEquipe(canvas,visibleTime.now(tms)/1000,reduced.matches,()=>renderPatient({pt,canvas,story,procedure,round,film,shot,i:current,look:looks[current%looks.length],width:builds[current%builds.length],woman:looks[current%looks.length][0],walk:walking||round?.role==='tug',lying:onFloor()||supine(),calm:mood==='well'||mood==='calm',still:reduced.matches,age:reduced.matches?0:when,t:reduced.matches?0:visibleTime.now(tms)/1000},anchor=>{
+   const comparing=!!shot&&examMode==='observed'&&comparaison(story,storyStep,procedure);
+   const visitSign=round?.indice&&!round.answered;
+   const when=film?poseTime:comparing?Math.max(0,(tms-sweepBegan)/1000):Math.max(0,(examStamp-examStart)/1000);
+   const label=document.getElementById('soinPhase');
+   if(label){
+    const text=reduced.matches?'Pendant le soin':when<.63?'Au repos':when<2.49?'Pendant le soin':'Après l’arrêt';
+    if(label.textContent!==text)label.textContent=text
+   }
+   renderEquipe(canvas,visibleTime.now(tms)/1000,reduced.matches,()=>renderPatient({pt,canvas,story,storyStep,examPart,procedure,round,film,examMode,signalFrame:frame,shot,bed:bedSet.visible&&!walking&&!assisted()&&(!shot||comparing||shot.spot==='skin'&&story==='p12'),accueil:canvas.dataset.chambre==='accueil',releve:decorService?.temps||0,i:current,look:looks[current%looks.length],width:builds[current%builds.length],woman:looks[current%looks.length][0],walk:walking||round?.role==='tug',lying:onFloor()||supine(),calm:mood==='well'||mood==='calm',still:reduced.matches,age:reduced.matches?0:when,t:reduced.matches?0:visibleTime.now(tms)/1000},anchor=>{
     if(anchor&&shot&&!round&&!walking&&!film)closeUp(tms,anchor);
+    if(anchor&&visitSign){
+     const u=reduced.matches?1:smooth((when-.12)/.65)*(1-smooth((when-3.8)/1.44));
+     const span=2*Math.tan(camera.fov*pi/360);
+     const width=canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0);
+     const dist=Math.max(1.287,1.13*canvas.clientHeight/width)/span;
+     const goal=anchor.eye.clone();goal.y-=.151;
+     const target=goal.clone().addScaledVector(vec(-.103,.117,1).normalize(),dist);
+     const before=camera.position.clone(),q=camera.quaternion.clone();
+     camera.position.copy(target);camera.lookAt(goal);
+     camera.quaternion.slerp(q,1-u);
+     camera.position.lerp(before,1-u);camera.updateMatrixWorld()
+    }
+    if(anchor&&film&&(story==='comfort'||story==='low')){
+      const soin=story==='comfort',f=reduced.matches?.54:frame;
+      const open=smooth((f-(soin?.292:.11))/(soin?.536:.511));
+      // Cadre fixe pendant la crispation, puis élargissement vers le bras.
+      const centre=pt.root.localToWorld(vec(0,(soin?1.269:1.518)-open*.36,.116+.104*open));
+      const span=2*Math.tan(camera.fov*pi/360);
+      const width=canvas.clientWidth-(innerWidth>850?document.getElementById('drawer').offsetWidth+16:0);
+      const d=Math.max(.944+.943*open,(.936+.63*open)*canvas.clientHeight/width)/span;
+      camera.position.copy(centre).addScaledVector(vec(soin?-.188:.177,.128+.066*open,1).normalize(),d);
+      camera.lookAt(centre);camera.updateMatrixWorld()
+    }
     if(anchor&&story==='p11'&&film){
      // Repère fixe sur le lit pour ne pas compenser l'amplitude respiratoire.
      const center=pt.root.localToWorld(vec(0,.664,.067));
@@ -1255,11 +1398,18 @@ function tick(tms){
      camera.position.copy(center).addScaledVector(vec(.789,.141,.617).normalize(),depth);
      camera.lookAt(center);camera.updateMatrixWorld();
     }
-    draw()
+    draw();
+    if(story==='stroke'&&examMode==='armed'&&when>=(examPart===3?2.12:.7)){
+     canvas.dataset.examReady=String(examPart)
+    }
    }))
  }else draw();
 }
 function controls(){
+ canvas.addEventListener('keydown',e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||!decorService?.key(e.key))return;
+   e.preventDefault();e.stopPropagation()
+ });
  let az,el;
  canvas.addEventListener('pointerdown',e=>{if(round||bladderScan()||cart?.pointer('down',e))return;canvas.setPointerCapture(e.pointerId);pdown=[e.clientX,e.clientY];dragged=false;az=shot?pan:aim;el=shot?pitch:aimY;focus=0});
  canvas.addEventListener('pointermove',e=>{if(cart?.pointer('move',e)||!pdown)return;let x=e.clientX-pdown[0],y=e.clientY-pdown[1];dragged||=Math.abs(x)+Math.abs(y)>6;if(film)return;
@@ -1275,7 +1425,7 @@ function controls(){
  canvas.addEventListener('lostpointercapture',e=>{cart?.pointer('cancel',e);pdown=null});
  canvas.addEventListener('pointercancel',e=>cart?.pointer('cancel',e));
  canvas.addEventListener('pointerup',e=>{pdown=null;if(cart?.pointer('up',e))return;if(dragged||!listen||shot&&!shot.protocol)return;
- let R=canvas.getBoundingClientRect();if(activity?.touch(e.clientX-R.left,e.clientY-R.top)||shot)return;let ray=new T.Raycaster();ray.setFromCamera({x:2*(e.clientX-R.left)/R.width-1,y:1-(e.clientY-R.top)*2/R.height},camera);
+ let R=canvas.getBoundingClientRect();if(!decorService?.observing&&activity?.touch(e.clientX-R.left,e.clientY-R.top)||shot)return;let ray=new T.Raycaster();ray.setFromCamera({x:2*(e.clientX-R.left)/R.width-1,y:1-(e.clientY-R.top)*2/R.height},camera);
  if(scene)return fallSet.hit(ray,e.clientX-R.left,e.clientY-R.top);
  const touches=root=>ray.intersectObject(root).some(({object})=>{
    for(let p=object;p;p=p.parent)if(!p.visible)return false;
@@ -1289,7 +1439,12 @@ function controls(){
    return;
  }
  if(round)return;
- if(touches(pt.root))listen('chat');else if(touches(monitor))listen('obs')});
+ if(decorService?.action(ray,camera,pt.root))return;
+ if(decorService?.observing)return;
+ if(story==='p1'&&!storyStep&&overlay.querySelector('[data-spot]')){
+  if(touches(monitor))overlay.querySelector('[data-spot="pulse"]:not(:disabled)')?.click();
+  else if(touches(pt.root))overlay.querySelector('[data-spot="talk"]:not(:disabled)')?.click()
+ }else if(touches(pt.root))listen('chat');else if(touches(monitor))listen('obs')});
  canvas.addEventListener('wheel',e=>{if(cart?.active)return cart.wheel(e);if(round||film||scene||shot)return;e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.84,1.51)},{passive:false});
  new ResizeObserver(requestResize).observe(view);
  window.addEventListener('resize',requestResize);
@@ -1300,14 +1455,24 @@ function controls(){
  document.fonts?.ready.then(requestResize)
 }
 export function cameraAction(which){
+ if(typeof which==='string'&&which.startsWith('piece:'))return decorService?.key(which.slice(6));
+ if(['in','out'].includes(which))decorService?.cancel();
  requestResize();
  if(cart?.active)return cart.adjust(which);
+ if(which==='signe'&&round?.indice&&!round.answered){
+   visibleExam=motionStart=visibleTime.now();examStart=performance.now();
+   return
+ }
  if(shot&&which==='sweep'){
    sweepBegan=performance.now();shot.drag=false;pan=pitch=0;
    return
  }
  if(shot&&['left','right'].includes(which)){shot.drag=true;pan=clamp(pan+(which==='left'?-.34:.34),-1.13,1.13);return}
- if(which.startsWith('apply:')){activity?.apply(+which.split(':')[1]);return}
+ if(which.startsWith('apply:')){
+   activity?.apply(+which.split(':')[1]);
+   if(story==='p1'&&!storyStep&&which==='apply:1')decorService?.focusScope();
+   return
+ }
  if(scene&&which==='home'){
   aim=storyStep===5||storyStep===2?0:storyStep===1?-.22:storyStep===8?-.19:.165;
   aimY=storyStep===5?1.54:storyStep===2?1.42:onFloor()?.83:storyStep===9?.38:.279;
@@ -1338,22 +1503,28 @@ export function markers(html,speaker='',spot=''){
 export function start(onLook){
  listen=onLook;staticRoom=group(room,0,0,0);surroundings(staticRoom);bedSet=group(staticRoom,0,0,0);makeBed(bedSet);makeMonitor(bedSet);decor();
  if(document.body.classList.contains('sprint'))activity=createActivity({T,props,group,box,ball,cyl,pipe,ring,cross,portrait,shape,batch,view,canvas,camera,zone,point,overlay,reduced,fire:onLook});
- let hemi=new T.HemisphereLight(0xfffbfb,0xd7e9ff,1.838);room.add(hemi);
- let sun=new T.DirectionalLight(0xfff0d7,1.98);sun.position.set(-4,7,3);room.add(sun);
- sun.castShadow=true;const shadowSize=innerWidth<=850?768:1024;sun.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(sun.shadow.camera,{left:-5,right:5,bottom:-5,top:5,near:.5,far:18});sun.shadow.normalBias=.018;sun.shadow.bias=-.00042;sun.shadow.radius=4;
- let edge=new T.DirectionalLight(0xcfe8ff,1.26);edge.position.set(1,4,-4);room.add(edge);
+ let hemi=new T.HemisphereLight(0xfff9f1,0xc0d5df,1.61);room.add(hemi);
+ let sun=new T.DirectionalLight(0xfff0d7,1.814);sun.position.set(-4,7,3);room.add(sun);
+ sun.castShadow=true;const shadowSize=innerWidth<=500?512:innerWidth<=850?768:1024;sun.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(sun.shadow.camera,{left:-5,right:5,bottom:-5,top:5,near:.5,far:18});sun.shadow.normalBias=.018;sun.shadow.bias=-.00042;sun.shadow.radius=4;
+ let edge=new T.DirectionalLight(0xcfe8ff,.98);edge.position.set(1,4,-4);room.add(edge);
  let fill=new T.DirectionalLight(0xfff4f6,.615);fill.position.set(3,2,4);room.add(fill);
  // À la résolution d'un téléphone, préférer des ombres simples au
  // multi-échantillonnage de la totalité du décor.
- const options={alpha:false,antialias:!compact||window.devicePixelRatio<1.3};
+ const lowCores=navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=6;
+ const options={alpha:false,powerPreference:'high-performance',antialias:!lowCores&&(!compact||window.devicePixelRatio<1.3)};
  let gl=canvas.getContext('webgl2',options);
  if(gl){
  engine=new T.WebGLRenderer({canvas,context:gl,...options});engine.shadowMap.enabled=true;engine.shadowMap.autoUpdate=false;engine.shadowMap.type=T.PCFSoftShadowMap;
  engine.setPixelRatio(clamp(window.devicePixelRatio,1,compact?1.4:1.55));
- batch(staticRoom,sideTable,infusion,bedSet,wallClock);
+ batch(staticRoom,sideTable,infusion,bedSet,wallClock,parts.paysage,parts.window,parts.cab,parts.support);
+ for(const p of [parts.paysage,parts.window,parts.cab,parts.support,parts.bed,parts.side,parts.seat,parts.scope])batch(p);
  batch(wallClock,hourHand,minuteHand);
- batch(bedSet,monitor);batch(monitor);
- for(const p of [infusion,sideTable,chair,salon])batch(p);
+ batch(bedSet,monitor,parts.bed);
+ for(const p of [infusion,salon])batch(p);
+ batch(sideTable,parts.side);
+ decorService=service({T,room,canvas,staticRoom,bedSet,chair,plate,sideTable,infusion,monitor,screenTex,parts,group,shade,box,plane,paint,
+  refresh(){paintedRest=false;lastShadow=0;engine.shadowMap.needsUpdate=true;requestResize()}
+ });
  }else{engine=software(canvas)}
  if(gl)readyPatient(()=>{paintedRest=false;lastShadow=0;engine.shadowMap.needsUpdate=true;requestResize()});changePatient(0);controls();requestAnimationFrame(tick)
 }

@@ -95,7 +95,7 @@ const confusionOutput={
    'Rechercher un globe par l’examen clinique et l’estimation échographique du volume vésical. Vérifier en parallèle la diurèse réelle, la tolérance et les autres causes de la douleur.',
    'Une vessie peu remplie oriente ici vers une faible production urinaire. La mesure est une estimation à confronter à la clinique et au moment de la dernière miction.',
    'Des grimaces peuvent avoir plusieurs causes après la chirurgie.','Les apports ne permettent pas de connaître le remplissage vésical.',
-   {duration:4120,play:'Accord obtenu · examen sus-pubien',captions:[[1110,'Mesure du volume'],[2520,'Lecture du résultat']],mood:'sad'}),
+   {indice:'visage',duration:4120,play:'Accord obtenu · examen sus-pubien',captions:[[1110,'Mesure du volume'],[2520,'Lecture du résultat']],mood:'sad'}),
   5:R('lit/ide','Après la mesure','La vessie est peu remplie. Le relevé des urines est anormalement bas. Yvette est encore confuse.',
    'Que vérifier sans attendre pour évaluer la gravité ?',
    'Perfusion, constantes, diurèse mesurée, entrées et pertes, créatinine et ions|Volume vésical seul à la prochaine relève|Bandelette urinaire isolée avant de revoir les constantes',

@@ -1087,5 +1087,1859 @@
   "case": "",
   "orig": "",
   "at": 525.049
+ },
+ {
+  "t": "La vessie contient environ sept cent quatre-vingts millilitres. Il souffre et essaie de se lever. Il a une maladie de Parkinson. Un collègue propose de le calmer.",
+  "label": "Soignante",
+  "file": "son/r114.mp3",
+  "sec": 8.83,
+  "case": "p1",
+  "orig": "La vessie contient environ 780 mL. Il souffre et essaie de se lever. Il a une maladie de Parkinson. Un collègue propose de le calmer.",
+  "at": 0.55
+ },
+ {
+  "t": "Après cinq minutes couchée, cent trente-huit sur soixante-seize millimètres de mercure. Debout à une minute, cent dix sur soixante-quatre. Jeanne voit noir.",
+  "label": "Soignante",
+  "file": "son/r117.mp3",
+  "sec": 9.44,
+  "case": "p4",
+  "orig": "Après cinq minutes couchée, 138/76 mmHg. Debout à une minute, 110/64. Jeanne voit noir.",
+  "at": 13.37
+ },
+ {
+  "t": "Au repos, Algo Plus à un sur cinq. Pendant le soin indispensable, le score atteint trois sur cinq. Le geste est interrompu. Jeanne ne peut pas donner de réponse verbale fiable.",
+  "label": "Soignante",
+  "file": "son/r248.mp3",
+  "sec": 10.79,
+  "case": "comfort",
+  "orig": "Au repos, Algoplus à 1 sur 5. Pendant le soin indispensable, le score atteint 3 sur 5. Le geste est interrompu. Jeanne ne peut pas donner de réponse verbale fiable.",
+  "at": 25.63
+ },
+ {
+  "t": "Ça fait mal tout en bas du ventre… D’accord, restez près de moi et expliquez-moi.",
+  "label": "Patient",
+  "file": "son/r115.mp3",
+  "sec": 5.537,
+  "case": "p1",
+  "orig": "Ça fait mal tout en bas du ventre… D’accord, restez près de moi et expliquez-moi.",
+  "at": 0.55
+ },
+ {
+  "t": "Je suis rassise. Ma vue redevient normale.",
+  "label": "Patiente",
+  "file": "son/r118.mp3",
+  "sec": 3.47,
+  "case": "p4",
+  "orig": "Je suis rassise. Ma vue redevient normale.",
+  "at": 0.55
+ },
+ {
+  "t": "Je mange peu depuis une gastro. Je prends toujours le diurétique en plus du Témesta.",
+  "label": "Patiente",
+  "file": "son/r119.mp3",
+  "sec": 5.91,
+  "case": "p4",
+  "orig": "Je mange peu depuis une gastro. Je prends toujours le diurétique en plus du Temesta.",
+  "at": 5.83
+ },
+ {
+  "t": "La nuit, je dois rejoindre les toilettes. J’ai laissé ma canne dans l’entrée.",
+  "label": "Patiente",
+  "file": "son/r120.mp3",
+  "sec": 5.0,
+  "case": "p4",
+  "orig": "La nuit, je dois rejoindre les toilettes. J’ai laissé ma canne dans l’entrée.",
+  "at": 14.12
+ },
+ {
+  "t": "J’ai pris mon comprimé à vingt-deux heures. Si on me laisse sortir, est-ce que je peux reprendre la voiture ce matin ? J’ai encore des vertiges.",
+  "label": "Patiente",
+  "file": "son/r132.mp3",
+  "sec": 8.64,
+  "case": "p10",
+  "orig": "J’ai pris mon comprimé à 22 h. Si on me laisse sortir, est-ce que je peux reprendre la voiture ce matin ? J’ai encore des vertiges.",
+  "at": 21.91
+ },
+ {
+  "t": "Maman a récupéré son ordonnance habituelle et la feuille de l’hôpital. Je ne sais pas quelle liste utiliser.",
+  "label": "Proche",
+  "file": "son/r129.mp3",
+  "sec": 7.06,
+  "case": "p13",
+  "orig": "Maman a récupéré son ordonnance habituelle et la feuille de l’hôpital. Je ne sais pas quelle liste utiliser.",
+  "at": 0.55
+ },
+ {
+  "t": "Elle a ressenti des palpitations puis s’est évanouie quelques secondes. Elle vient de rouvrir les yeux.",
+  "label": "Proche",
+  "file": "son/r130.mp3",
+  "sec": 6.08,
+  "case": "p13",
+  "orig": "Elle a ressenti des palpitations puis s’est évanouie quelques secondes. Elle vient de rouvrir les yeux.",
+  "at": 9.79
+ },
+ {
+  "t": "Il avait des diarrhées et mal au genou. J’ai apporté ses deux boîtes, Téralithe et ibuprofène.",
+  "label": "Proche",
+  "file": "son/r138.mp3",
+  "sec": 6.5,
+  "case": "p5",
+  "orig": "Il avait des diarrhées et mal au genou. J’ai apporté ses deux boîtes, Téralithe et ibuprofène.",
+  "at": 18.71
+ },
+ {
+  "t": "S’il ne répond plus, j’appelle le quinze, je vérifie sa respiration et je ne lui fais rien avaler.",
+  "label": "Proche",
+  "file": "son/r214.mp3",
+  "sec": 7.05,
+  "case": "low",
+  "orig": "S’il ne répond plus, j’appelle le 15, je vérifie sa respiration et je ne lui fais rien avaler.",
+  "at": 27.04
+ },
+ {
+  "t": "J’ai repris des horaires réguliers et supprimé la sieste tardive. Je reste éveillé plusieurs nuits par semaine et je suis épuisé la journée.",
+  "label": "Patient",
+  "file": "son/r123.mp3",
+  "sec": 8.99,
+  "case": "p3",
+  "orig": "J’ai repris des horaires réguliers et supprimé la sieste tardive. Je reste éveillé plusieurs nuits par semaine et je suis épuisé la journée.",
+  "at": 0.55
+ },
+ {
+  "t": "Je garde la liste à jour. Si je tremble à nouveau avec les diarrhées, je demande de l’aide tout de suite.",
+  "label": "Patient",
+  "file": "son/r140.mp3",
+  "sec": 6.86,
+  "case": "p5",
+  "orig": "Je garde la liste à jour. Si je tremble à nouveau avec les diarrhées, je demande de l’aide tout de suite.",
+  "at": 11.66
+ },
+ {
+  "t": "Maintenant je respire bien mais la plaie opératoire me fait encore très mal quand je tousse. J’ai peur de recevoir le même traitement.",
+  "label": "Patient",
+  "file": "son/r143.mp3",
+  "sec": 8.44,
+  "case": "p11",
+  "orig": "Maintenant je respire bien mais la plaie opératoire me fait encore très mal quand je tousse. J’ai peur de recevoir le même traitement.",
+  "at": 20.5
+ },
+ {
+  "t": "Quand on m’installe sur la chaise percée au milieu de la chambre, je me retiens.",
+  "label": "Patient",
+  "file": "son/r156.mp3",
+  "sec": 5.32,
+  "case": "stool",
+  "orig": "Quand on m’installe sur la chaise percée au milieu de la chambre, je me retiens.",
+  "at": 31.22
+ },
+ {
+  "t": "Après le petit déjeuner, avec la porte fermée et la sonnette près de moi, j’y arriverai mieux.",
+  "label": "Patient",
+  "file": "son/r157.mp3",
+  "sec": 6.24,
+  "case": "stool",
+  "orig": "Après le petit déjeuner, avec la porte fermée et la sonnette près de moi, j’y arriverai mieux.",
+  "at": 38.32
+ },
+ {
+  "t": "Cette fois, en montant la côte, je me suis retrouvé par terre. Je ne venais pas de me lever.",
+  "label": "Patient",
+  "file": "son/r160.mp3",
+  "sec": 6.17,
+  "case": "stand",
+  "orig": "Cette fois, en montant la côte, je me suis retrouvé par terre. Je ne venais pas de me lever.",
+  "at": 46.33
+ },
+ {
+  "t": "Je m’appelle Joseph. Chez moi, ce mardi neuf mars.",
+  "label": "Patient",
+  "file": "son/r167.mp3",
+  "sec": 3.57,
+  "case": "trauma",
+  "orig": "Je m’appelle Joseph. Chez moi, ce mardi 9 mars.",
+  "at": 54.32
+ },
+ {
+  "t": "J’ai remis toutes les boîtes dans mon pilulier, même les médicaments suspendus à l’hôpital. Vous pouvez vérifier ?",
+  "label": "Patient",
+  "file": "son/r174.mp3",
+  "sec": 7.47,
+  "case": "loss",
+  "orig": "J’ai remis toutes les boîtes dans mon pilulier, même les médicaments suspendus à l’hôpital. Vous pouvez vérifier ?",
+  "at": 59.59
+ },
+ {
+  "t": "Je dois prendre le train…",
+  "label": "Patient",
+  "file": "son/r199.mp3",
+  "sec": 2.15,
+  "case": "sepsis",
+  "orig": "Je dois prendre le train…",
+  "at": 69.01
+ },
+ {
+  "t": "Pour mon genou, je reprends parfois l’ibuprofène quand il m’en reste. Même quand je n’arrive plus à boire.",
+  "label": "Patient",
+  "file": "son/r205.mp3",
+  "sec": 7.01,
+  "case": "kidney",
+  "orig": "Pour mon genou, je reprends parfois l’ibuprofène quand il m’en reste. Même quand je n’arrive plus à boire.",
+  "at": 72.54
+ },
+ {
+  "t": "Je vais montrer les boîtes qui restent à mon pharmacien et demander une solution pour mon genou.",
+  "label": "Patient",
+  "file": "son/r206.mp3",
+  "sec": 6.36,
+  "case": "kidney",
+  "orig": "Je vais montrer les boîtes qui restent à mon pharmacien et demander une solution pour mon genou.",
+  "at": 81.44
+ },
+ {
+  "t": "La diarrhée recommence, je vomis et je n’ai presque pas uriné depuis hier. Je suis très faible.",
+  "label": "Patient",
+  "file": "son/r207.mp3",
+  "sec": 6.12,
+  "case": "kidney",
+  "orig": "La diarrhée recommence, je vomis et je n’ai presque pas uriné depuis hier. Je suis très faible.",
+  "at": 89.58
+ },
+ {
+  "t": "Je ne sens plus toujours que je baisse. Deux fois, on a dû m’aider sans que je remarque les premiers signes.",
+  "label": "Patient",
+  "file": "son/r218.mp3",
+  "sec": 6.68,
+  "case": "low",
+  "orig": "Je ne sens plus toujours que je baisse. Deux fois, on a dû m’aider sans que je remarque les premiers signes.",
+  "at": 97.77
+ },
+ {
+  "t": "Je peux vous expliquer ce qui compte pour moi. Je veux que ma sœur soit présente, mais je souhaite vous répondre moi-même.",
+  "label": "Patient",
+  "file": "son/r240.mp3",
+  "sec": 7.17,
+  "case": "will",
+  "orig": "Je peux vous expliquer ce qui compte pour moi. Je veux que ma sœur soit présente, mais je souhaite vous répondre moi-même.",
+  "at": 106.8
+ },
+ {
+  "t": "Je voudrais que ma sœur sache comment m’aider. Je ne veux pas détailler devant elle tout ce que je vous ai confié.",
+  "label": "Patient",
+  "file": "son/r275.mp3",
+  "sec": 7.05,
+  "case": "mood",
+  "orig": "Je voudrais que ma sœur sache comment m’aider. Je ne veux pas détailler devant elle tout ce que je vous ai confié.",
+  "at": 61.94
+ },
+ {
+  "t": "Je suis d’accord pour qu’elle connaisse les signes qui doivent l’inquiéter et sache comment joindre l’équipe.",
+  "label": "Patient",
+  "file": "son/r276.mp3",
+  "sec": 6.8,
+  "case": "mood",
+  "orig": "Je suis d’accord pour qu’elle connaisse les signes qui doivent l’inquiéter et sache comment joindre l’équipe.",
+  "at": 71.36
+ },
+ {
+  "t": "Le soir je m’isole et j’éteins le téléphone. Si ça recommence, j’aimerais pouvoir appeler mon voisin avant que ça ne devienne trop dur.",
+  "label": "Patient",
+  "file": "son/r277.mp3",
+  "sec": 8.55,
+  "case": "mood",
+  "orig": "Le soir je m’isole et j’éteins le téléphone. Si ça recommence, j’aimerais pouvoir appeler mon voisin avant que ça ne devienne trop dur.",
+  "at": 80.34
+ },
+ {
+  "t": "Si je commence à m’isoler, je garde le téléphone ouvert. J’ai deux personnes à joindre et le recours d’urgence est noté.",
+  "label": "Patient",
+  "file": "son/r278.mp3",
+  "sec": 7.73,
+  "case": "mood",
+  "orig": "Si je commence à m’isoler, je garde le téléphone ouvert. J’ai deux personnes à joindre et le recours d’urgence est noté.",
+  "at": 91.13
+ },
+ {
+  "t": "J’ai honte de vous le dire. Ce soir je pourrais à nouveau me faire du mal. Ma sœur est encore avec moi.",
+  "label": "Patient",
+  "file": "son/r280.mp3",
+  "sec": 6.38,
+  "case": "mood",
+  "orig": "J’ai honte de vous le dire. Ce soir je pourrais à nouveau me faire du mal. Ma sœur est encore avec moi.",
+  "at": 100.94
+ },
+ {
+  "t": "Je veux pouvoir parler à mon fils si possible.",
+  "label": "Patient",
+  "file": "son/r289.mp3",
+  "sec": 3.48,
+  "case": "pump",
+  "orig": "Je veux pouvoir parler à mon fils si possible.",
+  "at": 109.76
+ },
+ {
+  "t": "Je respire mieux et je veux encore parler à mon fils. S’il faut me soulager de nouveau, je ne souhaite pas rester endormi en permanence.",
+  "label": "Patient",
+  "file": "son/r292.mp3",
+  "sec": 8.62,
+  "case": "pump",
+  "orig": "Je respire mieux et je veux encore parler à mon fils. S’il faut me soulager de nouveau, je ne souhaite pas rester endormi en permanence.",
+  "at": 0.55
+ },
+ {
+  "t": "Je comprends qu’on vérifiera ma respiration et mon confort. Prévenez-moi avant de changer le projet.",
+  "label": "Patient",
+  "file": "son/r293.mp3",
+  "sec": 6.74,
+  "case": "pump",
+  "orig": "Je comprends qu’on vérifiera ma respiration et mon confort. Prévenez-moi avant de changer le projet.",
+  "at": 11.4
+ },
+ {
+  "t": "Non, je me suis retrouvé assis par terre.",
+  "label": "Patient",
+  "file": "son/r295.mp3",
+  "sec": 2.89,
+  "case": "wardfall",
+  "orig": "Non, je me suis retrouvé assis par terre.",
+  "at": 19.91
+ },
+ {
+  "t": "Non, je n’ai pas mal.",
+  "label": "Patient",
+  "file": "son/r296.mp3",
+  "sec": 1.96,
+  "case": "wardfall",
+  "orig": "Non, je n’ai pas mal.",
+  "at": 24.48
+ },
+ {
+  "t": "Je prends un nouveau comprimé pour dormir. Le matin je suis vaseux.",
+  "label": "Patient",
+  "file": "son/r297.mp3",
+  "sec": 4.22,
+  "case": "wardfall",
+  "orig": "Je prends un nouveau comprimé pour dormir. Le matin je suis vaseux.",
+  "at": 27.78
+ },
+ {
+  "t": "Je n’ai plus de vertige au repos. Tout à l’heure, c’est quand je me suis mis debout que j’ai eu ce malaise.",
+  "label": "Patient",
+  "file": "son/r299.mp3",
+  "sec": 6.24,
+  "case": "wardfall",
+  "orig": "Je n’ai plus de vertige au repos. Tout à l’heure, c’est quand je me suis mis debout que j’ai eu ce malaise.",
+  "at": 34.15
+ },
+ {
+  "t": "Je peux remarcher avec ma canne. Le kiné reste à côté de moi.",
+  "label": "Patient",
+  "file": "son/r300.mp3",
+  "sec": 4.0,
+  "case": "wardfall",
+  "orig": "Je peux remarcher avec ma canne. Le kiné reste à côté de moi.",
+  "at": 43.12
+ },
+ {
+  "t": "Je n’ai pas remis mes chaussons ouverts, mais mes chaussures sont dans le placard. Comment je fais pour les toilettes ?",
+  "label": "Patient",
+  "file": "son/r301.mp3",
+  "sec": 6.13,
+  "case": "wardfall",
+  "orig": "Je n’ai pas remis mes chaussons ouverts, mais mes chaussures sont dans le placard. Comment je fais pour les toilettes ?",
+  "at": 49.1
+ },
+ {
+  "t": "Je vomis presque tout depuis ce matin.",
+  "label": "Patient",
+  "file": "son/r309.mp3",
+  "sec": 2.97,
+  "case": "metformin",
+  "orig": "Je vomis presque tout depuis ce matin.",
+  "at": 58.85
+ },
+ {
+  "t": "Mes comprimés de metformine, même ce matin.",
+  "label": "Patient",
+  "file": "son/r310.mp3",
+  "sec": 3.31,
+  "case": "metformin",
+  "orig": "Mes comprimés de metformine, même ce matin.",
+  "at": 63.22
+ },
+ {
+  "t": "J’ai sorti la boîte qui porte le mot metformine. Il reste du Janumet dans le tiroir. Je n’ai rien repris.",
+  "label": "Patient",
+  "file": "son/r311.mp3",
+  "sec": 6.82,
+  "case": "metformin",
+  "orig": "J’ai sorti la boîte qui porte le mot metformine. Il reste du Janumet dans le tiroir. Je n’ai rien repris.",
+  "at": 67.92
+ },
+ {
+  "t": "J’ai vu la tache sur ma chaussette. Je n’avais pas mal.",
+  "label": "Patient",
+  "file": "son/r314.mp3",
+  "sec": 3.63,
+  "case": "footDM",
+  "orig": "J’ai vu la tache sur ma chaussette. Je n’avais pas mal.",
+  "at": 76.87
+ },
+ {
+  "t": "La plaie est fermée. J’ai du mal à me pencher pour voir sous mes pieds. Ma fille vient tous les jours.",
+  "label": "Patient",
+  "file": "son/r316.mp3",
+  "sec": 6.1,
+  "case": "footDM",
+  "orig": "La plaie est fermée. J’ai du mal à me pencher pour voir sous mes pieds. Ma fille vient tous les jours.",
+  "at": 82.46
+ },
+ {
+  "t": "Je viens de sortir mes chaussures adaptées du placard. La droite a pris la poussière. Comme je ne sens rien, j’allais l’enfiler.",
+  "label": "Patient",
+  "file": "son/r317.mp3",
+  "sec": 7.69,
+  "case": "footDM",
+  "orig": "Je viens de sortir mes chaussures adaptées du placard. La droite a pris la poussière. Comme je ne sens rien, j’allais l’enfiler.",
+  "at": 91.22
+ },
+ {
+  "t": "Le bord intérieur est encore plié. Je ne sens aucune gêne. Je peux la garder pour marcher dans l’appartement ?",
+  "label": "Patient",
+  "file": "son/r318.mp3",
+  "sec": 6.84,
+  "case": "footDM",
+  "orig": "Le bord intérieur est encore plié. Je ne sens aucune gêne. Je peux la garder pour marcher dans l’appartement ?",
+  "at": 101.67
+ },
+ {
+  "t": "Je ne supporte plus d’avoir la botte fermée en permanence. Même après les réglages, je veux pouvoir l’enlever. À la maison, je ne fais que quelques pas.",
+  "label": "Patient",
+  "file": "son/r319.mp3",
+  "sec": 9.32,
+  "case": "footDM",
+  "orig": "Je ne supporte plus d’avoir la botte fermée en permanence. Même après les réglages, je veux pouvoir l’enlever. À la maison, je ne fais que quelques pas.",
+  "at": 110.95
+ },
+ {
+  "t": "Je n’arrive pas à dormir. Il y a trop de bruit dans le couloir et je ne retrouve plus mes repères.",
+  "label": "Patiente",
+  "file": "son/r127.mp3",
+  "sec": 5.66,
+  "case": "p13",
+  "orig": "Je n’arrive pas à dormir. Il y a trop de bruit dans le couloir et je ne retrouve plus mes repères.",
+  "at": 0.55
+ },
+ {
+  "t": "Une fois la douleur calmée et le couloir plus silencieux, j’ai pu me reposer.",
+  "label": "Patiente",
+  "file": "son/r128.mp3",
+  "sec": 4.96,
+  "case": "p13",
+  "orig": "Une fois la douleur calmée et le couloir plus silencieux, j’ai pu me reposer.",
+  "at": 8.85
+ },
+ {
+  "t": "Je vais demander à ma fille de venir. Je signale mes vertiges avant d’envisager la sortie.",
+  "label": "Patiente",
+  "file": "son/r133.mp3",
+  "sec": 5.64,
+  "case": "p10",
+  "orig": "Je vais demander à ma fille de venir. Je signale mes vertiges avant d’envisager la sortie.",
+  "at": 15.69
+ },
+ {
+  "t": "On a suspendu le somnifère. Même bien réveillée, j’ai encore la tête qui tourne quand je me lève. Ça passe quand je me rallonge.",
+  "label": "Patiente",
+  "file": "son/r134.mp3",
+  "sec": 7.74,
+  "case": "p10",
+  "orig": "On a suspendu le somnifère. Même bien réveillée, j’ai encore la tête qui tourne quand je me lève. Ça passe quand je me rallonge.",
+  "at": 23.48
+ },
+ {
+  "t": "Dix… neuf…",
+  "label": "Patiente",
+  "file": "son/r144.mp3",
+  "sec": 2.095,
+  "case": "quiet",
+  "orig": "Dix… neuf… [elle ferme les yeux et perd le fil].",
+  "at": 33.82
+ },
+ {
+  "t": "Je reste concentrée pendant qu’on parle. Depuis la sortie, j’ai du mal avec les papiers. Ma fille peut m’aider.",
+  "label": "Patiente",
+  "file": "son/r147.mp3",
+  "sec": 6.69,
+  "case": "quiet",
+  "orig": "Je reste concentrée pendant qu’on parle. Depuis la sortie, j’ai du mal avec les papiers. Ma fille peut m’aider.",
+  "at": 39.03
+ },
+ {
+  "t": "Je me souviens d’avoir cru qu’on me retenait prisonnière. Est-ce que cela peut recommencer ?",
+  "label": "Patiente",
+  "file": "son/r153.mp3",
+  "sec": 5.46,
+  "case": "agitation",
+  "orig": "Je me souviens d’avoir cru qu’on me retenait prisonnière. Est-ce que cela peut recommencer ?",
+  "at": 48.28
+ },
+ {
+  "t": "Je vais demander à ma fille de signaler tout changement brutal. Je garde mes lunettes et mes repères.",
+  "label": "Patiente",
+  "file": "son/r154.mp3",
+  "sec": 6.24,
+  "case": "agitation",
+  "orig": "Je vais demander à ma fille de signaler tout changement brutal. Je garde mes lunettes et mes repères.",
+  "at": 56.2
+ },
+ {
+  "t": "Je ne crois pas… J’étais seule et je ne me rappelle pas tout.",
+  "label": "Patiente",
+  "file": "son/r159.mp3",
+  "sec": 3.72,
+  "case": "floor",
+  "orig": "Je ne crois pas… J’étais seule et je ne me rappelle pas tout.",
+  "at": 64.69
+ },
+ {
+  "t": "Je veux me lever, mais si je bascule encore en arrière ?",
+  "label": "Patiente",
+  "file": "son/r163.mp3",
+  "sec": 3.45,
+  "case": "fear",
+  "orig": "Je veux me lever, mais si je bascule encore en arrière ?",
+  "at": 70.62
+ },
+ {
+  "t": "Quand je tourne, j’ai peur. Je voudrais d’abord arriver à faire mes transferts.",
+  "label": "Patiente",
+  "file": "son/r164.mp3",
+  "sec": 5.1,
+  "case": "fear",
+  "orig": "Quand je tourne, j’ai peur. Je voudrais d’abord arriver à faire mes transferts.",
+  "at": 76.11
+ },
+ {
+  "t": "Je passe seule au fauteuil. Pour sortir, je refuse encore, même avec ma fille.",
+  "label": "Patiente",
+  "file": "son/r165.mp3",
+  "sec": 5.08,
+  "case": "fear",
+  "orig": "Je passe seule au fauteuil. Pour sortir, je refuse encore, même avec ma fille.",
+  "at": 83.19
+ },
+ {
+  "t": "Je veux bien essayer le palier avec ma fille et le kiné avant de descendre.",
+  "label": "Patiente",
+  "file": "son/r166.mp3",
+  "sec": 5.29,
+  "case": "fear",
+  "orig": "Je veux bien essayer le palier avec ma fille et le kiné avant de descendre.",
+  "at": 90.21
+ },
+ {
+  "t": "La crème vanille m’écœure. Je préfère le salé, surtout l’après-midi.",
+  "label": "Patiente",
+  "file": "son/r169.mp3",
+  "sec": 4.63,
+  "case": "plate",
+  "orig": "La crème vanille m’écœure. Je préfère le salé, surtout l’après-midi.",
+  "at": 96.92
+ },
+ {
+  "t": "La petite portion salée de cet après-midi, je l’ai finie. Je veux bien réessayer demain.",
+  "label": "Patiente",
+  "file": "son/r170.mp3",
+  "sec": 5.52,
+  "case": "plate",
+  "orig": "La petite portion salée de cet après-midi, je l’ai finie. Je veux bien réessayer demain.",
+  "at": 103.3
+ },
+ {
+  "t": "Ici il fait meilleur. Vous pouvez me laisser un verre près de la main ?",
+  "label": "Patiente",
+  "file": "son/r172.mp3",
+  "sec": 4.23,
+  "case": "heat",
+  "orig": "Ici il fait meilleur. Vous pouvez me laisser un verre près de la main ?",
+  "at": 110.96
+ },
+ {
+  "t": "Le médecin et l’orthophoniste m’ont revue. Je peux boire assise. Avec mon arthrose, le verre me glisse des mains.",
+  "label": "Patiente",
+  "file": "son/r176.mp3",
+  "sec": 7.13,
+  "case": "sip",
+  "orig": "Le médecin et l’orthophoniste m’ont revue. Je peux boire assise. Avec mon arthrose, le verre me glisse des mains.",
+  "at": 0.55
+ },
+ {
+  "t": "À l’heure de mes mots croisés, je prendrais bien une petite tisane tiède.",
+  "label": "Patiente",
+  "file": "son/r178.mp3",
+  "sec": 4.98,
+  "case": "sip",
+  "orig": "À l’heure de mes mots croisés, je prendrais bien une petite tisane tiède.",
+  "at": 9.93
+ },
+ {
+  "t": "Mon ancienne ordonnance de tension est encore renouvelable. Je reprends le même comprimé qu’avant ?",
+  "label": "Patiente",
+  "file": "son/r180.mp3",
+  "sec": 6.53,
+  "case": "sodium",
+  "orig": "Mon ancienne ordonnance de tension est encore renouvelable. Je reprends le même comprimé qu’avant ?",
+  "at": 16.51
+ },
+ {
+  "t": "On m’a conseillé de noter mon poids. Je peux tenir debout sans vertige avec vous à côté. Quand faut-il me peser ?",
+  "label": "Patiente",
+  "file": "son/r184.mp3",
+  "sec": 7.16,
+  "case": "fluid",
+  "orig": "On m’a conseillé de noter mon poids. Je peux tenir debout sans vertige avec vous à côté. Quand faut-il me peser ?",
+  "at": 24.88
+ },
+ {
+  "t": "J’ai diminué mon diurétique pour sortir sans chercher des toilettes. J’avais honte de le dire.",
+  "label": "Patiente",
+  "file": "son/r185.mp3",
+  "sec": 6.22,
+  "case": "fluid",
+  "orig": "J’ai diminué mon diurétique pour sortir sans chercher des toilettes. J’avais honte de le dire.",
+  "at": 34.26
+ },
+ {
+  "t": "Je ne me souviens plus de la fin de la montée. Mon mari m’a vue perdre connaissance dans l’escalier.",
+  "label": "Patiente",
+  "file": "son/r187.mp3",
+  "sec": 6.67,
+  "case": "murmur",
+  "orig": "Je ne me souviens plus de la fin de la montée. Mon mari m’a vue perdre connaissance dans l’escalier.",
+  "at": 42.31
+ },
+ {
+  "t": "Avant ces malaises, je sortais tous les jours. Ce qui compte pour moi, c’est retourner à la chorale sans avoir peur.",
+  "label": "Patiente",
+  "file": "son/r188.mp3",
+  "sec": 7.46,
+  "case": "murmur",
+  "orig": "Avant ces malaises, je sortais tous les jours. Ce qui compte pour moi, c’est retourner à la chorale sans avoir peur.",
+  "at": 50.74
+ },
+ {
+  "t": "Je veux entendre les deux options et savoir combien d’aide je risque d’avoir après.",
+  "label": "Patiente",
+  "file": "son/r189.mp3",
+  "sec": 5.64,
+  "case": "murmur",
+  "orig": "Je veux entendre les deux options et savoir combien d’aide je risque d’avoir après.",
+  "at": 60.2
+ },
+ {
+  "t": "J’ai l’ancienne et la nouvelle boîte. Je prends le rivaroxaban depuis plusieurs semaines. Quelle dose garder aujourd’hui ?",
+  "label": "Patiente",
+  "file": "son/r192.mp3",
+  "sec": 7.55,
+  "case": "pe",
+  "orig": "J’ai l’ancienne et la nouvelle boîte. Je prends le rivaroxaban depuis plusieurs semaines. Quelle dose garder aujourd’hui ?",
+  "at": 67.43
+ },
+ {
+  "t": "Je prends mes vingt milligrammes toute seule à jeun le matin avec un café. Je déjeune bien le midi.",
+  "label": "Patiente",
+  "file": "son/r193.mp3",
+  "sec": 6.56,
+  "case": "pe",
+  "orig": "Je prends mes 20 mg toute seule à jeun le matin avec un café. Je déjeune bien le midi.",
+  "at": 77.39
+ },
+ {
+  "t": "On a fixé l’horaire du repas. Je vais le noter et vérifier avec le pharmacien comment faire le changement.",
+  "label": "Patiente",
+  "file": "son/r194.mp3",
+  "sec": 7.03,
+  "case": "pe",
+  "orig": "On a fixé l’horaire du repas. Je vais le noter et vérifier avec le pharmacien comment faire le changement.",
+  "at": 85.76
+ },
+ {
+  "t": "Avant je faisais deux fois le tour du jardin. Maintenant, après un tour, je dois m’asseoir. Ce n’est pas brutal.",
+  "label": "Patiente",
+  "file": "son/r195.mp3",
+  "sec": 7.24,
+  "case": "pe",
+  "orig": "Avant je faisais deux fois le tour du jardin. Maintenant, après un tour, je dois m’asseoir. Ce n’est pas brutal.",
+  "at": 94.57
+ },
+ {
+  "t": "Mon appareil marche. Je m’occupe de la maison, mais je me perds dans les comprimés. J’aimerais rester chez moi.",
+  "label": "Patiente",
+  "file": "son/r202.mp3",
+  "sec": 6.72,
+  "case": "memory",
+  "orig": "Mon appareil marche. Je m’occupe de la maison, mais je me perds dans les comprimés. J’aimerais rester chez moi.",
+  "at": 103.88
+ },
+ {
+  "t": "Le kiné m’autorise à prendre appui avec aide. J’ai peur que mon genou se bloque quand je vais me lever.",
+  "label": "Patiente",
+  "file": "son/r209.mp3",
+  "sec": 6.83,
+  "case": "knee",
+  "orig": "Le kiné m’autorise à prendre appui avec aide. J’ai peur que mon genou se bloque quand je vais me lever.",
+  "at": 113.13
+ },
+ {
+  "t": "Non, je m’en souviens. J’ai appelé ma fille tout de suite.",
+  "label": "Patiente",
+  "file": "son/r210.mp3",
+  "sec": 3.79,
+  "case": "fracture",
+  "orig": "Non, je m’en souviens. J’ai appelé ma fille tout de suite.",
+  "at": 0.55
+ },
+ {
+  "t": "Quand on m’a installée, j’avais moins mal. Maintenant la douleur revient, même sans bouger.",
+  "label": "Patiente",
+  "file": "son/r211.mp3",
+  "sec": 5.45,
+  "case": "fracture",
+  "orig": "Quand on m’a installée, j’avais moins mal. Maintenant la douleur revient, même sans bouger.",
+  "at": 6.29
+ },
+ {
+  "t": "Je me sens mieux, mais il y a six marches devant chez moi. Je vis seule.",
+  "label": "Patiente",
+  "file": "son/r212.mp3",
+  "sec": 4.7,
+  "case": "fracture",
+  "orig": "Je me sens mieux, mais il y a six marches devant chez moi. Je vis seule.",
+  "at": 14.14
+ },
+ {
+  "t": "Avec ma main droite faible, je n’arrive plus à me brosser les dents. Est-ce que le bain de bouche suffit ?",
+  "label": "Patiente",
+  "file": "son/r226.mp3",
+  "sec": 6.04,
+  "case": "swallow",
+  "orig": "Avec ma main droite faible, je n’arrive plus à me brosser les dents. Est-ce que le bain de bouche suffit ?",
+  "at": 20.78
+ },
+ {
+  "t": "Avec le manche épaissi et votre aide, je peux faire une partie du brossage moi-même.",
+  "label": "Patiente",
+  "file": "son/r227.mp3",
+  "sec": 5.89,
+  "case": "swallow",
+  "orig": "Avec le manche épaissi et votre aide, je peux faire une partie du brossage moi-même.",
+  "at": 29.59
+ },
+ {
+  "t": "Tout ce que je demande, c’est de pouvoir retourner à la boulangerie. Ma fille fait les courses pour moi.",
+  "label": "Patiente",
+  "file": "son/r228.mp3",
+  "sec": 6.64,
+  "case": "frail",
+  "orig": "Tout ce que je demande, c’est de pouvoir retourner à la boulangerie. Ma fille fait les courses pour moi.",
+  "at": 36.88
+ },
+ {
+  "t": "Je sais cuisiner. Mais quand ma fille n’est pas là, il n’y a souvent plus rien dans le réfrigérateur.",
+  "label": "Patiente",
+  "file": "son/r229.mp3",
+  "sec": 6.15,
+  "case": "frail",
+  "orig": "Je sais cuisiner. Mais quand ma fille n’est pas là, il n’y a souvent plus rien dans le réfrigérateur.",
+  "at": 45.57
+ },
+ {
+  "t": "Le portail, ça va. J’ai encore peur de traverser la rue et j’ai reperdu un kilo.",
+  "label": "Patiente",
+  "file": "son/r230.mp3",
+  "sec": 5.36,
+  "case": "frail",
+  "orig": "Le portail, ça va. J’ai encore peur de traverser la rue et j’ai reperdu un kilo.",
+  "at": 54.06
+ },
+ {
+  "t": "Je garde la marche jusqu’au portail. On revoit ensemble mes repas et le passage piéton.",
+  "label": "Patiente",
+  "file": "son/r231.mp3",
+  "sec": 5.91,
+  "case": "frail",
+  "orig": "Je garde la marche jusqu’au portail. On revoit ensemble mes repas et le passage piéton.",
+  "at": 61.21
+ },
+ {
+  "t": "Je veux rentrer, mais je ne sais pas comment sortir du lit sans quelqu’un.",
+  "label": "Patiente",
+  "file": "son/r234.mp3",
+  "sec": 4.8,
+  "case": "home",
+  "orig": "Je veux rentrer, mais je ne sais pas comment sortir du lit sans quelqu’un.",
+  "at": 68.81
+ },
+ {
+  "t": "Je me lave et je me lève à nouveau seule. J’ai toujours besoin d’aide pour préparer mes médicaments.",
+  "label": "Patiente",
+  "file": "son/r236.mp3",
+  "sec": 6.43,
+  "case": "home",
+  "orig": "Je me lave et je me lève à nouveau seule. J’ai toujours besoin d’aide pour préparer mes médicaments.",
+  "at": 75.46
+ },
+ {
+  "t": "Quand je bouge, j’ai mal ici, à gauche. Je ne sais pas donner un chiffre mais je peux dire si c’est peu ou beaucoup.",
+  "label": "Patiente",
+  "file": "son/r250.mp3",
+  "sec": 7.42,
+  "case": "comfort",
+  "orig": "Quand je bouge, j’ai mal ici, à gauche. Je ne sais pas donner un chiffre mais je peux dire si c’est peu ou beaucoup.",
+  "at": 83.89
+ },
+ {
+  "t": "Au repos, c’est léger. Quand je me lève, c’est plus fort. J’aimerais faire une pause avant le prochain essai.",
+  "label": "Patiente",
+  "file": "son/r251.mp3",
+  "sec": 6.78,
+  "case": "comfort",
+  "orig": "Au repos, c’est léger. Quand je me lève, c’est plus fort. J’aimerais faire une pause avant le prochain essai.",
+  "at": 93.35
+ },
+ {
+  "t": "Mes gouttes, je les connais depuis longtemps. Pour les comprimés du soir, je me débrouille toute seule.",
+  "label": "Patiente",
+  "file": "son/r258.mp3",
+  "sec": 6.5,
+  "case": "anti",
+  "orig": "Mes gouttes, je les connais depuis longtemps. Pour les comprimés du soir, je me débrouille toute seule.",
+  "at": 102.47
+ },
+ {
+  "t": "J’ai ajouté un comprimé de doxylamine à mes dix gouttes avant-hier soir, puis hier. J’ai eu du mal à uriner dès le lendemain de la première prise.",
+  "label": "Patiente",
+  "file": "son/r259.mp3",
+  "sec": 9.6,
+  "case": "anti",
+  "orig": "J’ai ajouté un comprimé de doxylamine à mes dix gouttes avant-hier soir, puis hier. J’ai eu du mal à uriner dès le lendemain de la première prise.",
+  "at": 111.09
+ },
+ {
+  "t": "J’ai la bouche très sèche et je suis constipée. Ma fille dit qu’hier soir je me suis trompée de pièce pour aller aux toilettes.",
+  "label": "Patiente",
+  "file": "son/r260.mp3",
+  "sec": 7.93,
+  "case": "anti",
+  "orig": "J’ai la bouche très sèche et je suis constipée. Ma fille dit qu’hier soir je me suis trompée de pièce pour aller aux toilettes.",
+  "at": 0.55
+ },
+ {
+  "t": "L’endormissement est encore difficile. Un voisin me propose le même somnifère vendu sans ordonnance.",
+  "label": "Patiente",
+  "file": "son/r262.mp3",
+  "sec": 6.46,
+  "case": "anti",
+  "orig": "L’endormissement est encore difficile. Un voisin me propose le même somnifère vendu sans ordonnance.",
+  "at": 10.71
+ },
+ {
+  "t": "Je parlerai de la rétention au pharmacien et je reverrai avec mon médecin ce qui perturbe mes nuits.",
+  "label": "Patiente",
+  "file": "son/r263.mp3",
+  "sec": 6.84,
+  "case": "anti",
+  "orig": "Je parlerai de la rétention au pharmacien et je reverrai avec mon médecin ce qui perturbe mes nuits.",
+  "at": 19.14
+ },
+ {
+  "t": "Après cette crise, je ne veux plus qu’on change tout d’un coup. Si je ne peux pas arrêter complètement, est-ce un échec ?",
+  "label": "Patiente",
+  "file": "son/r266.mp3",
+  "sec": 7.16,
+  "case": "withdraw",
+  "orig": "Après cette crise, je ne veux plus qu’on change tout d’un coup. Si je ne peux pas arrêter complètement, est-ce un échec ?",
+  "at": 27.46
+ },
+ {
+  "t": "Je veux savoir ce qui change à chaque étape et qui appeler. Ma fille peut venir aux rendez-vous si je suis d’accord.",
+  "label": "Patiente",
+  "file": "son/r267.mp3",
+  "sec": 7.07,
+  "case": "withdraw",
+  "orig": "Je veux savoir ce qui change à chaque étape et qui appeler. Ma fille peut venir aux rendez-vous si je suis d’accord.",
+  "at": 37.24
+ },
+ {
+  "t": "Je porte à nouveau mon petit sac. J’utilise encore la rampe et j’ai besoin de pauses.",
+  "label": "Patiente",
+  "file": "son/r281.mp3",
+  "sec": 5.51,
+  "case": "strength",
+  "orig": "Je porte à nouveau mon petit sac. J’utilise encore la rampe et j’ai besoin de pauses.",
+  "at": 46.7
+ },
+ {
+  "t": "Mon ancienne ordonnance de ville indique encore l’antidépresseur et le diurétique. J’ai toujours des journées sans entrain.",
+  "label": "Patiente",
+  "file": "son/r284.mp3",
+  "sec": 7.88,
+  "case": "adjust",
+  "orig": "Mon ancienne ordonnance de ville indique encore l’antidépresseur et le diurétique. J’ai toujours des journées sans entrain.",
+  "at": 54.17
+ },
+ {
+  "t": "On m’avait dit que deux médicaments pouvaient parfois aider. Est-ce que cette association était obligatoire pour mes symptômes ?",
+  "label": "Patiente",
+  "file": "son/r287.mp3",
+  "sec": 7.91,
+  "case": "resist",
+  "orig": "On m’avait dit que deux médicaments pouvaient parfois aider. Est-ce que cette association était obligatoire pour mes symptômes ?",
+  "at": 64.07
+ },
+ {
+  "t": "Je veux qu’on reprenne avec moi la liste des médicaments et les autres possibilités. J’aimerais pouvoir retourner au jardin.",
+  "label": "Patiente",
+  "file": "son/r288.mp3",
+  "sec": 8.07,
+  "case": "resist",
+  "orig": "Je veux qu’on reprenne avec moi la liste des médicaments et les autres possibilités. J’aimerais pouvoir retourner au jardin.",
+  "at": 74.3
+ },
+ {
+  "t": "Quand ma fille part, je n’atteins pas la carafe. Je préfère une petite bouteille facile à ouvrir.",
+  "label": "Patiente",
+  "file": "son/r305.mp3",
+  "sec": 5.69,
+  "case": "mixed",
+  "orig": "Quand ma fille part, je n’atteins pas la carafe. Je préfère une petite bouteille facile à ouvrir.",
+  "at": 84.27
+ },
+ {
+  "t": "J’ai pris un stylo dans la poche du sac. Je me fie à la couleur. Les deux bouchons sont presque pareils.",
+  "label": "Patiente",
+  "file": "son/r306.mp3",
+  "sec": 6.25,
+  "case": "sugar",
+  "orig": "J’ai pris un stylo dans la poche du sac. Je me fie à la couleur. Les deux bouchons sont presque pareils.",
+  "at": 92.51
+ },
+ {
+  "t": "Je vais demander si le repas est prêt et suivre le plan convenu avec l’infirmière.",
+  "label": "Patiente",
+  "file": "son/r307.mp3",
+  "sec": 5.43,
+  "case": "sugar",
+  "orig": "Je vais demander si le repas est prêt et suivre le plan convenu avec l’infirmière.",
+  "at": 101.31
+ },
+ {
+  "t": "Malgré la réduction, Jeanne est retombée en se levant. L’examen initial ne retrouve pas de traumatisme grave. Elle accepte un lever accompagné.",
+  "label": "Soignante",
+  "file": "son/r116.mp3",
+  "sec": 7.99,
+  "case": "p4",
+  "orig": "Malgré la réduction, Jeanne est retombée en se levant. L’examen initial ne retrouve pas de traumatisme grave. Elle accepte un lever accompagné.",
+  "at": 0.55
+ },
+ {
+  "t": "Avant son réveil pour les toilettes, Marcel a téléphoné en dormant. Ce matin il n’en garde aucun souvenir.",
+  "label": "Soignante",
+  "file": "son/r121.mp3",
+  "sec": 5.84,
+  "case": "p3",
+  "orig": "Avant son réveil pour les toilettes, Marcel a téléphoné en dormant. Ce matin il n’en garde aucun souvenir.",
+  "at": 10.72
+ },
+ {
+  "t": "L’ordonnance a changé hier. Le médecin demande de retracer les expositions. Que faut-il reprendre dans les transmissions ?",
+  "label": "Soignante",
+  "file": "son/r124.mp3",
+  "sec": 6.71,
+  "case": "p12",
+  "orig": "L’ordonnance a changé hier. Le médecin demande de retracer les expositions. Que faut-il reprendre dans les transmissions ?",
+  "at": 18.7
+ },
+ {
+  "t": "Après correction initiale, Louis n’urine presque plus. Il a besoin de davantage d’oxygène et des crépitants apparaissent.",
+  "label": "Soignante",
+  "file": "son/r125.mp3",
+  "sec": 7.17,
+  "case": "p12",
+  "orig": "Après correction initiale, Louis n’urine presque plus. Il a besoin de davantage d’oxygène et des crépitants apparaissent.",
+  "at": 27.69
+ },
+ {
+  "t": "Potassium à trois virgule huit. Le labo signale aussi un magnésium à zéro virgule cinquante-trois millimoles par litre. Le Q T corrigé est encore à cinq cent cinq millisecondes.",
+  "label": "Soignante",
+  "file": "son/r126.mp3",
+  "sec": 10.71,
+  "case": "p13",
+  "orig": "Potassium à 3,8. Le labo signale aussi un magnésium à 0,53 mmol/L. Le QTc est encore à 505 ms.",
+  "at": 0.55
+ },
+ {
+  "t": "La seule prise d’Imovane remonte à vingt-deux heures. Un sirop antitussif contenant un opioïde vient d’apparaître sur la feuille. Je ne l’ai pas donné.",
+  "label": "Soignante",
+  "file": "son/r131.mp3",
+  "sec": 8.31,
+  "case": "p10",
+  "orig": "La seule prise d’Imovane remonte à 22 h. Un sirop antitussif contenant un opioïde vient d’apparaître sur la feuille. Je ne l’ai pas donné.",
+  "at": 48.59
+ },
+ {
+  "t": "La lithiémie est à un virgule neuf millimole par litre. La prise de ce matin a eu lieu deux heures avant le prélèvement.",
+  "label": "Soignante",
+  "file": "son/r136.mp3",
+  "sec": 6.72,
+  "case": "p5",
+  "orig": "La lithiémie est à 1,9 mmol/L. La prise de ce matin a eu lieu deux heures avant le prélèvement.",
+  "at": 59.21
+ },
+ {
+  "t": "Henri ne répond plus à la voix. Le réanimateur prend en charge les fonctions vitales. Lithiémie à deux virgule un millimoles par litre.",
+  "label": "Soignante",
+  "file": "son/r137.mp3",
+  "sec": 7.84,
+  "case": "p5",
+  "orig": "Henri ne répond plus à la voix. Le réanimateur prend en charge les fonctions vitales. Lithiémie à 2,1 mmol/L.",
+  "at": 67.97
+ },
+ {
+  "t": "Aucune cause aiguë retrouvée. Les symptômes persistent malgré l’optimisation du traitement de Parkinson.",
+  "label": "Soignante",
+  "file": "son/r141.mp3",
+  "sec": 6.22,
+  "case": "p7",
+  "orig": "Aucune cause aiguë retrouvée. Les symptômes persistent malgré l’optimisation du traitement de Parkinson.",
+  "at": 77.69
+ },
+ {
+  "t": "Oumar se rendort et ne réagit presque plus. Il a un pouls. Sa respiration est superficielle à six par minute sous oxygène, la saturation à quatre-vingt-dix-sept pour cent. Les renforts arrivent.",
+  "label": "Soignante",
+  "file": "son/r142.mp3",
+  "sec": 12.07,
+  "case": "p11",
+  "orig": "Oumar se rendort et ne réagit presque plus. Il a un pouls. Sa respiration est superficielle à 6/min sous oxygène, la saturation à 97 %. Les renforts arrivent.",
+  "at": 14.13
+ },
+ {
+  "t": "Elle accepte les soins. Elle cherche ses lunettes et ne sait plus dans quel service elle se trouve.",
+  "label": "Soignante",
+  "file": "son/r148.mp3",
+  "sec": 5.26,
+  "case": "agitation",
+  "orig": "Elle accepte les soins. Elle cherche ses lunettes et ne sait plus dans quel service elle se trouve.",
+  "at": 98.7
+ },
+ {
+  "t": "Yvette grimace à nouveau. Elle n’a émis que peu d’urines depuis le matin. L’équipe reprend ses constantes et vérifie que la douleur est soulagée.",
+  "label": "Soignante",
+  "file": "son/r149.mp3",
+  "sec": 8.07,
+  "case": "agitation",
+  "orig": "Yvette grimace à nouveau. Elle n’a émis que peu d’urines depuis le matin. L’équipe reprend ses constantes et vérifie que la douleur est soulagée.",
+  "at": 106.28
+ },
+ {
+  "t": "La vessie est peu remplie. Le relevé des urines est anormalement bas. Yvette est encore confuse.",
+  "label": "Soignante",
+  "file": "son/r150.mp3",
+  "sec": 5.38,
+  "case": "agitation",
+  "orig": "La vessie est peu remplie. Le relevé des urines est anormalement bas. Yvette est encore confuse.",
+  "at": 0.55
+ },
+ {
+  "t": "Sa pression tombe à quatre-vingt-six sur quarante-huit millimètres de mercure, elle est froide et répond plus lentement. La plaie opératoire suinte du sang.",
+  "label": "Soignante",
+  "file": "son/r151.mp3",
+  "sec": 8.22,
+  "case": "agitation",
+  "orig": "Sa pression tombe à 86/48 mmHg, elle est froide et répond plus lentement. La plaie opératoire suinte du sang.",
+  "at": 8.08
+ },
+ {
+  "t": "L’hémorragie a été traitée. Elle reconnaît les soignants puis, le soir, elle s’égare à nouveau.",
+  "label": "Soignante",
+  "file": "son/r152.mp3",
+  "sec": 5.87,
+  "case": "agitation",
+  "orig": "L’hémorragie a été traitée. Elle reconnaît les soignants puis, le soir, elle s’égare à nouveau.",
+  "at": 18.86
+ },
+ {
+  "t": "L’urgence occlusive a été écartée. Après l’évacuation partielle, il reste des fuites liquides et une gêne pelvienne.",
+  "label": "Soignante",
+  "file": "son/r155.mp3",
+  "sec": 6.95,
+  "case": "stool",
+  "orig": "L’urgence occlusive a été écartée. Après l’évacuation partielle, il reste des fuites liquides et une gêne pelvienne.",
+  "at": 26.22
+ },
+ {
+  "t": "Paul est de nouveau agité et le bas-ventre est tendu. Aucune miction n’a été observée depuis ce matin.",
+  "label": "Soignante",
+  "file": "son/r158.mp3",
+  "sec": 6.17,
+  "case": "stool",
+  "orig": "Paul est de nouveau agité et le bas-ventre est tendu. Aucune miction n’a été observée depuis ce matin.",
+  "at": 34.76
+ },
+ {
+  "t": "Le premier électrocardiogramme est sinusal. Sa femme a assisté au malaise.",
+  "label": "Soignante",
+  "file": "son/r161.mp3",
+  "sec": 4.54,
+  "case": "stand",
+  "orig": "Le premier ECG est sinusal. Sa femme a assisté au malaise.",
+  "at": 42.51
+ },
+ {
+  "t": "La réversion vient d’être réalisée. Je prépare les contrôles au lit de Joseph.",
+  "label": "Soignante",
+  "file": "son/r168.mp3",
+  "sec": 5.0,
+  "case": "trauma",
+  "orig": "La réversion vient d’être réalisée. Je prépare les contrôles au lit de Joseph.",
+  "at": 48.69
+ },
+ {
+  "t": "Il fait déjà trente-deux degrés dans la chambre. Fatou est vigilante. Une salle fraîche est disponible et elle accepte de s’y rendre.",
+  "label": "Soignante",
+  "file": "son/r171.mp3",
+  "sec": 8.02,
+  "case": "heat",
+  "orig": "Il fait déjà 32 °C dans la chambre. Fatou est vigilante. Une salle fraîche est disponible et elle accepte de s’y rendre.",
+  "at": 55.09
+ },
+ {
+  "t": "Elle ne répond presque plus. Sa peau est brûlante, la température est à quarante virgule deux degrés et elle respire encore.",
+  "label": "Soignante",
+  "file": "son/r173.mp3",
+  "sec": 7.55,
+  "case": "heat",
+  "orig": "Elle ne répond presque plus. Sa peau est brûlante, la température est à 40,2 °C et elle respire encore.",
+  "at": 64.7
+ },
+ {
+  "t": "Le cardiologue a prescrit temporairement une limite de boissons. Les anciennes consignes sont encore affichées.",
+  "label": "Soignante",
+  "file": "son/r179.mp3",
+  "sec": 6.57,
+  "case": "sip",
+  "orig": "Le cardiologue a prescrit temporairement une limite de boissons. Les anciennes consignes sont encore affichées.",
+  "at": 73.69
+ },
+ {
+  "t": "Le potassium a baissé après insuline et glucose par voie intraveineuse. Louis est insuffisant rénal et commence à transpirer.",
+  "label": "Soignante",
+  "file": "son/r181.mp3",
+  "sec": 7.63,
+  "case": "potassium",
+  "orig": "Le potassium a baissé après insuline et glucose IV. Louis est insuffisant rénal et commence à transpirer.",
+  "at": 81.95
+ },
+ {
+  "t": "Le glucose a été administré. Au contrôle il est réveillé, sa glycémie remonte. On continue la surveillance.",
+  "label": "Soignante",
+  "file": "son/r182.mp3",
+  "sec": 6.74,
+  "case": "potassium",
+  "orig": "Le glucose a été administré. Au contrôle il est réveillé, sa glycémie remonte. On continue la surveillance.",
+  "at": 90.99
+ },
+ {
+  "t": "Le traitement médical est optimisé. La kaliémie reste sévèrement élevée et les urines sont toujours rares.",
+  "label": "Soignante",
+  "file": "son/r183.mp3",
+  "sec": 6.55,
+  "case": "potassium",
+  "orig": "Le traitement médical est optimisé. La kaliémie reste sévèrement élevée et les urines sont toujours rares.",
+  "at": 99.14
+ },
+ {
+  "t": "Sonia dit que sa tête tourne. Elle est couchée, son pouls est très lent. La télémétrie déclenche une alarme.",
+  "label": "Soignante",
+  "file": "son/r190.mp3",
+  "sec": 6.57,
+  "case": "murmur",
+  "orig": "Sonia dit que sa tête tourne. Elle est couchée, son pouls est très lent. La télémétrie déclenche une alarme.",
+  "at": 107.12
+ },
+ {
+  "t": "Le rythme est stabilisé. Le lever accompagné est autorisé. Sonia veut reprendre ses activités mais redoute une chute.",
+  "label": "Soignante",
+  "file": "son/r191.mp3",
+  "sec": 7.1,
+  "case": "murmur",
+  "orig": "Le rythme est stabilisé. Le lever accompagné est autorisé. Sonia veut reprendre ses activités mais redoute une chute.",
+  "at": 0.55
+ },
+ {
+  "t": "La déglutition a été réévaluée. Margot est stable assise. Le lever accompagné est autorisé.",
+  "label": "Soignante",
+  "file": "son/r196.mp3",
+  "sec": 5.89,
+  "case": "lung",
+  "orig": "La déglutition a été réévaluée. Margot est stable assise. Le lever accompagné est autorisé.",
+  "at": 9.26
+ },
+ {
+  "t": "Après l’amélioration, la fièvre revient. Margot respire vite, paraît confuse et s’essouffle même au repos.",
+  "label": "Soignante",
+  "file": "son/r197.mp3",
+  "sec": 6.64,
+  "case": "lung",
+  "orig": "Après l’amélioration, la fièvre revient. Margot respire vite, paraît confuse et s’essouffle même au repos.",
+  "at": 16.51
+ },
+ {
+  "t": "Le bilan urgent est en cours. René a continué l’ibuprofène malgré les diarrhées. Le potassium est à cinq virgule six millimoles par litre et les bicarbonates à dix-huit millimoles par litre.",
+  "label": "Soignante",
+  "file": "son/r203.mp3",
+  "sec": 11.67,
+  "case": "kidney",
+  "orig": "Le bilan urgent est en cours. René a continué l’ibuprofène malgré les diarrhées. Le potassium est à 5,6 mmol/L et les bicarbonates à 18 mmol/L.",
+  "at": 28.96
+ },
+ {
+  "t": "La diurèse reprend. La créatinine est passée de cent soixante-dix à cent vingt-quatre micromoles par litre. Avant cet épisode, elle était à quatre-vingts. Un médecin prend le relais.",
+  "label": "Soignante",
+  "file": "son/r204.mp3",
+  "sec": 10.12,
+  "case": "kidney",
+  "orig": "La diurèse reprend. La créatinine est passée de 170 à 124 µmol/L. Avant cet épisode, elle était à 80. Un médecin prend le relais.",
+  "at": 37.3
+ },
+ {
+  "t": "Agathe est apyrétique, sa douleur diminue, le drain est retiré et les plaies sont fermées. Le chirurgien autorise la mobilisation.",
+  "label": "Soignante",
+  "file": "son/r208.mp3",
+  "sec": 7.71,
+  "case": "knee",
+  "orig": "Agathe est apyrétique, sa douleur diminue, le drain est retiré et les plaies sont fermées. Le chirurgien autorise la mobilisation.",
+  "at": 49.77
+ },
+ {
+  "t": "Le bras a récupéré, mais les mots restent incompréhensibles. Le bilan vital est en cours et l’imagerie est déjà demandée.",
+  "label": "Soignante",
+  "file": "son/r222.mp3",
+  "sec": 7.12,
+  "case": "stroke",
+  "orig": "Le bras a récupéré, mais les mots restent incompréhensibles. Le bilan vital est en cours et l’imagerie est déjà demandée.",
+  "at": 59.09
+ },
+ {
+  "t": "Éloi parle mieux. Sa famille apporte de la compote et les comprimés du soir. Aucun résultat de dépistage de la déglutition n’est tracé.",
+  "label": "Soignante",
+  "file": "son/r223.mp3",
+  "sec": 8.05,
+  "case": "stroke",
+  "orig": "Éloi parle mieux. Sa famille apporte de la compote et les comprimés du soir. Aucun résultat de dépistage de la déglutition n’est tracé.",
+  "at": 67.91
+ },
+ {
+  "t": "Purée lisse I D D S I quatre autorisée. Sans morceaux ni liquide séparé. Le test à la fourchette est conforme.",
+  "label": "Soignante",
+  "file": "son/r224.mp3",
+  "sec": 8.175,
+  "case": "swallow",
+  "orig": "Purée lisse IDDSI 4 autorisée. Sans morceaux ni liquide séparé. Le test à la fourchette est conforme.",
+  "at": 43.36
+ },
+ {
+  "t": "Le dessert est remplacé. J’ai contrôlé la nouvelle portion à sa température de service.",
+  "label": "Soignante",
+  "file": "son/r225.mp3",
+  "sec": 5.51,
+  "case": "swallow",
+  "orig": "Le dessert est remplacé. J’ai contrôlé la nouvelle portion à sa température de service.",
+  "at": 85.94
+ },
+ {
+  "t": "La toilette et le passage au fauteuil nécessitent désormais une personne.",
+  "label": "Soignante",
+  "file": "son/r232.mp3",
+  "sec": 4.66,
+  "case": "home",
+  "orig": "La toilette et le passage au fauteuil nécessitent désormais une personne.",
+  "at": 92.85
+ },
+ {
+  "t": "Elle se transfère mieux. J’ai trouvé deux ordonnances et le pilulier contient les comprimés des deux listes.",
+  "label": "Soignante",
+  "file": "son/r235.mp3",
+  "sec": 6.2,
+  "case": "home",
+  "orig": "Elle se transfère mieux. J’ai trouvé deux ordonnances et le pilulier contient les comprimés des deux listes.",
+  "at": 98.86
+ },
+ {
+  "t": "Une limitation pouvant entraîner le décès est envisagée hors urgence. Luc ne peut toujours pas se prononcer. Sa sœur poursuit la recherche de l’écrit.",
+  "label": "Soignante",
+  "file": "son/r238.mp3",
+  "sec": 8.63,
+  "case": "will",
+  "orig": "Une limitation pouvant entraîner le décès est envisagée hors urgence. Luc ne peut toujours pas se prononcer. Sa sœur poursuit la recherche de l’écrit.",
+  "at": 106.95
+ },
+ {
+  "t": "Luc ne peut plus s’exprimer. Hors urgence vitale, le médecin pense que les directives ne correspondent pas à la situation nouvelle. Sa sœur est joignable.",
+  "label": "Soignante",
+  "file": "son/r245.mp3",
+  "sec": 8.78,
+  "case": "will",
+  "orig": "Luc ne peut plus s’exprimer. Hors urgence vitale, le médecin pense que les directives ne correspondent pas à la situation nouvelle. Sa sœur est joignable.",
+  "at": 0.55
+ },
+ {
+  "t": "Jeanne est apaisée au repos. Une toilette complète est prévue. Le bilan de la hanche n’est pas terminé et la mobilisation avait déclenché des grimaces.",
+  "label": "Soignante",
+  "file": "son/r246.mp3",
+  "sec": 8.51,
+  "case": "comfort",
+  "orig": "Jeanne est apaisée au repos. Une toilette complète est prévue. Le bilan de la hanche n’est pas terminé et la mobilisation avait déclenché des grimaces.",
+  "at": 11.34
+ },
+ {
+  "t": "Depuis la dernière prise de l’antalgique opioïde, Jeanne ne gémit plus. Elle est difficile à réveiller et sa respiration est devenue superficielle.",
+  "label": "Soignante",
+  "file": "son/r247.mp3",
+  "sec": 8.63,
+  "case": "comfort",
+  "orig": "Depuis la dernière prise de l’antalgique opioïde, Jeanne ne gémit plus. Elle est difficile à réveiller et sa respiration est devenue superficielle.",
+  "at": 21.96
+ },
+ {
+  "t": "L’appui est autorisé. Le confort est vérifié et Jeanne accepte de se lever avec aide. Sa fille craint qu’elle ne marche trop tôt.",
+  "label": "Soignante",
+  "file": "son/r249.mp3",
+  "sec": 7.25,
+  "case": "comfort",
+  "orig": "L’appui est autorisé. Le confort est vérifié et Jeanne accepte de se lever avec aide. Sa fille craint qu’elle ne marche trop tôt.",
+  "at": 32.24
+ },
+ {
+  "t": "Yves a toussé plusieurs fois avec l’eau. La prise orale est suspendue en attendant l’évaluation. Son comprimé du soir est à libération prolongée.",
+  "label": "Soignante",
+  "file": "son/r252.mp3",
+  "sec": 8.7,
+  "case": "haldrop",
+  "orig": "Yves a toussé plusieurs fois avec l’eau. La prise orale est suspendue en attendant l’évaluation. Son comprimé du soir est à libération prolongée.",
+  "at": 41.62
+ },
+ {
+  "t": "La déglutition s’est améliorée. Deux lignes de lévodopa restent sur les documents, la forme habituelle et celle du relais.",
+  "label": "Soignante",
+  "file": "son/r253.mp3",
+  "sec": 7.49,
+  "case": "haldrop",
+  "orig": "La déglutition s’est améliorée. Deux lignes de lévodopa restent sur les documents, la forme habituelle et celle du relais.",
+  "at": 51.9
+ },
+ {
+  "t": "Le drainage vient d’être réalisé. Voici les médicaments que Suzanne utilise le soir.",
+  "label": "Soignante",
+  "file": "son/r257.mp3",
+  "sec": 5.25,
+  "case": "anti",
+  "orig": "Le drainage vient d’être réalisé. Voici les médicaments que Suzanne utilise le soir.",
+  "at": 60.77
+ },
+ {
+  "t": "L’équipe a retrouvé la ligne manquante. Esther est en sueur et tremble davantage. Elle n’a presque rien mangé depuis hier.",
+  "label": "Soignante",
+  "file": "son/r264.mp3",
+  "sec": 7.14,
+  "case": "withdraw",
+  "orig": "L’équipe a retrouvé la ligne manquante. Esther est en sueur et tremble davantage. Elle n’a presque rien mangé depuis hier.",
+  "at": 67.51
+ },
+ {
+  "t": "Esther avait retrouvé son attention. Ce matin elle somnole, puis ne connaît plus les lieux. Elle ne suit plus les consignes habituelles.",
+  "label": "Soignante",
+  "file": "son/r265.mp3",
+  "sec": 8.15,
+  "case": "withdraw",
+  "orig": "Esther avait retrouvé son attention. Ce matin elle somnole, puis ne connaît plus les lieux. Elle ne suit plus les consignes habituelles.",
+  "at": 76.5
+ },
+ {
+  "t": "Violette reste pâle et se sent partir. Le médecin est appelé. Son pouls est toujours très lent.",
+  "label": "Soignante",
+  "file": "son/r269.mp3",
+  "sec": 5.87,
+  "case": "patch",
+  "orig": "Violette reste pâle et se sent partir. Le médecin est appelé. Son pouls est toujours très lent.",
+  "at": 86.28
+ },
+ {
+  "t": "Patch d’hier retiré. Le haut du bras droit est irrité. Le même site du dos a servi il y a quatre jours. Le bras gauche est sain, libre depuis trois semaines.",
+  "label": "Soignante",
+  "file": "son/r271.mp3",
+  "sec": 10.18,
+  "case": "patch",
+  "orig": "Patch d’hier retiré. Le haut du bras droit est irrité. Le même site du dos a servi il y a quatre jours. Le bras gauche est sain, libre depuis trois semaines.",
+  "at": 65.49
+ },
+ {
+  "t": "La natrémie de cent vingt-trois millimoles par litre est confirmée. Irène reste confuse. Elle prend aussi un diurétique. L’équipe souhaite préciser le mécanisme.",
+  "label": "Soignante",
+  "file": "son/r283.mp3",
+  "sec": 10.147,
+  "case": "adjust",
+  "orig": "La natrémie de 123 mmol/L est confirmée. Irène reste confuse. Elle prend aussi un diurétique. L’équipe souhaite préciser le mécanisme.",
+  "at": 52.73
+ },
+ {
+  "t": "Sa température atteint quarante virgule deux degrés. Elle devient très raide et moins consciente. L’équipe d’urgence est présente.",
+  "label": "Soignante",
+  "file": "son/r286.mp3",
+  "sec": 7.34,
+  "case": "resist",
+  "orig": "Sa température atteint 40,2 °C. Elle devient très raide et moins consciente. L’équipe d’urgence est présente.",
+  "at": 0.55
+ },
+ {
+  "t": "Le calcul utilisait un milligramme par millilitre. Je viens de recevoir une autre seringue étiquetée à deux milligrammes par millilitre. La prescription est inchangée.",
+  "label": "Soignante",
+  "file": "son/r290.mp3",
+  "sec": 9.3,
+  "case": "pump",
+  "orig": "Le calcul utilisait 1 mg/mL. Je viens de recevoir une autre seringue étiquetée à 2 mg/mL. La prescription est inchangée.",
+  "at": 9.99
+ },
+ {
+  "t": "Léon ne se réveille plus à la voix. Sa respiration a ralenti à six par minute. C’est en dehors de la cible convenue. Le pouls est présent.",
+  "label": "Soignante",
+  "file": "son/r291.mp3",
+  "sec": 8.43,
+  "case": "pump",
+  "orig": "Léon ne se réveille plus à la voix. Sa respiration a ralenti à 6/min. C’est en dehors de la cible convenue. Le pouls est présent.",
+  "at": 21.51
+ },
+ {
+  "t": "Insuline, diurétique thiazidique et zolpidem récent. Pas d’anticoagulant.",
+  "label": "Soignante",
+  "file": "son/r298.mp3",
+  "sec": 4.56,
+  "case": "wardfall",
+  "orig": "Insuline, diurétique thiazidique et zolpidem récent. Pas d’anticoagulant.",
+  "at": 31.51
+ },
+ {
+  "t": "Il se lève sans voile noir avec aide, mais au demi-tour il agrippe le bord du lit.",
+  "label": "Soignante",
+  "file": "son/r302.mp3",
+  "sec": 5.21,
+  "case": "wardfall",
+  "orig": "Il se lève sans voile noir avec aide, mais au demi-tour il agrippe le bord du lit.",
+  "at": 37.63
+ },
+ {
+  "t": "Je maintiens l’accompagnement pour les toilettes et je transmets la difficulté au demi-tour.",
+  "label": "Soignante",
+  "file": "son/r303.mp3",
+  "sec": 5.63,
+  "case": "wardfall",
+  "orig": "Je maintiens l’accompagnement pour les toilettes et je transmets la difficulté au demi-tour.",
+  "at": 44.14
+ },
+ {
+  "t": "Le gliclazide a été suspendu. L’ancienne préparation du pilulier a pourtant été distribuée ce matin. Mireille transpire.",
+  "label": "Soignante",
+  "file": "son/r312.mp3",
+  "sec": 7.15,
+  "case": "fragileDM",
+  "orig": "Le gliclazide a été suspendu. L’ancienne préparation du pilulier a pourtant été distribuée ce matin. Mireille transpire.",
+  "at": 51.21
+ },
+ {
+  "t": "La prescription corrigée est dans le dossier. Il reste deux piluliers préparés avant la modification.",
+  "label": "Soignante",
+  "file": "son/r313.mp3",
+  "sec": 6.02,
+  "case": "fragileDM",
+  "orig": "La prescription corrigée est dans le dossier. Il reste deux piluliers préparés avant la modification.",
+  "at": 60.09
+ },
+ {
+  "t": "Le médecin a examiné la plaie. Pas de pus, de rougeur, de chaleur locale ni d’autre signe d’infection. Faut-il prévoir un antibiotique pour éviter que ça s’infecte ?",
+  "label": "Soignante",
+  "file": "son/r315.mp3",
+  "sec": 11.236,
+  "case": "footDM",
+  "orig": "Le médecin a examiné la plaie. Pas de pus, de rougeur, de chaleur locale ni d’autre signe d’infection. Faut-il prévoir un antibiotique pour éviter que ça s’infecte ?",
+  "at": 77.99
+ },
+ {
+  "t": "Elle ronfle fort et s’arrête parfois de respirer avant de reprendre bruyamment. Elle s’assoupit souvent le jour.",
+  "label": "Proche",
+  "file": "son/r135.mp3",
+  "sec": 6.53,
+  "case": "p10",
+  "orig": "Elle ronfle fort et s’arrête parfois de respirer avant de reprendre bruyamment. Elle s’assoupit souvent le jour.",
+  "at": 0.55
+ },
+ {
+  "t": "Elle me parle à nouveau. Pourquoi me demandez-vous comment elle se débrouillait avant cet épisode ?",
+  "label": "Proche",
+  "file": "son/r145.mp3",
+  "sec": 5.32,
+  "case": "quiet",
+  "orig": "Elle me parle à nouveau. Pourquoi me demandez-vous comment elle se débrouillait avant cet épisode ?",
+  "at": 9.01
+ },
+ {
+  "t": "Elle gérait ses dépenses avant la maladie. Maintenant, elle me demande de vérifier les factures.",
+  "label": "Proche",
+  "file": "son/r146.mp3",
+  "sec": 5.77,
+  "case": "quiet",
+  "orig": "Elle gérait ses dépenses avant la maladie. Maintenant, elle me demande de vérifier les factures.",
+  "at": 16.72
+ },
+ {
+  "t": "Il marchait encore. Il s’est effondré sans prévenir, puis m’a répondu presque tout de suite.",
+  "label": "Proche",
+  "file": "son/r162.mp3",
+  "sec": 5.41,
+  "case": "stand",
+  "orig": "Il marchait encore. Il s’est effondré sans prévenir, puis m’a répondu presque tout de suite.",
+  "at": 24.26
+ },
+ {
+  "t": "Le rendez-vous annuel est dans huit mois. Nous n’avons aucune autre date ni ordonnance de prise de sang.",
+  "label": "Proche",
+  "file": "son/r175.mp3",
+  "sec": 6.33,
+  "case": "loss",
+  "orig": "Le rendez-vous annuel est dans huit mois. Nous n’avons aucune autre date ni ordonnance de prise de sang.",
+  "at": 31.57
+ },
+ {
+  "t": "À midi elle boit bien en notre présence. Seule entre les repas, elle oublie son verre. L’eau froide lui déplaît.",
+  "label": "Proche",
+  "file": "son/r177.mp3",
+  "sec": 6.85,
+  "case": "sip",
+  "orig": "À midi elle boit bien en notre présence. Seule entre les repas, elle oublie son verre. L’eau froide lui déplaît.",
+  "at": 39.57
+ },
+ {
+  "t": "Elle étouffe même assise et ne finit plus ses phrases. Elle est moite et pâle. Je suis près d’elle.",
+  "label": "Proche",
+  "file": "son/r186.mp3",
+  "sec": 5.94,
+  "case": "fluid",
+  "orig": "Elle étouffe même assise et ne finit plus ses phrases. Elle est moite et pâle. Je suis près d’elle.",
+  "at": 48.14
+ },
+ {
+  "t": "Elle déjeune seule si on l’installe. Elle demande encore de l’aide pour se lever. Elle vit seule au troisième étage sans ascenseur.",
+  "label": "Proche",
+  "file": "son/r198.mp3",
+  "sec": 8.07,
+  "case": "lung",
+  "orig": "Elle déjeune seule si on l’installe. Elle demande encore de l’aide pour se lever. Elle vit seule au troisième étage sans ascenseur.",
+  "at": 55.96
+ },
+ {
+  "t": "J’ai apporté la pile neuve pour son appareil. Maman entend mal dans le bruit.",
+  "label": "Proche",
+  "file": "son/r200.mp3",
+  "sec": 4.87,
+  "case": "memory",
+  "orig": "J’ai apporté la pile neuve pour son appareil. Maman entend mal dans le bruit.",
+  "at": 65.62
+ },
+ {
+  "t": "Ce matin elle ne pouvait plus suivre la conversation. La semaine dernière, malgré ses oublis, ce n’était pas du tout comme ça.",
+  "label": "Proche",
+  "file": "son/r201.mp3",
+  "sec": 7.5,
+  "case": "memory",
+  "orig": "Ce matin elle ne pouvait plus suivre la conversation. La semaine dernière, malgré ses oublis, ce n’était pas du tout comme ça.",
+  "at": 72.07
+ },
+ {
+  "t": "André a récupéré. Si le malaise revenait à la maison et qu’il ne répondait plus, que devrais-je éviter ?",
+  "label": "Proche",
+  "file": "son/r213.mp3",
+  "sec": 6.37,
+  "case": "low",
+  "orig": "André a récupéré. Si le malaise revenait à la maison et qu’il ne répondait plus, que devrais-je éviter ?",
+  "at": 81.33
+ },
+ {
+  "t": "André m’a demandé d’apprendre le geste de secours. Le médecin lui a prescrit du glucagon nasal.",
+  "label": "Proche",
+  "file": "son/r215.mp3",
+  "sec": 5.75,
+  "case": "low",
+  "orig": "André m’a demandé d’apprendre le geste de secours. Le médecin lui a prescrit du glucagon nasal.",
+  "at": 89.33
+ },
+ {
+  "t": "Si André est inconscient et respire normalement, je fais appeler les secours. Comment lui donner la poudre prescrite ?",
+  "label": "Proche",
+  "file": "son/r216.mp3",
+  "sec": 6.72,
+  "case": "low",
+  "orig": "Si André est inconscient et respire normalement, je fais appeler les secours. Comment lui donner la poudre prescrite ?",
+  "at": 96.81
+ },
+ {
+  "t": "Une seule narine. J’appuie à fond sans attendre qu’il inspire. Je surveille sa respiration.",
+  "label": "Proche",
+  "file": "son/r217.mp3",
+  "sec": 5.97,
+  "case": "low",
+  "orig": "Une seule narine. J’appuie à fond sans attendre qu’il inspire. Je surveille sa respiration.",
+  "at": 105.61
+ },
+ {
+  "t": "Je lui ai parlé à sept heures quarante-cinq, tout allait bien. Quand je l’ai retrouvé à neuf heures, il ne pouvait plus parler. Je n’étais pas là entre les deux.",
+  "label": "Proche",
+  "file": "son/r219.mp3",
+  "sec": 7.91,
+  "case": "stroke",
+  "orig": "Je lui ai parlé à 7 h 45, tout allait bien. Quand je l’ai retrouvé à 9 h, il ne pouvait plus parler. Je n’étais pas là entre les deux.",
+  "at": 0.55
+ },
+ {
+  "t": "Il est assis et il respire bien. Il me montre le verre. Je lui donne une gorgée ?",
+  "label": "Proche",
+  "file": "son/r220.mp3",
+  "sec": 4.49,
+  "case": "stroke",
+  "orig": "Il est assis et il respire bien. Il me montre le verre. Je lui donne une gorgée ?",
+  "at": 11.94
+ },
+ {
+  "t": "J’ai rassemblé ses ordonnances et ses résultats. La dernière ordonnance a été changée récemment. Que faut-il préciser à l’équipe ?",
+  "label": "Proche",
+  "file": "son/r221.mp3",
+  "sec": 6.79,
+  "case": "stroke",
+  "orig": "J’ai rassemblé ses ordonnances et ses résultats. La dernière ordonnance a été changée récemment. Que faut-il préciser à l’équipe ?",
+  "at": 18.73
+ },
+ {
+  "t": "Je peux faire les courses le soir. Le matin, pour sa toilette et son lever, je travaille.",
+  "label": "Proche",
+  "file": "son/r233.mp3",
+  "sec": 5.45,
+  "case": "home",
+  "orig": "Je peux faire les courses le soir. Le matin, pour sa toilette et son lever, je travaille.",
+  "at": 28.34
+ },
+ {
+  "t": "Il m’avait dit vouloir être soulagé et éviter certains traitements lourds. Je vais chercher le document qu’il avait rangé chez lui.",
+  "label": "Proche",
+  "file": "son/r237.mp3",
+  "sec": 7.4,
+  "case": "will",
+  "orig": "Il m’avait dit vouloir être soulagé et éviter certains traitements lourds. Je vais chercher le document qu’il avait rangé chez lui.",
+  "at": 35.47
+ },
+ {
+  "t": "J’ai retrouvé chez lui ses directives datées et signées. Elles parlent précisément du traitement envisagé. Son fils n’est pas d’accord avec leur contenu.",
+  "label": "Proche",
+  "file": "son/r239.mp3",
+  "sec": 8.38,
+  "case": "will",
+  "orig": "J’ai retrouvé chez lui ses directives datées et signées. Elles parlent précisément du traitement envisagé. Son fils n’est pas d’accord avec leur contenu.",
+  "at": 45.02
+ },
+ {
+  "t": "Et s’il change encore d’avis plus tard ? Est-ce que le document que nous venons de préparer l’engage définitivement ?",
+  "label": "Proche",
+  "file": "son/r243.mp3",
+  "sec": 6.77,
+  "case": "will",
+  "orig": "Et s’il change encore d’avis plus tard ? Est-ce que le document que nous venons de préparer l’engage définitivement ?",
+  "at": 55.95
+ },
+ {
+  "t": "Papa pensait que sa pharmacie avait ajouté un traitement. Il a une boîte de Lexomil et une de bromazépam.",
+  "label": "Proche",
+  "file": "son/r254.mp3",
+  "sec": 6.19,
+  "case": "bottle",
+  "orig": "Papa pensait que sa pharmacie avait ajouté un traitement. Il a une boîte de Lexomil et une de bromazépam.",
+  "at": 64.69
+ },
+ {
+  "t": "D’habitude elle se repère sans problème. Hier soir, elle s’endormait au milieu de mes phrases. Ce matin, elle était plus attentive.",
+  "label": "Proche",
+  "file": "son/r261.mp3",
+  "sec": 7.57,
+  "case": "anti",
+  "orig": "D’habitude elle se repère sans problème. Hier soir, elle s’endormait au milieu de mes phrases. Ce matin, elle était plus attentive.",
+  "at": 72.74
+ },
+ {
+  "t": "On nous a montré comment protéger maman pendant une crise. Une fois les secousses finies, comment je sais si je dois la tourner ?",
+  "label": "Proche",
+  "file": "son/r268.mp3",
+  "sec": 7.01,
+  "case": "withdraw",
+  "orig": "On nous a montré comment protéger maman pendant une crise. Une fois les secousses finies, comment je sais si je dois la tourner ?",
+  "at": 82.4
+ },
+ {
+  "t": "À la maison, Violette peut retrouver un patch usagé dans la salle de bains. Comment empêcher qu’elle le remette ?",
+  "label": "Proche",
+  "file": "son/r270.mp3",
+  "sec": 5.96,
+  "case": "patch",
+  "orig": "À la maison, Violette peut retrouver un patch usagé dans la salle de bains. Comment empêcher qu’elle le remette ?",
+  "at": 91.83
+ },
+ {
+  "t": "Des vésicules débordent de la zone du patch. Le dispositif a été retiré et les poses suspendues. Deux jours après, ça ne s’améliore pas.",
+  "label": "Proche",
+  "file": "son/r272.mp3",
+  "sec": 7.98,
+  "case": "patch",
+  "orig": "Des vésicules débordent de la zone du patch. Le dispositif a été retiré et les poses suspendues. Deux jours après, ça ne s’améliore pas.",
+  "at": 100.34
+ },
+ {
+  "t": "Je passe le voir et j’ai les coordonnées de l’équipe. Il ne s’est pas présenté au rendez-vous de ce matin. Nous n’arrivons pas à le joindre.",
+  "label": "Proche",
+  "file": "son/r279.mp3",
+  "sec": 7.13,
+  "case": "mood",
+  "orig": "Je passe le voir et j’ai les coordonnées de l’équipe. Il ne s’est pas présenté au rendez-vous de ce matin. Nous n’arrivons pas à le joindre.",
+  "at": 110.29
+ },
+ {
+  "t": "Aujourd’hui, Irène a des nausées et ne sait plus où elle est. Le laboratoire nous appelle pour un sodium à cent vingt-trois millimoles par litre.",
+  "label": "Proche",
+  "file": "son/r282.mp3",
+  "sec": 8.38,
+  "case": "adjust",
+  "orig": "Aujourd’hui, Irène a des nausées et ne sait plus où elle est. Le laboratoire nous appelle pour un sodium à 123 mmol/L.",
+  "at": 0.55
+ },
+ {
+  "t": "Andréa est agitée, en sueur et a de la diarrhée. Le médecin relève une hyperréflexie et un clonus. Les prises ont changé récemment.",
+  "label": "Proche",
+  "file": "son/r285.mp3",
+  "sec": 8.01,
+  "case": "resist",
+  "orig": "Andréa est agitée, en sueur et a de la diarrhée. Le médecin relève une hyperréflexie et un clonus. Les prises ont changé récemment.",
+  "at": 10.9
+ },
+ {
+  "t": "Il grimace quand on le tourne. Si on le rend plus somnolent, est-ce que cela suffit contre sa douleur ?",
+  "label": "Proche",
+  "file": "son/r294.mp3",
+  "sec": 5.68,
+  "case": "pump",
+  "orig": "Il grimace quand on le tourne. Si on le rend plus somnolent, est-ce que cela suffit contre sa douleur ?",
+  "at": 20.56
+ },
+ {
+  "t": "Elle suit de nouveau la conversation. Mais pour ses comptes, mon aide était déjà nécessaire il y a deux ans.",
+  "label": "Proche",
+  "file": "son/r304.mp3",
+  "sec": 6.31,
+  "case": "mixed",
+  "orig": "Elle suit de nouveau la conversation. Mais pour ses comptes, mon aide était déjà nécessaire il y a deux ans.",
+  "at": 28.5
+ },
+ {
+  "t": "Alice ne lit plus les petits caractères. Avec la loupe elle confond encore plusieurs fois les deux noms.",
+  "label": "Proche",
+  "file": "son/r308.mp3",
+  "sec": 5.92,
+  "case": "sugar",
+  "orig": "Alice ne lit plus les petits caractères. Avec la loupe elle confond encore plusieurs fois les deux noms.",
+  "at": 36.73
+ },
+ {
+  "t": "Si on me redonne du lithium plus tard, que dois-je faire si les diarrhées et les tremblements reviennent ?",
+  "label": "Patient",
+  "file": "son/r139.mp3",
+  "sec": 6.98,
+  "case": "p5",
+  "orig": "Si on me redonne du lithium plus tard, que dois-je faire si les diarrhées et les tremblements reviennent ?",
+  "at": 7.83
+ },
+ {
+  "t": "Je passe dix heures au lit. Certains jours, je dors aussi en fin d’après-midi. Je ne sais pas combien de temps je dors vraiment.",
+  "label": "Patient",
+  "file": "son/r122.mp3",
+  "sec": 7.97,
+  "case": "p3",
+  "orig": "Je passe dix heures au lit. Certains jours, je dors aussi en fin d’après-midi. Je ne sais pas combien de temps je dors vraiment.",
+  "at": 16.62
+ },
+ {
+  "t": "Je comprends que refuser ce traitement peut me faire mourir. Je veux le refuser. Ce n’est pas à ma sœur de décider à ma place.",
+  "label": "Patient",
+  "file": "son/r241.mp3",
+  "sec": 8.14,
+  "case": "will",
+  "orig": "Je comprends que refuser ce traitement peut me faire mourir. Je veux le refuser. Ce n’est pas à ma sœur de décider à ma place.",
+  "at": 27.07
+ },
+ {
+  "t": "Je peux expliquer exactement ce que je veux, mais mes mains ne me permettent plus d’écrire ni de signer. Ma sœur reste ma personne de confiance.",
+  "label": "Patient",
+  "file": "son/r242.mp3",
+  "sec": 9.56,
+  "case": "will",
+  "orig": "Je peux expliquer exactement ce que je veux, mais mes mains ne me permettent plus d’écrire ni de signer. Ma sœur reste ma personne de confiance.",
+  "at": 37.39
+ },
+ {
+  "t": "Je vais expliquer à ma sœur et au médecin où se trouve le document à jour. Je veux qu’on me redemande mon avis si je peux répondre.",
+  "label": "Patient",
+  "file": "son/r244.mp3",
+  "sec": 8.89,
+  "case": "will",
+  "orig": "Je vais expliquer à ma sœur et au médecin où se trouve le document à jour. Je veux qu’on me redemande mon avis si je peux répondre.",
+  "at": 48.76
+ },
+ {
+  "t": "J’aimerais garder la main sur mon pilulier. La pharmacie m’a proposé de préparer la semaine avec moi et ma fille.",
+  "label": "Patient",
+  "file": "son/r255.mp3",
+  "sec": 7.56,
+  "case": "bottle",
+  "orig": "J’aimerais garder la main sur mon pilulier. La pharmacie m’a proposé de préparer la semaine avec moi et ma fille.",
+  "at": 59.29
+ },
+ {
+  "t": "Depuis la dernière diminution convenue, je tremble un peu et je dors moins bien. C’est apparu le lendemain. Mon prochain palier est demain.",
+  "label": "Patient",
+  "file": "son/r256.mp3",
+  "sec": 9.07,
+  "case": "bottle",
+  "orig": "Depuis la dernière diminution convenue, je tremble un peu et je dors moins bien. C’est apparu le lendemain. Mon prochain palier est demain.",
+  "at": 68.65
+ },
+ {
+  "t": "Oui. Je n’en avais encore parlé à personne.",
+  "label": "Patient",
+  "file": "son/r273.mp3",
+  "sec": 2.92,
+  "case": "mood",
+  "orig": "Oui. Je n’en avais encore parlé à personne.",
+  "at": 79.81
+ },
+ {
+  "t": "Oui. Je serai seul chez moi.",
+  "label": "Patient",
+  "file": "son/r274.mp3",
+  "sec": 2.3,
+  "case": "mood",
+  "orig": "Oui. Je serai seul chez moi.",
+  "at": 84.62
  }
 ]

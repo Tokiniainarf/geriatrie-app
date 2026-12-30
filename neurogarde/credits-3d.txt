@@ -3,8 +3,7 @@ Gériatrie App · Cas cliniques et mécanismes 3D
 Toutes les situations et répliques sont fictives. Les voix, l’ambiance et les
 bruitages ont été générés par IA avec Sound. Les voix ne sont pas celles de
 patients ou de soignants réels. Conserver cette indication dans toute réutilisation.
-Les voix françaises locales du navigateur peuvent compléter le dialogue.
-Une phrase sans voix correspondante se lit dans la bulle.
+En cas d’indisponibilité du son, la bulle de dialogue reste lisible.
 
 Auscultation sur mannequin
 Y. Torabi, S. Shirani et J. P. Reilly, HLS-CMDS (2025).
@@ -25,3 +24,24 @@ figurent dans les cas et les vues du lecteur.
 
 Moteur Three.js sous licence MIT, fichier three-LICENSE.txt.
 Polices Nunito et Outfit sous SIL OFL, fichiers nunito-LICENSE.txt et outfit-LICENSE.txt.
+
+Modèles Tripo
+Patient et soignante fictifs issus des vues originales du projet, reconstruits
+avec Tripo H3.5 via Runway. Squelettes, poids, expressions et mouvements
+adaptés au lecteur Three.js de Gériatrie. Powered by Runway · https://runway.com/
+La base MakeHuman, la patiente et les montages spécialisés restent disponibles.
+Le bloc d’os spongieux est une reconstruction schématique procédurale.
+
+Chambre de soins
+Les quatorze modèles supplémentaires proviennent des 56 vues originales du
+projet. Élise, la proche et le médecin utilisent trois squelettes distincts.
+Le mobilier utilise trois niveaux de détail. Les mouvements des
+accessoires sont une exploration visuelle, sans cotation ni indication de
+contention. Le tracé de pouls synthétique est illustratif et non diagnostique.
+Tripo H3.5 via Runway. Powered by Runway · https://runway.com/
+
+Dialogues et sons
+Les 321 répliques utilisent 319 enregistrements synthétiques en français.
+Les 206 compléments et huit bruitages sont issus de Sound, avec montage
+et réglage du niveau. Les profils sont fictifs. L’auscultation garde ses
+pistes d’origine et suspend les sons de la chambre.

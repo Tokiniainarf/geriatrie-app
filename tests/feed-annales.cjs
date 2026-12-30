@@ -62,7 +62,7 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
    assert.doesNotMatch(await dossier.innerText(),/Premier bilan|Examen respiratoire/);
    await dossier.evaluate(el=>window.initial=el.firstElementChild);
    assert(await l('.eaHere.eaPinned .eaAsk').isVisible());
-   assert.match(await l(here+'[data-exam=answer]').innerText(),/Voir la réponse/);
+   assert.match(await l(here+'[data-exam=answer]').innerText(),/Voir le corrigé/);
    await tap(here+'[data-exam=jump]');
    await page.waitForFunction(()=>!document.querySelector('.eaHere.eaPinned'));
    assert.equal(await l(here+'.eaSolution .wrPlan').count(),0);
@@ -122,6 +122,7 @@ assert(['localhost','127.0.0.1','tokiniainarf.github.io'].includes(root.hostname
      const seen={P:0,F:0,dossiers:0,fixes:0,questions:0,autres:0},problems=[];
      for(const s of sessions){
        localStorage.setItem('evc.feed.position.'+s.id,'1');
+       localStorage.setItem('evc.reprise.position.'+s.id,'1');
        picker.value=s.id;picker.dispatchEvent(new Event('change'));
        seen[s.code]++;
        let prev=null;

@@ -1,3 +1,5 @@
+import {tripo,notifyScene,planPatient} from './modeles-tripo.js';
+import {levels} from './detail.js';
 import {clone} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {equipePrete} from './equipe.js';
 // Les repères et le temps sont toujours ceux du cas. Aucun nouveau gestionnaire de progression.
@@ -81,7 +83,7 @@ function buildWoman(g){
   }
  });
  if(!bones.Pelvis||!skin)throw Error('Squelette incomplet');
- const frames=eyewear(bones.Head);
+ const frames=eyewear(bones.Head),level=levels(skin.geometry);
  const scale=2.28;object.scale.setScalar(scale);const base=bones.ThighR.position.y;
  const clips=g.animations.map(c=>mixer.clipAction(c));
  const rest=Object.values(bones).map(b=>[b,b.quaternion.clone(),b.position.clone()]);
@@ -89,6 +91,7 @@ function buildWoman(g){
  return {root:object,pose(o){
   const {pt,i,t,age,spoken,lying,walk,restricted,calm,still,hand}=o;
   for(const [b,r,p] of rest){b.quaternion.copy(r);b.position.copy(p)}
+  o.canvas.dataset.triangles=String(level(!!o.shot||!!o.film&&!walk));
   const n=lying||walk||still?0:hand?2:spoken?1:0;
   if(curr!==clips[n]){mixer.stopAllAction();curr=clips[n];curr.play()}
   curr.time=still?0:n?min(age,4.78):t%4.8;mixer.update(0);
@@ -99,7 +102,7 @@ function buildWoman(g){
   hair.value=({0:1.55,2:1.34,4:1.24,6:.86,8:.60,10:.43})[i]??1.07;
   object.scale.x=scale*(.47+.53*o.width);
   object.position.set(0,-bones.Pelvis.position.y*scale,lying?-.035:.031);
-  skin.morphTargetInfluences[0]=lying?1.31:restricted?1.05:calm?.43:.87;
+  skin.morphTargetInfluences[0]=lying?1.04:restricted?.92:calm?.42:.72;
   skin.morphTargetInfluences[1]=spoken&&!still?.5+.33*sin(t*21)+.16*sin(t*32):!still&&o.breath?.26+.18*sin(2*t):0;
   if(lying){
    for(const name of ['Head','Neck','Spine','Chest','Pelvis'])bones[name].rotation.set(0,0,0);
@@ -118,7 +121,13 @@ function buildWoman(g){
    thigh.quaternion.copy(l.thigh.quaternion);calf.quaternion.copy(l.knee.quaternion);
    foot.rotation.set(l.shoe.rotation.x,0,0);
    if(!l.thigh.visible){thigh.rotation.set(-1.48,0,0);calf.rotation.set(.16,0,0)}
-   if(walk)bones['Arm'+k].rotation.x+=pt.shoulders[j].rotation.x*.76;
+   if(walk){
+    const sweep=pt.shoulders[j].rotation.x;
+    bones['Arm'+k].rotation.x+=sweep*.74;
+    bones['Clavicle'+k].rotation.y+=(j?1:-1)*sweep*.117;
+    bones['Elbow'+k].rotation.x-=.046+.12*Math.max(0,-sweep);
+    bones['Wrist'+k].rotation.x-=sweep*.115;
+   }
    if(lying){bones['Arm'+k].rotation.x+=.103;bones['Elbow'+k].rotation.x+=.177}
   }
  }}
@@ -148,7 +157,15 @@ function buildMan(o){
   map.head.rotation.y+=T.MathUtils.clamp(pt.head.rotation.y,-.44,.44);
   if(lying){map.head.rotation.set(.042,0,0);map.neck01.rotation.set(0,0,0)}
   const examine=o.procedure==='pupils';
-  if(o.story==='trauma'&&o.procedure==='arms')a.armsOnRequest(pt.shoulders,t);
+  const neuro=o.story==='stroke',arms=neuro&&(o.examPart===3||o.film)||o.story==='trauma'&&o.procedure==='arms';
+  if(arms)a.armsOnRequest(pt.shoulders,t);
+  if(neuro){
+    const sign=o.examPart>=2||o.storyStep>=2;
+    const smile=sign?(o.examPart===2?still?1:T.MathUtils.smoothstep(age,.05,.47):.58):0;
+    a.bare.morphTargetInfluences[3]=smile;
+    if(sign)map.head.rotation.y=0;
+    if(o.examPart===4&&!o.shot?.spoken)map.jaw.rotation.x=.06
+  }
   if(!lying){
    map.head.rotation.x-=.096;
    if(examine)map.head.rotation.set(-.192,0,0);
@@ -156,7 +173,7 @@ function buildMan(o){
    else if(o.shot?.spot==='head'){map.head.rotation.y*=.25;map.head.rotation.x-=.048}
    map.head.rotation.z+=pt.head.rotation.z*(o.story==='stand'?.83:.44);
   }
-  a.portraitRig.articulate({spoken:spoken&&!still,still,lying,age,t,pt,mood:o.restricted,examine,air:o.breath&&!still})
+  a.portraitRig.articulate({spoken:(spoken||neuro&&o.examPart===4&&!o.shot?.spoken)&&!still,still,lying,age,t,pt,mood:o.restricted,examine,air:o.breath&&!still})
   pt.legs.forEach((l,j)=>{
     const end=j?'.L':'.R',thigh=map['upperleg01'+end],calf=map['lowerleg01'+end],foot=map['foot'+end];
     thigh.position.y=base+l.thigh.position.y/.141;
@@ -168,6 +185,7 @@ function buildMan(o){
  }}
 }
 export function readyPatient(update){
+ notifyScene(update);
  if(loading)return;loading=true;
  skinData().then(()=>{maleReady=true;update()}).catch(()=>{loading=false});
  new GLTFLoader().load('patiente.glb',g=>{const source=clone(g.scene);female=buildWoman(g);equipePrete(source,eyewear,g.animations[0]);update()},undefined,()=>{loading=false})
@@ -175,24 +193,44 @@ export function readyPatient(update){
 export function paint(o,render){
  const {pt,canvas,story,procedure,round,film,walk,lying,shot,still}=o;
  // Les accessoires spécialisés et les signes qui changent au cours de l'examen restent sur leur montage d'origine.
+ delete canvas.dataset.indices;delete canvas.dataset.identite;delete canvas.dataset.commissure;
  const oxygenFit=story==='p11'&&o.i===11&&!o.woman;
- const equipment=pt.cannula?.visible&&!oxygenFit||pt.grip.visible||pt.abdomen.visible||pt.patches.some(p=>p.visible)||pt.dental.visible||pt.earpiece?.visible||pt.lesion.visible;
- const old=equipment||pt.spots.some(s=>s.visible)||pt.sweat.some(s=>s.visible)||['stroke','swallow','heel','dressing','footDM','knee'].includes(story)||story==='p11'&&!oxygenFit
-   ||story==='patch'&&['skin','shoulder'].includes(procedure)
-   ||procedure==='pulse'&&['loss','sepsis','pe','p12'].includes(story)
-   ||lying&&procedure==='pulse'&&!shot?.spoken
-   ||['pupils','arms'].includes(procedure)&&(story!=='trauma'||o.woman)
-   ||['edema','scan','grip','sugar','shoulder','heel','water','sips','meal'].includes(procedure)
-   ||film&&!lying&&!walk&&!oxygenFit||round&&['brassard','repriseBras','renfort','perfusion','boire','auditif','lunettes','leverAide'].includes(round.role);
- if(!old&&maleReady&&!o.woman&&(male?.index!==o.i||male.variant!==o.story)){male?.dispose();male=buildMan(o)}
- const body=old?null:o.woman?female:male;
- if(!body||!pt.root.visible){canvas.dataset.portrait=old?'instrument':'classic';return render()}
+ const neuro=story==='stroke'&&!o.woman;
+ const signes=story==='comfort'||story==='agitation'&&o.storyStep<=2||round?.indice&&!round.answered||!round&&pt.sweat.some(s=>s.visible);
+ const focal=shot&&!shot.spoken?shot.spot:null;
+ // Le matériel doit suivre les pivots réellement touchés. Garder le même
+ // visage sur le montage de soin, même si la caméra montre aussi le tronc.
+ const faceExam=pt.dental.visible||pt.earpiece?.visible||pt.cannula?.visible&&!oxygenFit||focal==='pupils'||round&&['auditif','lunettes'].includes(round.role);
+ const tool=pt.abdomen.visible||pt.patches.some(p=>p.visible)||pt.spots.some(s=>s.visible)||
+   focal&&['heel','foot','knee','scan','grip','sugar','shoulder','edema','water','sips','cuff'].includes(focal)||
+   story==='footDM'&&focal==='shoe'||story==='patch'&&focal==='skin'||
+   focal==='pulse'&&(['loss','sepsis','pe','p12'].includes(story)||lying&&story!=='stand')||
+   !signes&&focal==='arms'&&!neuro&&story!=='trauma'||
+   film&&!signes&&!neuro&&!lying&&!walk&&!oxygenFit&&!['low','quiet','memory'].includes(story)||
+   round&&['brassard','repriseBras','renfort','perfusion','boire','leverAide'].includes(round.role);
+ const old=faceExam||tool;
+ const elise=o.woman;
+ const imported=!old?tripo(elise?'elise':'patient'):null;
+ delete canvas.dataset.soin;delete canvas.dataset.geste;
+ if(tool&&!faceExam&&pt.root.visible){
+   delete canvas.dataset.tripo;delete canvas.dataset.triangles;
+   canvas.dataset.portrait='instrument';canvas.dataset.geste=String(focal||round?.role||procedure||'soin');
+   return planPatient(pt,o.woman,o.t,still,pt.openLip.visible||sound.speaker===(o.woman?'Patiente':'Patient'),ok=>{
+    if(ok)canvas.dataset.soin=o.woman?'elise':'patient';
+    return render()
+   })
+ }
+ if(imported)canvas.dataset.tripo=elise?'elise':'patient';else delete canvas.dataset.tripo;
+ if(!imported&&!old&&maleReady&&!o.woman&&(male?.index!==o.i||male.variant!==o.story)){male?.dispose();male=buildMan(o)}
+ const body=old?null:imported||(o.woman?female:male);
+ if(!o.woman||old)delete canvas.dataset.triangles;
+ if(!body||!pt.root.visible){delete canvas.dataset.geste;canvas.dataset.portrait=old?'instrument':'classic';return render()}
  const ownVoice=sound.speaker===(o.woman?'Patiente':'Patient');
  const spoken=!!(sound.speaker?ownVoice:(shot?.spoken&&shot.role==='patient'&&pt.openLip.visible||round?.role==='p'&&pt.openLip.visible));
  const hand=story!=='trauma'&&!lying&&!round&&!spoken&&!walk&&['pulse','arms'].includes(shot?.spot)&&!['loss','sepsis'].includes(story);
  body.pose({...o,spoken,hand,restricted:['floor','fracture','fluid','lung','pe','sepsis','comfort'].includes(story),breath:['fluid','lung','pe','p11'].includes(story)});
  canvas.dataset.portrait=o.woman?'patiente':'patient';
- canvas.dataset.geste=walk?'marche':spoken?'parole':lying?'sol':hand?'poignet':'repos';
+ canvas.dataset.geste=canvas.dataset.indices||(neuro&&o.examPart>=2?['sourire','bras','parole'][o.examPart-2]:walk?'marche':spoken?'parole':lying?'sol':hand?'poignet':'repos');
  const children=pt.root.children.filter(c=>c.visible);
  for(const child of children)child.visible=false;
  pt.root.add(body.root);

@@ -543,7 +543,7 @@ const BrainFeed = (() => {
       const nameKey = nameMatch ? nameMatch[1] : '';
       const ageMatch = text.match(/(\d{2,3})\s*ans/);
       const ageKey = ageMatch ? ageMatch[1] : '';
-      
+
       const caseTokens = new Set(String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .toLowerCase().replace(/\b\d+(?:[.,]\d+)?\b/g, ' ').replace(/[^a-z]+/g, ' ')
         .split(/\s+/).filter(word => word.length > 3 && !/^(avec|dans|pour|chez|elle|il|vous|patient|patiente|monsieur|madame)$/.test(word)));
@@ -1993,7 +1993,7 @@ const BrainFeed = (() => {
       const action=f.querySelector('[data-exam=answer]');
       const readingCase=!isSolved()&&below;
       if(!isSolved()){
-        const label=!readingCase?'Voir la réponse':y<=top+24?'Suite de la question ↓':'Voir la question ↓';
+        const label=!readingCase?'Voir le corrigé':y<=top+24?'Suite de la question ↓':'Voir la question ↓';
         if(label!==action.textContent)action.textContent=label;
       }
       action.dataset.read=readingCase?'yes':'no';
@@ -2053,7 +2053,7 @@ const BrainFeed = (() => {
         </div>
         <footer class="eaFoot">
           <button type="button" data-exam="prev" aria-label="Question précédente" ${i?'':'disabled'}>${prev}</button>
-          <button type="button" data-exam="answer">Voir la réponse</button>
+          <button type="button" data-exam="answer">Voir le corrigé</button>
           <button type="button" data-exam="next" aria-label="${i===pages.length-1?'Épreuve suivante':'Question suivante'}">${next}</button>
         </footer>
       </article>`;
@@ -2071,8 +2071,18 @@ const BrainFeed = (() => {
       if(started!=null)spent+=Math.max(0,performance.now()-started);
       started=null;
     }
+    const timerKey=()=> 'evc.feed.chrono.'+session.id;
+    function rememberTime(){
+      if(!session||!face()||index<0||isSolved())return;
+      const t=duration();
+      if(t&&spent>0&&spent<t*1000)
+        save(timerKey(),JSON.stringify({question:index+1,seconds:t,elapsed:Math.round(spent)}));
+    }
+    function clearTime(){
+      try{localStorage.removeItem(timerKey())}catch{}
+    }
     function freeze(){
-      stop();
+      stop();rememberTime();
       if(!face()||isSolved())return;
       paused=true;paint();
     }
@@ -2118,21 +2128,31 @@ const BrainFeed = (() => {
       if(duration()&&!paused&&!reading)started=performance.now();
       paint();
     }
-    function reset(keepPlace=false){
+    function reset(keepPlace=false,resume=false){
       const f=face();if(!f)return;
       stop();watcher?.disconnect();spent=0;paused=false;
+      if(resume){
+        try{
+          const saved=JSON.parse(read(timerKey()));
+          if(saved?.question===index+1&&saved.seconds===duration()&&Number.isInteger(saved.elapsed)
+              &&saved.elapsed>0&&saved.elapsed<duration()*1000){
+            spent=saved.elapsed;paused=true;
+          }
+        }catch{}
+      }
+      if(!paused)clearTime();
       f.classList.remove('eaSolved');
       f.querySelector('.eaSolution').replaceChildren();
       if(!keepPlace)f.querySelector('.eaReading').scrollTop=inStory()?returnY:0;
       reading=waiting();
-      f.querySelector('[data-exam=answer]').textContent='Voir la réponse';
+      f.querySelector('[data-exam=answer]').textContent='Voir le corrigé';
       updateJump();
       start();
     }
     function announce(text){owner.querySelector('.eaLive').textContent=text}
     function reveal(){
       const f=face();if(!f||isSolved())return;
-      stop();
+      stop();clearTime();
       const sol=f.querySelector('.eaSolution'),item=session.rows[index].item;
       if(inStory())returnY=f.querySelector('.eaReading').scrollTop;
       // Le balisage complet est créé au dévoilement, jamais dans l'énoncé.
@@ -2178,9 +2198,10 @@ const BrainFeed = (() => {
       owner.querySelector('.eaPosition').textContent=counter;
       owner.querySelector('.eaProgress').style.setProperty('--pos',(index+1)*100/pages.length+'%');
       save(bookmarks+session.id,String(index+1));save('evc.feed.subject',session.id);
+      save('evc.reprise.sujet',session.id);save('evc.reprise.position.'+session.id,String(index+1));save('evc.feed.recent.'+session.code,session.id);
       window.EvcPublic?.feedTab?.(false,session.id,index+1);
       announce(parts[session.code==='F'?0:1]+' '+session.year+' · '+api().label(session,session.rows[index])+'. '+counter);
-      reset(inStory());
+      reset(inStory(),direct);
       if(transfer)rail.focus({preventScroll:true});
     }
     function settleScroll(){
@@ -2221,7 +2242,7 @@ const BrainFeed = (() => {
       owner.dataset.edition=(2025-session.year)%6;
       const idInput=toolbar.querySelector('select[data-subject]');
       idInput.value=session.id;
-      const n=Number(rank||read(bookmarks+session.id));
+      const n=Number(rank||read('evc.reprise.position.'+session.id)||read(bookmarks+session.id));
       const target=Number.isInteger(n)&&n>=1&&n<=session.rows.length?n-1:0;
       index=-1;
       rail.innerHTML=session.rows.map((row,i)=>`<section class="eaPage" aria-label="${api().label(session,row)}" data-index="${i}" inert></section>`).join('');
@@ -2332,7 +2353,7 @@ const BrainFeed = (() => {
     }
     function unmount(){
       if(!controller)return;
-      controller.abort();watcher?.disconnect();watcher=null;observer?.disconnect();clearTimeout(settle);stop();owner.remove();
+      stop();rememberTime();controller.abort();watcher?.disconnect();watcher=null;observer?.disconnect();clearTimeout(settle);owner.remove();
       controller=observer=rail=owner=toolbar=session=pages=null;index=-1;
       narrative=seriesCase=touch=null;returnY=0;
       document.getElementById('vFeed')?.classList.remove('bfExam');
@@ -2697,7 +2718,7 @@ const BrainFeed = (() => {
         <div class="bf-vertical-reel-container" id="bfScroll-${slideIdx}">
           <div class="bf-visual-page bf-reel-single-page">
             <div class="bf-visual-stack bf-reel-fullstack">
-              
+
               <!-- Video Player & Interaction Surface -->
               <div class="bf-media-container bf-reel-media is-paused" onclick="BrainFeed.toggleReelPlay(event, this)">
                 <video class="bf-visual-media bf-reel-video"
@@ -2890,7 +2911,7 @@ const BrainFeed = (() => {
     // Pre-clean: remove OCR artifacts and normalize whitespace
     formatted = formatted.replace(/\s{3,}/g, ' ').replace(/\u25bc/g, '').trim();
     // Extract key takeaway (first meaningful sentence) for emphasis
-    
+
     // Check if it's already got list tags, if not format it
     if (!formatted.includes('<ul') && !formatted.includes('<li') && !formatted.includes('<p')) {
       if (formatted.includes('\n') || formatted.includes('1.') || formatted.includes('•') || formatted.includes(' - ')) {
@@ -3290,7 +3311,7 @@ const BrainFeed = (() => {
         video.setAttribute('playsinline', '');
         video.setAttribute('webkit-playsinline', '');
         video.setAttribute('x5-playsinline', '');
-        
+
         playFeedVideo(video);
       } catch (_) {}
     });
@@ -3414,15 +3435,15 @@ const BrainFeed = (() => {
       heart.innerHTML = '';
       slide.appendChild(heart);
     }
-    
+
     // Jouer son Ding
     playSound('ding');
-    
+
     // Forcer le reflow
     heart.classList.remove('animate');
     void heart.offsetWidth;
     heart.classList.add('animate');
-    
+
     // Action favori
     actionFavForIdx(slideIdx, true);
   }

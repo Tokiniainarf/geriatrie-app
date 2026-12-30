@@ -630,3 +630,40 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 :is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther[open]>summary::after{transform:translateY(2px) rotate(225deg)}
 :is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther>span{display:block;overflow:hidden;padding-block:5px}
 :is(#vAnnales,#vFeed .eaSolution) .wrBody .wrOther a{display:inline-block;min-width:24px;text-align:center;color:var(--accent);text-decoration:none;font-weight:650}
+
+/* Un raccourci vers le lecteur du Feed. Il reste hors des fiches ouvertes. */
+.notebook-open #evcAnimatedHome{display:none}
+.evMotion,.evMotionGo{background:linear-gradient(112deg,#123956,#105460 67%,#066961);color:white;border-radius:20px;align-items:center}
+.evMotion{display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:12px;padding:18px;margin:0 0 22px;position:relative;overflow:hidden}
+.evMotion>div{display:grid;gap:5px;padding:2px 6px}
+.evMotion strong{font:800 clamp(21px,2.4vw,25px)/1.13 var(--display,system-ui);letter-spacing:-.04em;color:white}
+.evMotion>div>span{font-size:14px;color:#c2f0e5;line-height:1.35}
+.evMotion a{position:relative;display:grid;align-content:center;gap:4px;padding:15px 38px 15px 15px;border-radius:13px;font:550 14px/1.26 var(--display,system-ui);text-decoration:none;color:#104856;background:#e8faf6;overflow:hidden}
+.evMotion a[data-animate=P]{background:#e8f1ff;color:#163f76}
+.evMotion a b{font-size:17px;font-weight:780;letter-spacing:-.02em}
+.evMotion svg{position:absolute;right:13px;top:calc(50% - 12px);width:24px;height:24px}
+.evMotion i{position:absolute;bottom:0;left:0;width:var(--pct);height:4px;background:currentColor;opacity:.72}
+.evMotionGo{display:flex;align-items:center;gap:9px;padding:11px 16px;min-height:48px;margin:9px 0 12px;text-decoration:none;font-size:16px;border-radius:13px}
+.evMotionGo span{margin-left:auto;color:#abf2df;font:650 14px/1.3 var(--display);white-space:nowrap}
+.evMotionGo svg{color:#99f2db;flex-shrink:0}
+#vAnnales .wrStepLink{gap:5px;min-height:40px}
+#vAnnales .wrStepLink svg{width:17px}
+.evMotion a:focus-visible,.evMotionGo:focus-visible{outline:3px solid #ec922b;outline-offset:3px}
+.evMotion a:hover,.evMotionGo:hover{filter:brightness(1.055)}
+@media(max-width:770px){
+ .evMotion{grid-template-columns:1fr 1fr;padding:14px;gap:10px;margin-bottom:17px;border-radius:17px}
+ .evMotion>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:0 2px 2px}
+ .evMotion>div{grid-column:1/-1}
+ .evMotion>div>span{font-size:13px}
+}
+@media(max-width:450px){
+ .evMotion{padding:12px;gap:8px}
+ .evMotion a{padding:11px 8px;gap:5px;font-size:12px}
+ .evMotion a b{font-size:14px}
+ .evMotion svg{width:17px;height:17px;top:auto;bottom:10px;right:8px}
+ .evMotionGo{font-size:15px;padding-inline:11px;gap:7px}
+ .evMotionGo span{font-size:13px}
+}
+@media(max-width:389px){.evMotion a{font-size:11.5px}.evMotion svg{width:15px;height:15px;right:6px}.evMotionGo span{font-size:12px}.evMotionGo{gap:5px;font-size:14px}}
+@media print{.evMotion,.evMotionGo,#vAnnales .wrStepLink{display:none!important}}
+@media(max-width:347px){.evMotion svg{display:none}}

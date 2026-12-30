@@ -628,6 +628,7 @@ export function careModels({T,actor,group,box,ball,cyl,pipe,ring,rod,mesh,label,
     // Les deux sites et leurs dates correspondent au gros plan précédent.
     // Les bras sont vus de face, le côté gauche du patient est à droite.
     const pt=actor(avatar);
+    pt.root.name='controle-patchs';pt.root.dossierPatient=pt;
     p.add(pt.root);pt.root.position.set(.001,-.669,.053);pt.root.scale.setScalar(.858);
     pt.head.rotation.x=.114;
     pt.sleeves.forEach(s=>{s.scale.y=.35;s.position.y=.019});
