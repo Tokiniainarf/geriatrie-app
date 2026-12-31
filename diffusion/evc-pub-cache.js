@@ -4,13 +4,18 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="ace5f50d4a453481";
+const version="4e03ee38ad87ddf2";
 const manifest={
-  "brainfeed.js": "269395448c1362d58ada5068fee5d44f0f7dfe3169587cc70c8b5101f8e7b329",
+  "brainfeed.js": "05a076d289d460f9014938b564309981eb7c0c1b66762cd61bf5f51edfe8e5a6",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
   "clinical-entretien.css": "de128f910cacb599ebd6eb3d363fd13389e550aa9caed5a6ee6f135a9bbc2fb7",
   "clinical-entretien.js": "0c4dd1a7ca056b65511905c8bc4492eb53d680a30b8e6c0c351cbaf8f61bbe88",
   "clinical-pathways.js": "7a7254c4575510c5290fa28c05dc67e07b6f822a8f476fbd2e300807287c3086",
+  "diffusion/EVC-Geriatrie-ChatGPT-01.pdf": "e42f891263b12489cbe5627d9a086e90368ff3885a9ab0abd3ac74d958e487b4",
+  "diffusion/EVC-Geriatrie-ChatGPT-02.pdf": "c1072720720ca439f3fef4844438645ce542ef13a7fbdc49687904738a4ff00b",
+  "diffusion/EVC-Geriatrie-ChatGPT-03.pdf": "4dca6044f1aa14cf9d178d6065e8ab6fc9d009730c77ccec1ae656fa4b6f30a9",
+  "diffusion/EVC-Geriatrie-ChatGPT-04.pdf": "382c72de34737834b9d594154dfb34a02202a1b482da8b8e17fa99cd10dc3228",
+  "diffusion/EVC-Geriatrie-ChatGPT-05.pdf": "7d8d347c259398c2065a47ff6b27b33cd54c435475a91ba4ef58a03c578612ea",
   "diffusion/coupes-3d.js": "645e1d3fb83f2ed85fc8ec340c8c7511f9032aeb9f58433c5c95cb62450330a3",
   "diffusion/evc-med-alginate.jpg": "527e95dc5144e307d016f0eb25b27df48779b99cc3ccd24613bc0c95f3c7598b",
   "diffusion/evc-med-atrophie.png": "020bd33ac8cdbd05c2f40f1c9151a29235d1eb13335f8a75e82f06270889c39b",
@@ -70,8 +75,9 @@ const manifest={
   "diffusion/evc-med-volume-temoin.jpg": "ccd16755fb063bcb3cc54a1b64df7e9bbdf400df33874c7b686578ff0e07139d",
   "diffusion/evc-pub-annales.js": "2384f9ef0373f5f117afc31ec19774b04849538dfdb93d20f6773d3a4477a03e",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
-  "diffusion/evc-pub-application.js": "16a98b11a5d4e4d5a95e9f100036e87ae45adb1b7c111bb222d689744194ce02",
+  "diffusion/evc-pub-application.js": "b48c386a48743e07b5ff15049646d3a6d2b317c2c4a6c61d575a8976ee556cae",
   "diffusion/evc-pub-base.js": "5d66a7e58ae1d8ed698daf3b6e41c15451736f1193e74d17042b818acd917818",
+  "diffusion/evc-pub-blancs-chatgpt.js": "f3d8b7062f83e9a36e05cce0a347a9426893ffc3e1463f471821ce6bab42df5a",
   "diffusion/evc-pub-cartes.js": "da3c82476a71c9eba26df68148acef3aea9ee82ae76911f8e7818831e57e97d5",
   "diffusion/evc-pub-cognition.js": "f831f3eceaa1fa60fedc6424dc10d1e42f89ab99928da2cd2de0ebb1d8d210fa",
   "diffusion/evc-pub-cours.js": "f13d3aaf1376ed1a7d6945ff6560e7f812ac2c18aa46730c54d363d66645a7b1",
@@ -91,6 +97,8 @@ const manifest={
   "diffusion/evc-pub-pptxgen.js": "ed06ddba7c1827b41f272e62a9430390a6c2e3e0559c2cfbd7625c3916e15f89",
   "diffusion/evc-pub-references.js": "3dca2f30e229f6fa4af45c6a9453ab837d3febbe7a60154247db065e12ffcccb",
   "diffusion/evc-pub-reperes.js": "03af4640a8f3ad5eddcaafa7707da7eb6ee221a74f9188e61536be9ccf90bef8",
+  "diffusion/evc-pub-rythme-04.svg": "5120fe348fffb38756c79afbb4f8f1cb2a1215b3b8e160956c53caca2c465623",
+  "diffusion/evc-pub-rythme-05.svg": "b68f2dd4afcf3b5324596e64a488146d231bfc5a0a3f66a3babd13fd9fdaa942",
   "diffusion/evc-pub-scores.js": "e3efa17ea90897f08383ccd62ac979fdb1a66f72fdcede744fcd6dd492786519",
   "diffusion/evc-pub-soins.js": "5e0d76d14be58d71297e3207d6518c3d95c55e0575dd388798bcb461afbbe987",
   "diffusion/evc-pub-studio.css": "2a0f998fdd6088f972f9ee549f4715a71d1c6dc2c8b129b73b6adea0bf1512aa",
@@ -102,8 +110,8 @@ const manifest={
   "essentiels-b.js": "1e43fbc4a8ef5ba41d96554166b8b5495c0cd8a5aa4323b9db86966c72874b1b",
   "essentiels-c.js": "d2468c89a2e2fba5c78602e725b5c5e56de079cb167f90968efd619d61d87eec",
   "essentiels.css": "ac4915ce47c9b68d93ae215e0078a4947064e4af3c4ae4ed0e256503de91756b",
-  "evc-annales.css": "9740f2e7afe1bfd5b6a427ef7d947f1cf1eedea8c14b71f6948e3c733ad9e33f",
-  "evc-annales.js": "c060cfdc8c9140f19fab586f316d8a7e1c3b1f61fd126ee30963dbf8ea957b0c",
+  "evc-annales.css": "2ca76ef0086dda95199c6f69c0078ff8c4cffd1be8478f3dd965838ebc8f12bb",
+  "evc-annales.js": "a7876b5a914dbd4261dfb730326dce0e0a4caf51b62de3b8367543a4285ad9fd",
   "evc-reperes.js": "3142be79bd2c246f8a59aa38b709fc7cfd176f8e854e26bf26eb2967d64a314d",
   "evc-series.js": "82d9d4cababc6205dd1c3a3ce0130b0820573af7911cd90729e9c6700c955545",
   "fiches.js": "e661fa20ceb79d5702003e1047b01ceef7647dbdf13b0a88fe7f7c8560bc563d",
@@ -586,9 +594,9 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "00fbcb8d19daf5538b5ccd340bc215bb9d249ab7f7386ba60b780c787f51a1be",
+  "index.html": "1f2241f1d63a0dad1ad291f21d9904fc3f8aa1dce790553bb27c9f419e2a02b3",
   "neurogarde/index.html": "f3f486d9bc39f7e4e97a25474680ba589f28b1ea2949e776c469987fd3c8575e",
-  "actualiser.html": "d1c6f2397474ceebe49134ce47803adb9fc6eb66be91aa527a1e65e1a5094b81"
+  "actualiser.html": "c94e022a6ae08cf448d9a11fe94dbd429e20a1826870a6071901b64f5291c7b0"
 };
 const scope=self.registration.scope;
 const prefix='geriatrie-public-'+new URL(scope).pathname+'-';

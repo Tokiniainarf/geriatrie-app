@@ -5,7 +5,7 @@ let navigating=false,personal=false,previousFocus=null,liveVoice=null;
 function putRoute(params={},replace=false){
   if(params.serie&&params.mode==='feed'){
    const from=new URL(location.href).searchParams.get('depuis');
-   if(['annales','accueil'].includes(from))params.depuis=from;
+   if(['annales','accueil','sujets'].includes(from))params.depuis=from;
   }
   if(navigating)return;
   const url=new URL(location.href);url.search='';url.hash='';
@@ -116,6 +116,10 @@ function showCh(id,locationInChapter){
 }
 function goBack(){
  const args=new URLSearchParams(location.search);
+ if(S.view==='feed'&&args.get('depuis')==='sujets'){
+  const s=EvcAnnals.resolve(args.get('serie')),index=Number(args.get('question'));
+  if(s?.creator)return sw('sujets',{paper:s.id,index:s.rows[index-1]?index:1,replace:true});
+ }
  if(S.view==='feed'&&args.get('depuis')==='annales'){
   const s=EvcAnnals.resolve(args.get('serie')),index=Number(args.get('question'));
   if(s&&!s.href)return sw('annales',{session:s.id,index:Number.isInteger(index)&&s.rows[index-1]?index:1,replace:true});
@@ -234,7 +238,7 @@ function restoreRoute(){
   if(mode==='presentations'&&GuideEVC[Number(args.get('n'))-1])return sw(mode,{n:Number(args.get('n')),page:Math.max(0,Math.min(3,Number(args.get('page'))-1||0))});
   if(mode==='meds')return sw('meds',{med:args.get('med')?.slice(0,100)});
   if(mode==='scores'||args.get('onglet')==='scores')return sw('scores',{score:args.get('score')});
-  if(mode==='feed'&&EvcAnnals.feed.subjects().some(s=>s.id===args.get('serie')))return sw('feed',{serie:args.get('serie'),question:Number(args.get('question'))||1});
+  if(mode==='feed'&&[...EvcAnnals.feed.subjects(),...EvcAnnals.feed.mocks()].some(s=>s.id===args.get('serie')))return sw('feed',{serie:args.get('serie'),question:Number(args.get('question'))||1});
   if(mode==='videos')return sw('feed',{videos:true});
   sw(mode==='blanc'?'sujets':mode==='notebook'?'presentations':mode||'home');
  }finally{navigating=false}

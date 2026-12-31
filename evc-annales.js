@@ -11,7 +11,7 @@ window.EvcAnnals = (() => {
   const sessions = new Map();
   const training = new Map();
   const documents = [];
-  function registerPaper(id,title,parts,file){
+  function registerPaper(id,title,parts,file,creator,number){
     const rows=[],cases=[];
     for(const part of parts){
       cases.push(...part.cases);
@@ -20,14 +20,24 @@ window.EvcAnnals = (() => {
     const detail=parts.length===1?'35 questions thématiques':
       parts[0].cases[0].items.length+' fondamentales · '+parts[1].cases.length+' dossiers pratiques';
     const instruction=parts.length===1?'':'Respecte le nombre de réponses demandé. Pour chaque dossier, utilise uniquement les données déjà présentées.';
-    const paper={id,title,detail,rows,cases,instruction,href:'assets/annales/'+file+'.pdf'};
+    const href=creator==='ChatGPT'?file:'assets/annales/'+file+'.pdf';
+    const paper={id,title,detail,rows,cases,instruction,href,creator,number};
+    // Conserver les identifiants historiques, les réponses et le barème de chaque auteur.
+    if(creator){
+      paper.dossiers=parts.find(p=>p.code==='P').cases.length;
+      for(const row of rows){
+        const t=row.item,forecast=t.forecast||globalThis.EvcBlancs?.gemini?.[t.id];
+        if(forecast)row.item={...t,creator,forecast,track:row.code};
+      }
+    }
     training.set(id,paper);
     documents.push(paper);
   }
   for(const n of [1,2,3]){
     const id='blanc-'+n;
-    registerPaper(id,'Examen blanc '+n,EVC_SERIES.blancs.filter(s=>s.num===n),id);
+    registerPaper(id,'Gemini · Blanc 0'+n,EVC_SERIES.blancs.filter(s=>s.num===n),id,'Gemini',n);
   }
+  for(const s of globalThis.EvcBlancs?.blancs||[])registerPaper(s.id,s.title,s.parts,s.pdf,'ChatGPT',s.num);
   for(const s of EVC_SERIES.revision)registerPaper(s.id,s.label,[s],'revisions');
   function paperFor(id){
     if(id==='revisions')return 'social';
@@ -125,6 +135,7 @@ window.EvcAnnals = (() => {
     return 1;
   }
   function bookmark(){
+    if(current.creator)write('evc.reprise.position.'+current.id,String(rank));
     if(current.href)return;
     write('evc.reprise.sujet',current.id);
     write('evc.reprise.position.'+current.id,String(rank));
@@ -321,6 +332,11 @@ window.EvcAnnals = (() => {
   };
   function answerPlan(t,lead){
     const row=window.EvcReperes?.item(t.id);
+    if(!row&&t.forecast){
+      const items=t.a.map(value=>'<li><div><span class="wrText">'+rich(value)+'</span></div></li>').join('');
+      return '<div class="wrPlan wrMockPlan" data-layout="liste"><div class="wrSubject"><span>Réponse type</span><small>'+
+        (t.points?'Barème indicatif · '+t.points+' pts':esc(t.creator))+'</small></div><ul class="wrLines">'+items+'</ul></div>';
+    }
     if(!row)return lead?'<p><strong>'+rich(t.a[0])+'</strong></p>'+answerHTML(t.a.slice(1)):answerHTML(t.a);
     const lines=t.a.slice(lead?1:0),labels=captions[t.id]?.split('|');
     const words=normalize(t.q);
@@ -437,6 +453,34 @@ window.EvcAnnals = (() => {
     return '<details class="wrOther" open><summary aria-label="'+hint+'" title="'+hint+'">Autre</summary>'+
       '<span>'+esc(text)+' <a href="'+esc(lecturesAutres[ref])+'" target="_blank" rel="noopener noreferrer" aria-label="Source de cette autre réponse" title="Source de cette autre réponse"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></details>';
   }
+  // Unité du score : une présence de la compétence dans une session de la même épreuve.
+  // N'afficher les mots-clés et les précédents qu'après la réponse.
+  function mockPDF(s){
+    if(s.creator!=='ChatGPT')return '';
+    return '<a class="wrMockPDF" href="'+esc(s.href)+'" download aria-label="Télécharger le sujet corrigé '+esc(s.title)+' en PDF">PDF ↓</a>';
+  }
+  function mockScore(t,s,feed=false){
+    const f=t.forecast;
+    if(!f)return '';
+    const star=f.y.length?'':'*';
+    const label=f.y.length?'Retour estimé':'Extrapolation';
+    return '<div class="wrMockScore" data-author="'+esc(t.creator)+'"><b>'+esc(t.creator)+'</b>'+
+      '<span>'+label+' <strong>'+esc(f.p)+star+'</strong></span>'+
+      (t.points?'<span>'+t.points+' pts</span>':'')+(t.surprise?'<span>Surprise</span>':'')+
+      (feed?mockPDF(s):'')+'</div>';
+  }
+  function rationale(t){
+    const f=t.forecast;if(!f)return '';
+    const isF=t.track==='F',n=isF?16:15;
+    const obs=f.y.length?
+      '<p><b>'+esc(f.skill)+'</b></p><p>'+f.y.length+' sessions sur '+n+' dont '+f.r+' sur les 4 dernières. Références dans le recueil · '+esc(f.ids.join(' · '))+'.</p>':
+      '<p><b>* Extrapolation très incertaine.</b> Aucun précédent direct identifié parmi les '+n+' sessions de cette épreuve. La valeur provient uniquement du lissage.</p>';
+    return '<details class="wrWhy"><summary>Pourquoi '+esc(f.p)+(f.y.length?'':'*')+' ?</summary>'+obs+
+      '<p>Estimation de la présence de la compétence principale au moins une fois en '+(isF?'fondamentales':'pratique')+
+      '. La formulation exacte et les autres éléments de la question peuvent changer.</p>'+
+      '<p>Modèle exploratoire sur 438 questions de 2009 à 2025, hors voie interne. Pas de session 2022 dans le recueil, pratique de 2021 manquante. Les quatre dernières sessions comptent double.</p>'+
+      '<p>Calcul arrondi · ('+f.y.length+' + '+f.r+' + 4 × '+(isF?'0,06617':'0,07219')+') / ('+n+' + 8). Ce score non officiel sert à organiser tes révisions.</p></details>';
+  }
   function solution(t){
     const lesson=lessons[t.id];
     // Distinguer le nom de l’outil des critères à énumérer.
@@ -450,7 +494,8 @@ window.EvcAnnals = (() => {
         ${t.synthese?'<p class="wrConclusion">'+rich(t.synthese)+'</p>':''}
         ${t.note?'<p class="wrNote"><b>À retenir</b> '+rich(t.note)+'</p>':''}
         ${reminders[t.id]?'<p class="wrNote wrTrap"><b>Piège EVC</b> '+rich(reminders[t.id])+'</p>':''}
-        <div class="wrEvidence">${source(t)}
+        ${rationale(t)}
+        <div class="wrEvidence">${source(t)}${t.college?'<span class="wrCollege">Collège de gériatrie, 5e éd. · PDF p. '+esc(t.college)+'</span>':''}${(t.moreRefs||[]).map(source).join('')}
         ${['q2013-1-3','p2013-1-5','p2013-1-6','p2015-1-1','p2017-2-8','p2018-1-3','p2018-1-6','p2020-1-1'].includes(t.id)?source({ref:'https://www.has-sante.fr/jcms/c_546549/fr/strategie-de-prise-en-charge-en-cas-de-denutrition-proteino-energetique-chez-la-personne-agee',label:'HAS · Dénutrition, 2007'}):''}
         ${['q2019-2-8','p2020-1-1'].includes(t.id)?source({ref:'https://www.has-sante.fr/upload/docs/application/pdf/2021-11/reco368_recommandations_denutrition_pa_cd_20211110_v1.pdf',label:'HAS · Diagnostic de dénutrition, 2021'}):''}
         ${t.id==='p2014-1-5'?source({ref:'https://www.has-sante.fr/jcms/p_3587144/fr/prise-en-charge-du-sepsis-du-nouveau-ne-de-l-enfant-et-de-l-adulte-recommandations-pour-un-parcours-de-soins-integre',label:'HAS · Sepsis'}):''}
@@ -472,6 +517,10 @@ window.EvcAnnals = (() => {
   function figure(t){
     if(t.document)return '<div class="wrNew"><strong>Document décrit</strong><br>'+rich(t.document)+'</div>';
     if(!t.img)return '';
+    if(/^evc-pub-rythme-0[45]\.svg$/.test(t.img)){
+      const path='diffusion/'+t.img;
+      return '<a class="wrFig" href="'+path+'" target="_blank" rel="noopener"><img src="'+path+'" alt="Bande ECG simulée">Agrandir · DII · 6 s · 25 mm/s · 10 mm/mV</a>';
+    }
     const path=globalThis.EvcPublic?'diffusion/evc-pub-ecg.png':'assets/annales/'+encodeURIComponent(t.img);
     return `<a class="wrFig" href="${path}" target="_blank" rel="noopener"><img src="${path}" alt="${t.img==='ecg-blanc-2.png'?'ECG simulé, dérivation DII, 25 mm/s, 10 mm/mV':'Document de la question'}">Agrandir le document</a>`;
   }
@@ -480,10 +529,10 @@ window.EvcAnnals = (() => {
     return prefix+'Q'+(k+1);
   }
   function caseHistory(c,k,session=current){
-    if(!session.adapted||!k||!c.intro)return '';
-    const previous=c.items.slice(0,k).map((t,j)=>t.before||t.document?
-      '<p><strong>Avant la question '+(j+1)+'</strong><br>'+[t.before,t.document].filter(Boolean).map(rich).join('<br>')+'</p>':'').join('');
-    return '<div class="wrSynopsis">'+rich(c.focus)+'</div><details class="wrHistory"><summary>Relire l’énoncé'+
+    if((!session.adapted&&!session.creator)||!k||!c.intro)return '';
+    const previous=c.items.slice(0,k).map((t,j)=>t.before||t.document||t.img?
+      '<p><strong>Avant la question '+(j+1)+'</strong><br>'+[t.before,t.document].filter(Boolean).map(rich).join('<br>')+(t.img?figure(t):'')+'</p>':'').join('');
+    return (c.focus?'<div class="wrSynopsis">'+rich(c.focus)+'</div>':'')+'<details class="wrHistory"><summary>Relire l’énoncé'+
       (previous?' et les données précédentes':'')+'</summary><div class="wrCase">'+rich(c.intro)+previous+'</div></details>';
   }
   function article(row,i){
@@ -501,7 +550,7 @@ window.EvcAnnals = (() => {
       <div class="wrLabel">${current.adapted?label.replace(/Q(\d+)/,'Question $1'):label}
         ${!current.href&&i>0?`<a class="wrStepLink" href="${pathToFeed(current,i+1,'annales')}" aria-label="Réviser cette question en mode animé · ${esc(label)}">${play} Mode animé</a>`:''}</div>
       ${context}${t.before?'<div class="wrNew">'+rich(t.before)+'</div>':''}
-      <h2>${rich(t.q)}</h2>${figure(t)}
+      ${mockScore(t,current)}<h2>${rich(t.q)}</h2>${figure(t)}
       ${input}
       ${solution(t)}
     </article>`;
@@ -532,13 +581,15 @@ window.EvcAnnals = (() => {
 
   function reviewPrompt(session,i,questionOnly=false){
     const row=session.rows[i],{c,k,item:t}=row;
-    if(questionOnly&&c.intro)return '<h2>'+rich(t.q)+'</h2>';
+    const ask='<h2>'+rich(t.q)+'</h2>'+mockScore(t,session,true);
+    if(questionOnly&&c.intro)return ask;
     const context=k?caseHistory(c,k,session):c.intro?'<div class="wrCase">'+rich(c.intro)+'</div>':'';
     return `${context}${t.before?'<div class="wrNew">'+rich(t.before)+'</div>':''}
-      <h2>${rich(t.q)}</h2>${figure(t)}`;
+      ${ask}${figure(t)}`;
   }
   const feed={
     subjects:()=>[...sessions.values()],
+    mocks:()=>['ChatGPT','Gemini'].flatMap(author=>documents.filter(d=>d.creator===author)),
     prompt:reviewPrompt,caseParts,
     correction:t=>solution(t),
     mark:toggleMark,
@@ -550,7 +601,7 @@ window.EvcAnnals = (() => {
     return `<select data-select="${kind}" aria-label="${label}">${options.map(([id,text,disabled])=>`<option value="${esc(id)}" ${id===chosen?'selected':''} ${disabled?'disabled':''}>${esc(text)}</option>`).join('')}</select>`;
   }
   function settings(s){
-    if(s.href)return select('session','Entraînement',documents.map(p=>[p.id,p.title+' · '+p.rows.length+' questions']),s.id);
+    if(s.href)return select('session','Entraînement',documents.map(p=>[p.id,p.title+' · '+p.rows.length+(p.creator?' Q':' questions')]),s.id);
     const years=ANNALES_TEXTE.collections.EVCF.sessions.map(y=>{
       const missing=s.code==='P'&&!sessions.has('evcp-'+y.year);
       return [y.year,missing?y.year+' · Pratique indisponible':y.year,missing];
@@ -562,6 +613,7 @@ window.EvcAnnals = (() => {
     return select('year','Année',years,s.year)+select('session','Épreuve',choices,s.id);
   }
   function info(s){
+    if(s.creator==='ChatGPT')return '<footer class="wrInfo">'+mockPDF(s)+'</footer>';
     if(s.adapted&&!s.href&&/^https:\/\/(?:www\.)?cng\.sante\.fr\//.test(s.archive))return `<footer class="wrInfo"><a href="${esc(s.archive)}" target="_blank" rel="noopener noreferrer">Source du sujet · CNG ${s.year} ↗</a></footer>`;
     if(globalThis.EvcPublic||s.adapted)return '';
     if(s.href)return `<footer class="wrInfo"><a href="${s.href}" target="_blank" rel="noopener">PDF d’origine${s.id.startsWith('blanc')?'':' des trois séries'}</a></footer>`;
@@ -572,10 +624,11 @@ window.EvcAnnals = (() => {
   function render(){
     const el=host(),s=current,rows=s.rows,total=rows.length;
     const prompt=[s.warning,s.instruction].filter(Boolean).map(x=>'<p class="wrHint">'+esc(x)+'</p>').join('');
-    el.innerHTML=`<h1>${s.href?'Entraînements 2026':s.adapted?(s.code==='F'?'Annales fondamentales · ':'Annales pratiques · ')+s.year:'Annales officielles CNG'}</h1>
-      <p class="wrHint">${s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':s.adapted?total+' questions · Énoncés reformulés d’après le CNG. Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
+    el.innerHTML=`<h1>${s.creator?'Examens blancs':s.href?'Entraînements 2026':s.adapted?(s.code==='F'?'Annales fondamentales · ':'Annales pratiques · ')+s.year:'Annales officielles CNG'}</h1>
+      <p class="wrHint">${s.creator?'Créé par '+esc(s.creator)+' · Corrigés pédagogiques non officiels.':s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':s.adapted?total+' questions · Énoncés reformulés d’après le CNG. Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
       <div class="wrSettings">${settings(s)}<button type="button" class="wrAccess" data-do="summary" aria-label="Bilan et accès par numéro" aria-expanded="false">Bilan</button></div>
-      ${s.href?'':`<a class="evMotionGo" href="${pathToFeed(s,rank,'annales')}">${play} <b>Annales animées</b><span>${s.year} · Q${rank}/${total} →</span></a>`}
+      ${s.creator?`<div class="wrMockActions"><a class="evMotionGo" href="${pathToFeed(s,rank,'sujets')}">${play}<b>Ouvrir dans le Feed</b><span>Q${rank}/${total} →</span></a>${mockPDF(s)}</div>
+       <p class="wrHint">Le score estime le retour de la compétence dans la même épreuve. * Extrapolation sans précédent direct. Les calculs figurent dans les corrigés.</p>`:s.href?'':`<a class="evMotionGo" href="${pathToFeed(s,rank,'annales')}">${play} <b>Annales animées</b><span>${s.year} · Q${rank}/${total} →</span></a>`}
       <div class="wrReport" hidden></div>
       <progress aria-label="Position dans le sujet" value="${rank}" max="${total}"></progress>
       ${prompt}
@@ -613,8 +666,8 @@ window.EvcAnnals = (() => {
     rank=n;bookmark();
     const entry=host().querySelector('.evMotionGo');
     if(entry){
-      entry.href=pathToFeed(current,n,'annales');
-      entry.querySelector('span').textContent=current.year+' · Q'+n+'/'+current.rows.length+' →';
+      entry.href=pathToFeed(current,n,current.creator?'sujets':'annales');
+      entry.querySelector('span').textContent=(current.creator?'Q':current.year+' · Q')+n+'/'+current.rows.length+' →';
     }
     globalThis.EvcPublic?.paper?.(current.id,rank);
     write('evc.ecrits.position.'+current.id,String(n));
@@ -652,8 +705,10 @@ window.EvcAnnals = (() => {
         list+=(part?'<h4>'+part+'</h4>':'')+'<div class="wrNumbers">';
       }
       const m=status(row.item.id);
-      const label=rowLabel(current,row).replace(/Q(\d+)/,'Question $1')+' · '+(m||'À évaluer');
-      list+=`<button data-go="${i+1}" aria-label="${esc(label)}" title="${esc(label)}" data-eval="${m}" ${active===i+1?'aria-current="step"':''}>${row.k+1}</button>`;
+      const f=row.item.forecast;
+      const score=f?f.p+(f.y.length?'':'*'):'';
+      const label=rowLabel(current,row).replace(/Q(\d+)/,'Question $1')+' · '+(m||'À évaluer')+(score?' · '+score:'');
+      list+=`<button data-go="${i+1}" aria-label="${esc(label)}" title="${esc(label)}" data-eval="${m}" ${active===i+1?'aria-current="step"':''}>${row.k+1}${score?'<small>'+score+'</small>':''}</button>`;
     });
     box.innerHTML=`<h3>Accès par numéro</h3><p>${ok} acquis · ${retry} à revoir · ${rows.length-ok-retry} sans évaluation</p>${list}</div>`;
     showReport(true);

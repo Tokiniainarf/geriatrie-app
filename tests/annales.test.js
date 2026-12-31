@@ -236,3 +236,55 @@ test('Pages affiche les 251 fondamentales et 187 pratiques, sans renvoi obligato
   assert.match(six,/<h2>Quels examens complémentaires/);
   assert.doesNotMatch(six.split('class="wrAnswer"')[0],/J3|halopéridol|Radiographie thoracique/);
 });
+
+test('Feed et écrits partagent 300 questions ChatGPT et les 171 questions Gemini sans modifier les annales',()=>{
+  const sheet={},local=new Map();
+  const app=vm.createContext({
+    window:{},URL,EvcPublic:{},document:{getElementById:()=>sheet},
+    localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)}
+  });
+  for(const name of ['diffusion/evc-pub-annales','evc-series','diffusion/evc-pub-blancs-chatgpt','evc-annales'])
+    vm.runInContext(read(name+'.js'),app);
+  const api=app.window.EvcAnnals,feed=api.feed,mocks=feed.mocks(),seen=new Set();
+  assert.equal(feed.subjects().length,31);
+  assert.equal(api.catalogue().length,438);
+  assert.equal(api.trainingCatalogue().length,576);
+  assert.deepEqual(Array.from(mocks,s=>s.rows.length),[60,60,60,60,60,57,55,59]);
+  const originals=vm.runInContext('EVC_SERIES.blancs.flatMap(s=>s.cases.flatMap(c=>c.items))',app);
+  for(const s of mocks){
+    api.papers(s.id);
+    assert.equal((sheet.innerHTML.match(/class="wrMockScore"/g)||[]).length,s.rows.length);
+    assert.equal((sheet.innerHTML.match(/class="wrAnswer"/g)||[]).length,s.rows.length);
+    assert.equal((sheet.innerHTML.match(/class="wrAnswer" open/g)||[]).length,0);
+    assert.equal(s.rows.filter(r=>r.code==='F').length,35);
+    if(s.creator==='ChatGPT'){
+      assert.ok(sheet.innerHTML.includes(s.href));
+      assert.equal(fs.readFileSync(s.href).subarray(0,5).toString(),'%PDF-');
+    }
+    for(const [i,row] of s.rows.entries()){
+      const {item:t,code}=row,f=t.forecast;
+      assert(!seen.has(t.id));seen.add(t.id);
+      if(s.creator==='Gemini'){
+        const original=originals.find(o=>o.id===t.id);
+        assert.equal(t.q,original.q);assert.deepEqual(t.a,original.a);
+      }else{
+        assert.ok(t.synthese&&t.points&&t.a.length);
+        assert.equal(t.a.reduce((sum,v)=>sum+Number(v.match(/^\*\*(\d+) pt/)[1]),0),t.points);
+        if(t.img)assert.ok(fs.existsSync('diffusion/'+t.img));
+      }
+      const rate=code==='F'?0.06616961789375582:0.07219251336898395;
+      assert.equal(f.r,f.y.filter(y=>y>=(code==='F'?2021:2020)).length);
+      assert.equal(f.p,(100*(f.y.length+f.r+4*rate)/(8+(code==='F'?16:15))).toFixed(1).replace('.',',')+' %');
+      const ask=feed.prompt(s,i,true),answer=feed.correction(t);
+      assert.ok(ask.includes(f.p+(f.y.length?'':'*')));
+      assert.equal(ask.includes('wrMockPDF'),s.creator==='ChatGPT');
+      assert.doesNotMatch(ask,/wrBody|wrWhy|wrAnswer|undefined/);
+      assert.ok(answer.includes('wrWhy')&&answer.includes('wrMark'));
+      assert.ok(feed.caseParts(row).every(p=>p.key<=row.k));
+    }
+  }
+  assert.equal(seen.size,471);
+  assert.equal(feed.mark('cg-s1F1','retry'),'retry');
+  assert.equal(feed.mark('b1F-1-1','ok'),'ok');
+  assert.deepEqual(JSON.parse(local.get('evc.ecrits.marks.v1')),{'cg-s1F1':'retry','b1F-1-1':'ok'});
+});

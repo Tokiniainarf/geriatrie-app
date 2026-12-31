@@ -667,3 +667,56 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 @media(max-width:389px){.evMotion a{font-size:11.5px}.evMotion svg{width:15px;height:15px;right:6px}.evMotionGo span{font-size:12px}.evMotionGo{gap:5px;font-size:14px}}
 @media print{.evMotion,.evMotionGo,#vAnnales .wrStepLink{display:none!important}}
 @media(max-width:347px){.evMotion svg{display:none}}
+
+/* Mêmes dossiers et mêmes marques dans le Feed et dans le lecteur écrit. */
+#vFeed .eaWrap .eaTools optgroup{background:#fff;color:#203951}
+:is(#vSujets,#vFeed .eaPage) .wrMockScore{
+ display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;
+ margin:7px 0 10px;color:var(--text2);font:580 13px/1.35 var(--display,system-ui);
+ font-variant-numeric:tabular-nums;letter-spacing:normal
+}
+:is(#vSujets,#vFeed .eaPage) .wrMockScore :is(b,span){white-space:nowrap}
+:is(#vSujets,#vFeed .eaPage) .wrMockScore b{
+ font-size:12px;padding:4px 8px;border-radius:8px;color:#005c50;background:#daf7ec
+}
+:is(#vSujets,#vFeed .eaPage) .wrMockScore[data-author=Gemini] b{color:#4a3293;background:#f0eafe}
+:is(#vSujets,#vFeed .eaPage) .wrMockScore strong{font-size:15px;color:var(--text)}
+:is(#vSujets,#vFeed .eaPage) .wrMockPDF{
+ display:inline-flex;align-items:center;justify-content:center;min-height:36px;border-radius:11px;
+ padding:6px 10px;background:#dff0ff;color:#075284;font:720 14px/1.2 var(--display,system-ui);
+ text-decoration:none;white-space:nowrap
+}
+#vFeed .eaPage .wrMockScore{gap:5px 9px;margin:6px 0 0}
+#vFeed .eaPage .wrMockPDF{margin-left:auto;min-width:50px}
+#vFeed .eaWrap:not(.eaWithCase) .eaPage:not(.eaSolved) .eaAsk:has(>.wrMockScore){min-height:100%;align-content:center}
+#vFeed .eaPage .eaStory .wrFig{display:block;color:#005581;font:650 14px/1.5 var(--display)}
+#vFeed .eaPage .eaStory .wrFig img,#vSujets .wrFig img[src$=".svg"]{display:block;width:100%;height:auto;max-width:100%}
+:is(#vSujets,#vFeed) .wrWhy{margin:12px 0;border-block:1px solid var(--glass-border);font-size:14px;color:var(--text2)}
+:is(#vSujets,#vFeed) .wrWhy>summary{cursor:pointer;padding:12px 0;font:650 15px/1.4 var(--display,system-ui);color:var(--accent)}
+:is(#vSujets,#vFeed) .wrWhy p{font-size:14px;line-height:1.55;margin:5px 0 10px}
+:is(#vSujets,#vFeed) .wrCollege{display:block;margin:7px 0;color:var(--text2);font-size:14px}
+#vSujets .wrMockActions{display:flex;align-items:center;gap:8px;margin:10px 0}
+#vSujets .wrMockActions .evMotionGo{margin:0;flex:1}
+#vSujets .wrMockActions .wrMockPDF{min-height:48px}
+#vSujets .wrMockPlan .wrSubject{font-size:16px;font-weight:720;color:var(--accent);display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center}
+#vSujets .wrMockPlan .wrLines{padding:0;list-style:none}
+#vSujets .wrMockPlan .wrLines li{padding:7px 0}
+#vSujets .wrNumbers:has(small){grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}
+#vSujets .wrNumbers button:has(small){display:grid;gap:3px;place-items:center}
+#vSujets .wrNumbers small{display:block;font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:500px){
+ body.publicEdition #vFeed.active:not(.bf-session-reels) #bfSessionTabs:has([data-session=blancs]) .bf-session-tab{
+  min-width:0!important;padding-inline:5px!important;font-size:clamp(12px,3.55vw,14px)!important;
+ }
+ #vFeed .eaPage .wrMockScore{font-size:12px;gap:5px 7px}
+ #vFeed .eaPage .wrMockScore strong{font-size:14px}
+ #vFeed .eaWrap .eaTools select[data-subject]{font-size:14px}
+ #vSujets .wrMockActions .evMotionGo{font-size:14px}
+}
+@media print{.wrMockActions,.wrMockPDF{display:none!important}}
+@media(max-width:500px){
+ /* L’auteur reste visible dans la liste des sujets et dans l’en-tête du dossier. */
+ #vFeed .eaPage .wrMockScore>b{display:none}
+ #vFeed .eaPage .wrMockScore{align-items:center}
+ #vFeed .eaPage .wrMockPDF{padding-inline:8px}
+}

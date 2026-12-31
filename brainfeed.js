@@ -1551,6 +1551,7 @@ const BrainFeed = (() => {
       'p2009-1-5':'Hypothèse et soins',
     };
     function promptFocus(t){
+      if(t.forecast)return [t.track==='F'?'Fondamentales':'Pratique',0];
       const label=guidance[t.id]||'À résoudre';
       const n=label.match(/(?:^| et )([2-9]|10) /);
       return [label,t.id==='q2025-1-31'?0:Number(n?.[1]||0)];
@@ -1948,7 +1949,7 @@ const BrainFeed = (() => {
       const lead=face().querySelector('.eaCue');
       lead.insertAdjacentHTML('afterbegin',`<span class="eaOrdinal">Q${row.k+1}/${row.c.items.length}</span>`);
       ask.prepend(lead);
-      number.outerHTML=`<div class="eaFolio"><b>Dossier ${row.d+1}${session.cases.length>1?' / '+session.cases.length:''}</b>${session.adapted?'<span>Adapté du CNG</span>':''}</div>
+      number.outerHTML=`<div class="eaFolio"><b>Dossier ${row.d+1}${session.cases.length>1?' / '+(session.dossiers||session.cases.length):''}</b>${session.creator?'<span>'+esc(session.creator)+'</span>':session.adapted?'<span>Adapté du CNG</span>':''}</div>
         <button type="button" class="eaGoTo" data-exam="jump" hidden></button>`;
       // Si la question suivante est plus courte, la dernière ligne du dossier
       // reste au même endroit. En quittant le corrigé, restaurer le point de lecture.
@@ -2039,7 +2040,7 @@ const BrainFeed = (() => {
     function decorate(i){
       const f=pages[i];if(!f||f.firstChild)return;
       const row=session.rows[i];
-      const ordinal=String(row.k+1).padStart(2,'0'),episode=session.cases.length>1?'Dossier '+(row.d+1):'Question';
+      const ordinal=String(row.k+1).padStart(2,'0'),episode=row.code==='F'?'Question':session.cases.length>1?'Dossier '+(row.d+1):'Question';
       f.innerHTML=`<article class="eaPaper">
         <header class="eaBanner">
           <div class="eaCount"><small>${episode}</small><div><span>Q</span>${ordinal}</div></div>
@@ -2197,10 +2198,15 @@ const BrainFeed = (() => {
       const counter=(index+1)+' / '+pages.length;
       owner.querySelector('.eaPosition').textContent=counter;
       owner.querySelector('.eaProgress').style.setProperty('--pos',(index+1)*100/pages.length+'%');
-      save(bookmarks+session.id,String(index+1));save('evc.feed.subject',session.id);
-      save('evc.reprise.sujet',session.id);save('evc.reprise.position.'+session.id,String(index+1));save('evc.feed.recent.'+session.code,session.id);
+      save(bookmarks+session.id,String(index+1));
+      save('evc.reprise.position.'+session.id,String(index+1));
+      if(session.creator)save('evc.feed.mock',session.id);
+      else{
+        save('evc.feed.subject',session.id);save('evc.reprise.sujet',session.id);
+        save('evc.feed.recent.'+session.code,session.id);
+      }
       window.EvcPublic?.feedTab?.(false,session.id,index+1);
-      announce(parts[session.code==='F'?0:1]+' '+session.year+' · '+api().label(session,session.rows[index])+'. '+counter);
+      announce((session.creator?session.title:parts[session.code==='F'?0:1]+' '+session.year)+' · '+api().label(session,session.rows[index])+'. '+counter);
       reset(inStory(),direct);
       if(transfer)rail.focus({preventScroll:true});
     }
@@ -2239,7 +2245,7 @@ const BrainFeed = (() => {
       seriesCase=narrative=touch=null;returnY=0;
       owner.classList.remove('eaWithCase');
       watcher?.disconnect();
-      owner.dataset.edition=(2025-session.year)%6;
+      owner.dataset.edition=session.creator?session.number%6:(2025-session.year)%6;
       const idInput=toolbar.querySelector('select[data-subject]');
       idInput.value=session.id;
       const n=Number(rank||read('evc.reprise.position.'+session.id)||read(bookmarks+session.id));
@@ -2312,15 +2318,20 @@ const BrainFeed = (() => {
       controller=new AbortController();
       const opt={signal:controller.signal};
       const root=document.getElementById('vFeed');
-      subjects=api().subjects().sort((a,b)=>b.year-a.year||a.code.localeCompare(b.code));
+      const mocks=activeSession==='blancs';
+      subjects=mocks?api().mocks():api().subjects().sort((a,b)=>b.year-a.year||a.code.localeCompare(b.code));
+      const options=mocks?['ChatGPT','Gemini'].map(author=>{
+        const list=subjects.filter(s=>s.creator===author);
+        return list.length?'<optgroup label="Créés par '+author+'">'+list.map(s=>'<option value="'+s.id+'">'+esc(s.title)+'</option>').join('')+'</optgroup>':'';
+      }).join(''):subjects.map(s=>`<option value="${s.id}">${s.year} · ${parts[s.code==='F'?0:1]}</option>`).join('');
       root.classList.add('bfExam');
       owner=document.createElement('div');owner.className='eaWrap';
       const seconds=Number(read(clockKey)??30);
       owner.innerHTML=`<div class="eaTools">
-       <select aria-label="Année et épreuve" data-subject>${subjects.map(s=>`<option value="${s.id}">${s.year} · ${parts[s.code==='F'?0:1]}</option>`).join('')}</select>
+       <select aria-label="${mocks?'Auteur et examen blanc':'Année et épreuve'}" data-subject>${options}</select>
        <select aria-label="Temps avant la réponse" data-time>${durations.map(t=>`<option value="${t}" ${t===(durations.includes(seconds)?seconds:30)?'selected':''}>${t?t+' s':'Libre'}</option>`).join('')}</select>
        <span class="eaPosition"></span></div><div class="eaProgress" aria-hidden="true"></div>
-       <div class="eaRail" aria-label="Questions des annales" role="region" tabindex="0"></div>
+       <div class="eaRail" aria-label="${mocks?'Examens blancs':'Questions des annales'}" role="region" tabindex="0"></div>
        <div class="eaLive" role="status"></div>`;
       root.append(owner);
       rail=owner.querySelector('.eaRail');toolbar=owner.querySelector('.eaTools');
@@ -2349,7 +2360,7 @@ const BrainFeed = (() => {
         });
         observer.observe(rail);
       }
-      load(id||read('evc.feed.subject'),rank);
+      load(id||read(mocks?'evc.feed.mock':'evc.feed.subject'),rank);
     }
     function unmount(){
       if(!controller)return;
@@ -2364,6 +2375,10 @@ const BrainFeed = (() => {
       const btn=document.createElement('button');btn.type='button';
       btn.className='bf-session-tab';btn.dataset.session='annales';btn.setAttribute('role','tab');
       btn.textContent='Annales';btn.onclick=()=>selectSession('annales');list.append(btn);
+      if(api().mocks?.().length){
+        const blank=btn.cloneNode(false);blank.dataset.session='blancs';
+        blank.textContent='Blancs';blank.onclick=()=>selectSession('blancs');list.append(blank);
+      }
     }
     return {mount,unmount,tab};
   })();
@@ -2401,17 +2416,17 @@ const BrainFeed = (() => {
   }
 
   function selectSession(session) {
-    if (session === 'annales' && window.EvcAnnals?.feed) {
-      if(activeSession==='annales')return;
+    if ((session==='annales'||session==='blancs'&&window.EvcAnnals?.feed?.mocks?.().length) && window.EvcAnnals?.feed) {
+      if(activeSession===session)return;
       destroy();
-      activeSession='annales';
+      activeSession=session;
       deck=[];
       document.getElementById('bfFeed')?.replaceChildren();
       updateSessionChrome();
       exam.mount();
       return;
     }
-    if(activeSession==='annales'){
+    if(activeSession==='annales'||activeSession==='blancs'){
       destroy();
       window.EvcPublic?.feedTab?.(session==='visual');
       return init(session==='visual');
@@ -3958,7 +3973,7 @@ const BrainFeed = (() => {
   }
 
   function onKeyDown(e) {
-    if(activeSession==='annales')return;
+    if(activeSession==='annales'||activeSession==='blancs')return;
     if (!document.getElementById('vFeed')?.classList.contains('active')) return;
     if (e.key === 'Escape') {
       const sheet = document.getElementById('bfPlaylistSheet');
@@ -4073,7 +4088,7 @@ const BrainFeed = (() => {
   function init(videos = false,serie,question) {
     exam.tab();
     if(serie && window.EvcAnnals?.feed){
-      activeSession='annales';
+      activeSession=window.EvcAnnals.resolve?.(serie)?.creator?'blancs':'annales';
       deck=[];
       document.getElementById('bfFeed')?.replaceChildren();
       updateSessionChrome();

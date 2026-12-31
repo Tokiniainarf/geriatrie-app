@@ -33,7 +33,10 @@ async function test(browser){
  const names=await page.evaluate(async()=>await caches.keys());
  assert.equal(names.length,1);assert.match(names[0],/^geriatrie-public-/);
  const stored=await page.evaluate(async k=>(await (await caches.open(k)).keys()).map(r=>new URL(r.url).pathname),names[0]);
- assert(!stored.some(p=>/(?:data-bundle|\/audio\/|\/images\/|\.pdf$|\/assets\/|\/data\.js)/i.test(p)));
+ assert(!stored.some(p=>/(?:data-bundle|\/audio\/|\/images\/|\/assets\/|\/data\.js)/i.test(p)));
+ const pdfs=stored.filter(p=>/\.pdf$/i.test(p)).sort();
+ assert.equal(pdfs.length,5);
+ for(const [i,p] of pdfs.entries())assert(p.endsWith('/diffusion/EVC-Geriatrie-ChatGPT-0'+(i+1)+'.pdf'));
  assert(stored.some(p=>p.endsWith('/neurogarde/game.js')));
  await tap('[data-practice=sujets]');
  await loc('#paperList select[data-select=session]').selectOption('blanc-2');
@@ -67,7 +70,7 @@ async function test(browser){
  await loc('#vAnnales .wrAnswer').first().locator('.wrBody').waitFor({state:'visible'});
  assert.equal(await loc('#vAnnales .wrAnswer[open]').count(),1);
  const counts=await page.evaluate(()=>[EvcAnnals.catalogue().length,EvcAnnals.trainingCatalogue().length]);
- assert.deepEqual(counts,[438,276]);
+ assert.deepEqual(counts,[438,576]);
  console.log('Écrits',counts,'· 55 questions, ECG, brouillon et retour par les erreurs');
  await go('?fiche=14');
  await tap('#noteKnow');
