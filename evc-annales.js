@@ -24,12 +24,14 @@ window.EvcAnnals = (() => {
     const paper={id,title,detail,rows,cases,instruction,href,creator,number};
     // Conserver les identifiants historiques, les réponses et le barème de chaque auteur.
     if(creator){
+      paper.split=!!globalThis.EvcBlancs;
       paper.dossiers=parts.find(p=>p.code==='P').cases.length;
       for(const row of rows){
         const t=row.item,forecast=t.forecast||globalThis.EvcBlancs?.gemini?.[t.id];
         if(forecast)row.item={...t,creator,forecast,track:row.code};
       }
     }
+    if(paper.split)paper.priority=mockPriority(rows);
     training.set(id,paper);
     documents.push(paper);
   }
@@ -39,6 +41,8 @@ window.EvcAnnals = (() => {
   }
   for(const s of globalThis.EvcBlancs?.blancs||[])registerPaper(s.id,s.title,s.parts,s.pdf,'ChatGPT',s.num);
   for(const s of EVC_SERIES.revision)registerPaper(s.id,s.label,[s],'revisions');
+  // Les révisions thématiques restent après les blancs. L'ordre des questions ne change pas.
+  if(globalThis.EvcBlancs)documents.sort((a,b)=>(b.priority?.all??-1)-(a.priority?.all??-1));
   function paperFor(id){
     if(id==='revisions')return 'social';
     const key=String(id).replace(/^(blanc-[123])-[fp]$/,'$1');
@@ -71,7 +75,7 @@ window.EvcAnnals = (() => {
     }
   }
   // Un seul catalogue et un seul lecteur animé, même depuis l'accueil.
-  const pathToFeed=(s,index,from)=>'index.html?mode=feed&serie='+s.id+'&question='+index+'&depuis='+from;
+  const pathToFeed=(s,index,from)=>'index.html?mode=feed&serie='+s.id+'&question='+absolute(s,index)+'&depuis='+from;
   const play='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.7"/><path d="M10 7.5 17 12l-7 4.5Z" fill="currentColor"/></svg>';
   function animatedHome(){
     const el=document.getElementById('evcAnimatedHome');
@@ -101,7 +105,7 @@ window.EvcAnnals = (() => {
   }
   function catalogue(bank=sessions){
     return Array.from(bank.values()).flatMap(s=>s.rows.map(({item:t,c},i)=>({
-      id:t.id,session:s.id,index:i+1,title:s.title+' · '+rowLabel(s,s.rows[i])+' · '+t.q.slice(0,95),
+      id:t.id,session:s.id,index:i+1,title:s.title+(s.priority?' · Moy. '+s.priority.score:'')+' · '+rowLabel(s,s.rows[i])+' · '+t.q.slice(0,95),
       text:[t.q,t.before,t.document,c.intro,...(t.options||[]),...t.a,t.synthese,t.note].filter(Boolean).join(' ').replace(/\*\*/g,''),
       tags:[s.href?'sujets probables entraînement':'annales',s.title,s.year===2025?'voie externe':'',s.id].join(' ')
     })));
@@ -110,8 +114,9 @@ window.EvcAnnals = (() => {
     const paper=paperFor(id);
     if(paper){
       // L’ancien contrôleur ne transmet que l’identifiant du sujet.
-      pendingPaper={id,index:index||1};
-      try{return sw('sujets',{paper:id,index:index||1})}finally{pendingPaper=undefined}
+      const target=index||(training.get(paper)?.split?undefined:1);
+      pendingPaper={id,index:target};
+      try{return sw('sujets',{paper:id,index:target})}finally{pendingPaper=undefined}
     }
     if(id==='interne-2025')return sw('quiz');
     const s=resolve(id);
@@ -134,21 +139,68 @@ window.EvcAnnals = (() => {
     }
     return 1;
   }
+  // Liens, PDF et files de révision conservent le rang du sujet complet.
+  // Chaque lecteur utilise ensuite le rang dans la seule épreuve sélectionnée.
+  const absolute=(s,n)=>n+(s.offset||0);
+  const positionKey=(id,track)=>'evc.blanc.position.'+id+'.'+track;
+  function splitPaper(paper,requested,choice){
+    const from=Number(requested);
+    const valid=Number.isInteger(from)&&from>=1&&from<=paper.rows.length;
+    const globalRank=valid?from:position(paper);
+    if(!paper.split)return {paper,rank:globalRank};
+    const track=['F','P'].includes(choice)?choice:paper.rows[globalRank-1].code;
+    const rows=paper.rows.filter(r=>r.code===track);
+    const offset=paper.rows.indexOf(rows[0]);
+    const counts={F:paper.rows.filter(r=>r.code==='F').length,P:paper.rows.filter(r=>r.code==='P').length};
+    const saved=Number(read(positionKey(paper.id,track)));
+    let local=globalRank-offset;
+    if(!valid&&Number.isInteger(saved)&&saved>0&&saved<=rows.length)local=saved;
+    if(local<1||local>rows.length)local=1;
+    const instruction=track==='F'?'Respecte le nombre de réponses demandé.':'Pour chaque dossier, utilise uniquement les données déjà présentées.';
+    return {paper:{...paper,rows,track,offset,counts,instruction,cases:[...new Set(rows.map(r=>r.c))]},rank:local};
+  }
+  function rememberMock(s,n){
+    if(s.track)write(positionKey(s.id,s.track),String(n));
+    write('evc.reprise.position.'+s.id,String(absolute(s,n)));
+  }
+  // Même unité que le détail d'une question. Faire la moyenne AVANT
+  // l'arrondi d'affichage, une voix par question quel que soit le barème.
+  function mockPriority(rows){
+    if(!rows.length||rows.some(r=>!r.item.forecast))return null;
+    const mean=list=>list.reduce((sum,{item,code})=>{
+      const f=item.forecast,isF=code==='F',base=isF?0.06616961789375582:0.07219251336898395;
+      return sum+100*(f.y.length+f.r+4*base)/((isF?16:15)+8);
+    },0)/list.length;
+    const all=mean(rows),format=n=>n.toFixed(1).replace('.',',')+' %';
+    return {all,score:format(all),F:format(mean(rows.filter(r=>r.code==='F'))),P:format(mean(rows.filter(r=>r.code==='P')))};
+  }
+  function mockName(s){
+    return s.priority?`${s.creator} ${String(s.number).padStart(2,'0')} · ${s.priority.score}`:s.title;
+  }
+  function mockTabs(s){
+    if(!s.track)return '';
+    return '<div class="wrTracks" role="group" aria-label="Épreuve du blanc et estimation moyenne par question">'+
+      ['F','P'].map(code=>{
+        const title=code==='F'?'Fondamentales':'Pratiques';
+        const stats=s.counts[code]+' Q'+(s.priority?' · '+s.priority[code]:'');
+        return `<button type="button" title="${title} · moyenne des estimations par question" data-track="${code}" aria-pressed="${s.track===code}">${title}<span>${stats}</span></button>`;
+      }).join('')+'</div>';
+  }
   function bookmark(){
-    if(current.creator)write('evc.reprise.position.'+current.id,String(rank));
+    if(current.creator)rememberMock(current,rank);
     if(current.href)return;
     write('evc.reprise.sujet',current.id);
     write('evc.reprise.position.'+current.id,String(rank));
     write('evc.feed.recent.'+current.code,current.id);
   }
   function mount(opts={}){
-    current=resolve(opts.session)||sessions.get(read('evc.reprise.sujet'))||sessions.get(read('evc.feed.subject'))||sessions.get(read('evc.ecrits.annale'))||sessions.values().next().value;
+    const original=resolve(opts.session)||sessions.get(read('evc.reprise.sujet'))||sessions.get(read('evc.feed.subject'))||sessions.get(read('evc.ecrits.annale'))||sessions.values().next().value;
+    const view=splitPaper(original,opts.index,opts.track);
+    current=view.paper;rank=view.rank;
     write(current.href?'evc.ecrits.paper':'evc.ecrits.annale',current.id);
-    const n=opts.index||position(current);
-    rank=Number.isInteger(n)&&n>=1&&n<=current.rows.length?n:1;
     bookmark();render();
-    globalThis.EvcPublic?.paper?.(current.id,rank);
-    if(opts.index)write('evc.ecrits.position.'+current.id,String(rank));
+    globalThis.EvcPublic?.paper?.(current.id,absolute(current,rank));
+    if(opts.index)write('evc.ecrits.position.'+current.id,String(absolute(current,rank)));
     if(rank>1&&host().querySelector)go(rank);
   }
   function answerHTML(a){
@@ -479,7 +531,8 @@ window.EvcAnnals = (() => {
       '<p>Estimation de la présence de la compétence principale au moins une fois en '+(isF?'fondamentales':'pratique')+
       '. La formulation exacte et les autres éléments de la question peuvent changer.</p>'+
       '<p>Modèle exploratoire sur 438 questions de 2009 à 2025, hors voie interne. Pas de session 2022 dans le recueil, pratique de 2021 manquante. Les quatre dernières sessions comptent double.</p>'+
-      '<p>Calcul arrondi · ('+f.y.length+' + '+f.r+' + 4 × '+(isF?'0,06617':'0,07219')+') / ('+n+' + 8). Ce score non officiel sert à organiser tes révisions.</p></details>';
+      '<p>Calcul arrondi · ('+f.y.length+' + '+f.r+' + 4 × '+(isF?'0,06617':'0,07219')+') / ('+n+' + 8). Ce score non officiel sert à organiser tes révisions.</p>'+
+      '<p>Le pourcentage à côté du nom du blanc est la moyenne des estimations avant arrondi, à poids égal par question. Chaque onglet donne la moyenne de son épreuve. Ces moyennes servent à prioriser tes révisions et ne prédisent ni le sujet complet ni ta note.</p></details>';
   }
   function solution(t){
     const lesson=lessons[t.id];
@@ -549,6 +602,7 @@ window.EvcAnnals = (() => {
     return `${section}<article id="written-${t.id}" class="wrArticle" data-rank="${i+1}" tabindex="-1">
       <div class="wrLabel">${current.adapted?label.replace(/Q(\d+)/,'Question $1'):label}
         ${!current.href&&i>0?`<a class="wrStepLink" href="${pathToFeed(current,i+1,'annales')}" aria-label="Réviser cette question en mode animé · ${esc(label)}">${play} Mode animé</a>`:''}</div>
+      ${current.track==='P'&&!k?`<h3 class="wrCaseHead">Dossier ${row.d+1} sur ${current.dossiers}${c.focus?' · '+esc(c.focus):''}</h3>`:''}
       ${context}${t.before?'<div class="wrNew">'+rich(t.before)+'</div>':''}
       ${mockScore(t,current)}<h2>${rich(t.q)}</h2>${figure(t)}
       ${input}
@@ -589,8 +643,8 @@ window.EvcAnnals = (() => {
   }
   const feed={
     subjects:()=>[...sessions.values()],
-    mocks:()=>['ChatGPT','Gemini'].flatMap(author=>documents.filter(d=>d.creator===author)),
-    prompt:reviewPrompt,caseParts,
+    mocks:()=>documents.filter(d=>d.creator),mockName,
+    prompt:reviewPrompt,caseParts,splitPaper,rememberMock,absolute,mockTabs,
     correction:t=>solution(t),
     mark:toggleMark,
     label:rowLabel
@@ -601,7 +655,7 @@ window.EvcAnnals = (() => {
     return `<select data-select="${kind}" aria-label="${label}">${options.map(([id,text,disabled])=>`<option value="${esc(id)}" ${id===chosen?'selected':''} ${disabled?'disabled':''}>${esc(text)}</option>`).join('')}</select>`;
   }
   function settings(s){
-    if(s.href)return select('session','Entraînement',documents.map(p=>[p.id,p.title+' · '+p.rows.length+(p.creator?' Q':' questions')]),s.id);
+    if(s.href)return select('session',globalThis.EvcBlancs?'Blancs par moyenne estimée décroissante et entraînements':'Entraînement',documents.map(p=>[p.id,p.split?mockName(p):p.title+' · '+p.rows.length+(p.creator?' Q':' questions')]),s.id);
     const years=ANNALES_TEXTE.collections.EVCF.sessions.map(y=>{
       const missing=s.code==='P'&&!sessions.has('evcp-'+y.year);
       return [y.year,missing?y.year+' · Pratique indisponible':y.year,missing];
@@ -627,8 +681,9 @@ window.EvcAnnals = (() => {
     el.innerHTML=`<h1>${s.creator?'Examens blancs':s.href?'Entraînements 2026':s.adapted?(s.code==='F'?'Annales fondamentales · ':'Annales pratiques · ')+s.year:'Annales officielles CNG'}</h1>
       <p class="wrHint">${s.creator?'Créé par '+esc(s.creator)+' · Corrigés pédagogiques non officiels.':s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':s.adapted?total+' questions · Énoncés reformulés d’après le CNG. Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
       <div class="wrSettings">${settings(s)}<button type="button" class="wrAccess" data-do="summary" aria-label="Bilan et accès par numéro" aria-expanded="false">Bilan</button></div>
+      ${mockTabs(s)}
       ${s.creator?`<div class="wrMockActions"><a class="evMotionGo" href="${pathToFeed(s,rank,'sujets')}">${play}<b>Ouvrir dans le Feed</b><span>Q${rank}/${total} →</span></a>${mockPDF(s)}</div>
-       <p class="wrHint">Le score estime le retour de la compétence dans la même épreuve. * Extrapolation sans précédent direct. Les calculs figurent dans les corrigés.</p>`:s.href?'':`<a class="evMotionGo" href="${pathToFeed(s,rank,'annales')}">${play} <b>Annales animées</b><span>${s.year} · Q${rank}/${total} →</span></a>`}
+       <p class="wrHint">Les blancs sont classés par moyenne des scores de leurs questions. Chaque épreuve affiche sa propre moyenne. * Extrapolation sans précédent direct.</p>`:s.href?'':`<a class="evMotionGo" href="${pathToFeed(s,rank,'annales')}">${play} <b>Annales animées</b><span>${s.year} · Q${rank}/${total} →</span></a>`}
       <div class="wrReport" hidden></div>
       <progress aria-label="Position dans le sujet" value="${rank}" max="${total}"></progress>
       ${prompt}
@@ -636,6 +691,14 @@ window.EvcAnnals = (() => {
       <div class="wrNav"><button data-do="top">Haut du sujet ↑</button><button data-do="summary">Mon bilan</button></div>
       ${info(s)}`;
     el.onclick=handleAction;el.onchange=handleSelect;el.oninput=saveDraft;
+    el.removeEventListener?.('toggle',illustrateWritten,true);
+    if(s.track)el.addEventListener?.('toggle',illustrateWritten,true);
+  }
+  function illustrateWritten(event){
+    const d=event.target;
+    if(!d.open||!d.classList.contains('wrAnswer'))return;
+    const item=current.rows[Number(d.closest('[data-rank]').dataset.rank)-1]?.item;
+    if(item?.forecast)window.BrainFeed?.illustrateWritten?.(d,item);
   }
   // La numérotation suit le défilement sans déplacer le focus ni écraser le brouillon.
   let pending=false;
@@ -669,8 +732,8 @@ window.EvcAnnals = (() => {
       entry.href=pathToFeed(current,n,current.creator?'sujets':'annales');
       entry.querySelector('span').textContent=(current.creator?'Q':current.year+' · Q')+n+'/'+current.rows.length+' →';
     }
-    globalThis.EvcPublic?.paper?.(current.id,rank);
-    write('evc.ecrits.position.'+current.id,String(n));
+    globalThis.EvcPublic?.paper?.(current.id,absolute(current,rank));
+    write('evc.ecrits.position.'+current.id,String(absolute(current,n)));
   }
   function saveDraft({target}){
     const card=target.closest('[data-rank]');
@@ -686,7 +749,7 @@ window.EvcAnnals = (() => {
       const id='evc'+current.code.toLowerCase()+'-'+target.value;
       return mount({session:sessions.has(id)?id:'evcf-'+target.value});
     }
-    if(kind==='session')mount({session:target.value});
+    if(kind==='session')mount({session:target.value,track:current.track});
   }
   function showReport(open){
     host().querySelector('.wrReport').hidden=!open;
@@ -725,6 +788,13 @@ window.EvcAnnals = (() => {
     }
     const b=event.target.closest('button');
     if(!b)return;
+    if(b.dataset.track&&current.track){
+      if(b.dataset.track!==current.track){
+        mount({session:current.id,track:b.dataset.track});
+        if(rank===1)host().querySelector('.wrTracks [aria-pressed=true]')?.focus({preventScroll:true});
+      }
+      return;
+    }
     const what=b.dataset.do;
     if(b.dataset.mark){
       const card=b.closest('[data-rank]'),n=Number(card.dataset.rank),id=current.rows[n-1].item.id;

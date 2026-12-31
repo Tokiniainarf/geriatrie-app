@@ -293,6 +293,7 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 @media(max-width:365px){
  body.publicEdition #vFeed.active:not(.bf-session-reels) #bfSessionTabs .bf-session-tab{padding-inline:6px!important}
  #vFeed .eaTools select{padding-inline:3px;font-size:14px}
+ #vFeed .eaTools:has(.wrTracks) select[data-subject]{font-size:13px}
 }
 
 
@@ -323,44 +324,44 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 #vFeed .eaCue{display:grid;align-content:center;justify-items:center;gap:8px;line-height:1.16;font:680 clamp(14px,4vw,18px)/1.2 var(--display);text-align:center;overflow-wrap:anywhere}
 #vFeed .eaCue span{display:flex;flex-flow:row wrap;justify-content:center;gap:4px;max-width:90px}
 #vFeed .eaCue i{height:8px;width:8px;border-radius:3px;background:var(--ea-color)}
-#vFeed .eaPage mark{font:inherit;color:inherit;background:linear-gradient(transparent 62%,var(--ea-high) 62% 95%,transparent 95%) no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-#vFeed .eaSolution .wrLines .edPicture{align-items:flex-start;gap:12px}
-#vFeed .eaSolution .edMini{display:block;width:52px;height:52px;flex-shrink:0;border-radius:16px;padding:4px;background:var(--ea-wash);overflow:visible}
-#vFeed .eaSolution .edCut{width:clamp(94px,21vw,138px);display:block;height:auto;flex-shrink:0}
-#vFeed .eaSolution .wrLines [data-binary] .wrText{font:750 22px/1.35 var(--display);color:var(--ea-color)}
-#vFeed .eaSolution .wrLines [data-binary] .wrText:not(:only-child){font-size:17px}
-#vFeed .eaSolution h3{display:flex;align-items:center;justify-content:space-between;margin:0;gap:8px}
-#vFeed .eaSolution .edReplay{display:inline-flex;align-items:center;gap:4px;min-height:36px;font:650 13px/1.2 var(--display);color:var(--ea-color);
+:is(#vFeed,#vSujets) .eaPage mark{font:inherit;color:inherit;background:linear-gradient(transparent 62%,var(--ea-high) 62% 95%,transparent 95%) no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+:is(#vFeed,#vSujets) .eaSolution .wrLines .edPicture{align-items:flex-start;gap:12px}
+:is(#vFeed,#vSujets) .eaSolution .edMini{display:block;width:52px;height:52px;flex-shrink:0;border-radius:16px;padding:4px;background:var(--ea-wash);overflow:visible}
+:is(#vFeed,#vSujets) .eaSolution .edCut{width:clamp(94px,21vw,138px);display:block;height:auto;flex-shrink:0}
+:is(#vFeed,#vSujets) .eaSolution .wrLines [data-binary] .wrText{font:750 22px/1.35 var(--display);color:var(--ea-color)}
+:is(#vFeed,#vSujets) .eaSolution .wrLines [data-binary] .wrText:not(:only-child){font-size:17px}
+:is(#vFeed,#vSujets) .eaSolution h3{display:flex;align-items:center;justify-content:space-between;margin:0;gap:8px}
+:is(#vFeed,#vSujets) .eaSolution .edReplay{display:inline-flex;align-items:center;gap:4px;min-height:36px;font:650 13px/1.2 var(--display);color:var(--ea-color);
  border:0;background:var(--ea-wash);padding:6px 9px;border-radius:10px}
-#vFeed .eaQuiet .edReplay{display:none}
-#vFeed .eaSolution .edBoard{background:var(--ea-wash);border:1px solid var(--ea-bg);border-radius:16px;margin:12px 0;padding:14px;color:var(--text);font:550 15px/1.42 var(--display)}
-#vFeed .edBoard>strong,#vFeed .edBoard figcaption strong{font:720 16px/1.3 var(--display);display:block;color:var(--ea-color);margin-bottom:4px}
-#vFeed .eaSolution .edBoard small{font:500 14px/1.35 Lecture,system-ui,sans-serif}
-#vFeed .eaSolution .edFormula>div{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-block:12px}
-#vFeed .eaSolution .edFormula span{display:inline-block;font-variant-numeric:tabular-nums}
-#vFeed .eaSolution .edValue{background:#fff;font:700 16px/1.4 var(--display);padding:4px 7px;border-radius:8px;border:1px solid var(--glass-border)}
-#vFeed .eaSolution .edFormula b{display:block;color:var(--ea-color);border-top:1px solid var(--glass-border-strong);padding-top:10px;font-size:17px}
-#vFeed .eaSolution .edBoard figcaption{font-size:15px;line-height:1.38;color:var(--text)}
-#vFeed .eaSolution .edBoard.edReceptor svg{display:block;width:100%;margin:2px auto 10px;max-width:410px;font-family:Lecture,system-ui,sans-serif}
-#vFeed .edTest .edTerms{display:flex;flex-wrap:wrap;gap:6px;margin-block:10px}
-#vFeed .edTest button{background:#fff;border-radius:9px;color:var(--text);font:630 14px/1.18 var(--display);min-height:40px;padding:7px;flex:1 0 auto;max-width:100%;border:1px solid #bdcfe1}
-#vFeed .edTest[data-rule=cam] button{width:100%;text-align:left}
-#vFeed .edTest button[aria-pressed=true]{color:white;background:var(--ea-color);border-color:transparent}
-#vFeed .edTest button[aria-pressed=true]:before{content:'✓ ';font-family:system-ui}
-#vFeed .edTest output{display:block;text-align:center;padding:9px 5px;font:720 17px/1.2 var(--display);color:#006450;background:#dcf5ee;border-radius:8px}
-#vFeed .edTest output[data-high=true]{background:#ffe0cc;color:#863012}
-#vFeed .edPostures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;margin:8px auto 12px}
-#vFeed .edPostures div{background:#fff;padding:6px 1px;border-radius:8px;font-variant-numeric:tabular-nums}
-#vFeed .edPostures svg{display:block;width:100%;max-width:88px;margin:auto;stroke:var(--ea-color);stroke-linecap:round;stroke-width:3.5;fill:none}
-#vFeed .edWound{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#vFeed .edWound figcaption{flex:1 1 124px}
-#vFeed .edPath{stroke-dasharray:1;stroke-dashoffset:0}
-#vFeed .edBlur{filter:blur(2px)}
-#vFeed .edDry{opacity:.12}
-#vFeed .edSlow{transform:translateX(7px)}
-#vFeed .edNeedle{transform-origin:32px 30px;transform:rotate(-40deg)}
-#vFeed .edTick{transform-origin:32px 34px;transform:rotate(70deg)}
-#vFeed .edStep2{transform:translateY(12px)}
+:is(#vFeed,#vSujets) .eaQuiet .edReplay{display:none}
+:is(#vFeed,#vSujets) .eaSolution .edBoard{background:var(--ea-wash);border:1px solid var(--ea-bg);border-radius:16px;margin:12px 0;padding:14px;color:var(--text);font:550 15px/1.42 var(--display)}
+:is(#vFeed,#vSujets) .edBoard>strong,:is(#vFeed,#vSujets) .edBoard figcaption strong{font:720 16px/1.3 var(--display);display:block;color:var(--ea-color);margin-bottom:4px}
+:is(#vFeed,#vSujets) .eaSolution .edBoard small{font:500 14px/1.35 Lecture,system-ui,sans-serif}
+:is(#vFeed,#vSujets) .eaSolution .edFormula>div{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-block:12px}
+:is(#vFeed,#vSujets) .eaSolution .edFormula span{display:inline-block;font-variant-numeric:tabular-nums}
+:is(#vFeed,#vSujets) .eaSolution .edValue{background:#fff;font:700 16px/1.4 var(--display);padding:4px 7px;border-radius:8px;border:1px solid var(--glass-border)}
+:is(#vFeed,#vSujets) .eaSolution .edFormula b{display:block;color:var(--ea-color);border-top:1px solid var(--glass-border-strong);padding-top:10px;font-size:17px}
+:is(#vFeed,#vSujets) .eaSolution .edBoard figcaption{font-size:15px;line-height:1.38;color:var(--text)}
+:is(#vFeed,#vSujets) .eaSolution .edBoard.edReceptor svg{display:block;width:100%;margin:2px auto 10px;max-width:410px;font-family:Lecture,system-ui,sans-serif}
+:is(#vFeed,#vSujets) .edTest .edTerms{display:flex;flex-wrap:wrap;gap:6px;margin-block:10px}
+:is(#vFeed,#vSujets) .edTest button{background:#fff;border-radius:9px;color:var(--text);font:630 14px/1.18 var(--display);min-height:40px;padding:7px;flex:1 0 auto;max-width:100%;border:1px solid #bdcfe1}
+:is(#vFeed,#vSujets) .edTest[data-rule=cam] button{width:100%;text-align:left}
+:is(#vFeed,#vSujets) .edTest button[aria-pressed=true]{color:white;background:var(--ea-color);border-color:transparent}
+:is(#vFeed,#vSujets) .edTest button[aria-pressed=true]:before{content:'✓ ';font-family:system-ui}
+:is(#vFeed,#vSujets) .edTest output{display:block;text-align:center;padding:9px 5px;font:720 17px/1.2 var(--display);color:#006450;background:#dcf5ee;border-radius:8px}
+:is(#vFeed,#vSujets) .edTest output[data-high=true]{background:#ffe0cc;color:#863012}
+:is(#vFeed,#vSujets) .edPostures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center;font-size:14px;margin:8px auto 12px}
+:is(#vFeed,#vSujets) .edPostures div{background:#fff;padding:6px 1px;border-radius:8px;font-variant-numeric:tabular-nums}
+:is(#vFeed,#vSujets) .edPostures svg{display:block;width:100%;max-width:88px;margin:auto;stroke:var(--ea-color);stroke-linecap:round;stroke-width:3.5;fill:none}
+:is(#vFeed,#vSujets) .edWound{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+:is(#vFeed,#vSujets) .edWound figcaption{flex:1 1 124px}
+:is(#vFeed,#vSujets) .edPath{stroke-dasharray:1;stroke-dashoffset:0}
+:is(#vFeed,#vSujets) .edBlur{filter:blur(2px)}
+:is(#vFeed,#vSujets) .edDry{opacity:.12}
+:is(#vFeed,#vSujets) .edSlow{transform:translateX(7px)}
+:is(#vFeed,#vSujets) .edNeedle{transform-origin:32px 30px;transform:rotate(-40deg)}
+:is(#vFeed,#vSujets) .edTick{transform-origin:32px 34px;transform:rotate(70deg)}
+:is(#vFeed,#vSujets) .edStep2{transform:translateY(12px)}
 @keyframes edInk{from{background-size:0 100%}to{background-size:100% 100%}}
 @keyframes edIn{from{opacity:.38;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes edRight{from{opacity:.48;transform:translateX(-11px)}to{opacity:1;transform:none}}
@@ -381,42 +382,42 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 @keyframes edTilt{from{transform:rotate(0)}to{transform:rotate(-40deg)}}
 @keyframes edCross{0%{opacity:.1;transform:scale(.5)}100%{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:no-preference){
- #vFeed .eaEnter:not(.eaQuiet) .eaCue i{animation:edCross .23s ease-out calc(var(--j)*.055s) both}
- #vFeed .eaEnter:not(.eaQuiet) .eaAsk mark{animation:edInk .43s ease-out both}
- #vFeed .eaPage:not(.eaQuiet) .edPlay{animation:edIn .29s ease-out var(--wait,0ms) both}
- #vFeed .eaPage:not(.eaQuiet) [data-layout=liste] .edPlay{animation-name:edRight}
- #vFeed .edPlay mark{animation:edInk .52s ease-out var(--wait,0ms) both}
- #vFeed .edPlay :is(.edPostures div,.edTerms button,.edFormula span,.edFormula b),#vFeed .edFormula.edPlay :is(span,b){animation:edIn .3s ease-out calc(var(--j,0)*100ms + var(--wait,0ms)) both}
- #vFeed .edPlay svg *{animation-delay:var(--wait,0ms);animation-fill-mode:both;animation-duration:1s;animation-timing-function:ease-in-out}
- #vFeed .edPlay .edPath{animation-name:eaTrace}
- #vFeed .edPlay .edBlock{animation-name:edBlock;animation-duration:.46s}
- #vFeed .edPlay .edBounce{animation-name:edBounce;animation-duration:1.75s}
- #vFeed .edPlay .edDry{animation-name:edOut}
- #vFeed .edPlay .edFill{animation-name:edGrow;transform-box:fill-box;transform-origin:center bottom}
- #vFeed .edPlay .edSlow{animation-name:edSlow;animation-duration:1.4s}
- #vFeed .edPlay .edBlur{animation-name:edSoft}
- #vFeed .edPlay .edNeedle{animation-name:edNeedle}
- #vFeed .edPlay .edTick{animation-name:edTick}
- #vFeed .edPlay .edStep{animation-name:edStep}
- #vFeed .edPlay .edStep2{animation-name:edSecond;animation-delay:calc(.29s + var(--wait,0ms))}
- #vFeed .edPlay .edDrain{animation-name:edDrain;transform-box:fill-box;transform-origin:left center}
- #vFeed .edPlay :is(.edFlex,.edBeat,.edShow){animation-name:edFlex;transform-box:fill-box;transform-origin:center}
- #vFeed .edPlay .edBeat{animation-duration:.64s;animation-iteration-count:2}
- #vFeed .edPlay .edShow{animation-name:edCross}
- #vFeed .edPlay .edDown{animation-name:edPress}
- #vFeed .edPlay .edSide{animation-name:edSide}
- #vFeed .edPlay .edRoll{animation-name:edTilt;transform-origin:32px 32px}
+ :is(#vFeed,#vSujets) .eaEnter:not(.eaQuiet) .eaCue i{animation:edCross .23s ease-out calc(var(--j)*.055s) both}
+ :is(#vFeed,#vSujets) .eaEnter:not(.eaQuiet) .eaAsk mark{animation:edInk .43s ease-out both}
+ :is(#vFeed,#vSujets) .eaPage:not(.eaQuiet) .edPlay{animation:edIn .29s ease-out var(--wait,0ms) both}
+ :is(#vFeed,#vSujets) .eaPage:not(.eaQuiet) [data-layout=liste] .edPlay{animation-name:edRight}
+ :is(#vFeed,#vSujets) .edPlay mark{animation:edInk .52s ease-out var(--wait,0ms) both}
+ :is(#vFeed,#vSujets) .edPlay :is(.edPostures div,.edTerms button,.edFormula span,.edFormula b),:is(#vFeed,#vSujets) .edFormula.edPlay :is(span,b){animation:edIn .3s ease-out calc(var(--j,0)*100ms + var(--wait,0ms)) both}
+ :is(#vFeed,#vSujets) .edPlay svg *{animation-delay:var(--wait,0ms);animation-fill-mode:both;animation-duration:1s;animation-timing-function:ease-in-out}
+ :is(#vFeed,#vSujets) .edPlay .edPath{animation-name:eaTrace}
+ :is(#vFeed,#vSujets) .edPlay .edBlock{animation-name:edBlock;animation-duration:.46s}
+ :is(#vFeed,#vSujets) .edPlay .edBounce{animation-name:edBounce;animation-duration:1.75s}
+ :is(#vFeed,#vSujets) .edPlay .edDry{animation-name:edOut}
+ :is(#vFeed,#vSujets) .edPlay .edFill{animation-name:edGrow;transform-box:fill-box;transform-origin:center bottom}
+ :is(#vFeed,#vSujets) .edPlay .edSlow{animation-name:edSlow;animation-duration:1.4s}
+ :is(#vFeed,#vSujets) .edPlay .edBlur{animation-name:edSoft}
+ :is(#vFeed,#vSujets) .edPlay .edNeedle{animation-name:edNeedle}
+ :is(#vFeed,#vSujets) .edPlay .edTick{animation-name:edTick}
+ :is(#vFeed,#vSujets) .edPlay .edStep{animation-name:edStep}
+ :is(#vFeed,#vSujets) .edPlay .edStep2{animation-name:edSecond;animation-delay:calc(.29s + var(--wait,0ms))}
+ :is(#vFeed,#vSujets) .edPlay .edDrain{animation-name:edDrain;transform-box:fill-box;transform-origin:left center}
+ :is(#vFeed,#vSujets) .edPlay :is(.edFlex,.edBeat,.edShow){animation-name:edFlex;transform-box:fill-box;transform-origin:center}
+ :is(#vFeed,#vSujets) .edPlay .edBeat{animation-duration:.64s;animation-iteration-count:2}
+ :is(#vFeed,#vSujets) .edPlay .edShow{animation-name:edCross}
+ :is(#vFeed,#vSujets) .edPlay .edDown{animation-name:edPress}
+ :is(#vFeed,#vSujets) .edPlay .edSide{animation-name:edSide}
+ :is(#vFeed,#vSujets) .edPlay .edRoll{animation-name:edTilt;transform-origin:32px 32px}
 }
 @media(max-height:485px){
- #vFeed .eaPage .eaBanner{grid-template-columns:auto 1fr auto}
- #vFeed .eaCue{display:flex;gap:6px;align-items:center}
+ :is(#vFeed,#vSujets) .eaPage .eaBanner{grid-template-columns:auto 1fr auto}
+ :is(#vFeed,#vSujets) .eaCue{display:flex;gap:6px;align-items:center}
 }
 @media(max-width:355px){
- #vFeed .eaPage .eaBanner{padding-inline:11px;gap:6px}
- #vFeed .eaCue{font-size:13px}
- #vFeed .eaSolution .edMini{width:41px;height:41px}
+ :is(#vFeed,#vSujets) .eaPage .eaBanner{padding-inline:11px;gap:6px}
+ :is(#vFeed,#vSujets) .eaCue{font-size:13px}
+ :is(#vFeed,#vSujets) .eaSolution .edMini{width:41px;height:41px}
 }
-@media(prefers-reduced-motion:reduce){#vFeed .edReplay{display:none!important}}
+@media(prefers-reduced-motion:reduce){:is(#vFeed,#vSujets) .edReplay{display:none!important}}
 
 /* Cas cliniques : une feuille continue. La verticale ne tourne jamais la page. */
 #vAnnales .wrStepLink{font:650 13px/1.26 var(--display);color:var(--accent);white-space:nowrap;display:inline-flex;align-items:center;min-height:36px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent);padding:4px 10px;text-decoration:none}
@@ -669,7 +670,7 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
 @media(max-width:347px){.evMotion svg{display:none}}
 
 /* Mêmes dossiers et mêmes marques dans le Feed et dans le lecteur écrit. */
-#vFeed .eaWrap .eaTools optgroup{background:#fff;color:#203951}
+#vFeed .eaWrap .eaTools:has(.wrTracks) select[data-subject]{font-variant-numeric:tabular-nums}
 :is(#vSujets,#vFeed .eaPage) .wrMockScore{
  display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;
  margin:7px 0 10px;color:var(--text2);font:580 13px/1.35 var(--display,system-ui);
@@ -720,3 +721,69 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
  #vFeed .eaPage .wrMockScore{align-items:center}
  #vFeed .eaPage .wrMockPDF{padding-inline:8px}
 }
+
+/* Sélection d’épreuve commune au Feed et aux écrits. */
+:is(#vSujets,#vFeed) .wrTracks{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;
+ grid-column:1/-1;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,transparent)
+}
+#vFeed .eaTools .wrTracks{background:#ffffff16}
+:is(#vSujets,#vFeed) .wrTracks button[data-track]{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;border-radius:10px;
+ font:660 14px/1.2 var(--display,system-ui);letter-spacing:normal;color:var(--text);border:0;
+ background:transparent;padding:4px 2px;box-shadow:none;white-space:nowrap;cursor:pointer
+}
+#vFeed .wrTracks button[data-track]{color:#edf5ff}
+#vSujets .wrTracks button[aria-pressed=true]{color:white;background:#096b62}
+#vFeed .wrTracks button[aria-pressed=true]{color:#064d46;background:#b9f4e3}
+:is(#vSujets,#vFeed) .wrTracks span{
+ padding:0 3px;
+ font-size:12px;font-weight:760;font-variant-numeric:tabular-nums
+}
+#vSujets .wrTracks{margin-block:10px}
+#vSujets .writtenVisual{
+ --ea-wash:#effaf8;--ea-bg:#ceefe7;--ea-color:#00645e;--ea-high:#b9ecdd;
+ --text:#142f49;--text2:#405975;--accent:#006c62;--inkblue:#005e8a;
+ color:var(--text);background:#fff;border-radius:14px;padding:12px;overflow-wrap:anywhere;color-scheme:light
+}
+#vSujets .writtenVisual h3{font:670 16px/1.2 var(--display);color:var(--text);margin-bottom:8px}
+#vSujets .writtenVisual .wrLines>li{display:flex;line-height:1.55;color:var(--text);font-size:16px;gap:10px}
+#vSujets .writtenVisual .wrLines>li>div{flex:1;min-width:0}
+#vSujets .writtenVisual mark{font:inherit;color:inherit;background:linear-gradient(transparent 62%,var(--ea-high) 62% 95%,transparent 95%) no-repeat}
+#vSujets .eaSolution.eaQuiet .edReplay{display:none}
+:is(#vSujets,#vFeed) .eaSolution .wrMockPlan .edBoard{padding:12px;overflow-wrap:anywhere}
+:is(#vSujets,#vFeed) .eaSolution .wrMockPlan .edMini{width:41px;height:41px;padding:3px;border-radius:12px}
+:is(#vSujets,#vFeed) .eaSolution .edMemory>div{display:flex;align-items:center;gap:9px;color:var(--ea-color);font:730 17px/1.22 var(--display)}
+:is(#vSujets,#vFeed) .eaSolution .edMemory .edMini{background:white}
+:is(#vSujets,#vFeed) .eaSolution .edMemory ul{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none;margin:9px 0 0}
+:is(#vSujets,#vFeed) .eaSolution .edMemory li{
+ display:block;color:var(--text);font:620 14px/1.3 var(--display);list-style:none;margin:0;
+ max-width:100%;padding:5px 8px;border-radius:8px;background:#fff;border:1px solid var(--ea-bg)
+}
+:is(#vSujets,#vFeed) .eaSolution :is(.edCompare,.edSections)>div{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+:is(#vSujets,#vFeed) .eaSolution :is(.edCompare,.edSections)>div>div{
+ background:white;flex:1 1 43%;padding:7px 4px 9px;border-radius:12px;text-align:center;
+ font:530 14px/1.38 var(--display);color:var(--text)
+}
+:is(#vSujets,#vFeed) .eaSolution :is(.edCompare,.edSections)>div b{display:block;color:var(--ea-color);font-weight:760;margin:3px 0;font-size:15px}
+:is(#vSujets,#vFeed) .eaSolution :is(.edCompare,.edSections) svg{margin:auto;max-width:100%;background:transparent}
+:is(#vSujets,#vFeed) .eaSolution .edRhythm>div{position:relative;margin:15px 0 7px}
+:is(#vSujets,#vFeed) .eaSolution .edRhythm img{display:block;width:100%;margin:0;border:0;border-radius:4px}
+:is(#vSujets,#vFeed) .eaSolution .edRhythm i{position:absolute;top:-7px;transform:translateX(-50%);border:5px solid transparent;border-top:9px solid var(--ea-color)}
+:is(#vSujets,#vFeed) .eaSolution .edRhythm figcaption{text-align:center;font-weight:680}
+@keyframes edArrival{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes edPeak{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:no-preference){
+ :is(#vSujets,#vFeed) .eaSolution .edPlay:is(.edCompare,.edSections)>div>div,
+ :is(#vSujets,#vFeed) .eaSolution .edPlay.edMemory li{animation:edArrival .32s ease-out calc(var(--j)*130ms + 150ms) both}
+ :is(#vSujets,#vFeed) .eaSolution .edPlay.edRhythm i{animation:edPeak .24s ease-out var(--ms) both}
+ #vSujets .writtenVisual:not(.eaQuiet) .edPlay{animation:edIn .29s ease-out var(--wait,0ms) both}
+ #vSujets .writtenVisual:not(.eaQuiet) .wrLines .edPlay{animation-name:edRight}
+}
+@media(max-width:370px){
+ :is(#vSujets,#vFeed) .wrTracks button[data-track]{font-size:12.5px;gap:2px}
+ :is(#vSujets,#vFeed) .wrTracks span{font-size:12px;padding:0}
+ :is(#vSujets,#vFeed) .eaSolution .wrMockPlan .edMini{width:34px;height:34px}
+ :is(#vSujets,#vFeed) .eaSolution .wrMockPlan .edBoard{padding:9px}
+}
+@media(min-width:660px){:is(#vSujets,#vFeed) .eaSolution .edSections>div>div{flex-basis:21%}}

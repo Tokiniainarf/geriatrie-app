@@ -4,9 +4,9 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="3be376c4182c13b9";
+const version="8dda8b6cf1a36724";
 const manifest={
-  "brainfeed.js": "05a076d289d460f9014938b564309981eb7c0c1b66762cd61bf5f51edfe8e5a6",
+  "brainfeed.js": "4fad660e4999c3360514254eb1779c69c4621cfd5079810ac4e5306fea9fd2ed",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
   "clinical-entretien.css": "de128f910cacb599ebd6eb3d363fd13389e550aa9caed5a6ee6f135a9bbc2fb7",
   "clinical-entretien.js": "0c4dd1a7ca056b65511905c8bc4492eb53d680a30b8e6c0c351cbaf8f61bbe88",
@@ -96,6 +96,7 @@ const manifest={
   "diffusion/evc-pub-planches.js": "d682547576b506cc980437331dfc42ebe518abaf81877296feb83b81b1a35352",
   "diffusion/evc-pub-pptxgen.js": "ed06ddba7c1827b41f272e62a9430390a6c2e3e0559c2cfbd7625c3916e15f89",
   "diffusion/evc-pub-references.js": "3dca2f30e229f6fa4af45c6a9453ab837d3febbe7a60154247db065e12ffcccb",
+  "diffusion/evc-pub-reperes-blancs.js": "7c7678d384810e7c34ba4b3b2daf526355b1511378bf26c47052870a31e20725",
   "diffusion/evc-pub-reperes.js": "03af4640a8f3ad5eddcaafa7707da7eb6ee221a74f9188e61536be9ccf90bef8",
   "diffusion/evc-pub-rythme-04.svg": "5120fe348fffb38756c79afbb4f8f1cb2a1215b3b8e160956c53caca2c465623",
   "diffusion/evc-pub-rythme-05.svg": "b68f2dd4afcf3b5324596e64a488146d231bfc5a0a3f66a3babd13fd9fdaa942",
@@ -110,8 +111,8 @@ const manifest={
   "essentiels-b.js": "1e43fbc4a8ef5ba41d96554166b8b5495c0cd8a5aa4323b9db86966c72874b1b",
   "essentiels-c.js": "d2468c89a2e2fba5c78602e725b5c5e56de079cb167f90968efd619d61d87eec",
   "essentiels.css": "ac4915ce47c9b68d93ae215e0078a4947064e4af3c4ae4ed0e256503de91756b",
-  "evc-annales.css": "2ca76ef0086dda95199c6f69c0078ff8c4cffd1be8478f3dd965838ebc8f12bb",
-  "evc-annales.js": "a7876b5a914dbd4261dfb730326dce0e0a4caf51b62de3b8367543a4285ad9fd",
+  "evc-annales.css": "9d98375fa1579f126bec37312b92b111f9d700a2794720d9cdc87ae1a7a13da7",
+  "evc-annales.js": "fabe1e02f9a3ab802a3d50a697c2ebfc924f30751ceb71fa4203a992fdd82314",
   "evc-reperes.js": "3142be79bd2c246f8a59aa38b709fc7cfd176f8e854e26bf26eb2967d64a314d",
   "evc-series.js": "82d9d4cababc6205dd1c3a3ce0130b0820573af7911cd90729e9c6700c955545",
   "fiches.js": "e661fa20ceb79d5702003e1047b01ceef7647dbdf13b0a88fe7f7c8560bc563d",
@@ -594,9 +595,9 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "d2e6a8a3f21d2875c232e6a2833d4fad388009155a589d547286b0093779686e",
+  "index.html": "e337af671b8415e90a5c3d0a59b6c265a7484504ecdb4b5ce826275c39801f70",
   "neurogarde/index.html": "f3f486d9bc39f7e4e97a25474680ba589f28b1ea2949e776c469987fd3c8575e",
-  "actualiser.html": "b71021de68dc5da69b2957ed70c4ccf98fea5ddeba49e4ca72ebf1991e6b7690"
+  "actualiser.html": "8fb32df5d2762d9b4b55a6aa31231b262233e96b1bb0d734510d19132307d501"
 };
 const scope=self.registration.scope;
 const prefix='geriatrie-public-'+new URL(scope).pathname+'-';

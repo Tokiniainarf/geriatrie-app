@@ -243,26 +243,49 @@ test('Feed et écrits partagent 300 questions ChatGPT et les 171 questions Gemin
     window:{},URL,EvcPublic:{},document:{getElementById:()=>sheet},
     localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)}
   });
-  for(const name of ['diffusion/evc-pub-annales','evc-series','diffusion/evc-pub-blancs-chatgpt','evc-annales'])
+  for(const name of ['diffusion/evc-pub-annales','evc-series','diffusion/evc-pub-blancs-chatgpt','diffusion/evc-pub-reperes-blancs','evc-annales'])
     vm.runInContext(read(name+'.js'),app);
   const api=app.window.EvcAnnals,feed=api.feed,mocks=feed.mocks(),seen=new Set();
   assert.equal(feed.subjects().length,31);
   assert.equal(api.catalogue().length,438);
   assert.equal(api.trainingCatalogue().length,576);
-  assert.deepEqual(Array.from(mocks,s=>s.rows.length),[60,60,60,60,60,57,55,59]);
+  assert.deepEqual(Array.from(mocks,s=>s.rows.length).sort((a,b)=>a-b),[55,57,59,60,60,60,60,60]);
+  assert.ok(mocks.every((s,i)=>!i||mocks[i-1].priority.all>=s.priority.all));
+  assert.equal(mocks[0].id,'chatgpt-4');
+  assert.equal(mocks[0].priority.score,'19,4 %');
   const originals=vm.runInContext('EVC_SERIES.blancs.flatMap(s=>s.cases.flatMap(c=>c.items))',app);
   for(const s of mocks){
-    api.papers(s.id);
-    assert.equal((sheet.innerHTML.match(/class="wrMockScore"/g)||[]).length,s.rows.length);
-    assert.equal((sheet.innerHTML.match(/class="wrAnswer"/g)||[]).length,s.rows.length);
-    assert.equal((sheet.innerHTML.match(/class="wrAnswer" open/g)||[]).length,0);
-    assert.equal(s.rows.filter(r=>r.code==='F').length,35);
+    for(const [code,start,count] of [['F',1,35],['P',36,s.rows.length-35]]){
+      const view=feed.splitPaper(s,start);
+      assert.equal(view.rank,1);
+      const scores=view.paper.rows.map(r=>parseFloat(r.item.forecast.p.replace(',','.')));
+      assert.ok(Math.abs(scores.reduce((sum,n)=>sum+n,0)/count-parseFloat(s.priority[code].replace(',','.')))<.101);
+      assert.ok(feed.mockName(s).includes(s.priority.score));
+      assert.equal(view.paper.track,code);
+      assert.equal(view.paper.rows.length,count);
+      assert(view.paper.rows.every(row=>row.code===code));
+      assert.equal(feed.absolute(view.paper,count),start+count-1);
+      api.papers(s.id,start);
+      assert.ok(sheet.innerHTML.includes('data-track="'+code+'" aria-pressed="true"'));
+      for(const subject of mocks)assert.ok(sheet.innerHTML.includes(feed.mockName(subject)));
+      assert.ok(sheet.innerHTML.includes(s.priority[code]));
+      assert.equal((sheet.innerHTML.match(/class="wrMockScore"/g)||[]).length,count);
+      assert.equal((sheet.innerHTML.match(/class="wrAnswer"/g)||[]).length,count);
+      assert.equal((sheet.innerHTML.match(/class="wrAnswer" open/g)||[]).length,0);
+      feed.rememberMock(view.paper,count);
+    }
+    assert.equal(feed.splitPaper(s,undefined,'F').rank,35);
+    assert.equal(feed.splitPaper(s,undefined,'P').rank,s.rows.length-35);
+    assert.equal(feed.splitPaper(s,36).rank,1);
     if(s.creator==='ChatGPT'){
       assert.ok(sheet.innerHTML.includes(s.href));
       assert.equal(fs.readFileSync(s.href).subarray(0,5).toString(),'%PDF-');
     }
     for(const [i,row] of s.rows.entries()){
       const {item:t,code}=row,f=t.forecast;
+      const visual=app.EvcVisuals.items[t.id];
+      assert(visual?.title&&visual.icon&&visual.keys.length,t.id);
+      assert.equal(visual.lines.length,t.a.length,t.id);
       assert(!seen.has(t.id));seen.add(t.id);
       if(s.creator==='Gemini'){
         const original=originals.find(o=>o.id===t.id);

@@ -1551,7 +1551,11 @@ const BrainFeed = (() => {
       'p2009-1-5':'Hypothèse et soins',
     };
     function promptFocus(t){
-      if(t.forecast)return [t.track==='F'?'Fondamentales':'Pratique',0];
+      if(t.forecast){
+        const task=globalThis.EvcVisuals?.items[t.id];
+        const quantity=task?.cue?.match(/^([2-9]|10) /);
+        return [task?.cue||(t.track==='F'?'Fondamentales':'Pratique'),Number(quantity?.[1]||0)];
+      }
       const label=guidance[t.id]||'À résoudre';
       const n=label.match(/(?:^| et )([2-9]|10) /);
       return [label,t.id==='q2025-1-31'?0:Number(n?.[1]||0)];
@@ -1590,6 +1594,18 @@ const BrainFeed = (() => {
     // Petites scènes vectorielles originales. Le mouvement porte sur la fonction
     // illustrée, par exemple le ralentissement du transit ou la rétention.
     const drawings={
+      // Pictogrammes animés des deux séries de blancs.
+      home:'<path fill="#fff" d="M12 27v27h40V27L32 10Z"/><path fill="#f3b56c" d="M5 29 32 6l27 23-5 5-22-19-22 19Z"/><path class="edBeat" stroke="#148779" stroke-width="6" d="M32 29v15m-7.5-7.5h15"/>',
+      law:'<path d="M32 10v43M17 55h30M24 50h16"/><circle fill="#fac675" cx="32" cy="10" r="4"/><g class="edRoll"><path d="M9 18h46M15 18 5 38h20ZM49 18 39 38h20Z"/><path d="M5 38a10 9 0 0 0 20 0Z" fill="#6ed4c1"/><path d="M39 38a10 9 0 0 0 20 0Z" fill="#ffbf79"/></g>',
+      scan:'<circle cx="27" cy="26" r="21" fill="#e1f4fd"/><path stroke-width="8" d="M43 42l13 13"/><path pathLength="1" class="edPath" stroke="#137a7e" d="M11 27h8l5-11 5 19 5-10h8"/>',
+      pain:'<circle cx="32" cy="32" r="25" fill="#ffdbbb" stroke="#ce613e"/><path class="edBeat" d="m32 5-13 30h12l-3 23 17-31H33l6-22Z" fill="#fff2a1"/>',
+      blood:'<path fill="#f59b98" d="M32 5Q13 28 13 40a19 18 0 0 0 38 0Q51 28 32 5Z"/><path d="M20 39q0 11 11 12" stroke="white" stroke-width="4"/><g class="edBeat" stroke="#9d273b" fill="#da4e66"><ellipse cx="35" cy="32" rx="8" ry="5"/><path d="M32 32h6"/></g>',
+      kidney:'<path class="edShow" fill="#f49a8a" d="M25 14Q16 5 8 18C0 32 7 49 18 45Q28 40 22 33Q18 28 26 24Q30 19 25 14ZM39 14Q48 5 56 18C64 32 57 49 46 45Q36 40 42 33Q46 28 38 24Q34 19 39 14Z"/><path class="edPath" pathLength="1" stroke="#188284" d="M21 28q8 0 8 11v17m14-28q-8 0-8 11v17"/>',
+      vax:'<g transform="rotate(42 32 32)"><path d="M25 5h14m-7 0v12M18 17h28m-14 26v18"/><rect x="22" y="17" width="20" height="27" rx="3" fill="#fff"/><path class="edDrain" d="M25 23h14v18H25Z" stroke="none" fill="#43beab"/><path d="M22 24h7m-7 7h5m-5 7h7"/></g>',
+      sugar:'<rect x="9" y="6" width="35" height="44" rx="7" fill="#94d5dc"/><rect x="14" y="12" width="25" height="19" rx="2" fill="#fff"/><path d="M21 50h10v10H21Z" fill="#fff"/><path pathLength="1" class="edPath" d="M17 22h4l3-6 4 11 4-6h4"/><circle cx="26" cy="40" r="4" fill="white"/><path class="edBeat" fill="#f48c8a" d="M52 23q-14 19 0 20 14-1 0-20Z"/>',
+      infection:'<g class="edRoll"><path d="M32 5v54M5 32h54M12 12l40 40m0-40L12 52"/><circle cx="32" cy="32" r="19" fill="#83d8c6"/><path d="M28 5h8M5 28v8m54-8v8m-31 23h8M9 15l6-6m34 0 6 6M9 49l6 6m34 0 6-6"/><g fill="#fff"><circle cx="27" cy="25" r="4"/><circle cx="39" cy="31" r="3"/><circle cx="29" cy="40" r="3"/></g></g>',
+      ecg:'<rect x="4" y="9" width="56" height="40" rx="6" fill="#dcf3fa"/><path d="M32 49v7M19 56h26"/><path d="M9 31h9l5-7 5 16 6-25 5 18 6-5h10" pathLength="1" class="edPath" stroke="#098274" stroke-width="3"/>',
+
      artere:`<path d="M5 8h54v48H5" fill="#edb7ab" stroke="none"/><path d="M5 20h54v24H5" fill="#fff2ed" stroke="none"/><path d="M5 8h54M5 20h54M5 44h54M5 56h54"/><path class="edPath" d="M10 32h42m-8-7 8 7-8 7" pathLength="1" stroke="#ad493c" stroke-width="4"/>`,
      reflexe:`<circle cx="18" cy="10" r="6" fill="#fad399"/><path d="M12 19h12l3 18h-3l-2 21h-8l-2-21H9Z" fill="#8ad4c4"/><g class="edDown"><path d="M45 10v37m-9-10 9 10 9-10" stroke="#ac5531" stroke-width="4"/></g><path d="M34 57h22"/>`,
      salive:`<path fill="#f1aaa1" d="M5 31Q21 19 26 21L32 24Q39 17 45 22L59 31Q49 48 32 48T5 31Z"/><path d="M6 31Q32 37 58 31"/><path class="edDry" fill="#60c5ea" d="M43 40q-12 15 0 16 11-2 0-16Z"/><path class="edShow" d="M22 35l2 5-2 4m15-9-2 6 2 6"/>`,
@@ -1667,17 +1683,17 @@ const BrainFeed = (() => {
       'q2023-1-27':['Dénutrition déjà diagnostiquée','Perte de poids|ou|IMC|ou|Albuminémie','Un critère de sévérité suffit'],
       'q2025-1-1':['Plusieurs facteurs peuvent se cumuler','Terrain prédisposant|+|Événement aigu','Risque de perte d’autonomie']
     };
-    function formula(t){
-      const [title,values,result]=casesWithMath[t.id];
+    function formula(t,parts=casesWithMath[t.id]){
+      const [title,values,result]=parts.map(esc);
       return `<div class="edBoard edFormula"><strong>${title}</strong><div>${values.split('|').map((x,i)=>`<span style="--j:${i}" class="${i%2?'edOperator':'edValue'}">${x}</span>`).join('')}</div>
         <b style="--j:${values.split('|').length}">${result}</b></div>`;
     }
-    function ordinalModel(cam){
+    function ordinalModel(cam,preset){
       const terms=cam?['1 · Début aigu et fluctuations','2 · Inattention','3 · Pensée désorganisée','4 · Vigilance altérée']:['Poids','Épuisement','Activité','Marche','Préhension'];
       return `<div class="edBoard edTest" data-rule="${cam?'cam':'fried'}">
        <strong>${cam?'CAM · 1 et 2, avec 3 ou 4':'Fried · 1 point par critère'}</strong>
-       <small>Exemple fictif · touche les critères présents.</small>
-       <div class="edTerms">${terms.map((v,i)=>`<button type="button" aria-pressed="false" data-criterion="${i}" style="--j:${i}">${v}</button>`).join('')}</div>
+       <small>${preset?'Critères du cas · modifie-les pour comparer.':'Exemple fictif · touche les critères présents.'}</small>
+       <div class="edTerms">${terms.map((v,i)=>`<button type="button" aria-pressed="${preset?.includes(i)===true}" data-criterion="${i}" style="--j:${i}">${v}</button>`).join('')}</div>
        <output aria-live="polite"></output></div>`;
     }
     function updateRule(box){
@@ -1732,7 +1748,35 @@ const BrainFeed = (() => {
        <figcaption>Baisse soutenue en 3 min<br><strong>PAS ≥ 20 ou PAD ≥ 10 mmHg</strong></figcaption>
       </figure>`;
     }
+    // Les repères ne sont créés qu’à l’ouverture du corrigé. Les dossiers
+    // conservent leur propre barème, le texte intégral et leurs références.
+    function mockDiagram(t,v){
+      if(v.formula)return formula(t,v.formula);
+      if(v.rule==='cam'||v.rule==='fried')return ordinalModel(v.rule==='cam',v.preset);
+      if(v.rule==='standing')return standing();
+      if(v.rule==='receptor')return t.id==='cg-s1F19'?receptor().replace('Amitriptyline','Médicament'):receptor();
+      if(v.rule==='compare')return `<div class="edBoard edCompare">
+       <strong>Quel impact sur l’indépendance ?</strong>
+       <div><div style="--j:0">${mini('home')}<b>TNC léger</b>Déclin modeste<br>Indépendance préservée</div>
+       <div style="--j:1">${mini('care')}<b>TNC majeur</b>Déclin significatif<br>Aide nécessaire</div></div></div>`;
+      if(v.rule==='wound'){
+        const caption=['','Peau intacte','Derme exposé','Graisse visible','Muscle exposé ici'];
+        return `<figure class="edBoard edSections"><strong>${esc(v.title)}</strong><div>${v.stages.map((n,j)=>
+          `<div style="--j:${j}">${wound(n)}<b>Stade ${n}</b>${caption[n]}</div>`).join('')}</div></figure>`;
+      }
+      if(v.rule==='ecg'){
+        const fast=t.id==='cg-s4D4Q2';
+        const peaks=fast?[22,65,131,187,225,294,343,414,453,525,573]:[61,181,301,421,541];
+        return `<figure class="edBoard edRhythm"><strong>${fast?'Intervalles RR irréguliers':'Intervalles RR réguliers'}</strong>
+          <div><img src="diffusion/evc-pub-rythme-0${fast?4:5}.svg" alt="Bande ECG du cas, dérivation DII">${peaks.map(x=>`<i aria-hidden="true" style="left:${x/6}%;--ms:${x*4}ms"></i>`).join('')}</div>
+          <figcaption>${fast?'11 QRS en 6 s · ≈ 110/min':'5 QRS en 6 s · 50/min · PR de 240 ms'}</figcaption></figure>`;
+      }
+      return `<div class="edBoard edMemory"><div>${mini(v.icon)}<strong>${esc(v.title)}</strong></div>
+        <ul aria-label="Mots-clés">${v.keys.map((key,i)=>`<li style="--j:${i}">${esc(key)}</li>`).join('')}</ul></div>`;
+    }
     function diagram(t){
+      const visual=globalThis.EvcVisuals?.items[t.id];
+      if(visual)return mockDiagram(t,visual);
       // Respecter les consignes partielles. Les outils de calcul ne remplacent pas la liste demandée.
       if(casesWithMath[t.id])return formula(t);
       if(t.id==='q2024-1-8')return receptor();
@@ -1755,7 +1799,11 @@ const BrainFeed = (() => {
         plan.querySelector('.wrLines').insertAdjacentHTML(end?'afterend':'beforebegin',special);
         const box=plan.querySelector('.edTest');if(box)updateRule(box);
       }
-      const pics=selected[t.id]?.split(' ')||[];
+      const visual=globalThis.EvcVisuals?.items[t.id];
+      if(visual&&plan.querySelector('.edMemory')&&t.synthese==='Mots-clés · '+visual.keys.join(' · ')){
+        sol.querySelector('.wrConclusion')?.remove();
+      }
+      const pics=visual?.lines||selected[t.id]?.split(' ')||[];
       const isStages=['q2021-1-15','q2013-1-5'].includes(t.id);
       if(isStages)plan.querySelector('.wrSubject small').textContent='Coupes indépendantes';
       const order=plan.dataset.layout==='ordre';
@@ -1777,6 +1825,30 @@ const BrainFeed = (() => {
           underline(value,/^(?:[a-z]\)\s)?[^,.():;]{2,38}(?=[,.():;]|\s(?:si|car|en cas de|dans|avec|pour|par|puis|afin de)\s|$)/i);
         }
         if(/^(?:oui|non)[.!]?$/i.test(line))li.dataset.binary=/^oui/i.test(line)?'oui':'non';
+      });
+    }
+    function illustrateWritten(d,t){
+      const sol=d.querySelector('.wrBody');
+      if(!sol)return;
+      if(!sol.classList.contains('eaSolution')){
+        sol.classList.add('eaSolution','writtenVisual');
+        sol.insertAdjacentHTML('afterbegin','<h3>Repères de correction</h3>');
+        assemble(sol,t);
+        sol.addEventListener('click',e=>{
+          const b=e.target.closest('button');
+          if(b?.hasAttribute('data-criterion')){
+            b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));
+            updateRule(b.closest('.edTest'));
+          }
+          if(b?.dataset.exam==='replay')illustrateWritten(d,t);
+        });
+      }
+      sol.classList.toggle('eaQuiet',reduce());
+      sol.querySelectorAll('.edPlay').forEach(el=>el.classList.remove('edPlay'));
+      if(reduce())return;
+      void sol.offsetWidth;
+      sol.querySelectorAll('.wrLines>li,.edBoard,.wrConclusion').forEach((el,i)=>{
+        el.style.setProperty('--wait',Math.min(5,i)*70+'ms');el.classList.add('edPlay');
       });
     }
     function runLesson(sol){
@@ -2072,7 +2144,7 @@ const BrainFeed = (() => {
       if(started!=null)spent+=Math.max(0,performance.now()-started);
       started=null;
     }
-    const timerKey=()=> 'evc.feed.chrono.'+session.id;
+    const timerKey=()=> 'evc.feed.chrono.'+session.id+(session.track?'.'+session.track:'');
     function rememberTime(){
       if(!session||!face()||index<0||isSolved())return;
       const t=duration();
@@ -2198,14 +2270,17 @@ const BrainFeed = (() => {
       const counter=(index+1)+' / '+pages.length;
       owner.querySelector('.eaPosition').textContent=counter;
       owner.querySelector('.eaProgress').style.setProperty('--pos',(index+1)*100/pages.length+'%');
-      save(bookmarks+session.id,String(index+1));
-      save('evc.reprise.position.'+session.id,String(index+1));
-      if(session.creator)save('evc.feed.mock',session.id);
-      else{
+      const fullRank=api().absolute(session,index+1);
+      save(bookmarks+session.id,String(fullRank));
+      if(session.creator){
+        save('evc.feed.mock',session.id);
+        api().rememberMock(session,index+1);
+      }else{
+        save('evc.reprise.position.'+session.id,String(fullRank));
         save('evc.feed.subject',session.id);save('evc.reprise.sujet',session.id);
         save('evc.feed.recent.'+session.code,session.id);
       }
-      window.EvcPublic?.feedTab?.(false,session.id,index+1);
+      window.EvcPublic?.feedTab?.(false,session.id,fullRank);
       announce((session.creator?session.title:parts[session.code==='F'?0:1]+' '+session.year)+' · '+api().label(session,session.rows[index])+'. '+counter);
       reset(inStory(),direct);
       if(transfer)rail.focus({preventScroll:true});
@@ -2231,25 +2306,32 @@ const BrainFeed = (() => {
     function go(n){
       if(!pages||n<0)return;
       if(n>=pages.length){
-        const nextSubject=subjects[(subjects.indexOf(session)+1)%subjects.length];
-        return load(nextSubject.id,1);
+        const nextSubject=subjects[(subjects.findIndex(s=>s.id===session.id)+1)%subjects.length];
+        return load(nextSubject.id,session.track==='P'?nextSubject.rows.findIndex(row=>row.code==='P')+1:1,session.track);
       }
       stop();decorate(n);
       // Les flèches changent la carte dans le même événement que l'appui.
       if(!inStory()&&!session.rows[n].c.intro)rail.scrollTop=n*rail.clientHeight;
       activate(n);
     }
-    function load(id,rank){
-      stop();clearTimeout(settle);
-      session=subjects.find(s=>s.id===id)||subjects[0];
+    function load(id,rank,preferred){
+      stop();rememberTime();clearTimeout(settle);
+      const original=subjects.find(s=>s.id===id)||subjects[0];
+      const view=api().splitPaper(original,rank,preferred);
+      session=view.paper;
+      const tabs=toolbar.querySelector('.wrTracks');
+      if(session.track){
+        const html=api().mockTabs(session);
+        if(tabs)tabs.outerHTML=html;else toolbar.insertAdjacentHTML('beforeend',html);
+      }else tabs?.remove();
       seriesCase=narrative=touch=null;returnY=0;
       owner.classList.remove('eaWithCase');
       watcher?.disconnect();
       owner.dataset.edition=session.creator?session.number%6:(2025-session.year)%6;
       const idInput=toolbar.querySelector('select[data-subject]');
       idInput.value=session.id;
-      const n=Number(rank||read('evc.reprise.position.'+session.id)||read(bookmarks+session.id));
-      const target=Number.isInteger(n)&&n>=1&&n<=session.rows.length?n-1:0;
+      if(session.priority)idInput.title=session.title+' · moyenne des estimations par question, '+session.priority.score;
+      const target=view.rank-1;
       index=-1;
       rail.innerHTML=session.rows.map((row,i)=>`<section class="eaPage" aria-label="${api().label(session,row)}" data-index="${i}" inert></section>`).join('');
       pages=[...rail.children];
@@ -2320,15 +2402,12 @@ const BrainFeed = (() => {
       const root=document.getElementById('vFeed');
       const mocks=activeSession==='blancs';
       subjects=mocks?api().mocks():api().subjects().sort((a,b)=>b.year-a.year||a.code.localeCompare(b.code));
-      const options=mocks?['ChatGPT','Gemini'].map(author=>{
-        const list=subjects.filter(s=>s.creator===author);
-        return list.length?'<optgroup label="Créés par '+author+'">'+list.map(s=>'<option value="'+s.id+'">'+esc(s.title)+'</option>').join('')+'</optgroup>':'';
-      }).join(''):subjects.map(s=>`<option value="${s.id}">${s.year} · ${parts[s.code==='F'?0:1]}</option>`).join('');
+      const options=mocks?subjects.map(s=>`<option value="${s.id}">${esc(api().mockName(s))}</option>`).join(''):subjects.map(s=>`<option value="${s.id}">${s.year} · ${parts[s.code==='F'?0:1]}</option>`).join('');
       root.classList.add('bfExam');
       owner=document.createElement('div');owner.className='eaWrap';
       const seconds=Number(read(clockKey)??30);
       owner.innerHTML=`<div class="eaTools">
-       <select aria-label="${mocks?'Auteur et examen blanc':'Année et épreuve'}" data-subject>${options}</select>
+       <select aria-label="${mocks?'Blancs par moyenne estimée décroissante':'Année et épreuve'}" data-subject>${options}</select>
        <select aria-label="Temps avant la réponse" data-time>${durations.map(t=>`<option value="${t}" ${t===(durations.includes(seconds)?seconds:30)?'selected':''}>${t?t+' s':'Libre'}</option>`).join('')}</select>
        <span class="eaPosition"></span></div><div class="eaProgress" aria-hidden="true"></div>
        <div class="eaRail" aria-label="${mocks?'Examens blancs':'Questions des annales'}" role="region" tabindex="0"></div>
@@ -2341,7 +2420,13 @@ const BrainFeed = (() => {
         rail.querySelectorAll('.eaPage[inert] .eaClock').forEach(previewClock);
         if(!isSolved())reset(true);
       },opt);
-      toolbar.querySelector('[data-subject]').addEventListener('change',e=>load(e.target.value),opt);
+      toolbar.querySelector('[data-subject]').addEventListener('change',e=>load(e.target.value,undefined,session.track),opt);
+      if(mocks)toolbar.addEventListener('click',e=>{
+        const choice=e.target.closest('button[data-track]')?.dataset.track;
+        if(!choice||choice===session.track)return;
+        load(session.id,undefined,choice);
+        toolbar.querySelector('.wrTracks [aria-pressed=true]')?.focus({preventScroll:true});
+      },opt);
       storyGestures(opt);
       rail.addEventListener('scroll',checkReading,{...opt,passive:true,capture:true});
       rail.addEventListener('scroll',motion,{...opt,passive:true});
@@ -2380,7 +2465,7 @@ const BrainFeed = (() => {
         blank.textContent='Blancs';blank.onclick=()=>selectSession('blancs');list.append(blank);
       }
     }
-    return {mount,unmount,tab};
+    return {mount,unmount,tab,illustrateWritten};
   })();
 
 
@@ -4312,6 +4397,7 @@ const BrainFeed = (() => {
     shareCard,
     renderSlides,
     selectSession,
+    illustrateWritten:exam.illustrateWritten,
     moveBy,
     filterSubCategory,
     toggleSound,
