@@ -41,6 +41,36 @@ window.EvcAnnals = (() => {
   }
   for(const s of globalThis.EvcBlancs?.blancs||[])registerPaper(s.id,s.title,s.parts,s.pdf,'ChatGPT',s.num);
   for(const s of EVC_SERIES.revision)registerPaper(s.id,s.label,[s],'revisions');
+  // Un parcours de la banque existante. Ne pas recopier les notes ou les
+  // brouillons, ni créer de deuxième entrée dans le journal ou la recherche.
+  function addPriority(plan){
+    const originals=new Map();
+    for(const s of documents.filter(s=>s.split)){
+      for(const row of s.rows)originals.set(row.item.id,{s,row});
+    }
+    const group=(id,track,context)=>{
+      const {s,row}=originals.get(id);
+      const source=s.creator+' '+String(s.number).padStart(2,'0');
+      const reference=source+' · '+rowLabel(s,row);
+      // L'observation regroupe déjà les éléments disponibles à ce stade.
+      // Les questions et corrections restent celles de la source.
+      const item={...row.item,before:'',source,reference};
+      return {intro:context?.intro??row.c.intro,scene:context?.scene,item,code:track};
+    };
+    const f=plan.F.map(id=>group(id,'F'));
+    const p=plan.P.map(spec=>group(spec.id,'P',spec));
+    const fundamentals={intro:'',items:f.map(v=>v.item)};
+    const cases=p.map(v=>({intro:v.intro,scene:v.scene,items:[v.item]}));
+    const rows=f.map((v,k)=>({item:v.item,c:fundamentals,k,d:0,code:v.code}))
+      .concat(p.map((v,d)=>({item:v.item,c:cases[d],k:0,d,code:v.code})));
+    const paper={id:'priorite',title:'Blanc prioritaire',creator:'Sélection',number:6,
+      detail:'Sélection des huit blancs',split:true,selection:true,href:'?sujet=priorite',
+      dossiers:p.length,cases:[fundamentals,...cases],rows,priority:mockPriority(rows)};
+    training.set(paper.id,paper);
+    documents.push(paper);
+  }
+  if(globalThis.EvcBlancs&&globalThis.EvcPriorite)addPriority(globalThis.EvcPriorite);
+
   // Les révisions thématiques restent après les blancs. L'ordre des questions ne change pas.
   if(globalThis.EvcBlancs)documents.sort((a,b)=>(b.priority?.all??-1)-(a.priority?.all??-1));
   function paperFor(id){
@@ -104,7 +134,7 @@ window.EvcAnnals = (() => {
     return training.get(id)||sessions.get(String(id).replace(/^(evc[fp]-\d{4})-\d+$/,'$1'));
   }
   function catalogue(bank=sessions){
-    return Array.from(bank.values()).flatMap(s=>s.rows.map(({item:t,c},i)=>({
+    return Array.from(bank.values()).filter(s=>!s.selection).flatMap(s=>s.rows.map(({item:t,c},i)=>({
       id:t.id,session:s.id,index:i+1,title:s.title+(s.priority?' · Moy. '+s.priority.score:'')+' · '+rowLabel(s,s.rows[i])+' · '+t.q.slice(0,95),
       text:[t.q,t.before,t.document,c.intro,...(t.options||[]),...t.a,t.synthese,t.note].filter(Boolean).join(' ').replace(/\*\*/g,''),
       tags:[s.href?'sujets probables entraînement':'annales',s.title,s.year===2025?'voie externe':'',s.id].join(' ')
@@ -156,7 +186,9 @@ window.EvcAnnals = (() => {
     let local=globalRank-offset;
     if(!valid&&Number.isInteger(saved)&&saved>0&&saved<=rows.length)local=saved;
     if(local<1||local>rows.length)local=1;
-    const instruction=track==='F'?'Respecte le nombre de réponses demandé.':'Pour chaque dossier, utilise uniquement les données déjà présentées.';
+    const instruction=paper.selection?
+      (track==='F'?'Questions des huit blancs, classées par score décroissant.':'Cas indépendants, classés par score décroissant.'):
+      track==='F'?'Respecte le nombre de réponses demandé.':'Pour chaque dossier, utilise uniquement les données déjà présentées.';
     return {paper:{...paper,rows,track,offset,counts,instruction,cases:[...new Set(rows.map(r=>r.c))]},rank:local};
   }
   function rememberMock(s,n){
@@ -175,6 +207,7 @@ window.EvcAnnals = (() => {
     return {all,score:format(all),F:format(mean(rows.filter(r=>r.code==='F'))),P:format(mean(rows.filter(r=>r.code==='P')))};
   }
   function mockName(s){
+    if(s.selection)return 'Priorité · '+s.priority.score;
     return s.priority?`${s.creator} ${String(s.number).padStart(2,'0')} · ${s.priority.score}`:s.title;
   }
   function mockTabs(s){
@@ -516,9 +549,9 @@ window.EvcAnnals = (() => {
     if(!f)return '';
     const star=f.y.length?'':'*';
     const label=f.y.length?'Retour estimé':'Extrapolation';
-    return '<div class="wrMockScore" data-author="'+esc(t.creator)+'"><b>'+esc(t.creator)+'</b>'+
+    return '<div class="wrMockScore" data-author="'+esc(t.creator)+'"><b>'+esc(t.source||t.creator)+'</b>'+
       '<span>'+label+' <strong>'+esc(f.p)+star+'</strong></span>'+
-      (t.points?'<span>'+t.points+' pts</span>':'')+(t.surprise?'<span>Surprise</span>':'')+
+      (t.points?'<span>'+t.points+' pts</span>':'')+(t.surprise&&!t.reference?'<span>Surprise</span>':'')+
       (feed?mockPDF(s):'')+'</div>';
   }
   function rationale(t){
@@ -527,7 +560,8 @@ window.EvcAnnals = (() => {
     const obs=f.y.length?
       '<p><b>'+esc(f.skill)+'</b></p><p>'+f.y.length+' sessions sur '+n+' dont '+f.r+' sur les 4 dernières. Références dans le recueil · '+esc(f.ids.join(' · '))+'.</p>':
       '<p><b>* Extrapolation très incertaine.</b> Aucun précédent direct identifié parmi les '+n+' sessions de cette épreuve. La valeur provient uniquement du lissage.</p>';
-    return '<details class="wrWhy"><summary>Pourquoi '+esc(f.p)+(f.y.length?'':'*')+' ?</summary>'+obs+
+    return '<details class="wrWhy"><summary>Pourquoi '+esc(f.p)+(f.y.length?'':'*')+' ?</summary>'+
+      (t.reference?'<p>Question d’origine · '+esc(t.reference)+'. Une seule question par compétence dans ce blanc.</p>':'')+obs+
       '<p>Estimation de la présence de la compétence principale au moins une fois en '+(isF?'fondamentales':'pratique')+
       '. La formulation exacte et les autres éléments de la question peuvent changer.</p>'+
       '<p>Modèle exploratoire sur 438 questions de 2009 à 2025, hors voie interne. Pas de session 2022 dans le recueil, pratique de 2021 manquante. Les quatre dernières sessions comptent double.</p>'+
@@ -578,6 +612,7 @@ window.EvcAnnals = (() => {
     return `<a class="wrFig" href="${path}" target="_blank" rel="noopener"><img src="${path}" alt="${t.img==='ecg-blanc-2.png'?'ECG simulé, dérivation DII, 25 mm/s, 10 mm/mV':'Document de la question'}">Agrandir le document</a>`;
   }
   function rowLabel(s,{code,d,k}){
+    if(s.selection&&code==='P')return 'Pratiques · Q'+(d+1);
     const prefix=code==='F'?'Fondamentales · ':code==='P'||s.cases.length>1?'Dossier '+(d+1)+' · ':'';
     return prefix+'Q'+(k+1);
   }
@@ -602,7 +637,7 @@ window.EvcAnnals = (() => {
     return `${section}<article id="written-${t.id}" class="wrArticle" data-rank="${i+1}" tabindex="-1">
       <div class="wrLabel">${current.adapted?label.replace(/Q(\d+)/,'Question $1'):label}
         ${!current.href&&i>0?`<a class="wrStepLink" href="${pathToFeed(current,i+1,'annales')}" aria-label="Réviser cette question en mode animé · ${esc(label)}">${play} Mode animé</a>`:''}</div>
-      ${current.track==='P'&&!k?`<h3 class="wrCaseHead">Dossier ${row.d+1} sur ${current.dossiers}${c.focus?' · '+esc(c.focus):''}</h3>`:''}
+      ${current.track==='P'&&!current.selection&&!k?`<h3 class="wrCaseHead">Dossier ${row.d+1} sur ${current.dossiers}${c.focus?' · '+esc(c.focus):''}</h3>`:''}
       ${context}${t.before?'<div class="wrNew">'+rich(t.before)+'</div>':''}
       ${mockScore(t,current)}<h2>${rich(t.q)}</h2>${figure(t)}
       ${input}
@@ -643,7 +678,7 @@ window.EvcAnnals = (() => {
   }
   const feed={
     subjects:()=>[...sessions.values()],
-    mocks:()=>documents.filter(d=>d.creator),mockName,
+    mocks:()=>documents.filter(d=>d.creator),mockName,status,
     prompt:reviewPrompt,caseParts,splitPaper,rememberMock,absolute,mockTabs,
     correction:t=>solution(t),
     mark:toggleMark,
@@ -679,7 +714,7 @@ window.EvcAnnals = (() => {
     const el=host(),s=current,rows=s.rows,total=rows.length;
     const prompt=[s.warning,s.instruction].filter(Boolean).map(x=>'<p class="wrHint">'+esc(x)+'</p>').join('');
     el.innerHTML=`<h1>${s.creator?'Examens blancs':s.href?'Entraînements 2026':s.adapted?(s.code==='F'?'Annales fondamentales · ':'Annales pratiques · ')+s.year:'Annales officielles CNG'}</h1>
-      <p class="wrHint">${s.creator?'Créé par '+esc(s.creator)+' · Corrigés pédagogiques non officiels.':s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':s.adapted?total+' questions · Énoncés reformulés d’après le CNG. Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
+      <p class="wrHint">${s.selection?'Blanc prioritaire · ChatGPT et Gemini · Corrigés non officiels.':s.creator?'Créé par '+esc(s.creator)+' · Corrigés pédagogiques non officiels.':s.href?'Sujets originaux · Corrigés pédagogiques. Le contenu du concours reste inconnu.':s.adapted?total+' questions · Énoncés reformulés d’après le CNG. Corrigés pédagogiques non officiels.':'Énoncés transcrits · Corrigés pédagogiques non officiels.'}</p>
       <div class="wrSettings">${settings(s)}<button type="button" class="wrAccess" data-do="summary" aria-label="Bilan et accès par numéro" aria-expanded="false">Bilan</button></div>
       ${mockTabs(s)}
       ${s.creator?`<div class="wrMockActions"><a class="evMotionGo" href="${pathToFeed(s,rank,'sujets')}">${play}<b>Ouvrir dans le Feed</b><span>Q${rank}/${total} →</span></a>${mockPDF(s)}</div>
@@ -762,16 +797,16 @@ window.EvcAnnals = (() => {
     const active=Number(host().querySelector('progress').value);
     let list='';
     rows.forEach((row,i)=>{
-      if(!row.k){
+      if(!row.k&&(!current.selection||!i)){
         if(i)list+='</div>';
-        const part=row.code==='F'?'Fondamentales':row.code==='P'||current.cases.length>1?'Dossier '+(row.d+1):'';
+        const part=current.selection?names[row.code]:row.code==='F'?'Fondamentales':row.code==='P'||current.cases.length>1?'Dossier '+(row.d+1):'';
         list+=(part?'<h4>'+part+'</h4>':'')+'<div class="wrNumbers">';
       }
       const m=status(row.item.id);
       const f=row.item.forecast;
       const score=f?f.p+(f.y.length?'':'*'):'';
       const label=rowLabel(current,row).replace(/Q(\d+)/,'Question $1')+' · '+(m||'À évaluer')+(score?' · '+score:'');
-      list+=`<button data-go="${i+1}" aria-label="${esc(label)}" title="${esc(label)}" data-eval="${m}" ${active===i+1?'aria-current="step"':''}>${row.k+1}${score?'<small>'+score+'</small>':''}</button>`;
+      list+=`<button data-go="${i+1}" aria-label="${esc(label)}" title="${esc(label)}" data-eval="${m}" ${active===i+1?'aria-current="step"':''}>${current.selection?i+1:row.k+1}${score?'<small>'+score+'</small>':''}</button>`;
     });
     box.innerHTML=`<h3>Accès par numéro</h3><p>${ok} acquis · ${retry} à revoir · ${rows.length-ok-retry} sans évaluation</p>${list}</div>`;
     showReport(true);

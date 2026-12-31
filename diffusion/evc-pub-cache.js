@@ -4,9 +4,9 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="8dda8b6cf1a36724";
+const version="bc9fc669afc9c6b8";
 const manifest={
-  "brainfeed.js": "4fad660e4999c3360514254eb1779c69c4621cfd5079810ac4e5306fea9fd2ed",
+  "brainfeed.js": "0a1dc30bbf63b3759ada3b05d517af637b1dea1aaa1e687412afa6ee8edce6ab",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
   "clinical-entretien.css": "de128f910cacb599ebd6eb3d363fd13389e550aa9caed5a6ee6f135a9bbc2fb7",
   "clinical-entretien.js": "0c4dd1a7ca056b65511905c8bc4492eb53d680a30b8e6c0c351cbaf8f61bbe88",
@@ -75,7 +75,7 @@ const manifest={
   "diffusion/evc-med-volume-temoin.jpg": "ccd16755fb063bcb3cc54a1b64df7e9bbdf400df33874c7b686578ff0e07139d",
   "diffusion/evc-pub-annales.js": "2384f9ef0373f5f117afc31ec19774b04849538dfdb93d20f6773d3a4477a03e",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
-  "diffusion/evc-pub-application.js": "b48c386a48743e07b5ff15049646d3a6d2b317c2c4a6c61d575a8976ee556cae",
+  "diffusion/evc-pub-application.js": "85a780360ca92dd2b7b0e00b567aabbe61d61babe2b9d0f74ddf140f9e7736db",
   "diffusion/evc-pub-base.js": "5d66a7e58ae1d8ed698daf3b6e41c15451736f1193e74d17042b818acd917818",
   "diffusion/evc-pub-blancs-chatgpt.js": "f3d8b7062f83e9a36e05cce0a347a9426893ffc3e1463f471821ce6bab42df5a",
   "diffusion/evc-pub-cartes.js": "da3c82476a71c9eba26df68148acef3aea9ee82ae76911f8e7818831e57e97d5",
@@ -95,6 +95,7 @@ const manifest={
   "diffusion/evc-pub-pharmacie.js": "4cf48bd771b2389d1b0dfc86780d6d6aa853ac6e1ab00f787f025b3620996cca",
   "diffusion/evc-pub-planches.js": "d682547576b506cc980437331dfc42ebe518abaf81877296feb83b81b1a35352",
   "diffusion/evc-pub-pptxgen.js": "ed06ddba7c1827b41f272e62a9430390a6c2e3e0559c2cfbd7625c3916e15f89",
+  "diffusion/evc-pub-priorite.js": "acb4a0d5ad4c647de049a056804b6f33dc602c942e5999d3799d7f237df4066f",
   "diffusion/evc-pub-references.js": "3dca2f30e229f6fa4af45c6a9453ab837d3febbe7a60154247db065e12ffcccb",
   "diffusion/evc-pub-reperes-blancs.js": "7c7678d384810e7c34ba4b3b2daf526355b1511378bf26c47052870a31e20725",
   "diffusion/evc-pub-reperes.js": "03af4640a8f3ad5eddcaafa7707da7eb6ee221a74f9188e61536be9ccf90bef8",
@@ -111,8 +112,8 @@ const manifest={
   "essentiels-b.js": "1e43fbc4a8ef5ba41d96554166b8b5495c0cd8a5aa4323b9db86966c72874b1b",
   "essentiels-c.js": "d2468c89a2e2fba5c78602e725b5c5e56de079cb167f90968efd619d61d87eec",
   "essentiels.css": "ac4915ce47c9b68d93ae215e0078a4947064e4af3c4ae4ed0e256503de91756b",
-  "evc-annales.css": "9d98375fa1579f126bec37312b92b111f9d700a2794720d9cdc87ae1a7a13da7",
-  "evc-annales.js": "fabe1e02f9a3ab802a3d50a697c2ebfc924f30751ceb71fa4203a992fdd82314",
+  "evc-annales.css": "4f8d4bc7027b587ca99e72ce2b7ccc15f1458cabcc4c415eb6f07fb3e91ce9f9",
+  "evc-annales.js": "4340da33e3df3354c974269c8f1a3fe6c2e7314a665eb237b2ed5b79abb936ba",
   "evc-reperes.js": "3142be79bd2c246f8a59aa38b709fc7cfd176f8e854e26bf26eb2967d64a314d",
   "evc-series.js": "82d9d4cababc6205dd1c3a3ce0130b0820573af7911cd90729e9c6700c955545",
   "fiches.js": "e661fa20ceb79d5702003e1047b01ceef7647dbdf13b0a88fe7f7c8560bc563d",
@@ -595,9 +596,9 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "e337af671b8415e90a5c3d0a59b6c265a7484504ecdb4b5ce826275c39801f70",
+  "index.html": "09a353f9c04244f76794fc4932a138649eae9746360397237ec6d0ed53ad933c",
   "neurogarde/index.html": "f3f486d9bc39f7e4e97a25474680ba589f28b1ea2949e776c469987fd3c8575e",
-  "actualiser.html": "8fb32df5d2762d9b4b55a6aa31231b262233e96b1bb0d734510d19132307d501"
+  "actualiser.html": "30c620e25e2f65c9e73db5e8c10613236ffb1c7574d20152bd4c170eaac06596"
 };
 const scope=self.registration.scope;
 const prefix='geriatrie-public-'+new URL(scope).pathname+'-';

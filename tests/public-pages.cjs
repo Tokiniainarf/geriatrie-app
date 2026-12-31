@@ -42,7 +42,8 @@ async function test(browser){
  const blancs=loc('#paperList select[data-select=session]');
  const options=await blancs.locator('option').allTextContents();
  assert.equal(options.filter(t=>/^(ChatGPT|Gemini).*%$/.test(t)).length,8);
- assert.match(options[0],/ChatGPT 04 · 19,4 %/);
+ assert.match(options[0],/Priorité · 20,8 %/);
+ assert.match(options[1],/ChatGPT 04 · 19,4 %/);
  await blancs.selectOption('blanc-2');
  const cards=loc('#paperList .wrArticle');
  assert.equal(await cards.count(),35);
@@ -80,6 +81,18 @@ async function test(browser){
  const counts=await page.evaluate(()=>[EvcAnnals.catalogue().length,EvcAnnals.trainingCatalogue().length]);
  assert.deepEqual(counts,[438,576]);
  console.log('Écrits',counts,'· 55 questions, ECG, brouillon et retour par les erreurs');
+ await go('?mode=feed&serie=priorite&question=1');
+ await loc('#vFeed button.eaPosition').waitFor();
+ assert.equal(await loc('#vFeed [data-subject]').inputValue(),'priorite');
+ assert.equal(await loc('#vFeed .eaPage').count(),35);
+ await tap('#vFeed [data-track=P]');
+ assert.equal(await loc('#vFeed .eaPage').count(),20);
+ await tap('#vFeed button.eaPosition');
+ assert.equal(await loc('#vFeed .eaSummary section button').count(),55);
+ await tap('#vFeed .eaSummary [data-rank="46"]');
+ await loc('#vFeed .eaHere .eaStory img').waitFor();
+ assert.match(page.url(),/question=46/);
+ await width('priorite');
  await go('?fiche=14');
  await tap('#noteKnow');
  assert.equal(await loc('#noteKnow').getAttribute('aria-pressed'),'true');
@@ -125,6 +138,18 @@ async function test(browser){
   assert(result.fig>1&&(i<=17?result.steps>=6:result.steps===3)&&result.source&&result.dx<=1&&result.dx2<=1&&result.fiche==='ch'+i,JSON.stringify(result));
  }
  console.log('Lecture hors ligne · 20 schémas, 20 fiches, clavier, notes et favoris');
+ await go('?mode=feed&serie=priorite&question=1');
+ await loc('#vFeed button.eaPosition').waitFor();
+ assert.equal(await loc('#vFeed [data-subject]').inputValue(),'priorite');
+ assert.equal(await loc('#vFeed .eaPage').count(),35);
+ await tap('#vFeed [data-track=P]');
+ assert.equal(await loc('#vFeed .eaPage').count(),20);
+ await tap('#vFeed button.eaPosition');
+ assert.equal(await loc('#vFeed .eaSummary section button').count(),55);
+ await tap('#vFeed .eaSummary [data-rank="46"]');
+ await loc('#vFeed .eaHere .eaStory img').waitFor();
+ assert.match(page.url(),/question=46/);
+ await width('priorite');
  await go('?fiche=14');
  assert.equal(await loc('#noteKnow').getAttribute('aria-pressed'),'true');
  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage['evc.parcours.1']).notes[14]),first);

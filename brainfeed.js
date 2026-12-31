@@ -1895,7 +1895,7 @@ const BrainFeed = (() => {
        <path d="M9 39h24l7-9 10 20 8-11h29" stroke="white" stroke-width="6"/><path d="M9 39h24l7-9 10 20 8-11h29" stroke-width="3"/>`
     };
     function vignette(row){
-      const setting={
+      const setting=row.c.scene||{
         'p2025-1-1':'urgent','p2025-2-1':'consult','p2025-3-1':'ward','p2025-4-1':'visit',
         'p2024-1-1':'visit','p2024-2-1':'ward','p2023-1-1':'consult','p2023-2-1':'ward','p2023-3-1':'home',
         'p2020-1-1':'visit','p2020-2-1':'ward','p2019-1-1':'urgent','p2018-1-1':'consult','p2018-2-1':'urgent',
@@ -2007,7 +2007,7 @@ const BrainFeed = (() => {
         const block=articleText(html);
         block.dataset.step=key;
         if(key>=0){
-          block.insertAdjacentHTML('afterbegin',`<small class="eaMoment">Suite du cas · Q${key+1}</small>`);
+          block.insertAdjacentHTML('afterbegin',`<small class="eaMoment">${session.selection?'Document du cas':'Suite du cas · Q'+(key+1)}</small>`);
           addition=block;
         }
         styleStory(block,key<0);alignResults(block);
@@ -2019,9 +2019,9 @@ const BrainFeed = (() => {
       // Le repère fait partie de la question elle-même, sous le dernier paragraphe.
       const number=face().querySelector('.eaCount');
       const lead=face().querySelector('.eaCue');
-      lead.insertAdjacentHTML('afterbegin',`<span class="eaOrdinal">Q${row.k+1}/${row.c.items.length}</span>`);
+      lead.insertAdjacentHTML('afterbegin',`<span class="eaOrdinal">${session.selection?'Q'+(row.d+1):'Q'+(row.k+1)+'/'+row.c.items.length}</span>`);
       ask.prepend(lead);
-      number.outerHTML=`<div class="eaFolio"><b>Dossier ${row.d+1}${session.cases.length>1?' / '+(session.dossiers||session.cases.length):''}</b>${session.creator?'<span>'+esc(session.creator)+'</span>':session.adapted?'<span>Adapté du CNG</span>':''}</div>
+      number.outerHTML=`<div class="eaFolio"><b>${session.selection?'Cas':'Dossier'} ${row.d+1}${session.cases.length>1?' / '+(session.dossiers||session.cases.length):''}</b>${session.selection?'<span>'+esc(row.item.forecast.p)+'</span>':session.creator?'<span>'+esc(session.creator)+'</span>':session.adapted?'<span>Adapté du CNG</span>':''}</div>
         <button type="button" class="eaGoTo" data-exam="jump" hidden></button>`;
       // Si la question suivante est plus courte, la dernière ligne du dossier
       // reste au même endroit. En quittant le corrigé, restaurer le point de lecture.
@@ -2130,6 +2130,13 @@ const BrainFeed = (() => {
           <button type="button" data-exam="next" aria-label="${i===pages.length-1?'Épreuve suivante':'Question suivante'}">${next}</button>
         </footer>
       </article>`;
+      if(session.selection&&i===pages.length-1){
+        const btn=f.querySelector('[data-exam=next]');
+        if(session.track==='P'){
+          btn.setAttribute('aria-label','Voir mon bilan');
+          btn.innerHTML=icon('M4 20h16M6 16v-5m6 5V4m6 12V8');
+        }else btn.setAttribute('aria-label','Passer aux pratiques');
+      }
       preparePrompt(f,row.item);
       previewClock(f.querySelector('.eaClock'));
     }
@@ -2268,7 +2275,11 @@ const BrainFeed = (() => {
         if(wasCase)rail.scrollTop=n*rail.clientHeight;
       }
       const counter=(index+1)+' / '+pages.length;
-      owner.querySelector('.eaPosition').textContent=counter;
+      const pos=owner.querySelector('.eaPosition');
+      if(session.selection){
+        pos.innerHTML=icon('M4 20h16M6 16v-5m6 5V4m6 12V8',15)+'<span>'+counter+'</span>';
+        pos.setAttribute('aria-label','Bilan du blanc prioritaire · '+counter);
+      }else pos.textContent=counter;
       owner.querySelector('.eaProgress').style.setProperty('--pos',(index+1)*100/pages.length+'%');
       const fullRank=api().absolute(session,index+1);
       save(bookmarks+session.id,String(fullRank));
@@ -2303,9 +2314,57 @@ const BrainFeed = (() => {
       }
       settle=setTimeout(settleScroll,45);
     }
+    function selectionReport(){
+      if(!session?.selection||owner.querySelector('dialog'))return;
+      const paper=subjects.find(s=>s.id===session.id);
+      const resume=started!=null;
+      freeze();
+      const dlg=document.createElement('dialog');
+      dlg.className='eaSummary';
+      dlg.setAttribute('aria-labelledby','eaSummaryTitle');
+      const groups=['F','P'].map((code,i)=>{
+        const list=paper.rows.filter(r=>r.code===code);
+        const ok=list.filter(r=>api().status(r.item.id)==='Acquis').length;
+        const retry=list.filter(r=>api().status(r.item.id)==='À revoir').length;
+        const missing=list.length-ok-retry;
+        const buttons=list.map((r,j)=>{
+          const state=api().status(r.item.id);
+          const title=parts[i]+' · '+(j+1)+' · '+(state||'Sans évaluation')+' · '+r.item.forecast.p;
+          const rank=paper.rows.indexOf(r)+1;
+          return `<button type="button" title="${title}" aria-label="${title}" data-state="${state}" data-rank="${rank}" ${code===session.track&&j===index?'aria-current="step"':''}>${j+1}</button>`;
+        }).join('');
+        return `<section><h3>${parts[i]} <span>${ok}/${list.length} acquis</span></h3>
+         <p>${retry} à revoir · ${missing} sans évaluation</p><div>${buttons}</div></section>`;
+      });
+      const first=predicate=>paper.rows.findIndex(row=>predicate(api().status(row.item.id)))+1;
+      const retry=first(v=>v==='À revoir'),unseen=first(v=>!v);
+      dlg.innerHTML=`<header><h2 id="eaSummaryTitle">Blanc prioritaire</h2><button type="button" data-dismiss aria-label="Fermer le bilan">×</button></header>
+       <p>Chaque numéro ouvre la question. Tes marques sont partagées avec les huit blancs.</p>
+       ${groups.join('')}
+       <footer><button type="button" ${retry||unseen?'data-rank="'+(retry||unseen)+'"':'data-dismiss'}>${retry?'Revoir ma première erreur':unseen?'Première question à évaluer':'Revenir au blanc'}</button></footer>`;
+      dlg.addEventListener('close',()=>{
+        dlg.remove();
+        if(resume&&!dlg.returnValue&&session===saved&&owner?.isConnected&&!document.hidden){paused=false;start()}
+      },{once:true});
+      const saved=session;
+      dlg.addEventListener('click',e=>{
+        const b=e.target.closest('button');
+        if(!b)return;
+        if(!b.dataset.rank){dlg.close();return}
+        dlg.close('jump');
+        load(paper.id,Number(b.dataset.rank));
+      });
+      owner.appendChild(dlg);
+      dlg.showModal();
+    }
+
     function go(n){
       if(!pages||n<0)return;
       if(n>=pages.length){
+        if(session.selection){
+          if(session.track==='F')return load(session.id,undefined,'P');
+          return selectionReport();
+        }
         const nextSubject=subjects[(subjects.findIndex(s=>s.id===session.id)+1)%subjects.length];
         return load(nextSubject.id,session.track==='P'?nextSubject.rows.findIndex(row=>row.code==='P')+1:1,session.track);
       }
@@ -2319,6 +2378,9 @@ const BrainFeed = (() => {
       const original=subjects.find(s=>s.id===id)||subjects[0];
       const view=api().splitPaper(original,rank,preferred);
       session=view.paper;
+      const pos=toolbar.querySelector('.eaPosition');
+      if(session.selection&&pos.tagName!=='BUTTON')pos.outerHTML='<button type="button" class="eaPosition" title="Bilan et accès par question" aria-haspopup="dialog"></button>';
+      if(!session.selection&&pos.tagName==='BUTTON')pos.outerHTML='<span class="eaPosition"></span>';
       const tabs=toolbar.querySelector('.wrTracks');
       if(session.track){
         const html=api().mockTabs(session);
@@ -2376,6 +2438,7 @@ const BrainFeed = (() => {
       }
     }
     function keyboard(e){
+      if(owner?.querySelector('dialog[open]'))return;
       if(e.key==='Escape'){e.preventDefault();document.querySelector('#vFeed .bf-close-btn')?.click();return}
       if(e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||e.target.closest?.('input,textarea,select,summary,a,button,[contenteditable=true]'))return;
       if(inStory()&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End','ArrowLeft','ArrowRight'].includes(e.key)){
@@ -2422,6 +2485,7 @@ const BrainFeed = (() => {
       },opt);
       toolbar.querySelector('[data-subject]').addEventListener('change',e=>load(e.target.value,undefined,session.track),opt);
       if(mocks)toolbar.addEventListener('click',e=>{
+        if(e.target.closest('button.eaPosition'))return selectionReport();
         const choice=e.target.closest('button[data-track]')?.dataset.track;
         if(!choice||choice===session.track)return;
         load(session.id,undefined,choice);

@@ -243,9 +243,9 @@ test('Feed et écrits partagent 300 questions ChatGPT et les 171 questions Gemin
     window:{},URL,EvcPublic:{},document:{getElementById:()=>sheet},
     localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)}
   });
-  for(const name of ['diffusion/evc-pub-annales','evc-series','diffusion/evc-pub-blancs-chatgpt','diffusion/evc-pub-reperes-blancs','evc-annales'])
+  for(const name of ['diffusion/evc-pub-annales','evc-series','diffusion/evc-pub-blancs-chatgpt','diffusion/evc-pub-reperes-blancs','diffusion/evc-pub-priorite','evc-annales'])
     vm.runInContext(read(name+'.js'),app);
-  const api=app.window.EvcAnnals,feed=api.feed,mocks=feed.mocks(),seen=new Set();
+  const api=app.window.EvcAnnals,feed=api.feed,[priority,...mocks]=feed.mocks(),seen=new Set();
   assert.equal(feed.subjects().length,31);
   assert.equal(api.catalogue().length,438);
   assert.equal(api.trainingCatalogue().length,576);
@@ -307,6 +307,46 @@ test('Feed et écrits partagent 300 questions ChatGPT et les 171 questions Gemin
     }
   }
   assert.equal(seen.size,471);
+  assert.equal(priority.id,'priorite');
+  assert.equal(priority.priority.score,'20,8 %');
+  assert.equal(priority.rows.length,55);
+  assert.equal(new Set(priority.rows.map(r=>r.item.id)).size,55);
+  assert.equal(new Set(priority.rows.map(r=>r.item.q)).size,55);
+  assert.equal(new Set(priority.rows.map(r=>r.item.forecast.skill)).size,55);
+  const sources=new Map(mocks.flatMap(s=>s.rows.map(r=>[r.item.id,[s,r]])));
+  assert.equal(new Set(priority.rows.map(r=>sources.get(r.item.id)[0].id)).size,8);
+  for(const [code,start,count] of [['F',1,35],['P',36,20]]){
+    const view=feed.splitPaper(priority,start);
+    const rows=view.paper.rows;
+    assert.equal(view.rank,1);
+    assert.equal(view.paper.track,code);
+    assert.equal(rows.length,count);
+    assert.equal(feed.absolute(view.paper,count),start+count-1);
+    api.papers(priority.id,start);
+    assert.equal((sheet.innerHTML.match(/class="wrAnswer"/g)||[]).length,count);
+    assert(!sheet.innerHTML.includes('wrMockPDF'));
+    const number=r=>Number.parseFloat(r.item.forecast.p.replace(',','.'));
+    const pool=mocks.flatMap(s=>s.rows).filter(r=>r.code===code).sort((a,b)=>number(b)-number(a));
+    const top=Array.from(new Map(pool.map(r=>[r.item.forecast.skill,number(r)])).values()).slice(0,count);
+    assert.deepEqual(Array.from(rows,number),top);
+    for(const [i,row] of rows.entries()){
+      const {item:t,c}=row,[paper,original]=sources.get(t.id);
+      assert.equal(original.code,code);
+      assert.equal(t.q,original.item.q);
+      assert.equal(t.a,original.item.a);
+      assert.equal(t.forecast,original.item.forecast);
+      assert.equal(t.creator,paper.creator);
+      assert.ok(t.reference.startsWith(t.creator));
+      if(code==='P')assert.ok(c.intro&&c.items.length===1&&!t.before);
+      assert.doesNotMatch(feed.prompt(view.paper,i,true),/wrBody|wrWhy|wrAnswer|undefined/);
+      assert.ok(feed.correction(t).includes(t.reference));
+    }
+  }
+  const first=priority.rows[0].item.id;
+  assert.equal(feed.mark(first,'retry'),'retry');
+  assert.equal(feed.status(first),'À revoir');
+  assert.equal(api.trainingCatalogue().filter(r=>r.id===first).length,1);
+  feed.mark(first,'retry');
   assert.equal(feed.mark('cg-s1F1','retry'),'retry');
   assert.equal(feed.mark('b1F-1-1','ok'),'ok');
   assert.deepEqual(JSON.parse(local.get('evc.ecrits.marks.v1')),{'cg-s1F1':'retry','b1F-1-1':'ok'});
