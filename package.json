@@ -11,6 +11,7 @@
     "test": "node tests/run-e2e.js && node tests/scores_protocol_coherence.js && node neurogarde/verify-flow.mjs && node neurogarde/verify-voices.mjs && node --test tests/dedup.test.js tests/annales.test.js tests/revision.test.js tests/training.test.js tests/college.test.js tests/service-worker.test.js tests/dashboard.test.js tests/brainfeed-media.test.js tests/content-review.test.js tests/playlist-reels.test.js tests/supports.test.js tests/outils.test.js tests/reperes.test.js"
   },
   "devDependencies": {
+    "three": "0.168.0",
     "vite": "^8.1.5"
   }
 }

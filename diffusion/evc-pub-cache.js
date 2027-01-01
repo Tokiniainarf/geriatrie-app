@@ -4,7 +4,7 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="af5abad7b3656604";
+const version="10cd28a42c6a42b1";
 const manifest={
   "brainfeed.js": "7c7b53ccf7f737c106cf03f4a2e1757e03f8c52466d872dd9725f77c43302f2b",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
@@ -601,7 +601,7 @@ const manifest={
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
   "index.html": "4759bbba8394363bc2408b7ea1f00dc49a5b9d0db1d22f9a8a89b5ac4d3f05e8",
   "neurogarde/index.html": "f3f486d9bc39f7e4e97a25474680ba589f28b1ea2949e776c469987fd3c8575e",
-  "actualiser.html": "30c620e25e2f65c9e73db5e8c10613236ffb1c7574d20152bd4c170eaac06596"
+  "actualiser.html": "eb63af99b7210b9832daef3b2207ebebd7652a008e62768c3dd6abd2e4418c9d"
 };
 const scope=self.registration.scope;
 const prefix='geriatrie-public-'+new URL(scope).pathname+'-';
