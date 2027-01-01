@@ -216,3 +216,70 @@ body.publicEdition #vFeed.active.mxOn:not(.bf-session-reels) :is(#bfSubFilterBar
  @keyframes mxDial{0%{transform:rotate(-60deg)}75%{transform:rotate(6deg)}}
  @keyframes mxBeat{0%,60%{transform:scale(1)}30%,80%{transform:scale(1.1)}}
 }
+
+/* Une comparaison par écran, deux colonnes stables et trois lignes à rappeler. */
+[data-mx="pneumonie"]{--mx:#145382;--wash:#e0f2ff;--dot:#288ac1}
+[data-mx="coeur"]{--mx:#a12e46;--wash:#ffe7eb;--dot:#e86168}
+[data-mx="denutrition"]{--mx:#884303;--wash:#fff0d4;--dot:#e99020}
+[data-mx="escarres"]{--mx:#7c3e87;--wash:#f6e8fa;--dot:#af76c1}
+.mxThumb:has(svg){background:none}
+.mxFactor{--gutter:clamp(10px,3.5vw,20px)}
+.mxTitle{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px var(--gutter) 7px}
+.mxTitle h2{color:var(--ink);font:730 clamp(19px,5.25vw,25px)/1.07 Outfit,system-ui;letter-spacing:-.03em}
+.mxTitle button{flex:none;padding:6px 11px;background:var(--wash);color:var(--mx);border-radius:11px;font:680 14px/1.1 Outfit,system-ui;min-height:40px;border:0}
+.mxGrid{padding:0 var(--gutter)}
+.mxHeads,.mxAxis>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+.mxHeads{margin-bottom:5px}
+.mxHeads>div{display:flex;align-items:center;gap:7px;min-width:0;padding:4px 0 6px}
+.mxHeads b{color:var(--mx);font:730 clamp(15.7px,4.2vw,20px)/1.08 Outfit,system-ui;hyphens:auto}
+.mxHeads svg{width:clamp(34px,10.5vw,60px);flex:none;display:block}
+.mxHeads svg g{transform-box:fill-box;transform-origin:center}
+.mxCard .mxAxis{--bar:#006553;--shade:#e0f6ee;border:none;box-shadow:none;background:none;border-radius:0;color:var(--ink);margin:0;padding:0}
+.mxCard .mxAxis[data-axis="1"]{--bar:#8d4300;--shade:#fff0d9}
+.mxCard .mxAxis[data-axis="2"]{--bar:#58328b;--shade:#f0e9fc}
+.mxAxis+.mxAxis{margin-top:5px}
+.mxCard .mxAxis summary{display:flex;align-items:center;gap:7px;min-height:37px;font:535 clamp(13px,3.5vw,15px)/1.14 Outfit,system-ui;color:var(--bar);list-style:none;border:0;border-radius:10px;background:var(--shade);padding:6px 9px;margin:0}
+.mxCard .mxAxis summary::-webkit-details-marker{display:none}
+.mxCard .mxAxis summary:after{content:'+';font:550 19px/1 Outfit,system-ui;margin-left:auto}
+.mxCard .mxAxis[open] summary:after{content:'−'}
+.mxAxis summary b{font:740 clamp(14px,4vw,16px)/1.1 Outfit,system-ui}
+.mxAxis>div{padding-block:7px 4px;position:relative;font:535 clamp(14px,3.75vw,16.3px)/1.27 NunitoSans,system-ui;hyphens:auto}
+.mxAxis>div:after{content:'';position:absolute;left:50%;top:9px;bottom:6px;border-left:1px solid var(--line)}
+.mxAxis p{padding:0 2px}
+.mxAxis b{color:var(--bar)}
+.mxCard .mxInsight{padding:10px 12px;border-radius:12px;margin:7px var(--gutter) 12px;background:#edf4fa;font:620 15px/1.28 NunitoSans,system-ui}
+.mxStudy{border-top:1px solid var(--line);padding-top:12px}
+.mxStudy h3{color:var(--mx);font:740 18px/1.14 Outfit,system-ui}
+.mxStudy .mxBlock summary{font-size:16px;padding:10px 0}
+.mxStudy .mxBottom{padding:0 0 6px}
+.mxSr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mxActions:has(.mxIndex:not([hidden])){gap:5px}
+.mxActions .mxIndex{min-width:0;flex:1;background:#183c57;color:#fff;border:1px solid #ffffff4d;border-radius:13px;font:620 clamp(13.5px,3.8vw,16px)/1.14 Outfit,system-ui;min-height:46px;padding:4px}
+.mxActions .mxIndex:not([hidden])~button.mxFlag{flex:0 0 auto;padding-inline:9px;font-size:14px}
+@media(min-width:535px){
+ .mxTitle{padding-top:14px}
+ .mxHeads,.mxAxis>div{column-gap:26px}
+ .mxCard .mxAxis summary{padding-inline:13px;gap:14px}
+ .mxAxis>div{padding-block:10px 7px;line-height:1.35}
+ .mxHeads>div{gap:13px}
+}
+@media(max-width:390px){
+ .mxActions:has(.mxIndex:not([hidden])) button[data-step]{flex-basis:39px}
+ .mxHeads>div{gap:4px}
+ .mxTitle button{padding-inline:8px;font-size:13px}
+}
+@media(max-width:350px){
+ .mxHeads svg{width:27px}
+ .mxHeads b{font-size:14.5px}
+ .mxAxis summary span{font-size:12px}
+ .mxActions .mxIndex:not([hidden])~button.mxFlag{padding-inline:5px;font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .mxHere .mxAxis[open]>div{animation:mxAppear .24s ease-out}
+ .mxHere .mxAxis[data-axis="1"][open]>div{animation-delay:.06s}
+ .mxHere .mxAxis[data-axis="2"][open]>div{animation-delay:.12s}
+}
+.mxPractice{display:flex;align-items:center;justify-content:space-between;margin:0 var(--mg);min-height:44px;font:650 15px/1.1 Outfit,system-ui;color:var(--muted)}
+.mxPractice button{color:var(--mx);background:transparent;font:650 14px/1.2 Outfit,system-ui;border:none;text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:42px}
+.mxStudy .mxSources a{overflow-wrap:anywhere}
+.mxPage .mxFactor .mxGrid :is(.mxAxis summary,.mxHeads b){overflow-wrap:anywhere}

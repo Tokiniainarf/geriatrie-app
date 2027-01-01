@@ -413,7 +413,7 @@ function trainBody(n,i,row){
    <strong>Question ${i+1}</strong><p>${esc(prompt)}</p>
    ${draftBox('evc.public.cas.'+n+'.'+(i+1))}
    <details><summary>Voir le corrigé proposé</summary>${modelAnswer(answers)}
-   <aside class="solutionWhy"><b>Raisonnement</b><p>${esc(why)}</p></aside>${window.EvcReperes?.group('ch:'+n)||''}</details>
+   <aside class="solutionWhy"><b>Raisonnement</b><p>${esc(why)}</p></aside></details>
   </div>`
 }
 function renderChapter(n,locationInChapter){
@@ -830,7 +830,7 @@ function guideQuestion(n){
  return `<article class="guideQuiz chapterPractice"><small>Cas clinique fictif · ${esc(g[1])}</small>
  <p>${esc(g[3])}${observation?' '+esc(observation):''}</p>
  <h2>${esc(ask)}</h2>${draftBox('evc.public.cas.'+n+'.1','caseDraft')}
- <details><summary>Voir le corrigé proposé</summary>${modelAnswer(answers)}<aside class="solutionWhy"><b>${esc(title)}</b><p>${esc(why)}</p></aside>${window.EvcReperes?.group('ch:'+n)||''}</details>
+ <details><summary>Voir le corrigé proposé</summary>${modelAnswer(answers)}<aside class="solutionWhy"><b>${esc(title)}</b><p>${esc(why)}</p></aside></details>
  </article>`
 }
 function practice(view,number){
@@ -848,7 +848,6 @@ function practice(view,number){
  <h2>${esc(prompt)}</h2>
  ${active?draftBox('evc.public.draft.'+n,'practiceDraft'):''}
  <details><summary>Vérifier ma réponse</summary>${modelAnswer(answer)}
- ${window.EvcReperes?.group('ch:'+n)||''}
  <div id="cardAction" class="guideChoices" role="status"><button onclick="assessPractice(${n},false)">À revoir</button><button onclick="assessPractice(${n},true)">J’avais trouvé</button></div>
  </details></article>
  ${active&&n<=17?guideQuestion(n):''}

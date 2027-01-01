@@ -4,9 +4,9 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="10cd28a42c6a42b1";
+const version="bd77e46d6b504890";
 const manifest={
-  "brainfeed.js": "7c7b53ccf7f737c106cf03f4a2e1757e03f8c52466d872dd9725f77c43302f2b",
+  "brainfeed.js": "00058eadcd46765612c23f8772c97f163ca84aa2d1d710478a258f10de692e60",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
   "clinical-entretien.css": "de128f910cacb599ebd6eb3d363fd13389e550aa9caed5a6ee6f135a9bbc2fb7",
   "clinical-entretien.js": "0c4dd1a7ca056b65511905c8bc4492eb53d680a30b8e6c0c351cbaf8f61bbe88",
@@ -75,10 +75,10 @@ const manifest={
   "diffusion/evc-med-volume-temoin.jpg": "ccd16755fb063bcb3cc54a1b64df7e9bbdf400df33874c7b686578ff0e07139d",
   "diffusion/evc-pub-annales.js": "2384f9ef0373f5f117afc31ec19774b04849538dfdb93d20f6773d3a4477a03e",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
-  "diffusion/evc-pub-application.js": "b903767cc2c868980d8691d8bf3579f2af30c77f578fb3268d809fe740b69801",
+  "diffusion/evc-pub-application.js": "6e6503c31e4cb7282d30a877acd69199b41b93afb107eea66d002783db24d19e",
   "diffusion/evc-pub-base.js": "5d66a7e58ae1d8ed698daf3b6e41c15451736f1193e74d17042b818acd917818",
   "diffusion/evc-pub-blancs-chatgpt.js": "f3d8b7062f83e9a36e05cce0a347a9426893ffc3e1463f471821ce6bab42df5a",
-  "diffusion/evc-pub-cartes.js": "da3c82476a71c9eba26df68148acef3aea9ee82ae76911f8e7818831e57e97d5",
+  "diffusion/evc-pub-cartes.js": "39cca30e790e4686d7ef28b5bf50dadaf4ba145f27dacd7ee3a49ee2fe0c78a6",
   "diffusion/evc-pub-cognition.js": "f831f3eceaa1fa60fedc6424dc10d1e42f89ab99928da2cd2de0ebb1d8d210fa",
   "diffusion/evc-pub-cours.js": "f13d3aaf1376ed1a7d6945ff6560e7f812ac2c18aa46730c54d363d66645a7b1",
   "diffusion/evc-pub-ecg.png": "c88d4d12d1cb417a6d759d004cc229bc8af89e285f202cbd66a2fb38bf5e799a",
@@ -90,8 +90,8 @@ const manifest={
   "diffusion/evc-pub-lecture.css": "44ecea4167fa0584a8bf58d17a0d9917798697c3e7ac0169af2616b05717ca23",
   "diffusion/evc-pub-liaison.js": "533a883cd3b81edd790ca2d969264840d8d2cee840c660fdb42387eeee38d074",
   "diffusion/evc-pub-manuel.js": "50e4ac948c3b53926cf32aabe341622da386f6d87bafb66aec3389cb617567fe",
-  "diffusion/evc-pub-memos.css": "19002bfa47b986bf2fc59f1bcf5cbfa2b05ebc0111e08bf2bb56156b49951531",
-  "diffusion/evc-pub-memos.js": "6085dcd1ebad75754d2e1a0854799e4a4cb805f7f3f3486f4b641fc54f7c40be",
+  "diffusion/evc-pub-memos.css": "f8fd160cdc40f07e546032cd6f387a3226998a7d39293a22b51e550fdae45f66",
+  "diffusion/evc-pub-memos.js": "56a9be2014436d0afe92f6fb0f95cd148dba404593903cb8a938effa36389d79",
   "diffusion/evc-pub-memos.png": "7301f467b0978ead91d68d3bd83730c4b4bf50d26dcaaa5e4612f7acb48985bb",
   "diffusion/evc-pub-mouvement.js": "97f99339b352dfb8c40897ae054ff301afbba8fe4e7b1934014d3ebc0d421cf5",
   "diffusion/evc-pub-outils.js": "6377cc1e86232ca1decb15ef72643f239d49c95e8f02429435e51c6982e6da55",
@@ -115,9 +115,9 @@ const manifest={
   "essentiels-b.js": "1e43fbc4a8ef5ba41d96554166b8b5495c0cd8a5aa4323b9db86966c72874b1b",
   "essentiels-c.js": "d2468c89a2e2fba5c78602e725b5c5e56de079cb167f90968efd619d61d87eec",
   "essentiels.css": "ac4915ce47c9b68d93ae215e0078a4947064e4af3c4ae4ed0e256503de91756b",
-  "evc-annales.css": "4f8d4bc7027b587ca99e72ce2b7ccc15f1458cabcc4c415eb6f07fb3e91ce9f9",
+  "evc-annales.css": "3258d4d5e551581b215746103f3bc1309040ea2c71f686268793164dba7deda3",
   "evc-annales.js": "4340da33e3df3354c974269c8f1a3fe6c2e7314a665eb237b2ed5b79abb936ba",
-  "evc-reperes.js": "3142be79bd2c246f8a59aa38b709fc7cfd176f8e854e26bf26eb2967d64a314d",
+  "evc-reperes.js": "57d59122b0619d6dca5f7454ceae33b01b08225ce84af03ac2aa56b7c42cba46",
   "evc-series.js": "82d9d4cababc6205dd1c3a3ce0130b0820573af7911cd90729e9c6700c955545",
   "fiches.js": "b8da0e8ff4989e1544d8fc3bce82a9a3e810cfa64cc98429c8d0c15c5de61ec2",
   "manuel-evc.css": "ef2504bce78e3dc9543d785a22326ffa13a7c14e4b7a8210e810a4bc6b2b0192",
@@ -588,7 +588,7 @@ const manifest={
   "neurogarde/tripo/soignante.glb": "2969cb2f277f56f9b5bb593950dd9ef344f8b41a673ad9923c7914a2f44031c6",
   "neurogarde/tripo/tablette.glb": "9b7c664c19d0588c5005d7c7b8b01a6a49f83093c099398e64c6128a9e417f51",
   "neurogarde/tripo/tete.glb": "7b01c9a7742b0f81c6c9cb5fe3c0a030da8e73ffd2ed503ce729a8a6a26e088d",
-  "notebook-interactive.js": "28065c729f2d8da83185322678380eff1aec0e3ffabd919a68b924fdbc3fabc6",
+  "notebook-interactive.js": "f5254948b0105950699eae6c76a0d4070364dac3af035a82f7b4596a025f92f7",
   "podcasts-app.js": "6444e3f0c69e2f177c3979a4004da8ae1bd162d662ffb1a89b63fc4838584995",
   "podcasts.css": "4185a7a5b79f5e505804782015afa79ac7231b8688a4fcd8d045efe1148ccf5f",
   "presentations.css": "fa13f2030b72c48ef74a28040a2bbf95fb4d99ae1121081345d1dc36cd556bdd",
@@ -599,7 +599,7 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "4759bbba8394363bc2408b7ea1f00dc49a5b9d0db1d22f9a8a89b5ac4d3f05e8",
+  "index.html": "2971d57c70e603e8611116935d6b7fef4112bf7dd405da9673e4c5cc277850ef",
   "neurogarde/index.html": "f3f486d9bc39f7e4e97a25474680ba589f28b1ea2949e776c469987fd3c8575e",
   "actualiser.html": "eb63af99b7210b9832daef3b2207ebebd7652a008e62768c3dd6abd2e4418c9d"
 };

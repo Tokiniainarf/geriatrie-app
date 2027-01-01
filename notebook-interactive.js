@@ -182,7 +182,7 @@
     return `<ul>${items.map(item => `<li>${gloss(item)}</li>`).join('')}</ul>`;
   }
   function nextSteps(deck){
-    return `<div class="nbFurther">${window.EvcReperes?.group('ch:'+deck.n)||''}
+    return `<div class="nbFurther">${window.EvcReperes?.support(deck.id,deck.n)||''}
       <button type="button" data-do="sheet">Fiche et sources →</button>
       <button type="button" data-do="read">${deck.n>=18?'Questions du manuel':'Lire le chapitre'} →</button>
       </div>`;

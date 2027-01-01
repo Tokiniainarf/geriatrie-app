@@ -2873,7 +2873,9 @@ const BrainFeed = (() => {
     const chapId = card.chapter || 'ch1';
 
     if (isVid) {
-      const n = Number(chapId.slice(2));
+      const n = window.EvcReperes?.cardInfo?.(card)?.n ?? Number(chapId.slice(2));
+      const targetChapter = n?'ch'+n:'';
+      const caption = (n?`Chapitre ${n} · `:"")+`Vidéo ${card.reelNum}`;
       const warning = {
         12:'HAS 2021 · À partir de 70 ans, associer un critère phénotypique et un critère étiologique. L’albumine intervient pour la sévérité.',
         15:'Lécanémab · Vérifier les contrôles d’imagerie dans le résumé européen du produit en vigueur.',
@@ -2907,11 +2909,12 @@ const BrainFeed = (() => {
                   onended="BrainFeed.onReelEnd(this)"
                   onerror="BrainFeed.onReelEnd(this,true)"></video>
                 <div class="bfReelCaption">
-                  <span class="bf-recall-label" data-topic="Chapitre ${n} · Vidéo ${card.reelNum}">Chapitre ${n} · Vidéo ${card.reelNum}</span>
+                  <span class="bf-recall-label" data-topic="${caption}">${caption}</span>
                   <strong>${esc(topic)}</strong>
                   <p>${esc(card.desc)}</p>
                   <div class="bfAfterVideo" onclick="event.stopPropagation()">
-                    <button onclick="Fiches.choose(${n})">Fiche ${n} ↗</button>
+                    ${n?`<button onclick="Fiches.choose(${n})">Fiche ${n} ↗</button>`:''}
+                    ${window.EvcReperes?.cardLinks?.(card)||''}
                     ${slideIdx+1<deck.length?'<button onclick="BrainFeed.moveBy(1)">Suite →</button>':''}
                   </div>
                 </div>
@@ -2948,10 +2951,10 @@ const BrainFeed = (() => {
                     <span class="bf-act-label">Revoir</span>
                   </button>
 
-                  <button type="button" class="bf-reel-action-btn bf-act-chap" onclick="BrainFeed.openReelChapter(event, '${chapId}')" title="Ouvrir le chapitre complet">
+                  ${targetChapter?`<button type="button" class="bf-reel-action-btn bf-act-chap" onclick="BrainFeed.openReelChapter(event, '${targetChapter}')" title="Ouvrir le chapitre complet">
                     <span class="bf-act-icon"></span>
-                    <span class="bf-act-label">${chapId.toUpperCase()}</span>
-                  </button>
+                    <span class="bf-act-label">${targetChapter.toUpperCase()}</span>
+                  </button>`:''}
 
                   <button type="button" class="bf-reel-action-btn bf-act-playlist ${activePlaylist !== 'all' ? 'is-filtered' : ''}" onclick="BrainFeed.openPlaylistSheet(event)" title="Vidéos par thème" aria-label="Vidéos par thème">
                     <span class="bf-act-icon">
@@ -3045,12 +3048,11 @@ const BrainFeed = (() => {
       slide.innerHTML = renderClassicCard(card, slideIdx);
     }
 
-        // Social author bar removed for clean, focused card UX
     const answerHeader=slide.querySelector('.page-2 .bf-card-hdr');
-    if(answerHeader && /^ch([1-9]|1\d|20)$/.test(card.chapter)){
-      const n=Number(card.chapter.slice(2));
-      answerHeader.insertAdjacentHTML('beforeend',`<button class="bfReadSheet" onclick="Fiches.choose(${n})">Fiche ${n} ↗</button>`);
-      slide.querySelector('.page-2 .bf-card-main')?.insertAdjacentHTML('beforeend',window.EvcReperes?.group('ch:'+n)||'');
+    if(answerHeader){
+      const n=window.EvcReperes?.cardInfo?.(card)?.n ?? (/^ch([1-9]|1\d|20)$/.test(card.chapter)?Number(card.chapter.slice(2)):0);
+      if(n)answerHeader.insertAdjacentHTML('beforeend',`<button class="bfReadSheet" onclick="Fiches.choose(${n})">Fiche ${n} ↗</button>`);
+      slide.querySelector('.page-2 .bf-card-main')?.insertAdjacentHTML('beforeend',window.EvcReperes?.cardLinks?.(card)||'');
     }
     slide.dataset.tier = card.feedTier || (activeSession === 'mix' && slideIdx < DAILY_GOAL ? 'essential' : 'session');
 
@@ -3138,7 +3140,7 @@ const BrainFeed = (() => {
   }
 
   function renderClassicCard(card, slideIdx) {
-    const chName = getChapterName(card.chapter);
+    const chName = window.EvcReperes?.cardInfo?.(card)?.label || getChapterName(card.chapter);
     const typeLabels = { flash: 'Flashcard', synthesis: 'Synthèse', case: 'Cas clinique', reco: 'HAS' };
     const typeIcons = { flash: '', synthesis: '', case: '', reco: '' };
     const rangBadge = card.rang
@@ -3870,7 +3872,7 @@ const BrainFeed = (() => {
     const videoPosition=document.getElementById('bfVideoPosition');
     if(videoPosition)videoPosition.textContent=activeSession==='visual'?`${idx+1} / ${deck.length}`:'';
     const topic = document.getElementById('pulseTopic');
-    if (topic) topic.textContent = getChapterName(deck[idx]?.chapter) || 'Révision transversale';
+    if (topic) topic.textContent = window.EvcReperes?.cardInfo?.(deck[idx])?.label || getChapterName(deck[idx]?.chapter) || 'Révision transversale';
     const prefix = document.querySelector('#vFeed .pulse-context strong');
     if(prefix)prefix.textContent = deck[idx]?.feedTier==='bonus' ? 'Pour approfondir' : activeSubFilter==='all'?'Essentiels du jour':'Révision ciblée';
     const previous = document.getElementById('pulsePrevious');

@@ -204,6 +204,142 @@ window.EvcReperes=(()=>{
  const fold=s=>' '+s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
  const icon='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1C10 0 14 9 20 4v10c-6 5-10-4-15 1"/></svg>';
  const root=()=>window.RevisionV2?'/':'';
+ // Un numéro de chapitre sert au classement historique et à la progression.
+ // Il ne prouve ni le sujet de la carte, ni une correspondance avec une annale.
+ // Chaque ligne associe des questions précises, jamais un chapitre entier.
+ const feedPairs=[
+   ['q2025-1-2 q2023-1-2','fc-9535 qf-curated-fried ck-0 cc-evc14-1-q1 vis-1'],
+   ['q2025-1-15 q2024-1-20','cc-evc19-1-q1 cc-evc14-2-q1 vis-50'],
+   ['q2025-1-31','mj-bouchon qf-curated-bouchon-3 fc-9534','Application du modèle de Bouchon'],
+   ['p2015-1-5','mj-eggs cc-evc21-4-q3'],
+   ['q2023-1-4 p2010-1-7','qf-curated-adl-iadl cc-evc21-4-q1 cc-104-q1 vis-2 vis-104'],
+   ['q2025-1-22 q2023-1-5','fc-9537 cc-13-q2'],
+   ['p2016-1-7','fc-3900 cc-evc13-3-q2'],
+   ['q2025-1-6 q2024-1-10','vis-3'],
+   ['q2024-1-11','fc-9531 fc-3904 px-contention','Complications de la contention'],
+   ['q2023-1-7 q2025-1-24','vis-22'],
+   ['q2020-1-3','fc-3960 fc-11026 cc-evc22-1-q1'],
+   ['q2025-1-25 q2023-1-8','fc-3976'],
+   ['q2020-1-5','cc-6-q1 vis-102'],
+   ['q2020-1-6','cc-evc15-2-q2 cc-evc14-5-q2'],
+   ['q2025-1-11 q2024-1-5','qf-curated-ecpa px-douleur fc-9547 vis-6'],
+   ['q2025-1-12 q2021-1-20','vis-77'],
+   ['q2025-1-13','fc-3837 vis-62','Effets indésirables des morphiniques'],
+   ['q2011-1-6','fc-10002 cc-evc-1-q2 cc-4-q3'],
+   ['q2011-1-5','px-mms-isole fc-10034 cc-evc18-3-q2'],
+   ['q2024-1-12','cc-evc23-1-q1 cc-4-q1 vis-7'],
+   ['q2025-1-9 q2024-1-17','cc-evc16-1-q1'],
+   ['q2021-1-21 q2025-1-16','qf-curated-lewy cc-evc16-1-q2'],
+   ['q2021-1-2','cc-evc20-4-q1 cc-evc13-2-q1 vis-8 vis-98'],
+   ['q2024-1-18','qf-curated-cam fc-9002 fc-9540 fc-3991 cc-evc24-4-q1 cc-evc23-2-q1 cc-evc19-3-q1 cc-2-q2 vis-9'],
+   ['q2023-1-15 q2021-1-3','cc-evc15-3-q1 cc-2-q1'],
+   ['q2023-1-16','cc-12-q1'],
+   ['q2014-1-5 q2010-1-2','fc-9013 cc-evc23-2-q2'],
+   ['q2014-1-7 q2014-1-6','mj-delirium qf-curated-delirium-cause fc-9545 fc-9004 cc-evc24-4-q2 cc-2-q3 cc-12-q2 vis-20'],
+   ['q2014-1-6','fc-9018 fc-9007 cc-evc10-5-q1 vis-23 vis-71','Médicaments et confusion'],
+   ['q2010-1-7','cc-evc23-2-q3 cc-evc15-3-q2 cc-evc24-4-q3 cc-2-q4'],
+   ['q2010-1-8','qf-curated-delirium-bzd fc-9005 cc-evc19-3-q3 vis-34'],
+   ['q2023-1-17 q2021-1-17','cc-evc19-3-q2'],
+   ['q2025-1-19 q2023-1-22','qf-curated-orthostatic ck-8 cc-evc23-3-q1'],
+   ['q2021-1-5 p2025-4-3','mj-chute px-chute-symptome cc-1-q1 cc-evc24-2-q1 cc-evc16-2-q1 cc-evc-2-q1 cc-evc10-2-q1'],
+   ['q2023-1-21 q2019-1-4','cc-1-q2 cc-113-q1'],
+   ['q2025-1-10 q2023-1-19','fc-9538 fc-9539 fc-11004 fc-3568 ck-1 qf-curated-tug fc-3080 cc-1-q3 cc-15-q1'],
+   ['q2021-1-9','vis-49'],
+   ['q2019-1-1 q2019-1-6','fc-11001'],
+   ['q2019-1-6','cc-evc22-3-q3 cc-evc-2-q2'],
+   ['q2019-1-9','cc-1-q4 cc-15-q2 cc-evc16-2-q2 cc-evc23-9-q3'],
+   ['q2025-1-20 q2023-1-23','cc-evc22-3-q1 vis-54'],
+   ['q2025-1-27 q2023-1-20','vis-36'],
+   ['q2013-1-4','fc-3999 vis-95'],
+   ['q2025-1-21 q2019-2-5','fc-9550 qf-curated-braden'],
+   ['q2021-1-16 q2023-1-24','cc-evc21-1-q1'],
+   ['q2021-1-15','fc-9548 fc-3979 vis-80'],
+   ['q2023-1-26 q2019-2-6','fc-3980 cc-9-q2 cc-evc13-4-q3 cc-114-q1 vis-11'],
+   ['q2024-1-19 q2021-1-12','fc-9541 ck-6 ck-7 fc-3665 fc-3666 fc-3987 cc-3-q2 cc-evc-3-q1 cc-evc16-3-q1 vis-12 vis-19'],
+   ['p2025-4-1','fc-3668 fc-3670 fc-14003 cc-evc23-4-q1 cc-evc18-4-q1'],
+   ['q2023-1-27','px-albumine fc-3672'],
+   ['q2023-1-28','fc-9543 fc-14009 fc-4000'],
+   ['p2018-1-7 p2024-2-3','cc-evc-3-q2 cc-evc10-3-q1'],
+   ['q2025-1-31','mj-diappers qf-curated-diappers fc-3716','Causes réversibles d’incontinence'],
+   ['q2025-1-30','cc-evc21-2-q1 cc-evc17-2-q1 cc-evc12-4-q1 cc-evc-7-q1 cc-14-q1 vis-13'],
+   ['q2025-1-33','fc-3992 fc-3993 cc-evc21-2-q2 cc-evc17-2-q2 cc-evc12-4-q2 cc-evc12-4-q3 cc-evc-7-q3 cc-14-q2'],
+   ['q2025-1-4','cc-evc13-5-q1 vis-28'],
+   ['q2017-1-1 q2017-1-2','fc-9506'],
+   ['q2017-1-4 q2016-1-3','cc-evc17-5-q1'],
+   ['q2017-1-6','fc-9512 cc-evc17-5-q2 vis-53'],
+   ['q2017-1-8','fc-9511'],
+   ['q2021-1-14','vis-16'],
+   ['q2021-1-7','cc-evc12-2-q2'],
+   ['q2021-1-23','vis-85'],
+   ['q2024-1-7 q2024-1-8','cc-evc13-1-q1'],
+   ['q2018-1-6','vis-84'],
+   ['q2023-1-30','vis-30']
+ ];
+ const feedInfo=new Map();
+ function describe(ids,label,n=0){
+   for(const id of ids.split(' '))feedInfo.set(id,{label,n});
+ }
+ function flash(ids,label,n){
+   describe(ids.split(' ').map(value=>'fc-'+value).join(' '),label,n);
+ }
+ flash('3898','Conseil de la vie sociale · EHPAD');
+ flash('3866 3894','Vie en EHPAD');
+ flash('3865 3892 3958 3964','Psychotropes',16);
+ flash('3873 3885 3995 3997','Iatrogénie',16);
+ flash('3884 3998','Observance',16);
+ flash('3879 3882 3887 3890 3891 3897 3900 3996','Aides et maintien à domicile',3);
+ flash('3904','Contention et risques',13);
+ flash('3914 3943 3944','Bientraitance et maltraitance',4);
+ flash('3920 3924 3946','Décisions de fin de vie',17);
+ flash('3922 3925 3927 3934 3941','Droits et consentement',4);
+ flash('3940','Isolement social',3);
+ flash('3956 3994','Déclin fonctionnel',2);
+ flash('3962','Fécalome');
+ flash('3966 3967 3684','Déshydratation',14);
+ flash('3969 3970','Arthrose',7);
+ flash('3973 3974 3080','Marche et équilibre',12);
+ flash('3960 3976 3978 11011 11026','Fragilité osseuse',6);
+ flash('3979 3980','Escarres',13);
+ flash('3982 3983 3984','Sarcopénie',1);
+ flash('3985 3987 3988 4000','Dénutrition',14);
+ flash('3989 3990','Vision et audition',5);
+ flash('3991','Confusion aiguë',11);
+ flash('3992 3993','Incontinence',15);
+ flash('3999','Immobilisation',13);
+ flash('9535','Fragilité physique',1);
+ flash('9502 9506 9508 9512','Insuffisance cardiaque');
+ flash('9503 9504 9509 9511','Traitements cardiovasculaires',16);
+ flash('9514 9515 9517 9519','Exacerbation de BPCO');
+ flash('3937','Évaluation de l’autonomie',3);
+ describe('cc-evc14-2-q1 cc-evc14-2-q2 cc-evc14-2-q3 cc-evc14-1-q1','Fragilité et sarcopénie',1);
+ describe('cc-evc13-5-q1 cc-evc13-5-q2 vis-28','Vaccination',16);
+ describe('cc-evc12-3-q1 cc-evc12-3-q2 cc-evc12-3-q3','Affection respiratoire');
+ describe('cc-evc23-6-q1 cc-evc23-6-q2 cc-evc17-5-q1 cc-evc17-5-q2 cc-evc17-5-q3 cc-evc12-2-q1 cc-evc12-2-q2 cc-evc12-2-q3','Insuffisance cardiaque');
+ describe('cc-119-q1','Évaluation gériatrique',2);
+ describe('cc-120-q1 vis-107','Confusion aiguë',11);
+ describe('cc-125-q1','Presbytie',5);
+ describe('cc-126-q1 vis-108 vis-111','Chute et équilibre',12);
+ describe('cc-127-q1','Troubles urinaires',15);
+ describe('vis-109 vis-112','Prescription',16);
+ describe('vis-110 vis-114','Dénutrition et sarcopénie',14);
+ const noSheet=new Set([16,17,31,45,53,76,79,81,82,86,90]);
+ function cardInfo(c){
+   if(!c)return {label:'',n:0};
+   const special=feedInfo.get(c.id);
+   if(special)return special;
+   const ch=Number(c.chapter?.slice(2));
+   const n=chapterTitles[ch]&&!(c.isVideo&&noSheet.has(c.reelNum))?ch:0;
+   const label=c.type==='visual'&&c.title?c.title.replace(/^Reel \d+ · /,''):chapterTitles[n];
+   return {label:label||'Révision transversale',n};
+ }
+ function cardLinks(c){
+   if(c.id==='fc-3898')return '<a class="bfCvsSource" rel="noopener noreferrer" target="_blank" href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000045682230">Légifrance · article D311-15 du CASF</a>';
+   if(c.isVideo){
+     const t=get('feed:'+c.id)[0];
+     return t?`<a href="${root()}?sujet=${t.session}&amp;question=${t.rank}" data-evc-id="${t.id}" aria-label="${t.kind} ${t.year} · ${t.label} · ${esc(t.title)}">EVC ${t.year} · ${t.label}</a>`:'';
+   }
+   return group('feed:'+c.id);
+ }
  const bank=new Map(),index=new Map(),drugs=new Map();
  function add(key,row,level=3){
    if(!row)return;
@@ -248,6 +384,12 @@ window.EvcReperes=(()=>{
        }
      }
    }
+   for(const [questions,ids,title] of feedPairs){
+     for(const ref of questions.split(' ')){
+       const row=bank.get(ref);
+       if(row)for(const id of ids.split(' '))add('feed:'+id,title?{...row,title}:row);
+     }
+   }
    for(const [name,mentions] of Object.entries(meds)){
      mentions.forEach((ids,level)=>ids.split(' ').filter(Boolean).forEach(id=>{
        const row=bank.get(id);if(!row)return;
@@ -265,7 +407,8 @@ window.EvcReperes=(()=>{
  }
  function get(key){init();return [...(index.get(key)?.values()||[])]}
  function item(id){init();return bank.get(id)}
- const origins=['Question','Dossier','Corrigé','Même thème'];
+ const origins=['Question','Dossier','Corrigé','Pour réviser'];
+ const scope=key=>({'ch':'Annales du chapitre','part':'Annales de la section','feed':'Annales liées','media':'Annales associées','proto':'Annales associées'})[key.split(':')[0]];
  function badge(first){
    const lead=['EVC','Dossier EVC','Corrigé EVC','Thème EVC'][first.level];
    return `<span class="evcFlag">${icon}${lead} ${first.year}</span>`;
@@ -278,14 +421,15 @@ window.EvcReperes=(()=>{
    if(!rows.length)return '';
    const first=rows[0],same=rows.every(r=>r.session===first.session&&r.level===first.level);
    const years=new Set(rows.map(r=>r.year)),mixed=years.size>1;
-   const detail=same&&rows.length<=3?rows.map(r=>r.label).join(' · '):rows.length+' questions'+(mixed?' · '+years.size+' années':'');
-   return `<details class="evcTrail" data-evc="${esc(key)}"><summary>${badge(first)}<span>${detail}</span></summary><div class="evcMatches"></div></details>`;
+   const label=scope(key);
+   const detail=same&&rows.length<=3?(label?first.kind+' '+first.year+' · ':'')+rows.map(r=>r.label).join(' · '):rows.length+' questions'+(mixed?' · '+years.size+' années':'');
+   return `<details class="evcTrail" data-evc="${esc(key)}"><summary>${label?`<span class="evcFlag">${icon}${label}</span>`:badge(first)}<span>${detail}</span></summary><div class="evcMatches"></div></details>`;
  }
  function fill(el){
    const box=el.querySelector('.evcMatches');
    if(!box||box.childElementCount)return;
    const rows=get(el.dataset.evc);
-   box.innerHTML=rows.map(t=>`<a data-evc-id="${t.id}" href="${root()}?sujet=${t.session}&amp;question=${t.rank}" target="_blank" rel="noopener"><small>${t.kind} ${t.year} · ${t.label}<em>${origins[t.level]}</em></small><strong>${esc(t.title)}</strong><span>${esc(t.q)}</span></a>`).join('');
+   box.innerHTML=rows.map(t=>`<a data-evc-id="${t.id}" href="${root()}?sujet=${t.session}&amp;question=${t.rank}" target="_blank" rel="noopener"><small>${t.kind} ${t.year} · ${t.label}${scope(el.dataset.evc)?'':`<em>${origins[t.level]}</em>`}</small><strong>${esc(t.title)}</strong><span>${esc(t.q)}</span></a>`).join('');
    if(rows.length>8){
      const search=document.createElement('input'),status=document.createElement('span');
      search.type='search';search.placeholder='Filtrer par année ou mot-clé';search.autocomplete='off';
@@ -363,5 +507,5 @@ window.EvcReperes=(()=>{
    if(key.startsWith('med:'))return synonyms[key]||'';
    return [synonyms[key],records.length?'evc annales':'',...new Set(records.map(r=>r.year))].join(' ');
  }
- return {get,item,stamp,group,support,medFlag,medLinks,connections,keywords,definitions,tools};
+ return {cardInfo,cardLinks,get,item,stamp,group,support,medFlag,medLinks,connections,keywords,definitions,tools};
 })();

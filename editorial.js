@@ -45,6 +45,8 @@ window.EvcReview=(()=>{
   if(id>=9001&&id<=9040)c.chapter='ch11';
   if(id>=11001&&id<=11040)c.chapter='ch12';
   if(id>=10001&&id<=10040&&![10010,10011,10019,10020,10021,10022,10031].includes(id))c.chapter='ch9';
+  // CVS en EHPAD, CASF D311-15. Même précision pour les deux catalogues.
+  if(id===3898)c.answer='Le CVS est consultatif. Il donne son avis et propose des améliorations sur les droits des résidents, la vie quotidienne et le fonctionnement de l’EHPAD (repas, activités, travaux).';
   if(changes[id]){[c.question,c.answer]=changes[id];c.tags=['Révision',c.chapter];continue}
   if(id!==3895&&isolatedDose(c.answer||c.a))deck.splice(i,1);
  }

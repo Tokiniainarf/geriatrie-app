@@ -21,6 +21,18 @@ window.EvcMemos=(()=>{
     sevrage:['HAS · Arrêt des benzodiazépines',has('c_601509/fr/modalites-d-arret-des-benzodiazepines-et-medicaments-apparentes-chez-le-patient-age')],
     fried:['Fried et coll. · Les cinq critères',pub(11253156)],
     muscle:['EWGSOP2 · Sarcopénie','https://pmc.ncbi.nlm.nih.gov/articles/PMC6322506/'],
+    pneumo:['HAS · Pneumonie communautaire',has('p_3575597/fr/')],
+    inhalation:['Langmore et coll. · Pneumonie d’inhalation',pub(9513300)],
+    crb:['NICE · Pronostic et gravité d’une pneumonie','https://www.nice.org.uk/guidance/ng250/chapter/Recommendations'],
+    ic:['HAS · Parcours de soins en insuffisance cardiaque',has('c_2906058/fr/insuffisance-cardiaque-parcours-de-soins')],
+    precip:['OPTIMIZE-HF · Facteurs de décompensation',pub(18443260)],
+    adhere:['ADHERE · Mortalité hospitalière',pub(15687312)],
+    peau:['EPUAP, NPIAP et PPPIA · Risque d’escarre','https://www.internationalguideline.com/risk'],
+    talon:['EPUAP, NPIAP et PPPIA · Décharge du talon','https://www.internationalguideline.com/heels'],
+    plaie:['Bergstrom et coll. · Cicatrisation au stade 2',pub(18482291)],
+    stress:['Clegg et coll. · Fragilité et événement aigu',pub(23395245)],
+    recup:['DELINEATE · Durée de la confusion et récupération',pub(28263444)],
+    apport:['HAS · Facteurs de dénutrition et prise en charge',has('c_546549/fr/strategie-de-prise-en-charge-en-cas-de-denutrition-proteino-energetique-chez-la-personne-agee')],
     nut:['HAS · Dénutrition, 70 ans et plus, p. 9–10','https://www.has-sante.fr/upload/docs/application/pdf/2021-11/reco368_recommandations_denutrition_pa_cd_20211110_v1.pdf']
   };
   // La colonne de gauche suffit quand la question demande les classes seules.
@@ -83,7 +95,7 @@ window.EvcMemos=(()=>{
     cue:'Reconstituer la chronologie avant d’attribuer les troubles à l’âge.',
     footer:'HAS · Confusion aiguë, 2009   /   Autonomie, 2017',
     exam:'2014 · F Q6   /   2024 · F Q10   /   2025 · F Q6',
-    refs:['conf','sevrage','dep','poly'],
+    refs:['conf','recup','sevrage','dep','poly'],
     more:'Inclure l’automédication et demander les prises réelles au patient, à l’entourage ou au pharmacien. Benzodiazépines et anticholinergiques peuvent aussi compromettre l’autonomie. Une benzodiazépine au long cours ne doit pas être arrêtée brutalement. Une contention peut aggraver l’immobilisation. Si la question vise les six causes de la HAS, reprendre les six causes de cette fiche.',
     blocks:[
       {key:'temps',ask:'Quels indices orientent vers une confusion aiguë ?',head:'La rupture avec l’état habituel',
@@ -96,12 +108,12 @@ window.EvcMemos=(()=>{
       {key:'six',ask:'Quelles sont les six causes de dépendance iatrogène à l’hôpital ?',head:'À l’hôpital · les 6 causes HAS',link:['evcf-2025',6],also:['evcf-2024',10],
        body:`<div class="mxCols"><b>Cause à citer</b><b>Prévention possible</b></div>${list(prevention,'mxCare')}`}
     ]},
-   {id:'fragilite',tab:'Fragilité',title:'Fragilité, muscle et nutrition',label:'Fried, sarcopénie et dénutrition',chapter:1,
-    cue:'Trois diagnostics peuvent coexister. Chaque seuil a sa place.',
+   {id:'fragilite',tab:'Fragilité',title:'Fragilité et muscle',label:'Fried et sarcopénie',chapter:1,
+    cue:'Distinguer le phénotype de Fried de la sarcopénie.',
     footer:'Fried, 2001   /   EWGSOP2   /   HAS, 2021 · p. 9–10',
     exam:'2025 · F Q2 et Q15   /   2023 · F Q27',
-    refs:['fried','muscle','nut'],
-    more:'Une albuminémie basse ne suffit pas à diagnostiquer une dénutrition. La force se mesure selon un protocole standardisé. Les seuils de force EWGSOP2 ne remplacent pas les seuils de Fried, qui dépendent du protocole.',
+    refs:['fried','muscle','stress'],
+    more:'La force se mesure selon un protocole standardisé. Les seuils de force EWGSOP2 ne remplacent pas les seuils de Fried, qui dépendent du protocole.',
     blocks:[
       {key:'fried',ask:'Quels sont les cinq critères de Fried et comment les interpréter ?',head:'Fragilité · les 5 critères de Fried',link:['evcf-2025',2],
        body:`<p>Perte de poids involontaire, épuisement, faible activité physique, marche lente et faible force de préhension.</p>
@@ -109,21 +121,90 @@ window.EvcMemos=(()=>{
       {key:'force',ask:'Comment passer d’une sarcopénie probable à une forme sévère ?',head:'Sarcopénie · EWGSOP2',link:['evcf-2025',15],also:['evcf-2024',20],
        body:`<ol class="mxFlow"><li><b>Probable</b> · Force basse. Préhension &lt; 27 kg chez l’homme ou &lt; 16 kg chez la femme, ou 5 levers de chaise en &gt; 15 s.</li>
        <li><b>Confirmée</b> · En plus, masse ou qualité musculaire diminuée.</li>
-       <li><b>Sévère</b> · En plus, performance réduite, par exemple vitesse de marche ≤ 0,8 m/s.</li></ol>`},
+       <li><b>Sévère</b> · En plus, performance réduite, par exemple vitesse de marche ≤ 0,8 m/s.</li></ol>`}
+    ]},
+   {id:'pneumonie',tab:'Pneumonie',title:'Pneumonie',label:'Pneumonie et risque d’inhalation',art:21,
+    refs:['pneumo','inhalation','crb'],
+    more:'Une fausse route peut entraîner une atteinte chimique sans infection. Pour parler de pneumonie, il faut des arguments en faveur d’une infection pulmonaire. Une confusion nouvelle peut en être le premier signe chez la personne âgée.',
+    blocks:[
+      {key:'pronosticPac',ask:'Quels sont les 5 facteurs de terrain à citer pour le pronostic ?',link:['evcf-2015',9],
+       body:'<p>Grand âge, dépendance fonctionnelle importante, dénutrition, insuffisance cardiaque chronique et insuffisance respiratoire chronique.</p><p class="mxAside"><b>Le mot décisif est « terrain ».</b> Pour cette question, décrire la personne avant la pneumonie. Une hypotension apparue aujourd’hui répond à une autre question.</p>'},
+      {key:'gravitePac',ask:'Quels sont les 5 signes de gravité à rechercher à l’examen ?',link:['evcf-2015',3],
+       body:'<p>Polypnée ≥ 30/min, hypoxémie marquée, pression systolique &lt; 90 mmHg, confusion aiguë, hypothermie &lt; 36 °C.</p><p class="mxAside">Ces signes appellent une évaluation urgente. Il suffit parfois d’un seul signe de gravité.</p>'}
+    ]},
+   {id:'coeur',tab:'Cœur',title:'Insuffisance cardiaque',label:'Décompensation cardiaque',art:22,
+    refs:['ic','precip','adhere'],
+    more:'La cardiopathie explique le terrain. Chercher ensuite ce qui déstabilise le patient aujourd’hui. En phase aiguë, une pression systolique basse et des marqueurs de fonction rénale perturbés sont associés à une mortalité hospitalière plus élevée.',
+    blocks:[
+      {key:'causeIC',ask:'Quelles maladies peuvent causer une insuffisance cardiaque ?',link:['evcf-2017',3],
+       body:'<p>Rechercher une cardiopathie ischémique, hypertensive, valvulaire ou une cardiomyopathie. Interroger sur les anciens infarctus et relire l’échocardiographie.</p>'},
+      {key:'poussee',ask:'Qu’est-ce qui a provoqué la poussée cardiaque ?',link:['evcf-2017',4],also:['evcf-2016',3],
+       body:'<p><b>Causes urgentes</b> · Syndrome coronarien aigu, arythmie rapide, poussée hypertensive, embolie pulmonaire, complication valvulaire aiguë.</p><p><b>Autres causes</b> · Infection, anémie, dégradation rénale, écart de régime salé, interruption du traitement ou prise d’un anti-inflammatoire non stéroïdien.</p>'}
+    ]},
+   {id:'denutrition',tab:'Dénutrition',title:'Dénutrition',label:'Dénutrition et sévérité',chapter:14,art:14,
+    refs:['nut','apport'],
+    more:'Rechercher les causes qui réduisent les apports et celles qui augmentent les besoins. Une obésité ne protège pas de la dénutrition. L’albuminémie s’interprète après le diagnostic, en tenant compte du contexte inflammatoire.',
+    blocks:[
+      {key:'apports',ask:'Que rechercher si la personne mange moins ?',link:['evcp-2018',7],also:['evcp-2024',15],
+       body:'<p><b>Accès au repas</b> · Ressources, courses, préparation, besoin d’aide pour manger.</p><p><b>Prise alimentaire</b> · Dentition, dysphagie, humeur, cognition, douleur et médicaments. Comparer les quantités réellement consommées aux apports habituels.</p>'},
       {key:'nutrition',ask:'Dès 70 ans, comment diagnostiquer puis classer la dénutrition ?',head:'Dénutrition · dès 70 ans',link:['evcp-2025',21],also:['evcf-2023',27],
        body:`<p><b>1 phénotype + 1 cause.</b> IMC &lt; 22 kg/m², sarcopénie confirmée (force et masse basses) ou perte de poids ≥ 5 % en 1 mois ou ≥ 10 % en 6 mois ou par rapport au poids habituel avant la maladie.</p>
        <p><b>Cause</b> · Apports réduits de ≥ 50 % pendant plus de 1 semaine ou toute réduction pendant plus de 2 semaines, malabsorption ou agression aiguë ou chronique évolutive.</p>
        <p class="mxAside"><b>Sévère si un seul critère</b> après diagnostic. IMC &lt; 20 kg/m², albumine ≤ 30 g/L ou perte ≥ 10 % en 1 mois, ≥ 15 % en 6 mois ou par rapport au poids habituel avant la maladie.</p>`}
+    ]},
+   {id:'escarres',tab:'Escarres',title:'Escarres',label:'Escarres et prévention',chapter:13,art:13,
+    refs:['peau','talon','plaie'],
+    more:'La pression, seule ou associée au cisaillement, provoque la lésion. L’humidité fragilise la peau. Une dermatite d’incontinence isolée est une autre lésion. Les stades décrivent les tissus atteints, sans succession obligatoire.',
+    blocks:[
+      {key:'terrainPeau',ask:'Peux-tu citer 5 maladies qui prédisposent aux escarres ?',link:['evcf-2023',24],also:['evcf-2021',16],
+       body:'<p>Dénutrition, diabète avec neuropathie, artériopathie des membres inférieurs, hémiplégie après AVC et lésion médullaire avec perte de sensibilité.</p><p class="mxAside"><b>2023</b> · L’énoncé exclut l’alitement et les facteurs précipitants. <b>2021</b> · La question demande six facteurs intrinsèques, une liste différente.</p>'},
+      {key:'appuis',ask:'Comment prévenir une escarre chez une personne immobilisée ?',link:['evcf-2023',26],
+       body:'<p><b>Appuis</b> · Mobiliser et repositionner selon le risque et la tolérance. Dégager les talons en soutenant les mollets.</p><p><b>Support</b> · Répartir les pressions avec un matelas ou un coussin adapté.</p><p><b>Peau</b> · Examiner les points d’appui et limiter la macération. Éviter les massages sur une rougeur.</p><p><b>Nutrition</b> · Évaluer les apports, corriger la dénutrition et adapter l’hydratation.</p>'}
     ]}
   ];
 
-
-  const byChapter={1:'fragilite',3:'confusion',6:'os',11:'confusion',12:'chute',14:'fragilite',16:'chute'};
+  // Un seul contenu par situation. Les anciens liens et identifiants de rappel restent valides.
+  const comparisons=[
+    {ids:['chute','os'],name:'Chute et fracture',cue:'Le mécanisme de la chute et la fragilité de l’os se recherchent séparément.'},
+    {ids:['pneumonie','coeur'],name:'Poumon et cœur',cue:'Une pneumonie peut elle-même déclencher une décompensation cardiaque.'},
+    {ids:['confusion','fragilite'],name:'Confusion et fragilité',cue:'Préciser ce qui a changé en quelques heures et ce qui existait avant.'},
+    {ids:['denutrition','escarres'],name:'Nutrition et peau',cue:'La dénutrition fragilise les tissus. La pression sur un appui provoque la lésion.'}
+  ];
+  const comparison=id=>comparisons.find(g=>g.ids.includes(id));
+  const axes=[['Prédisposants','Quel terrain ?'],['Déclenchants','Quel événement ?'],['Pronostiques','Quel risque pour la suite ?']];
+  const risks={
+    chute:['<b>Chutes antérieures</b>, équilibre précaire, mauvaise vision, polymédication.',
+      'Malaise au lever, hypoglycémie, <b>nouveau sédatif</b> ou obstacle.',
+      'Un <b>séjour au sol prolongé</b> expose à la rhabdomyolyse, aux escarres et à la perte d’autonomie.'],
+    os:['Ménopause précoce, faible poids, antécédent parental de fracture de hanche, <b>corticoïdes</b> prolongés.',
+      'Une <b>chute de sa hauteur</b> peut provoquer une fracture. Parfois un simple effort suffit pour une vertèbre.',
+      '<b>Fracture récente</b>, densité osseuse très basse et chutes répétées augmentent le risque de nouvelle fracture.'],
+    pneumonie:['<b>Dysphagie</b>, aide nécessaire au repas, mauvais état buccodentaire, maladie respiratoire chronique.',
+      '<b>Infection virale ou bactérienne</b>. Inhalation possible après une fausse route ou une baisse de vigilance.',
+      '<b>Dépendance</b>, dénutrition et insuffisance cardiaque ou respiratoire chronique aggravent le pronostic.'],
+    coeur:['<b>Cardiopathie</b> ischémique, hypertension ancienne ou valvulopathie.',
+      '<b>Infection</b>, arythmie rapide, ischémie aiguë, excès de sel, anti-inflammatoire ou arrêt du traitement.',
+      '<b>Pression systolique basse</b> et atteinte rénale augmentent le risque de décès pendant la poussée.'],
+    confusion:['<b>Trouble neurocognitif</b>, confusion antérieure, mauvaise vision ou audition.',
+      'Infection, douleur, déshydratation, <b>globe ou fécalome</b>, médicament ajouté ou arrêté brutalement.',
+      '<b>Épisode prolongé</b> associé à une récupération fonctionnelle et cognitive moins bonne.'],
+    fragilite:['<b>Réserves réduites</b> par la sarcopénie, l’inactivité et les maladies chroniques.',
+      'Une infection, une chirurgie ou un <b>alitement</b> peuvent révéler une fragilité déjà présente.',
+      'Plus les <b>critères de Fried</b> sont nombreux, plus le risque de chute, d’hospitalisation et de dépendance augmente.'],
+    denutrition:['<b>Difficulté à manger</b>, isolement, troubles dentaires, dépression ou troubles cognitifs.',
+      'Maladie aiguë, deuil, hospitalisation ou <b>chute des apports</b> après un changement de traitement.',
+      'Une <b>perte de poids rapide</b> ou un IMC très bas signalent une forme sévère et un risque de déclin fonctionnel.'],
+    escarres:['<b>Mobilité ou sensibilité réduite</b>, dénutrition, mauvaise perfusion, peau exposée à l’humidité.',
+      '<b>Pression prolongée</b> sur un talon ou le sacrum, avec ou sans cisaillement. Penser aux dispositifs médicaux.',
+      'Au stade 2, une <b>plaie plus étendue</b> cicatrise souvent plus lentement. Surveiller la profondeur et l’infection.']
+  };
+  const names={chute:'Chute',os:'Ostéoporose',pneumonie:'Pneumonie',coeur:'Insuffisance cardiaque',confusion:'Confusion aiguë',fragilite:'Fragilité',denutrition:'Dénutrition',escarres:'Escarre'};
+  const byChapter={1:'fragilite',3:'confusion',6:'os',11:'confusion',12:'chute',13:'escarres',14:'denutrition',16:'chute'};
   const select=id=>cards.find(c=>c.id===id);
   const reviewKey='evc.memos.revoir.v1';
   const chapterKey=n=>'ch'+n;
   const validChapter=id=>/^ch[1-9]\d*$/.test(id)&&!!window.Fiches?.cards[Number(id.slice(2))-1];
-  const allKeys=new Set(cards.flatMap(c=>c.blocks.map(b=>b.key)));
+  const allKeys=new Set([...cards.flatMap(c=>c.blocks.map(b=>b.key)),...comparisons.map(g=>'duo-'+g.ids[0])]);
   const marked=()=>{
     try{
       const data=JSON.parse(localStorage.getItem(reviewKey));
@@ -133,16 +214,16 @@ window.EvcMemos=(()=>{
   function words(n){
     const c=select(byChapter[n]);
     if(!c)return '';
-    return [c.title,c.label,...c.blocks.map(b=>b.ask+' '+b.body.replace(/<[^>]+>/g,' '))].join(' ');
+    return [c.title,c.label,...risks[c.id],...c.blocks.map(b=>b.ask+' '+b.body.replace(/<[^>]+>/g,' '))].join(' ');
   }
   function entry(n){
     const card=select(byChapter[n]);
     if(n&&!card)return '';
     const nDue=marked().size;
-    const label=card?card.label:'Fiches à faire défiler';
-    const caption=card?'Feed · Facteurs':'Chapitres en ordre aléatoire · 4 fiches sur les facteurs'+(nDue?' · '+nDue+' à revoir':'');
+    const label=card?comparison(card.id).name:'Fiches à faire défiler';
+    const caption=card?'Feed · Facteurs · '+card.label:'Chapitres en ordre aléatoire · 4 comparaisons · 8 situations'+(nDue?' · '+nDue+' à revoir':'');
     return `<button type="button" class="mxEntry" onclick="sw('feed',{memo:'${card?.id||'chapitres'}'})">
-      <span class="mxThumb" data-mx="${card?.id||'chute'}" aria-hidden="true"></span>
+      <span class="mxThumb" data-mx="${card?.id||'chute'}" aria-hidden="true">${card?.art?miniature(card.art):''}</span>
       <span><b>${label}</b><small>${caption}</small></span><span aria-hidden="true">→</span>
     </button>`;
   }
@@ -257,6 +338,14 @@ window.EvcMemos=(()=>{
       case 17:g=hand+change('beat',heart);break;
       case 18:g=pad()+p('M33 33h31M33 47h19M33 61h28','none',color,4)+change('focus',disk(66,60,16,'#e1f4ff',ink)+p('M78 72l13 13','none',ink,8)+p('M58 54h14m-14 8h9','none',deep));break;
       case 19:g=disk(50,50,36,white,ink)+disk(50,50,25,light,deep)+disk(50,50,12,coral,ink)+trace('M50 50L87 13M74 24V10M75 24h15',ink);break;
+      case 21:
+        g=change('beat',p('M42 35Q33 20 24 33C15 45 4 79 16 82L36 76Q44 74 44 61Z','#ffa09b')+
+          p('M58 35Q67 20 76 33C85 45 96 79 84 82L64 76Q56 74 56 61Z','#ffa09b'))+
+          p('M50 13V38L30 54M50 38L70 54','none',ink,6)+trace('M50 13V38L30 54M50 38L70 54',white,2.4)+
+          disk(69,66,5,'#c24654')+disk(78,61,3.8,'#c24654')+disk(78,72,3,'#c24654');break;
+      case 22:
+        g=change('beat',p('M50 81C33 69 5 48 16 28Q29 8 50 28Q71 8 84 28C95 48 67 69 50 81Z','#ff857c'))+
+          trace('M6 48h24l7-9 10 23 10-33 10 19h27',ink,4);break;
       case 20:g=pad()+box(27,30,16,16,3,light)+box(27,57,16,16,3,light)+p('M52 38h20M52 65h20')+mark(31,35)+mark(31,62);break;
     }
     return `<svg class="mxMotion" aria-hidden="true" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">${disk(50,50,47,light)}${g}</svg>`;
@@ -291,11 +380,33 @@ window.EvcMemos=(()=>{
       </div>
     </article>`;
   }
-  function factor(c,saved,review){
-    return `<article class="mxCard mxFactor" data-mx="${c.id}">
-       ${review?`<h2 tabindex="-1" class="mxMini">${c.title}</h2>`:top(c)}
-       <div class="mxPack">${c.blocks.filter(b=>!review||saved.has(b.key)).map(b=>block(b,saved,review)).join('')}</div>
-       ${review?'':`<div class="mxBottom"><a data-chapter="${c.chapter}" href="index.html?fiche=${c.chapter}">Fiche ${c.chapter} · Approfondir →</a>${references(c)}</div>`}
+  function focusPanel(c,saved,review){
+    return `<section class="mxStudy" data-mx="${c.id}">
+       <h3>${names[c.id]}</h3>
+       ${c.blocks.filter(b=>!review||saved.has(b.key)).map(b=>block(b,saved,review)).join('')}
+       ${review?'':`<div class="mxBottom">${c.chapter?`<a data-chapter="${c.chapter}" href="index.html?fiche=${c.chapter}">Fiche ${c.chapter} →</a>`:''}${references(c)}</div>`}
+    </section>`;
+  }
+  function matrix(g){
+    const members=g.ids.map(select);
+    return `<div class="mxGrid">
+      <div class="mxHeads">${members.map(c=>`<div data-mx="${c.id}">${miniature(c.art||c.chapter)}<b>${names[c.id]}</b></div>`).join('')}</div>
+      ${axes.map(([label,question],i)=>`<details open class="mxAxis" data-axis="${i}">
+        <summary><b>${label}</b><span>${question}</span></summary>
+        <div>${g.ids.map(id=>`<p><span class="mxSr">${names[id]}. </span>${risks[id][i]}</p>`).join('')}</div>
+      </details>`).join('')}
+    </div>`;
+  }
+  function factor(g,saved,review){
+    const children=g.ids.map(select).filter(c=>!review||c.blocks.some(b=>saved.has(b.key)));
+    const full=!review||saved.has('duo-'+g.ids[0]);
+    return `<article class="mxCard mxFactor" data-mx="${g.ids[0]}">
+      <header class="mxTitle"><h2 tabindex="-1">${g.name}</h2>
+       ${full?'<button type="button" data-test-axes>Me tester</button>':''}
+      </header>
+      ${full?matrix(g)+`<p class="mxInsight">${g.cue}</p>`:''}
+      ${review?'':`<div class="mxPractice"><span>Questions de révision</span><button type="button" data-expand>Tout afficher</button></div>`}
+      <div class="mxPack">${children.map(c=>focusPanel(c,saved,review)).join('')}</div>
     </article>`;
   }
   const tripKey='evc.memos.tour.v1';
@@ -336,7 +447,8 @@ window.EvcMemos=(()=>{
       <div class="mxScroll" tabindex="0" role="region" aria-label="Fiches à faire défiler"></div>
       <div class="mxActions">
        <button data-step="-1" aria-label="Fiche précédente">↑</button>
-       <span class="mxCounter" aria-live="polite" aria-atomic="true"></span>
+       <select class="mxIndex" aria-label="Comparer deux situations" hidden>${comparisons.map(g=>`<option value="${g.ids[0]}">${g.name}</option>`).join('')}</select>
+       <span class="mxCounter"  aria-live="polite" aria-atomic="true"></span>
        <button data-shuffle title="Mélanger" aria-label="Mélanger les chapitres et recommencer">${shuffleIcon}</button>
        <button class="mxFlag" type="button" aria-pressed="false"></button>
        <button data-reveal>Tout afficher</button>
@@ -357,17 +469,22 @@ window.EvcMemos=(()=>{
       const page=current(),chapter=page?.querySelector('.mxChapter');
       reshuffle.hidden=lane!=='chapitres';
       const flag=find('.mxFlag');
-      flag.hidden=!chapter;
-      if(chapter){
-        const id=page.dataset.sheet;
+      const index=find('.mxIndex');
+      index.hidden=lane!=='facteurs';
+      if(!index.hidden)index.value=page.dataset.sheet;
+      flag.hidden=!page||(!chapter&&review()&&!saved.has('duo-'+page.dataset.sheet));
+      if(!flag.hidden){
+        const id=(chapter?'':'duo-')+page.dataset.sheet;
         flag.dataset.keep=id;
         flag.setAttribute('aria-pressed',String(saved.has(id)));
         flag.textContent=review()?'Retirer ✓':saved.has(id)?'À revoir ✓':'À revoir';
       }else delete flag.dataset.keep;
-      reveal.hidden=!page||!!chapter;
-      if(!reveal.hidden)reveal.textContent=page.querySelector('.mxBlock:not([open])')?'Tout afficher':'Tout masquer';
+      reveal.hidden=!page||!!chapter||!page.querySelector('.mxBlock')||!review();
+      const expander=review()?reveal:page?.querySelector('[data-expand]');
+      if(page&&expander)expander.textContent=page.querySelector('.mxBlock:not([open])')?'Tout afficher':'Tout masquer';
       previous.disabled=active<=0;
       next.disabled=active>=pages.length-1;
+      find('.mxCounter').hidden=lane==='facteurs';
       find('.mxCounter').textContent=pages.length?`${active+1} / ${pages.length}`:'';
       find('[data-lane=revoir] span').textContent=saved.size||'';
       stage.querySelectorAll('[data-lane]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.lane===lane)));
@@ -384,7 +501,7 @@ window.EvcMemos=(()=>{
         tour.last=id;
         try{localStorage.setItem(tripKey,JSON.stringify(tour))}catch{}
       }else if(lane==='facteurs')lastFactor=id;
-      window.EvcPublic.memoPosition(review()?'revoir':id);
+      window.EvcPublic.memoPosition(review()?'revoir':page.dataset.alias||id);
       sync();
     }
     function jump(index,focus=false,instant=false){
@@ -405,12 +522,15 @@ window.EvcMemos=(()=>{
     }
     function draw(id,at=0){
       lane=id==='revoir'?'revoir':select(id)||id==='facteurs'?'facteurs':'chapitres';
-      const factors=cards.map(c=>c.id);
-      const subset=review()?[...tour.list.filter(k=>saved.has(k)),...cards.filter(c=>c.blocks.some(b=>saved.has(b.key))).map(c=>c.id)]:
+      const factors=comparisons.map(g=>g.ids[0]);
+      const subset=review()?[...tour.list.filter(k=>saved.has(k)),...factors.filter(k=>
+        saved.has('duo-'+k)||comparison(k).ids.some(subject=>select(subject).blocks.some(b=>saved.has(b.key))))]:
         lane==='facteurs'?factors:tour.list;
-      const target=id==='chapitres'?tour.last:id==='facteurs'?lastFactor:id;
-      scroll.innerHTML=subset.length?subset.map(k=>`<div class="mxPage" data-sheet="${k}">${select(k)?factor(select(k),saved,review()):chapter(+k.slice(2))}</div>`).join(''):
+      const alias=comparison(id);
+      const target=id==='chapitres'?tour.last:id==='facteurs'?lastFactor:alias?.ids[0]||id;
+      scroll.innerHTML=subset.length?subset.map(k=>`<div class="mxPage" data-sheet="${k}">${select(k)?factor(comparison(k),saved,review()):chapter(+k.slice(2))}</div>`).join(''):
         '<div class="mxEmpty"><h2 tabindex="-1">Aucun point à revoir</h2><p>Touche « À revoir » sous une fiche ou dans une réponse pour la retrouver ici.</p></div>';
+      if(alias)scroll.children[subset.indexOf(target)].dataset.alias=id;
       pages=[...scroll.children].filter(e=>e.classList.contains('mxPage'));active=-1;
       if(pages.length)jump(subset.includes(target)?subset.indexOf(target):Math.min(at,pages.length-1),false,true);
       else {sync();window.EvcPublic.memoPosition('revoir')}
@@ -453,7 +573,16 @@ window.EvcMemos=(()=>{
       if(width!==scroll.clientWidth){width=scroll.clientWidth;jump(active,false,true)}
     });
     sizes.observe(scroll);
-    stage.addEventListener('toggle',event=>{if(event.target.matches('.mxBlock')&&current()?.contains(event.target))sync()},true);
+    stage.addEventListener('toggle',event=>{
+      if(!current()?.contains(event.target))return;
+      if(event.target.matches('.mxBlock'))sync();
+      if(event.target.matches('.mxAxis'))current().querySelector('[data-test-axes]').textContent=
+        current().querySelector('.mxAxis:not([open])')?'Voir les trois':'Me tester';
+    },true);
+    find('.mxIndex').onchange=event=>{
+      const at=pages.findIndex(p=>p.dataset.sheet===event.target.value);
+      jump(at,false,true);
+    };
     stage.onclick=event=>{
       const b=event.target.closest('button,a');
       if(!b)return;
@@ -464,6 +593,12 @@ window.EvcMemos=(()=>{
           if(d.paper)sw('annales',{session:d.paper,index:+d.rank});
           else Fiches.choose(+d.chapter);
         }
+      }else if(b.hasAttribute('data-test-axes')){
+        const rows=b.closest('.mxFactor').querySelectorAll('.mxAxis');
+        const show=Array.from(rows).some(row=>!row.open);
+        for(const row of rows)row.open=show;
+        b.textContent=show?'Me tester':'Voir les trois';
+        if(!show)announce('Retrouve les facteurs puis ouvre chaque ligne.');
       }else if(d.lane){
         if(d.lane!==lane)draw(d.lane);
       }else if(d.step)jump(active+Number(d.step),event.detail===0);
@@ -472,10 +607,10 @@ window.EvcMemos=(()=>{
         tour.list=shuffle(tour.list);
         if(tour.list.length>1&&tour.list[0]===before)tour.list.push(tour.list.shift());
         tour.last=null;draw('chapitres');announce('Nouveau tour en ordre aléatoire.');
-      }else if(b.hasAttribute('data-reveal')){
+      }else if(b.hasAttribute('data-reveal')||b.hasAttribute('data-expand')){
         const page=current(),opening=!!page.querySelector('.mxBlock:not([open])');
         page.querySelectorAll('.mxBlock').forEach(el=>{el.open=opening});
-        if(!opening)jump(active,false,true);
+        if(!opening&&review())jump(active,false,true);
         sync();
       }else if(d.keep&&(allKeys.has(d.keep)||validChapter(d.keep)))toggle(b);
     };

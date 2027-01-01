@@ -86,3 +86,60 @@ test('Les supports audio et les présentations suivent leur sujet réel',()=>{
  assert(match('pod-09').includes('q2024-1-11'));
  for(let i=1;i<=27;i++)assert(match('pod-'+String(i).padStart(2,'0')).length,'pod-'+i);
 });
+
+test('Feed · aucun renvoi hérité du numéro de chapitre sur les cartes, cas, quiz et vidéos',()=>{
+ const context=vm.createContext({window:{},document:{getElementById:()=>null,addEventListener(){}},
+  console,localStorage:{getItem:()=>null,setItem(){}},URL});
+ for(const f of ['diffusion/evc-pub-cartes','brainfeed'])vm.runInContext(read(f),context);
+ const all=vm.runInContext('Object.values(BrainFeed.audit().pools).filter(Array.isArray).flat()',context);
+ const cards=new Map(all.map(c=>[c.id,c]));
+ assert.equal(cards.size,629);
+ let count=0,links=0,video=0;
+ for(const [id,c] of cards){
+   const {label,n}=idx.cardInfo(c);
+   assert(label&&n>=0&&n<=17,id);
+   const html=idx.cardLinks(c);
+   assert.doesNotMatch(html,/Même thème|Thème EVC|data-evc="ch:/,id);
+   const rows=idx.get('feed:'+id);
+   assert(rows.length<=2,id);
+   if(rows.length){
+     if(c.isVideo){
+       video++;
+       assert(html.includes('data-evc-id="'+rows[0].id+'"'));
+     }else{
+       count++;links+=rows.length;
+       assert(html.includes('data-evc="feed:'+id+'"'));
+     }
+   }else if(id!=='fc-3898')assert.equal(html,'',id);
+   for(const r of rows){
+     const ref=idx.item(r.id);
+     assert.equal(r.session,ref.session);
+     assert.equal(r.rank,ref.rank);
+     assert.equal(r.q,ref.q);
+   }
+ }
+ assert.deepEqual([count,links,video],[160,234,33]);
+ const cvs=cards.get('fc-3898');
+ assert.match(cvs.question,/conseil de la vie sociale/i);
+ assert.match(cvs.answer,/consultatif/i);
+ assert.match(idx.cardInfo(cvs).label,/EHPAD/);
+ assert.equal(idx.cardInfo(cvs).n,0);
+ assert.match(idx.cardLinks(cvs),/legifrance/);
+ for(const id of ['fc-3898','fc-3894','fc-3866','fc-3897','fc-3941','fc-3914','fc-3994','fc-11007','nouvelle-carte']){
+   assert.equal(idx.get('feed:'+id).length,0,id);
+ }
+ assert.equal(idx.cardLinks({id:'inconnue',chapter:'ch18'}),'');
+ assert(idx.group('ch:18').includes('Annales du chapitre'));
+ for(const [id,theme] of Object.entries({
+   'fc-9535':'fried','qf-curated-fried':'fried','fc-9540':'cam','fc-3991':'cam','cc-evc24-4-q1':'cam',
+   'fc-3979':'escarre','fc-3980':'decharge','fc-3976':'op','fc-3904':'lit',
+   'fc-3900':'sortie','fc-9550':'risque','fc-3672':'albumine','fc-9512':'ic',
+   'cc-evc17-5-q1':'ic','cc-evc23-3-q1':'ortho','cc-evc21-1-q1':'risque',
+   'fc-3992':'soinUr','vis-36':'sol','vis-1':'fried','vis-20':'fact'
+ })){
+   assert(cards.has(id),id);
+   assert(idx.get('feed:'+id).some(r=>r.topic===theme),id);
+ }
+ assert.deepEqual(Array.from(idx.get('feed:fc-9535'),r=>r.year),[2025,2023]);
+ assert.doesNotMatch(read('brainfeed'),/EvcReperes.*group\('ch:/);
+});

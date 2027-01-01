@@ -830,3 +830,6 @@ body.publicEdition #vFeed.active.bf-session-reels #bfSessionTabs .bf-session-tab
  #vFeed .eaSummary{padding:13px}
  #vFeed .eaSummary section>div{gap:4px}
 }
+#vFeed .bfAfterVideo a[data-evc-id]{display:inline-flex;align-items:center;background:#dcefe1;color:#154135;padding:9px 13px;border-radius:22px;font:700 .88rem/1.2 Outfit,system-ui;text-decoration:none}
+#vFeed .bf-card-main .bfCvsSource{display:inline-flex;align-items:center;align-self:flex-start;max-width:100%;min-height:44px;margin-top:8px;color:#07695e;font:650 15px/1.3 Outfit,system-ui;text-decoration:underline;text-underline-offset:3px}
+[data-theme=dark] #vFeed .bf-card-main .bfCvsSource{color:var(--accent)}
