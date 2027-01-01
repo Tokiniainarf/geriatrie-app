@@ -19,10 +19,10 @@ function page(name,html){
   const target=routes[name];
   write(dir+name+path.extname(target),'---\nlayout: null\npermalink: /'+target+'\n---\n'+html.trim()+'\n');
 }
-const css=['style.css','podcasts.css','workspace.css','pulse.css','mobile.css','revision.css','essentiels.css','protocoles-evc.css','presentations.css','manuel-evc.css','evc-annales.css',dir+'lecture.css','clinical-entretien.css',dir+'supports.css',dir+'studio.css'];
+const css=['style.css','podcasts.css','workspace.css','pulse.css','mobile.css','revision.css','essentiels.css','protocoles-evc.css','presentations.css','manuel-evc.css','evc-annales.css',dir+'lecture.css','clinical-entretien.css',dir+'supports.css',dir+'studio.css',dir+'memos.css'];
 const scripts=['neurogarde/src/parcours.js','neurogarde/src/pansements.js',dir+'reperes.js',dir+'manuel.js',dir+'cours.js',dir+'base.js',
   dir+'images.js',dir+'references.js',dir+'planches.js',dir+'fonctions.js',dir+'mouvement.js',dir+'cognition.js',dir+'soins.js',
-  'essentiels-a.js','essentiels-b.js','essentiels-c.js','fiches.js',dir+'annales.js','evc-series.js',dir+'blancs-chatgpt.js',dir+'reperes-blancs.js',dir+'priorite.js','evc-annales.js','evc-reperes.js',
+  'essentiels-a.js','essentiels-b.js','essentiels-c.js',dir+'memos.js','fiches.js',dir+'annales.js','evc-series.js',dir+'blancs-chatgpt.js',dir+'reperes-blancs.js',dir+'priorite.js','evc-annales.js','evc-reperes.js',
   'protocoles-has-officiels.js','clinical-pathways.js','clinical-entretien.js','clinical-assistant.js',dir+'pharmacie.js','workspace.js',
   dir+'supports.js',dir+'cartes.js','podcasts-app.js','notebook-interactive.js','brainfeed.js',dir+'liaison.js',dir+'export.js',dir+'outils.js',dir+'scores.js','diffusion/coupes-3d.js',dir+'application.js'];
 // Liste fermée de clichés sous licence. N'autoriser que les fichiers contrôlés, sans scanner de dossier.
@@ -38,7 +38,7 @@ const clinicalPictures=Object.values(pictureCredits).map(({file,author,source,li
 });
 // Seuls les cinq sujets originaux peuvent être téléchargés en PDF sur le site.
 const mocks=[1,2,3,4,5].map(n=>'diffusion/EVC-Geriatrie-ChatGPT-0'+n+'.pdf');
-const media=[...mocks,dir+'rythme-04.svg',dir+'rythme-05.svg',...clinicalPictures,dir+'pptxgen.js',dir+'edition.js',dir+'ecg.png',dir+'talon-0.webp',dir+'talon-1.webp',dir+'icone.svg',dir+'app.webmanifest'];
+const media=[...mocks,dir+'memos.png',dir+'rythme-04.svg',dir+'rythme-05.svg',...clinicalPictures,dir+'pptxgen.js',dir+'edition.js',dir+'ecg.png',dir+'talon-0.webp',dir+'talon-1.webp',dir+'icone.svg',dir+'app.webmanifest'];
 const shared=['style.css','game.js','scene.jpg','outfit.woff2','nunito.woff2','outfit-LICENSE.txt','nunito-LICENSE.txt','three-LICENSE.txt'].map(f=>'neurogarde/'+f);
 // Inventaire fermé des fichiers audio et maillages. Aucun fichier de travail,
 // aucune ressource d'une autre édition ne peut entrer par découverte automatique.
@@ -127,6 +127,7 @@ function accueil(){
     between('  <!-- BRAINFEED -->','  <!-- DICTIONNAIRE MÉDICAL -->')
       .replace('<div class="bf-header">',`<button type="button" class="bfExitVideos" onclick="goBack()" aria-label="Quitter le Feed">×</button>
         <span id="bfVideoPosition"></span><div class="bf-header">`)
+      .replace(/(?=<button [^>]+data-session="visual")/, `<button type="button" class="bf-session-tab" data-session="fiches" onclick="BrainFeed.selectSession('fiches')" role="tab" aria-selected="false">Fiches</button>\n      `)
       .replace('id="bfPlaylistSheet"','id="bfPlaylistSheet" inert')
       .replace('<div class="bf-sheet-tabs"',`<div class="bfFind"><input type="search" id="bfSearchVideos" placeholder="Rechercher une vidéo…" aria-label="Chercher dans les vidéos du thème">
         <span role="status" id="bfSearchCount"></span></div><div class="bf-sheet-tabs"`);

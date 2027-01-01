@@ -296,7 +296,7 @@ window.Fiches=(()=>{
  // Les fiches transversales sont intégrées aux chapitres 1, 2 et 3.
  for(const list of [SYNTHESIS_EXPANDED,SYNTHESIS])list.splice(0,list.length,...chapters);
 
- const idx=cards.map((a,i)=>normal([i+1,titleFor(i+1),topics[i],examples[i+1]||"",details(i+1)?.objectif||'',details(i+1)?.lignes.flat().join(' ')||'',a.flat().join(' '),aliases[i+1]||'',guide[i][1],...(extras[i+1]||[])].join(' ')));
+ const idx=cards.map((a,i)=>normal([i+1,titleFor(i+1),topics[i],examples[i+1]||"",details(i+1)?.objectif||'',details(i+1)?.lignes.flat().join(' ')||'',a.flat().join(' '),aliases[i+1]||'',window.EvcMemos?.words(i+1)||'',guide[i][1],...(extras[i+1]||[])].join(' ')));
  let recallDay,current=0,query='',lastTop=0,recalling=false;
  function assess(btn,ok){
    const area=btn.closest('.judgeNote'),n=+area.dataset.number;
@@ -374,12 +374,15 @@ window.Fiches=(()=>{
    const last=+get('note'),due=globalThis.RevisionPath?.due()||[];
    root.innerHTML=`<div class="sheetIndex"><div class="findNote"><input type="search" id="synthSearch" aria-label="Rechercher une fiche" placeholder="N° de chapitre, notion ou sigle…" value="${e(query)}" autocomplete="off"><span>${getSynthMastered().length} / ${cards.length} maîtrisées</span></div>
     ${due.length?`<button type="button" class="dueReminder" onclick="Fiches.choose(${due[0]},true)">${due.length} rappel${due.length>1?'s':''} aujourd’hui <span>Commencer →</span></button>`:''}
+    ${window.EvcMemos?.entry()||''}
     <div class="noteGrid">${cards.map(([title],i)=>`<button type="button" data-note="${i+1}"><b>${String(i+1).padStart(2,'0')}</b><span>${e(titleFor(i+1))}<small>${status(i+1)|| (i+1===last?'Dernière lecture · ':'')}${e(topics[i])}</small>${window.EvcReperes?.stamp('ch:'+(i+1))||''}</span><i>${isSynthMastered('ch'+(i+1))?'✓':'›'}</i></button>`).join('')}</div>
     <p id="synthEmpty" hidden>Aucune fiche trouvée. Essaie un mot plus court.</p></div>`;
    const input=root.querySelector('input');
    const filter=()=>{
     query=input.value;const terms=normal(query.trim()).split(/\s+/);
     let count=0;
+    const memos=root.querySelector('.mxEntry');
+    if(memos)memos.hidden=!!query.trim();
     root.querySelectorAll('[data-note]').forEach((b,i)=>{
      b.hidden=!terms.every(t=>/^\d+$/.test(t)?Number(t)===i+1:idx[i].includes(t));
      if(!b.hidden)count++;
@@ -397,6 +400,7 @@ window.Fiches=(()=>{
    </nav>
    <article class="studyNote" data-ch="${ch}">
     <small>Chapitre ${String(n).padStart(2,'0')} · L’essentiel</small><h2>${e(titleFor(n))}</h2>
+    ${recalling?'':window.EvcMemos?.entry(n)||''}
     ${recalling?'':window.EvcReperes?.group('ch:'+n)||''}
     ${!recalling&&details(n)?`<nav class="sheetShortcuts" aria-label="Dans la fiche"><button onclick="Fiches.jump('chapterPoints')">Repères</button><button onclick="${separate?'EvcPublic.practice('+n+')':"Fiches.jump('examCase')"}">Cas EVC</button><button onclick="Fiches.choose(${n},true)">Me tester</button></nav>`:''}
     ${!recalling?(["","","","","<div class=\"anatomie-fiche\" data-fiche=\"5\"><details name=\"schema-partage\" data-schema=\"vision\"><summary><span aria-hidden=\"true\">3D</span> Vision centrale et périphérique</summary></details></div>","","<div class=\"anatomie-fiche\" data-fiche=\"7\"><details name=\"schema-partage\" data-schema=\"genou\"><summary><span aria-hidden=\"true\">3D</span> Cartilage et épanchement</summary></details></div>","","","","<div class=\"anatomie-fiche\" data-fiche=\"11\"><details name=\"schema-partage\" data-schema=\"siah\"><summary><span aria-hidden=\"true\">3D</span> SIADH et hyponatrémie</summary></details><details name=\"schema-partage\" data-schema=\"musca\"><summary><span aria-hidden=\"true\">3D</span> Effets anticholinergiques</summary></details></div>","","","","<div class=\"anatomie-fiche\" data-fiche=\"15\"><details name=\"schema-partage\" data-schema=\"musca\"><summary><span aria-hidden=\"true\">3D</span> Effets anticholinergiques</summary></details></div>","<div class=\"anatomie-fiche\" data-fiche=\"16\"><details name=\"schema-partage\" data-schema=\"siah\"><summary><span aria-hidden=\"true\">3D</span> SIADH et hyponatrémie</summary></details><details name=\"schema-partage\" data-schema=\"musca\"><summary><span aria-hidden=\"true\">3D</span> Effets anticholinergiques</summary></details></div>","","","",""])[n-1]||"":""}
@@ -444,5 +448,5 @@ window.Fiches=(()=>{
     window.scrollTo({top:0,behavior:'instant'})
   };
  }
- return {jump,choose,assess,back,leaveRecall,render,cards,source,recall,flow,get current(){return current}};
+ return {jump,choose,assess,back,leaveRecall,render,cards,source,recall,flow,highlight,get current(){return current}};
 })();

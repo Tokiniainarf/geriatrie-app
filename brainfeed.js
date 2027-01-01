@@ -2544,7 +2544,8 @@ const BrainFeed = (() => {
     }
     const labels = {
       mix: 'Feed',
-      visual: 'Vidéos'
+      visual: 'Vidéos',
+      fiches: 'Fiches'
     };
     let activeTab = null;
     document.querySelectorAll('#bfSessionTabs .bf-session-tab').forEach(tab => {
@@ -2565,6 +2566,10 @@ const BrainFeed = (() => {
   }
 
   function selectSession(session) {
+    if (session==='fiches' && window.EvcMemos) {
+      if(activeSession!=='fiches')sw('feed',{memo:'chapitres',replace:true});
+      return;
+    }
     if ((session==='annales'||session==='blancs'&&window.EvcAnnals?.feed?.mocks?.().length) && window.EvcAnnals?.feed) {
       if(activeSession===session)return;
       destroy();
@@ -2575,7 +2580,7 @@ const BrainFeed = (() => {
       exam.mount();
       return;
     }
-    if(activeSession==='annales'||activeSession==='blancs'){
+    if(activeSession==='annales'||activeSession==='blancs'||activeSession==='fiches'){
       destroy();
       window.EvcPublic?.feedTab?.(session==='visual');
       return init(session==='visual');
@@ -4234,8 +4239,16 @@ const BrainFeed = (() => {
     updateHeader();
   }
 
-  function init(videos = false,serie,question) {
+  function init(videos = false,serie,question,memo) {
     exam.tab();
+    if(memo&&window.EvcMemos?.valid(memo)){
+      activeSession='fiches';
+      deck=[];
+      document.getElementById('bfFeed')?.replaceChildren();
+      updateSessionChrome();
+      window.EvcMemos.mount(memo);
+      return;
+    }
     if(serie && window.EvcAnnals?.feed){
       activeSession=window.EvcAnnals.resolve?.(serie)?.creator?'blancs':'annales';
       deck=[];
@@ -4284,6 +4297,7 @@ const BrainFeed = (() => {
   }
 
   function destroy() {
+    if(activeSession==='fiches')window.EvcMemos?.unmount();
     exam.unmount();
     if (activeSession === 'visual') lastReel = deck[idx]?.id || '';
     cardResize?.disconnect();

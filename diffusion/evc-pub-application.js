@@ -98,6 +98,7 @@ window.EvcPublic={
  },
  practice(n){sw('quiz',{n})},
  feedTab(videos,serie,question){if(S.view==='feed')putRoute({mode:videos?'videos':'feed',serie,question},true)},
+ memoPosition(memo){if(S.view==='feed')putRoute({mode:'feed',memo},true)},
  onIndex(){putRoute({mode:'synth'},true)},
  paper(id,n){putRoute({sujet:id,question:n>1?n:null},true)}
 };
@@ -189,6 +190,7 @@ function sw(view,opts={}){
  if(view==='meds'&&opts.med)route.med=opts.med;
  if(view==='scores'&&opts.score)route.score=opts.score;
  if(view==='feed'&&opts.videos)route.mode='videos';
+ if(view==='feed'&&EvcMemos.valid(opts.memo))route.memo=opts.memo;
  if(view==='feed'&&opts.serie)route={mode:'feed',serie:opts.serie,question:opts.question};
  if(view==='quiz'&&opts.n)route={mode:view,n:opts.n};
  if(view==='presentations'&&opts.n)route={mode:view,n:opts.n,page:(opts.page||0)+1};
@@ -210,7 +212,7 @@ function sw(view,opts={}){
   case 'meds':Medicaments.render(opts.med);break;
   case 'presentations':renderSlides(opts.n,opts.page);break;
   case 'podcasts':Podcasts.init();break;
-  case 'feed':BrainFeed.init(!!opts.videos,opts.serie,opts.question);break;
+  case 'feed':BrainFeed.init(!!opts.videos,opts.serie,opts.question,opts.memo);break;
   case 'flash':case 'quiz':practice(view,opts.n);break;
   case 'dash':dashboard();break;
   case 'set':settings();break;
@@ -238,6 +240,7 @@ function restoreRoute(){
   if(mode==='presentations'&&GuideEVC[Number(args.get('n'))-1])return sw(mode,{n:Number(args.get('n')),page:Math.max(0,Math.min(3,Number(args.get('page'))-1||0))});
   if(mode==='meds')return sw('meds',{med:args.get('med')?.slice(0,100)});
   if(mode==='scores'||args.get('onglet')==='scores')return sw('scores',{score:args.get('score')});
+  if(mode==='feed'&&EvcMemos.valid(args.get('memo')))return sw('feed',{memo:args.get('memo')});
   if(mode==='feed'&&[...EvcAnnals.feed.subjects(),...EvcAnnals.feed.mocks()].some(s=>s.id===args.get('serie')))return sw('feed',{serie:args.get('serie'),question:Number(args.get('question'))||(args.get('serie')==='priorite'?undefined:1)});
   if(mode==='videos')return sw('feed',{videos:true});
   sw(mode==='blanc'?'sujets':mode==='notebook'?'presentations':mode||'home');
@@ -266,7 +269,7 @@ function onSearch(query){
   }
   if(match([g[3],GuideCases[i][2],window.Essentiels[n]?.situation,window.Essentiels[n]?.consigne].join(' ')))list.push(['Exercices '+n+' · '+g[0],()=>sw('quiz',{n})]);
   const d=window.Essentiels[n]||{};
-  if(match([n,g[0],JSON.stringify(Fiches.cards[i].slice(0,6)),JSON.stringify(d.lignes)].join(' ')))list.push(['Fiche '+n+' · '+g[0],()=>Fiches.choose(n)]);
+  if(match([n,g[0],JSON.stringify(Fiches.cards[i].slice(0,6)),JSON.stringify(d.lignes),EvcMemos.words(n)].join(' ')))list.push(['Fiche '+n+' · '+g[0],()=>Fiches.choose(n)]);
  });
  for(const row of CALCULATEURS)if(match(row.nom+' '+row.usage+' '+row.id+' '+(window.EvcReperes?.keywords('score:'+row.id)||'')))list.push(['Score · '+row.nom,()=>sw('scores',{score:row.id})]);
  for(const deck of NotebookUI.list())if(match('PowerPoint '+deck.title))list.push(['Présentation · '+deck.title,()=>{sw('presentations');NotebookUI.open(deck.id)}]);
@@ -865,9 +868,10 @@ function assessPractice(n,ok){
  next.focus({preventScroll:true});
 }
 function renderReview(){
- const queue=byId('evcReviewQueue'),due=RevisionPath.due();
+ const queue=byId('evcReviewQueue'),due=RevisionPath.due(),memos=EvcMemos.count();
  byId('moreReview')?.remove();
  queue.insertAdjacentHTML('beforebegin',`<div id="moreReview" class="studyPanel">
+ ${memos?`<button type="button" onclick="sw('feed',{memo:'revoir'})">Fiches du Feed · ${memos} point${memos>1?'s':''} à revoir →</button>`:''}
  ${!queue.childElementCount?'<p>Pas de question écrite marquée « À revoir ».</p>':''}
  ${due.length?`<button onclick="Fiches.choose(${due[0]},true)">${due.length} fiche(s) à réviser</button>`:''}
  <a href="neurogarde/index.html?mode=bilan">Revoir mes décisions du jeu 3D →</a></div>`);

@@ -4,9 +4,9 @@ permalink: /sw.js
 ---
 /* Cache de l’édition publique. L’ancienne bibliothèque reste sur l’appareil qui l’a téléchargée. */
 'use strict';
-const version="bc9fc669afc9c6b8";
+const version="af5abad7b3656604";
 const manifest={
-  "brainfeed.js": "0a1dc30bbf63b3759ada3b05d517af637b1dea1aaa1e687412afa6ee8edce6ab",
+  "brainfeed.js": "7c7b53ccf7f737c106cf03f4a2e1757e03f8c52466d872dd9725f77c43302f2b",
   "clinical-assistant.js": "bd49687225e2f83d223b8b129b74d589256b28648476ea9f954dfe9a2514fbe4",
   "clinical-entretien.css": "de128f910cacb599ebd6eb3d363fd13389e550aa9caed5a6ee6f135a9bbc2fb7",
   "clinical-entretien.js": "0c4dd1a7ca056b65511905c8bc4492eb53d680a30b8e6c0c351cbaf8f61bbe88",
@@ -75,7 +75,7 @@ const manifest={
   "diffusion/evc-med-volume-temoin.jpg": "ccd16755fb063bcb3cc54a1b64df7e9bbdf400df33874c7b686578ff0e07139d",
   "diffusion/evc-pub-annales.js": "2384f9ef0373f5f117afc31ec19774b04849538dfdb93d20f6773d3a4477a03e",
   "diffusion/evc-pub-app.webmanifest": "c501d3c568b02ba0362742ae7e0f78bcb7a82804995374157b2d78dde5d49b66",
-  "diffusion/evc-pub-application.js": "85a780360ca92dd2b7b0e00b567aabbe61d61babe2b9d0f74ddf140f9e7736db",
+  "diffusion/evc-pub-application.js": "b903767cc2c868980d8691d8bf3579f2af30c77f578fb3268d809fe740b69801",
   "diffusion/evc-pub-base.js": "5d66a7e58ae1d8ed698daf3b6e41c15451736f1193e74d17042b818acd917818",
   "diffusion/evc-pub-blancs-chatgpt.js": "f3d8b7062f83e9a36e05cce0a347a9426893ffc3e1463f471821ce6bab42df5a",
   "diffusion/evc-pub-cartes.js": "da3c82476a71c9eba26df68148acef3aea9ee82ae76911f8e7818831e57e97d5",
@@ -90,6 +90,9 @@ const manifest={
   "diffusion/evc-pub-lecture.css": "44ecea4167fa0584a8bf58d17a0d9917798697c3e7ac0169af2616b05717ca23",
   "diffusion/evc-pub-liaison.js": "533a883cd3b81edd790ca2d969264840d8d2cee840c660fdb42387eeee38d074",
   "diffusion/evc-pub-manuel.js": "50e4ac948c3b53926cf32aabe341622da386f6d87bafb66aec3389cb617567fe",
+  "diffusion/evc-pub-memos.css": "19002bfa47b986bf2fc59f1bcf5cbfa2b05ebc0111e08bf2bb56156b49951531",
+  "diffusion/evc-pub-memos.js": "6085dcd1ebad75754d2e1a0854799e4a4cb805f7f3f3486f4b641fc54f7c40be",
+  "diffusion/evc-pub-memos.png": "7301f467b0978ead91d68d3bd83730c4b4bf50d26dcaaa5e4612f7acb48985bb",
   "diffusion/evc-pub-mouvement.js": "97f99339b352dfb8c40897ae054ff301afbba8fe4e7b1934014d3ebc0d421cf5",
   "diffusion/evc-pub-outils.js": "6377cc1e86232ca1decb15ef72643f239d49c95e8f02429435e51c6982e6da55",
   "diffusion/evc-pub-pharmacie.js": "4cf48bd771b2389d1b0dfc86780d6d6aa853ac6e1ab00f787f025b3620996cca",
@@ -116,7 +119,7 @@ const manifest={
   "evc-annales.js": "4340da33e3df3354c974269c8f1a3fe6c2e7314a665eb237b2ed5b79abb936ba",
   "evc-reperes.js": "3142be79bd2c246f8a59aa38b709fc7cfd176f8e854e26bf26eb2967d64a314d",
   "evc-series.js": "82d9d4cababc6205dd1c3a3ce0130b0820573af7911cd90729e9c6700c955545",
-  "fiches.js": "e661fa20ceb79d5702003e1047b01ceef7647dbdf13b0a88fe7f7c8560bc563d",
+  "fiches.js": "b8da0e8ff4989e1544d8fc3bce82a9a3e810cfa64cc98429c8d0c15c5de61ec2",
   "manuel-evc.css": "ef2504bce78e3dc9543d785a22326ffa13a7c14e4b7a8210e810a4bc6b2b0192",
   "mobile.css": "f1bc2219637ec6981c93cf163c4fab56b5fec4cbd0c33ac5b316caa2257f6272",
   "neurogarde/credits-3d.txt": "2643b35bc0958c75afab2b7029374a76ebfc087e0af7da23102f225d78fdedcb",
@@ -596,7 +599,7 @@ const manifest={
   "style.css": "484fd66b54b408d5cdfde16a6b5a573124960a604c3dc6217dcb269ef91085b8",
   "workspace.css": "db5203b118c0a7ddc539e5496090fbf16d26769b879c28c0984e101a224cb21a",
   "workspace.js": "cdcd953577fcab8a7a927eab0c5a0abfbafc4e21d2aa1ebe60fc87f54a220969",
-  "index.html": "09a353f9c04244f76794fc4932a138649eae9746360397237ec6d0ed53ad933c",
+  "index.html": "4759bbba8394363bc2408b7ea1f00dc49a5b9d0db1d22f9a8a89b5ac4d3f05e8",
   "neurogarde/index.html": "f3f486d9bc39f7e4e97a25474680ba589f28b1ea2949e776c469987fd3c8575e",
   "actualiser.html": "30c620e25e2f65c9e73db5e8c10613236ffb1c7574d20152bd4c170eaac06596"
 };

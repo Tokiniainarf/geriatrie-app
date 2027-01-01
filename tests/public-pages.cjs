@@ -51,7 +51,9 @@ async function test(browser){
  assert.equal(await cards.count(),20);
  assert.match(await loc('#paperList [data-track=P]').textContent(),/7,6 %/);
  assert.equal(await loc('#paperList .wrAnswer[open]').count(),0);
- assert.equal(await loc('#paperList .wrFig img').count(),1);
+ // Une bande ECG commune aux huit questions du dossier, visible aussi en accès direct.
+ const bands=await loc('#paperList .wrFig img').evaluateAll(imgs=>imgs.map(img=>[img.closest('.wrArticle').dataset.rank,img.getAttribute('src')]));
+ assert.deepEqual(bands,Array.from({length:8},(_,i)=>[String(i+4),'diffusion/evc-pub-ecg.png']));
  await page.waitForFunction(()=>document.querySelector('#paperList .wrFig img').naturalWidth>0);
  assert.equal(await loc('#paperList a[href^="assets/"]').count(),0);
  assert.equal(await loc('#paperList select[data-select=jump]').count(),0);
